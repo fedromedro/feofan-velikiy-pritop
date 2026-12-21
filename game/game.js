@@ -322,7 +322,11 @@ function overlay(){
  if(album)label('Награды мастерской   '+db.earned.filter(x=>x!='barrel/1').length+' / 7',320,239,14)}
  else{
  button('Продолжить',320,133,218,40,pause,true)
- if(touch){for(let j of [-1,1]){let y=189+j*31;button('',179,y,54,49,()=>arrow93(j<0));poly([168,y-j*5,190,y-j*5,179,y+j*8],gold,null)}}
+ // The pad has its own hit targets, outside keyboard menu focus.
+ for(const {x,y,w,h,up} of pausePad){
+ box(x-w/2,y-h/2,w,h)
+ const j=up?-1:1
+ poly([x-12,y-j*6,x+12,y-j*6,x,y+j*9],gold,null)}
  button('Настройки',320,179,218,40,()=>panel='settings')
  if(scene=='sweet')button('Выйти из бонуса',320,225,222,40,leaveSweet);else if(bonusScenes.includes(scene))button('Вернуться в лес',320,225,218,40,exitRun);else button('Заново',320,225,218,40,()=>panel='restart')}
  button(panel?'Назад':'В меню',320,274,218,38,()=>{if(panel)panel='';else go('menu')})}
@@ -411,7 +415,7 @@ function action(k){
  if(k=='pause'&&vinylShop){closeShop8();return}
  if(speech&&!paused&&['enter','space','use'].includes(k)){advance();return}
  if(k=='pause'){
- if(panel){panel='';buttons=[];focusIndex=0}
+ if(panel){arrows93='';panel='';buttons=[];focusIndex=0}
  else if(scene=='shop'||scene=='arrival'&&choice)go('leaving')
  else if(scene=='done'||scene=='roadEnd'||scene=='ivEnd')go('menu')
  else pause()
@@ -436,15 +440,38 @@ function action(k){
  if(scene=='play'){quietStop();hints[k]=true;if(k=='left'||k=='right')hints.move=true
  if(k=='attack')strike();if(k=='jump'&&!keys.jump)p.buffer=.15;if(k=='use'){if(byFlower()){portal();return}knock()};keys[k]=true}}
 const map={KeyQ:'castL',KeyF:'use',ArrowDown:'down',KeyS:'down',KeyX:'attack',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ArrowUp:'jump',Space:'space',Escape:'pause',KeyE:'attack',Enter:'enter'}
+const pausePad=[158,220].map((y,i)=>({x:175,y,w:60,h:54,up:i===0}))
+let lastPauseStep=0
+function pauseStep(dir,stamp){
+ // Event time keeps advancing while the game clock is paused.
+ if(arrows93 && (stamp-lastPauseStep>3000 || stamp<lastPauseStep))arrows93=''
+ lastPauseStep=stamp
+ if(arrow93(dir<0))return
+ if(buttons.length)focusIndex=(focusIndex+dir+buttons.length)%buttons.length
+}
+function pauseDirection(e){
+ if(e.key==='ArrowUp'||e.key==='Up'||e.code==='ArrowUp'||e.code==='Numpad8'||e.code==='KeyW'||e.keyCode===38)return -1
+ if(e.key==='ArrowDown'||e.key==='Down'||e.code==='ArrowDown'||e.code==='Numpad2'||e.code==='KeyS'||e.keyCode===40)return 1
+ return 0
+}
 window.onkeydown=e=>{
- if(paused&&!panel&&!e.repeat){
- if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();if(arrow93(e.code==='ArrowUp'))return}
- else arrows93=''}
+ if(paused&&!panel){
+ const dir=pauseDirection(e)
+ if(dir){
+ e.preventDefault()
+ if(e.repeat||e.isComposing)return
+ pauseStep(dir,e.timeStamp)
+ return}
+ if(!e.repeat)arrows93=''}
  if(!unlocked)unlock();if(scene==='search'&&e.code==='KeyW'){e.preventDefault();if(!e.repeat)action('jump');return}if(map[e.code]&&(e.code!='KeyQ'||scene=='ride')){e.preventDefault();if(!e.repeat)action(scene=='ride'&&e.code=='KeyE'?'castR':map[e.code])}}
 function release(k,cancel=false){if(k=='space'&&scene=='play')keys.jump=false;keys[k]=false;if(!paused&&scene=='work')workUp(k,cancel)}
 window.onkeyup=e=>release(e.code==='KeyW'&&scene==='search'?'jump':map[e.code])
 function hitButton(e){let b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*640/b.width,y=(e.clientY-b.top)*360/b.height
- return buttons.find(a=>Math.abs(a.x-x)<a.w/2&&Math.abs(a.y-y)<a.h/2)}
+ const inside=a=>Math.abs(a.x-x)<a.w/2&&Math.abs(a.y-y)<a.h/2
+ if(paused&&!panel){
+ const pad=pausePad.find(inside)
+ if(pad)return pad}
+ return buttons.find(inside)}
 canvas.onpointerdown=e=>{
  e.preventDefault();unlock();if(e.pointerType=='touch')touch=true
  if(e.isTrusted)try{canvas.setPointerCapture(e.pointerId)}catch{}
@@ -453,7 +480,12 @@ canvas.onpointerdown=e=>{
  if(!paused&&cuts86[scene])return nextCut()
  if(scene=='hut'&&roomPointer(e))return
  if(stickInput(e,true))return
- let a=hitButton(e);if(a&&inMenu())focusIndex=buttons.indexOf(a)
+ let a=hitButton(e)
+ if(paused&&!panel){
+ if(a&&pausePad.includes(a)){if(e.button===0&&e.isPrimary!==false)pauseStep(a.up?-1:1,e.timeStamp);return}
+ arrows93=''
+ }
+ if(a&&inMenu())focusIndex=buttons.indexOf(a)
  if(a){if(typeof a.fn=='string'){endPointer86(e);down[e.pointerId]=a.fn;held86[e.pointerId]={a,type:e.pointerType,x:e.clientX,y:e.clientY};action(a.fn)}else activate(a)}
  else if(ivScenes.includes(scene)&&!paused&&!panel&&scene!='search'&&scene!='sweet'&&scene!='ivEnd')ivKey('enter')
  else if(scene=='work'&&!paused&&!panel)workTap(e)
@@ -500,7 +532,7 @@ for(let event of ['touchcancel','touchend'])window.addEventListener(event,e=>{
 for(let event of ['pageshow','focus'])window.addEventListener(event,clearInput86)
 canvas.onpointermove=e=>{if(scene=='hut'&&roomPointer(e))return;if(e.pointerType=='mouse')canvas.style.cursor=hitButton(e)?'pointer':'default'}
 canvas.oncontextmenu=e=>e.preventDefault()
-window.addEventListener('pagehide',()=>{clearInput86();save();music.pause()});window.onblur=()=>{hush();clearInput86();acc=last=0;if(!paused)pause()}
+window.addEventListener('pagehide',()=>{clearInput86();save();music.pause()});window.onblur=()=>{arrows93="";hush();clearInput86();acc=last=0;if(!paused)pause()}
 window.addEventListener("pageshow",()=>{if(!document.hidden){sleeping=false;audio()}})
 document.onvisibilitychange=()=>{acc=last=0;sleeping=document.hidden;if(sleeping)window.onblur();else {clearInput86();fit()}audio()}
 let last=0,acc=0
