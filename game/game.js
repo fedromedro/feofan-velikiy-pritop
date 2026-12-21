@@ -109,6 +109,8 @@ function advance(){
  typed=0;speech.lines.shift()
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='dawn'&&k!=='dawn')clearDawnPlates()
+ if(k==='dawn')prepareDawnPlates()
  if(k!=='promise')preparationIV=null
  if((scene==='search'||scene==='rider'||scene==='promise')&&!['search','rider','promise','sweet'].includes(k))resetBands94()
  if(k==='menu'&&tilesIV.size){resetBands94();tilesIV.clear()}
@@ -176,7 +178,7 @@ function chestLute(x,y,angle,z){
  c.drawImage(A.strum0,0,0);c.restore();c.restore()}
 // Empty hands and shoes belong to the same exposure. One full stride to the chest.
 function walkToChest(x,y,i){
- shadow(x,y,34);walkFrame92('mailWalk'+i,x,y,135,431,1)}
+ shadow(x,y,34);dawnWalk(x,y,i)}
 function bedding84(a){
  // Expose the pillow as he sits; leave a folded quilt behind him.
  if(a>=1.85){
@@ -207,18 +209,17 @@ function intro(){
  else if(a<1.85)pose('wake',1,109,245,162)
  else if(a<2.58)pose('wake',2,118,263,162)
  else if(a<3.36)pose('wake',3,135,284+25*clamp((a-2.58)*5,0,1),162)
- else if(a<3.86)tile(4,135,315,145)
+ else if(a<3.86)dawnLetterPose(0,135,315)
  else if(a<4.8)walkToChest(135+104*(a-3.86)/.94,315,Math.floor((a-3.86)*8/.94))
  else if(age<10.9)readMail(age-8.4)
  else if(a<5.4){
  let u=clamp((a-4.96)/.44,0,1)
  let x=R(239+6*u),reach=a<5.16
- tile(reach?6:4,x,315,145)
+ dawnLetterPose(reach?2:0,x,315)
  if(a>=4.96){
  let pull=clamp(u*1.6,0,1)
  chestLute(270-30*pull,231+38*S(pull*1.57)-8*u,.52-.52*u,.52+.06*u)
- // Foreground fingers close over the soundboard.
- if(!reach)c.drawImage(A.festival4,47,63,22,13,x-19,249,25,15)}}
+}}
  else if(a<6.45)pose('strum',Math.floor(t*7)%4,245,315,149)
  else{
  let z=clamp((a-6.45)/1.78,0,1)

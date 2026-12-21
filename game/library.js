@@ -167,5 +167,10 @@ const sheets={
 "investigation/cloak":[309,283,4,["cloak0","cloak1","cloak2","cloak3","cloak4","cloak5","cloak6","cloak7","cloak8","cloak9","cloak10","cloak11"]],
 "village/windfall":[599,478,2,["trunks0","trunks1","trunks2","trunks3"]],
 "merchant/greeting":[524,371,4,["vendor0","vendor1","vendor2","vendor3"]],
-"investigation/free_bear":[332,251,4,["wildbear0","wildbear1","wildbear2","wildbear3","wildbear4","wildbear5","wildbear6","wildbear7","wildbear8","wildbear9","wildbear10","wildbear11"]]
+"investigation/free_bear":[332,251,4,["wildbear0","wildbear1","wildbear2","wildbear3","wildbear4","wildbear5","wildbear6","wildbear7","wildbear8","wildbear9","wildbear10","wildbear11"]],
+"prologue/valley":[1672,941,1,["introValley"]],
+"prologue/woods":[1672,941,1,["introWoods"]],
+"prologue/cottage":[1672,941,1,["introCottage"]],
+"prologue/foreground":[627,627,2,[["introBranch",0,80,625,470],["introGrass",2,119,615,426],["introCloud",10,190,607,185],["introFern",8,38,575,532]]],
+"prologue/letter_poses":[2172,724,1,["introLetterPoses"]]
 }

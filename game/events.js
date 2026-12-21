@@ -350,7 +350,7 @@ function messenger(s){
  c.restore()}
 function readMail(z){
  let v=ease85((z-.16)/.64),down=ease85((z-1.6)/.65),r=v-down
- tile(z<.13?4:r<.66?6:5,239,315,145)
+ dawnLetterPose(z<.13?0:r<.66?2:1,239,315)
  let x=R(257+21*r),y=R(238-26*r)
  if(r<.44){envelope(x,y);return}
  // Unfold towards the reader, in front of the palms. Leave the hood and beard visible.
@@ -358,7 +358,7 @@ function readMail(z){
  poly([x-w,y-h,x+w,y-h+5,x+w-5,y+h+5,x-w-4,y+h],'#ffecb4','#51212a',2)
  for(let j=0;j<4;j++)poly([x-w+4,y-h+6+j*5,x+w-6-j%2*6,y-h+9+j*5,x+w-6-j%2*6,y-h+10+j*5,x-w+4,y-h+7+j*5],'#ab6533',null)
  rect(x+w-13,y+h-5,6,6,'#a22716');rect(x+w-12,y+h-4,2,2,'#eb6341')
- if(r>.7){c.drawImage(A.festival5,65,41,12,10,x-w-5,y+5,13,11)}}
+}
 function carrots(x,y){
  shadow(x+4,y,65)
  for(let i=0;i<11;i++){

@@ -168,3 +168,8 @@ villagers/trader.png;2;2;293;445;folk5, revel9
 workshop/master.png;1;1;1672;941;workshopMaster
 workshop/interior.png;1;1;640;360;workshop
 workshop/valve.png;1;1;86;86;rotor
+prologue/valley.png;1;1;1672;941;introValley
+prologue/woods.png;1;1;1672;941;introWoods
+prologue/cottage.png;1;1;1672;941;introCottage
+prologue/foreground.png;4;2;627;627;introBranch, introGrass, introCloud, introFern
+prologue/letter_poses.png;1;1;2172;724;introLetterPoses

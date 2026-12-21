@@ -1,5 +1,5 @@
 // Story-only scenes never change the unlocked chapter or the campaign ledger.
-const cuts86={dawn:['prologue_dawn',12.58,'intro'],night:[null,3.8,'theft'],theft:['paw91',3.65,'roadEnd'],morning:[null,6.7,'march'],march:[null,6.25,'promise']}
+const cuts86={dawn:[null,prologueLength,'intro'],night:[null,3.8,'theft'],theft:['paw91',3.65,'roadEnd'],morning:[null,6.7,'march'],march:[null,6.25,'promise']}
 function nextCut(){
  if(scene==='morning'){
  age=6.7
@@ -23,6 +23,7 @@ function cutTick(dt){
  if(age>=cuts86[scene][1])nextCut()
 }
 function cutDraw(){
+ if(scene==='dawn')return drawDawnIntro()
  rect(0,0,640,360,'#100e21')
  if(scene==='promise'){
  if(!preparationIV)preparationIV=prepareSearchIV()
@@ -31,9 +32,9 @@ function cutDraw(){
  label('IV. Разборки с лисой',320,137,37,gold,'center','serif')
  c.restore()
  button(db.caseIV?'Продолжить поиск':'В путь!',320,232,208,42,()=>startIV(true),true,16);return}
- let [key,len]=cuts86[scene],u=ease85(age/len),v=scene==='dawn',z=1+(reduce?0:u*(v?.19:.076))
+ let [key,len]=cuts86[scene],u=ease85(age/len),z=1+(reduce?0:u*.076)
  if(scene==="night"||scene==="morning"||scene==="march")z=1
- let x=v?444:320,y=v?204:180
+ let x=320,y=180
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  c.translate(x,y);c.scale(z,z);c.translate(-x,-y)
  if(scene==='night'||scene==='morning')camp85(scene==='night'?8.45+age:13+age)
@@ -42,19 +43,7 @@ function cutDraw(){
  let d=1-ease85(age/2.1);c.drawImage(A[key],0,0,640,360)
  let shade=c.createLinearGradient(0,0,366,0);shade.addColorStop(0,'#0e0920');shade.addColorStop(.67,'rgba(14,9,32,'+d+')');shade.addColorStop(1,'transparent');rect(0,0,640,360,shade)}
  else c.drawImage(A[key],0,0,640,360)
- if(v){
- if(age>=3.52)sunrise91(1.97+(age-3.52)*.49)
- if(age<5.35){
- let fade=ease85((age-3.52)/1.83)
- if(!fade)grove93()
- else{
- if(!dawnBlend93){dawnBlend93=document.createElement('canvas');dawnBlend93.width=canvas.width;dawnBlend93.height=canvas.height}
- dawnBlend93.getContext('2d').drawImage(canvas,0,0)
- grove93();c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=fade;c.drawImage(dawnBlend93,0,0);c.restore()}}
- else dawnBlend93=null
- flutter93()
- let a=clamp((age-8.27)/3.76,0,1),bx=-36+480*a,by=114+94*a+27*S(a*7)-18*S(a*3.14)-18*a
- c.globalAlpha=clamp((1-a)*22,0,1);bird(bx,by,38-a*16,1,false,true);envelope(bx+6,by+6)}
+
  c.restore()
  c.save();c.globalAlpha=1-Math.min(scene==='night'?1:ease85(age/.45),scene==='morning'?1:ease85((len-age)/.53));rect(0,0,640,360,'#100e21');c.restore()
 }
