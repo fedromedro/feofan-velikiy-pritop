@@ -258,8 +258,7 @@ function gallery81(j){
  c.restore()}}
  else if(j==4||j==5)tile((j==4?0:8)+(k?n:0),x,y,118)
  else{c.save();c.translate(x,y-3);c.scale(1.55,1.55)
- if(j==7){let b=k?-44+6*S(t*4):0;c.drawImage(A.blueBody,-20,b-33,42,33)
- if(k)for(let d of [-1,1]){let dy=[-20,-8,7,14][n];poly([0,b-19,25*d,b-19+dy,17*d,b-10+dy,0,b-10],'#23529f')}}
+ if(j==7)bird(0,k?-44+6*S(t*4):0,33,1,false,!!k)
  else animal(j-6,0,0,1,!!k);c.restore()}
  options.forEach((v,i)=>{
  let w=92,l=Math.min(4,options.length),u=x+(i%4-(l-1)/2)*98,b=options.length>4?224+31*(i>>2):239

@@ -199,7 +199,7 @@ function journey(){
  pose('keys',1,205+171*u,276-72*u-30*S(u*Math.PI),81)}
  cartScene(x,280,1,dist,dist!==0,seated,true)
  animal(3,60+Math.max(0,dist),282,1,true);animal(7,223+Math.max(0,dist),289,1,true)
- tile(28+Math.floor(t*9)%4,206+S(t*3)*63+Math.max(0,dist),122+S(t*5)*11,39)}
+ bird(206+S(t*3)*63+Math.max(0,dist),122+S(t*5)*11,25,Math.cos(t*3)>0?1:-1)}
 function drawWork(){
  if(scene!='work'){journey();return}
  let z=w.clock,m=w.mode,i=w.i,x=w.x,job=orders[Math.min(4,w.index)],alarm=m=='alarm',boom=m=='blast',roll=!!w.delivery,gift=w.delivery?.paid,hot=i==4&&m=='game'&&w.index==4
@@ -346,10 +346,10 @@ function keg(x,y,id,h=39){
  if(id<0)oval(x,y-35,12,3,'#452133')}
 function shipping(x,scare,hot){
  let d=w.delivery,z=d?.z||0,k=Math.floor(t*9)%4
- if(d&&d.id<4&&z<1.48)act(6,k,669-220*z,98+S(t*4)*4,43,-1)
+ if(d&&d.id<4&&z<1.48)courier06(657-220*z,88+S(t*4)*4,43,t,-1)
  else{
  let a=d&&d.id<4?345+230*(z-1.48):176+S(t*1.7)*31
- if(a<677)tile(28+k,a,93+S(t*4)*7,41)
+ if(a<677)bird(a,98+S(t*4)*7,25,1)
  if(d&&d.id<4&&z<2.1){rect(328,89,20,13,white);poly([328,89,338,97,348,89],gold)}}
  act(5,d&&z>2.6?Math.min(3,(z-2.6)*6):Math.floor(t*1.4)%2,610,286,56)
  if(!d){keg(379,266-(hot?abs(S(t*12))*12:0),-1);pose('hop',scare?0:Math.floor(t*2.7)%4,349,283,45);return}

@@ -16,6 +16,7 @@ function cutRoom(){
  wall.drawImage(plate,69,92,9,15,131,92,9,15)
  wall.drawImage(plate,27,83,3,10,131,83,9,10)
  writer84()
+ prepareSprites05()
  prepare81()}
 function enterHut(){
  go('hut')
@@ -143,16 +144,21 @@ function drawWriter(){
  let sip=k=='mug',read=k=='page'||k=='scroll'
  if(k)pose=sip?(z<.48||z>1.82?6:7):read?5:4
  shadow(297,327,117)
- sprite('legs0',293,329,100)
+ if(k=='hmm')pose=[12,14,13,13,13,14,12][Math.min(6,Math.floor(z*2.88))]
+ if(k=='mumble')pose=[15,16,17,16,17,16,15][Math.min(6,Math.floor(z*2.88))]
+ // Same exposure index for the robe, feet, hands and face. The desk
+ // occludes the waist and knees, but never the writing hand.
+ const lower=k==='scroll'?2:[0,0,1,1,3,4,5,6,0,0,0,0,3,8,7,3,4,5][pose]
+ draw05('lap',lower,291,329,1,100/(lower>=6?345:331))
  desk81()
  let width=k=='scroll'?45+R(18*S(z*1.29)):63
  rect(264,230,width,11,'#e5ac61');rect(266,230,width-3,9,'#ffdf95')
  for(let j=0;j<3;j++)rect(270,233+2*j,21+j*6,1,'#91602a')
  for(let x of [261,263+width]){rect(x,229,4,12,'#ae632b');rect(x,229,2,12,'#ffe4ac')}
- if(k=='hmm')pose=[12,14,13,13,13,14,12][Math.min(6,Math.floor(z*2.88))]
- if(k=='mumble')pose=[15,16,17,16,17,16,15][Math.min(6,Math.floor(z*2.88))]
  let x=230
- c.drawImage(parts[pose],x,137)
+ c.save();c.imageSmoothingEnabled=canvas.height/360<writerFrames05[pose].height/101
+ c.imageSmoothingQuality='medium'
+ c.drawImage(writerFrames05[pose],x,137,118,101);c.restore()
  if(k=='page')poly([272,236,296,235,303,234-13*S(z*1.29),277,234-15*S(z*1.29)],'#ffdf95','#bb762e')
  if(!sip)cup81();candles81()}
 const records8=[
@@ -320,14 +326,14 @@ function drawNature(){
  let x=193+R(a.fly*47),b=y-34-R(a.fly*30)
  firebird81(x,b,a)}
  if(a.visitor=='blue'){
- let x=233+R(a.fly*40)+a.facing*2,base=y-R(a.fly*20)-R(3*Math.max(0,1-(a.elapsed-a.hop)*4))
- c.save();c.translate(x,base);c.scale(a.facing,1)
- c.drawImage(A.blueBody,-12,-22,27,21)
- for(let u of [-3,2]){rect(u,-6,1,7,'#58211a');rect(u,0,3,1,'#dd8b29')}
- if(!a.perched){let h=[-12,-6,0,5,0,-7][Math.floor(t*14)%6]
- for(let j=0;j<3;j++)poly([0,-13,-10,-14+h/2,-16+j*2,-12+h+j,-7,-7,0,-8],['#084ca1','#459ebf','#20328c'][j],ink)}
- c.restore()
- if(a.perched&&(t%3.1)<.12)rect(x+6*a.facing-2,base-18,4,1,ink)}
+ let z=a.elapsed-a.visit-1,leaving=z>=10
+ let x=232+R(ease85(a.fly)*44),base=y-R(ease85(a.fly)*21)
+ let stage=a.perched?'rest':leaving?(a.fly<.12?'touch':a.fly<.26?'lift':'air'):
+  a.fly<.13?'touch':a.fly<.38?'brake':'air'
+ let face=!a.perched?(leaving?1:-1):z<.45?-1:z>9.6?1:a.facing
+ if(a.perched)base-=R(3*Math.max(0,1-(a.elapsed-a.hop)*4))
+ bird(x,base,19,face,false,!a.perched,stage,a.elapsed)
+ }
  c.restore();c.drawImage(plate,210,74,7,39,210,74,7,39)
 
  // Warp only interior fabric strips. Both hems stay anchored against the jambs.
@@ -339,17 +345,25 @@ function drawNature(){
  c.drawImage(plate,mid,y,w-16,1,mid+u,y,w-16-u,1)}}}
 
 // Mouth anchors measured separately on every desk pose, including the raised mug.
+const writerFrames05=[]
 function writer84(){
  const faces=[[69,46],[69,48],[69,48],[69,50],[69,42],[68,49],[66,47],[66,47],null,null,null,null,[66,42],[63,42],[63,42],[67,48],[67,49],[67,50]]
  faces.forEach((face,i)=>{
  if(!face)return
- let [x,y]=face,q=parts[i].getContext('2d'),im=q.getImageData(0,0,118,101),a=im.data
- for(let dy=-13;dy<=5;dy++)for(let dx=-16;dx<=13;dx++){
- let p=4*(118*(y+dy)+x+dx),r=a[p],g=a[p+1],b=a[p+2]
+ // Preserve the original atlas density and express the beard retouch
+ // in the old 118 x 101 coordinate system, including the raised mug mask.
+ let [x,y]=face,source=A['part'+i],sheet=document.createElement('canvas')
+ sheet.width=source.width;sheet.height=source.height;writerFrames05[i]=sheet
+ let q=sheet.getContext('2d'),sx=sheet.width/118,sy=sheet.height/101
+ q.drawImage(source,0,0)
+ let im=q.getImageData(0,0,sheet.width,sheet.height),a=im.data
+ for(let v=R((y-13)*sy);v<R((y+6)*sy);v++)for(let u=R((x-16)*sx);u<R((x+14)*sx);u++){
+ let dx=u/sx-x,dy=v/sy-y
+ let p=4*(sheet.width*v+u),r=a[p],g=a[p+1],b=a[p+2]
  if(!a[p+3]||r<g*1.52||b>g*.92||r>227||i==7&&dx>=-2&&dy>=-4||i==4&&dx>=4&&dy>=1)continue
  let shade=clamp(.97-(dy+3+abs(dx)*.24)*.14,.02,.97)
  for(let j=0;j<3;j++)a[p+j]=a[p+j]*(1-shade)+[7,4,10][j]*shade}
- q.putImageData(im,0,0)
+ q.putImageData(im,0,0);q.scale(sx,sy)
  if(i==7)return
  for(let k=-8;k<=8;k++){
  if(i==4&&k>4)continue

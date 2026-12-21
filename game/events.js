@@ -170,26 +170,134 @@ function collect(dt){
  for(let a of particles){if(a.type!='circle'){a.x+=a.v*dt;a.y+=a.u*dt;a.u+=275*dt}a.l-=dt}
  particles=particles.filter(a=>a.l>0)
  if(abs(p.safe-(db.slot?.x||0))>80)save()}
-function bird(x,y,h,d,owl=false,fly=true){
- c.save();c.translate(R(x),R(y));c.scale(h/36*d,h/36)
- let flap=fly?R(S(t*(owl?10:21))*17):9
- let col=owl?'#9e4626':'#1365bc',light=owl?'#ffbc5f':'#74e3ff'
- for(let side of [-1,1]){
- c.save();c.scale(side,1)
- if(fly)for(let i=0;i<4;i++){
- let w=33-3*i,b=-21+flap+i*5
- poly([7,-19,18,-22+i*3,w,b,w-2,b+6,11,-8],col,ink,1.6);rect(w-7,b+2,4,2,light)}
- c.restore()}
- if(owl)owlPose()
- else sprite('blueBody',1,0,33)
- for(let j of [-7,4])rect(j,-3,5,3,'#da7521')
- c.restore()}
+const frames05={
+ owl:[[50,1,294,378,213,330],[416,54,405,315,635,331],[827,137,426,223,1050,331],[47,495,325,324,211,691],[457,495,327,292,631,691],[869,444,371,348,1046,747],[36,915,338,294,211,1205],[513,906,225,303,631,1205],[931,906,225,303,1049,1205]],
+ owlTurn:[[68,34,320,344,228,330],[453,94,350,279,632,330],[822,138,426,226,1047,330],[6,498,436,226,211,668],[456,499,359,289,628,668],[866,450,375,337,1041,725],[88,907,241,301,211,1204],[510,904,218,305,629,1205],[937,907,237,301,1051,1204]],
+ beaver:[[41,66,302,295,244,357],[445,63,304,298,647,357],[860,64,304,297,1060,357],[41,472,303,307,244,775],[446,473,304,306,647,775],[860,466,306,313,1060,775],[40,880,305,315,244,1191],[446,878,305,317,647,1191],[861,880,311,315,1060,1191]],
+ lap:[[52,45,348,338,226,379],[453,46,348,337,628,379],[860,44,348,340,1034,380],[51,443,350,337,226,776],[451,442,351,338,628,776],[858,440,349,340,1034,776],[46,842,358,348,225,1186],[446,842,362,356,627,1194],[856,839,360,359,1035,1194]],
+ tit:[[72,7,257,382,216,345],[450,52,364,330,634,345],[842,140,401,235,1050,345],[35,532,351,282,216,735],[456,532,339,251,634,735],[856,476,378,330,1050,752],[50,929,280,257,216,1182],[477,929,275,254,634,1179],[895,929,268,254,1050,1179]],
+ titTurn:[[66,140,279,236,229,345],[469,140,319,229,635,345],[855,140,368,236,1049,345],[57,527,330,261,222,730],[453,527,365,268,628,730],[864,492,359,305,1043,751],[55,927,272,260,216,1183],[479,923,262,264,634,1183],[897,927,281,260,1050,1183]]
+}
+// Coordinates in each source atlas: crop, pose pivot and apparent scale.
+// Resolve to a cached frame at output density. Never rotate or deform wings.
+// Crop at native density once. A mipmap for the entire 3x3 sheet can
+// sample the neighbouring silhouette during very small menu drawings.
+const sources05={}
+function prepareSprites05(){
+ for(let [key,poses] of Object.entries(frames05)){
+  let sheet=A[key+'05']
+  sources05[key]=poses.map(([x,y,w,h])=>{
+   const g=document.createElement('canvas');g.width=w;g.height=h
+   g.getContext('2d').drawImage(sheet,x,y,w,h,0,0,w,h)
+   return g
+  })
+ }
+}
+const raster05=new Map()
+let size05='',area05=0
+function draw05(key,f,x,y,d,scale){
+ const [sx,sy,w,h,px,py]=frames05[key][f],a=sources05[key][f]
+ const m=c.getTransform(),dx=Math.abs(m.a),dy=Math.abs(m.d)
+ let size=canvas.width+'/'+canvas.height
+ if(size05!==size){raster05.clear();size05=size;area05=0}
+ const dw=Math.max(1,R(w*scale*dx)),dh=Math.max(1,R(h*scale*dy))
+ const id=key+'/'+f+'/'+dw+'/'+dh
+ let g=raster05.get(id)
+ if(!g&&dw*dh<=700000){
+  while(area05+dw*dh>4800000){
+   const first=raster05.keys().next().value,old=raster05.get(first)
+   area05-=old.width*old.height;raster05.delete(first)
+  }
+  g=document.createElement('canvas');g.width=dw;g.height=dh
+  let q=g.getContext('2d');q.imageSmoothingEnabled=dw<w;q.imageSmoothingQuality='high'
+  q.drawImage(a,0,0,dw,dh)
+  raster05.set(id,g);area05+=dw*dh
+ }
+ let sign=m.a*d<0?-1:1
+ c.save();c.setTransform(sign,0,0,1,R(m.e+m.a*x),R(m.f+m.d*y))
+ c.imageSmoothingEnabled=false
+ let left=R((sx-px)*scale*dx),top=R((sy-py)*scale*dy)
+ if(g)c.drawImage(g,left,top)
+ else c.drawImage(a,left,top,dw,dh)
+ c.restore()
+}
+// Time belongs to the scene. The upstroke closes the wing before the next
+// downstroke; braking and contact are separate poses, never a loop reversal.
+function flight05(owl,clock,stage){
+ const cycle=owl?2.89:1.23
+ let u=(clock%cycle+cycle)%cycle
+ if(stage==='rest'){
+  let r=(clock%8.7+8.7)%8.7
+  if(r<.11||r>5.47&&r<5.56)return 8
+  if(owl){
+   if(r>2.16&&r<3.73)return r>2.52&&r<3.19?16:15
+   if(r>6.56&&r<6.95)return 17
+  }else{
+   if(r>1.82&&r<2.61)return 15
+   if(r>3.83&&r<4.64)return 16
+   if(r>6.87&&r<7.06)return 17
+  }
+  return 7
+ }
+ if(stage==='touch')return 6
+ if(stage==='brake')return (clock%.31<.145)?14:5
+ if(stage==='lift')return owl?0:1
+ if(stage==='glide')return 2
+ const order=owl?[0,1,11,2,12,13,3,4,9,10]:[0,1,2,13,3,12,4,9,10,11,1]
+ // Whole beats followed by a brief level glide.
+ const beat=owl ? .59 : .248,pre=4
+ return u<beat*pre?order[Math.floor((u%beat)/beat*order.length)]:2
+}
+function bird(x,y,h,d,owl=false,fly=true,stage='',clock=t){
+ let f=flight05(owl,clock,stage||(fly?'air':'rest'))
+ avian05(x,y,h,d,owl,f)
+}
+function nestVisit05(i,x,y,h,d){
+ const owl=i===5,period=owl?13.7:9.83
+ let u=(age+(owl?2:0))%period
+ // Keep the collectible at its nest. Only a short local lift and landing.
+ let duration=owl?2.7:1.93
+ if(u<period-duration){bird(x,y-3,h,d,owl,false);return}
+ let z=(u-period+duration)/duration
+ let stage=z<.075?'touch':z<.16?'lift':z<.54?'air':z<.69?'glide':z<.88?'brake':'touch'
+ let lift=ease85(z/.42)*(1-ease85((z-.58)/.32))
+ bird(x+S(z*Math.PI*2)*9,y-3-lift*(owl?31:24),h,d,owl,true,stage,u)
+}
+function companion05(i,q,x,y,d){
+ const owl=i===5,h=chapter.pets[i][3]
+ // Only settle where the trail meets a real supporting branch.
+ const branch=scene==='play'&&p.on&&!q.move&&abs(p.v)<1&&platforms.find(([l,b,w,k])=>k==='log'&&forks34.has(l)&&x>l+5&&x<l+w-5&&abs(b-y)<4)
+ const prev=q.air05??(t-q.born>.9?1:0),dt=clamp(t-(q.time05??q.born),0,.1)
+ q.time05=t
+ if(!branch)q.free05=t
+ const land=branch&&t-(q.free05??q.born)>.52
+ let u=q.air05=clamp(prev+(land?-1:1)*dt/(owl ? .77 : .51),0,1)
+ let stage=land?(u===0?'rest':u<.21?'touch':'brake'):(u<.1?'touch':u<.28?'lift':'air')
+ let yy=(branch?branch[1]:y)-ease85(u)*(48+7*S(t*4+i))
+ bird(x,yy,h,d,owl,true,stage,t+i*.37)
+ if(t-q.born<.5)heart(x,yy-h-7,true,.7)
+}
+function idleBeaver05(x,y,d){
+ let z=(t+.42)%14.9,phase=(t+.29)%3.82
+ let f=phase>1.48&&phase<2.77?1:0
+ if(z>3.1&&z<4.96)f=z<3.39||z>4.65?3:4
+ else if(z>6.85&&z<7.64)f=5
+ else if(z>10.23&&z<10.85)f=z<10.4?6:z<10.61?7:z<10.73?6:8
+ else if([.94,5.63,9.12,13.65].some(a=>z>=a&&z<a+.115))f=2
+ draw05('beaver',f,x,y,d,46/(f<3?288:303))
+}
+function avian05(x,y,h,d,owl,f){
+ const key=(owl?'owl':'tit')+(f>8?'Turn':'')
+ draw05(key,f%9,x,y,d,h/(owl?(f<6||f>=9&&f<15?260:295):246))
+}
 function animal(i,x,y,d,moving,born=-9){
  let [k,,,h]=chapter.pets[i],u=t*(i==0?1.8:2.5)%1,joy=clamp((t-born)*2,0,1)
  if(joy<1){y-=S(Math.PI*joy)*17;heart(x,y-h-7,true,.7)}
- if(i==1||i==5){bird(x,y-(moving?48+7*S(t*4+i):0),h,d,i==5,moving);return}
+ if(i==1||i==5){
+ if(!moving&&born<0&&scene==='play'){nestVisit05(i,x,y,h,d);return}
+ bird(x,y-(moving?48+7*S(t*4+i):0),h,d,i==5,moving);return}
  if(i==0){let a=moving?u:t%3<.55?t%3/.55:0;pose('hop',Math.floor(a*4),x,y-S(a*Math.PI)*14,h,d);return}
- if(i==8){beaver(x,y,d,moving,born<0);return}
+ if(i==8){beaver(x,y,d,moving);return}
  if(i==7){pose('vixen',moving?Math.floor(u*3):3,x,y,h,d);return}
 
  let row={2:0,3:1,4:2,6:3}[i],phase=(t*(i==6?1.52:2.55)+i*.23)%1
@@ -246,10 +354,11 @@ function objects(){
  if(['meet','enterCabin','result'].includes(scene)){
  let u=scene!='meet'?1:clamp(age/1.5,0,1);if(scene=='meet'&&p.friends.length==9){x+=(9110+28+i%5*37-x)*u;y+=((fly?253:i<5?272:293)-y)*u}
  else{x+=(9285-j*42-x)*u;y+=(272-y)*u}}
- if(fly)x+=S(t*2+i)*9
+ if(fly&&scene!=='play')x+=S(t*2+i)*9
  let base=platforms.find(([a,b,w])=>x>=a&&x<=a+w&&y<=b+1)
  if(base)shadow(x,base[1],fly?9:13)
- animal(i,x,y,scene=='meet'?1:q.d,fly||q.move&&scene=='play',q.born)}
+ if(fly&&scene==='play')companion05(i,q,x,y,q.d)
+ else animal(i,x,y,scene=='meet'?1:q.d,fly||q.move&&scene=='play',q.born)}
  if(scene=='result'||scene=='meet'&&age>1.45){
  let u=scene=='result'?1:clamp((age-1.45)/1.07,0,1)
  if(u<1)nikWalk92(9440-43*u,241+31*u,79,u*61,-1,u<.48?1:0)
@@ -265,31 +374,20 @@ function home(x,y,studio,open){
  speakers(x,top,scale)}
  for(let j=0;j<5;j++){let a=(t*.42+j*.2)%1;oval(x+76+a*20+5*S(a*7),top+44-a*64,4+a*9,5+a*9,'rgba(255,249,220,'+(.6-a*.6)+')')}}
 
-function beaver(x,y,d,move,wild){
- let bite=wild&&abs(p.x-x)>49,phase=t*13
+function beaver(x,y,d,move){
+ if(!move){idleBeaver05(x,y,d);return}
+ let phase=t*13
  c.save();c.translate(R(x),R(y));c.scale(d,1)
- let drop=move?11:0
+ const drop=11
  c.drawImage(A.act10_0,10,143,65,75,-32,-20+R(S(t*4)),17,18)
- if(move)for(let side of [-1,1])for(let leg of [-1,1]){
+ for(let side of [-1,1])for(let leg of [-1,1]){
  let a=phase+side*1.6+leg*1.4
  c.drawImage(A.act10_0,75,208,47,19,R(leg*12-5+4*S(a)),-6-R(4*Math.max(0,Math.cos(a))),12,6)}
- c.drawImage(A.act10_0,64,156,59,50,-15,-24+drop,26,move?17:22)
+ c.drawImage(A.act10_0,64,156,59,50,-15,-24+drop,26,17)
  c.drawImage(A.act10_0,68,100,52,59,-14,-32+drop,28,21)
- let head=drop+(bite?R(2+2*S(phase)):R(.7*S(t*3)))
+ let head=drop+R(.7*S(t*3))
  c.drawImage(A.act10_0,50,24,116,76,-14,-44+head,36,24)
- if(wild){
- // The cut end faces the player. Keep the notch below the incisors.
- poly([14,-18,19,-20,22,-16,26,-20,58,-20,58,-1,17,-1,13,-5],'#6b3223',ink,2)
- for(let i=0;i<5;i++){
- let y=-18+i*3;rect(23,y,33,2,['#e9a44e','#a45327','#c87535','#82391e','#b8642a'][i])
- for(let j=0;j<3;j++)rect(23+(i*19+j*8)%26,y,5,1,'#622418')}
- poly([15,-17,20,-21,23,-15,28,-20,24,-10,17,-9],'#ffd785','#aa5e2e')
- oval(39,-11,5,3,'#562418');oval(39,-11,3,2,'#de9042')
- oval(58,-10,6,9,'#432119');oval(58,-10,5,7,'#ffcb71');oval(58,-10,3,5,'#995327');oval(58,-10,2,4,'#e6a14a')
- if(bite){
- for(let j=0;j<4;j++){let v=(t*2+j/4)%1;rect(17+15*v,-19-7*S(v*3.14)+v*9,2,2,gold)}
- if(!paused&&scene=='play'&&t-(p.gnaw||0)>.48){p.gnaw=t;noise(1.6,.09,.009)}}}
- c.drawImage(A.act10_0,70,114,69,44,bite?R(1+2*S(phase)):-4,-23+head,21,12)
+ c.drawImage(A.act10_0,70,114,69,44,-4,-23+head,21,12)
  c.restore()}
 
 function nest(x,y){
@@ -300,25 +398,6 @@ function nest(x,y){
  poly([a,b,a+11,b+v,a+16,b+v-2,a+10,b+v+2,a,b+2],['#bc652c','#78351f','#e99b46','#ffcd74'][j%4],'#4b251e',.7)}
  for(let j of [-1,1])for(let i=0;i<4;i++){let a=x+j*(21+i*2)
  poly([a,y,a+j*5,y-7-i,a+j*9,y-9,a+j*6,y-3],i%2?'#789523':'#b0c839','#36491f')}}
-function owlPose(){
- let turn=R(clamp((S(t*.94)-.64)*5,0,1)-clamp((-S(t*.94)-.78)*7,0,1))
- let blink=Math.min(t%4.83,Math.abs(t%10-7.5)),h=blink<.09?0:blink<.17?2:4
- c.drawImage(A.owlBody,0,0,124,94,-12,-18,24,18)
- for(let d of [-1,1]){let off=R(S(t*3+d)*.9)
- poly([d*8,-18,d*14,-15+off,d*10,-4,d*7,-8],'#863d23',ink)
- for(let i=0;i<3;i++)rect(d*11-1,-14+3*i+off,2,2,'#de873a')}
- c.save();c.translate(turn,0)
- oval(0,-25,13,11,'#461f1f')
- for(let d of [-1,1]){
- poly([d*11,-27,d*14,-37,d*5,-33,0,-34],'#b3652e',ink)
- oval(d*5,-25,7,8,'#e29848');oval(d*5,-25,6,7,'#ffe9b2')
- let x=d*5+turn
- if(h){oval(x,-26,4,h,'#4e251c');oval(x,-26,3,h,'#efaa31');oval(x,-26,2,Math.min(h,3),ink);rect(x-1,-27,1,1,white)}
- else rect(x-3,-26,7,1,'#542921')
- for(let i=0;i<3;i++)rect(d*(5+i*2),-21+i%2,1,2,'#b06028')}
- poly([-2,-24,2,-24,0,-20],'#ffb536',ink)
- c.restore()}
-
 function porchPose(nik,x,y){if(!nik)return talk93(x,y,85)
  let who=speech?.lines[0]?.[0],active=who===(nik?'НИКОДИМ':'ФЕОФАН')
  let beat=Math.floor(t*6)%6
@@ -341,10 +420,10 @@ function messenger(s){
  if(s<2.2){courier06(x,y,32+15*ease85(u),14+s);return}
  if(s<8.4||s>=10.9)envelope(257,238)
  if(out>=1)return
- x=257+73*v+365*out*out
- y=229+2*v-6*S(Math.PI*v)-41*out-33*S(Math.PI*out)
+ x=270+60*v+365*out*out
+ y=245-2*v-10*S(Math.PI*v)-46*out-33*S(Math.PI*out)
  let still=v===1&&out===0
- courier06(x,y,41-8*out,14+s,v>.14&&v<.88||out>0?1:-1,false,still)
+ courier06(x,y,47-11*out,14+s,v>.14&&v<.88||out>0?1:-1,false,still)
 }
 function readMail(z){
  let r=ease85((z-.13)/.52)-ease85((z-1.86)/.52)

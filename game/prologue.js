@@ -107,15 +107,24 @@ function dawnFog(x,y,w,h,opacity){
  c.save();c.globalAlpha*=opacity;c.imageSmoothingEnabled=true
  c.drawImage(dawnMist,x,y,w,h);c.restore()
 }
-// The bill is the anchor: changing wing exposure must not move the envelope.
+// Attach a separately cut sealed letter to each bill, keeping the flight
+// track independent of feather exposure. The original delivery path stays.
 function courier06(x,y,w,time,dir=-1,letter=true,rest=false){
- const f=rest?3:[0,1,2,3,2,1][Math.floor(time*6/.248)%6]
- c.save();c.translate(x,y);c.scale(dir,1)
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
- if(letter)c.drawImage(A['act6_'+f],-.78*w,-[.51,.49,.43,.48][f]*w,w,w*209/221)
- else c.drawImage(A['festival'+(28+f)],-.93*w,-[.46,.42,.42,.42][f]*w,w,w)
- c.restore()
+ const h=w*.59
+ if(letter){
+  const f=flight05(false,time,'air'),r=h/246
+  const [bx,by]=bills05[f],a=frames05[f<9?'tit':'titTurn'][f%9]
+  const mx=x-dir*3.4
+  avian05(mx-dir*(bx-a[4])*r,y-(by-a[5])*r,h,dir,false,f)
+  c.save();c.translate(x,y);c.scale(-dir*w/62,w/62);envelope(0,9);c.restore()
+ }else{
+  let u=time-14
+  let stage=rest?'rest':u>=11.45?(u<11.56?'touch':u<11.72?'lift':'air'):
+   u>3.1?'touch':u>2.91?'brake':u<2.33?'lift':'air'
+  bird(x,y,h,dir,false,!rest,stage,time)
+ }
 }
+const bills05=[[322,198],[736,198],[1153,198],[322,588],[736,588],[1152,588],null,null,null,[337,198],[741,198],[1154,198],[330,583],[736,583],[1149,584]]
 function dawnCourier(s){
  // The same subject is drawn just once over both sides of the dissolve.
  if(s<6.68)return

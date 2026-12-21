@@ -1,4 +1,10 @@
 const sheets={
+"motion05/owl":[1254,1254,1,["owl05"]],
+"motion05/owlTurn":[1254,1254,1,["owlTurn05"]],
+"motion05/beaver":[1254,1254,1,["beaver05"]],
+"motion05/lap":[1254,1254,1,["lap05"]],
+"motion05/tit":[1254,1254,1,["tit05"]],
+"motion05/titTurn":[1254,1254,1,["titTurn05"]],
 "forest/storm":[1672,941,1,["storm34"]],
 "forest/taiga":[1774,887,1,["taiga34"]],
 "forest/ledge":[2172,724,1,["ledge34"]],
