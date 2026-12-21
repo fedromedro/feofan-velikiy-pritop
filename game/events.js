@@ -331,33 +331,41 @@ function porchPose(nik,x,y){if(!nik)return talk93(x,y,85)
 function wakeTime(s){return Math.max(0,s-3.6)-clamp(s-8.4,0,2.5)}
 function ease85(v){v=clamp(v,0,1);return v*v*(3-2*v)}
 function envelope(x,y){
- c.save();c.translate(R(x),R(y));rect(-13,-7,26,15,ink);rect(-12,-6,24,13,'#d79854')
- poly([-12,-6,12,-6,0,3],'#fff4bf','#955526')
- rect(-2,-1,5,5,'#8c1914');rect(-1,-1,3,2,'#ff5532');c.restore()}
+ // Reuse the sealed letter painted into the courier's beak.
+ c.save();c.translate(x,y);c.scale(-.27,.27);c.translate(-170,-132)
+ c.beginPath();c.moveTo(137,118);c.lineTo(148,107);c.lineTo(163,111);c.lineTo(156,102);c.lineTo(185,97);c.lineTo(200,131)
+ c.lineTo(151,153);c.lineTo(136,120);c.closePath();c.clip()
+ c.drawImage(A.act6_0,0,0);c.restore()}
 function messenger(s){
- if(s<.4)return
- let u=ease85((s-.4)/1.8),v=ease85((s-2.2)/1.02),out=ease85((s-11.45)/1.62)
- let x=220+37*u+73*v-107*out+S(2*Math.PI*u)*33,y=136+93*u-51*S(u*Math.PI)+15*v-55*S(v*Math.PI)-109*out-52*S(out*Math.PI)
- if(s<8.4||s>=10.9){
- c.save();c.globalAlpha=ease85((s-.4)/.27)
- envelope(u<1?x:257,u<1?y+9:238);c.restore()}
+ const u=clamp(s/2.2,0,1),v=ease85((s-2.2)/1.02),out=clamp((s-11.45)/1.62,0,1)
+ // Arrival from the off-screen open window. Flatten the approach over the chest.
+ let x=657-400*(.29*u+2.42*u*u-1.71*u*u*u)
+ let y=198+31*ease85(u)-29*S(Math.PI*u)+3*S(12*u)*S(Math.PI*u)
+ if(s<2.2){courier06(x,y,32+15*ease85(u),14+s);return}
+ if(s<8.4||s>=10.9)envelope(257,238)
  if(out>=1)return
- c.save();c.globalAlpha=ease85((s-.4)/.3)*(1-ease85((out-.88)/.12))
- let inAir=u<1||v<1||out>0,facing=u<.45||v>0&&v<.87?1:-1
- bird(x,y,inAir?16+18*S(Math.PI/2*clamp((s-.4)/.95,0,1))-18*out:34,facing,false,inAir)
- if(!inAir&&s<4.64)for(let k=0;k<2;k++){let q=((s-3.22)*3+k*.5)%1
- c.globalAlpha=1-q;rect(310-15*q,220-9*q-k*4,4,2,'#fff4ce')}
- c.restore()}
+ x=257+73*v+365*out*out
+ y=229+2*v-6*S(Math.PI*v)-41*out-33*S(Math.PI*out)
+ let still=v===1&&out===0
+ courier06(x,y,41-8*out,14+s,v>.14&&v<.88||out>0?1:-1,false,still)
+}
 function readMail(z){
- let v=ease85((z-.16)/.64),down=ease85((z-1.6)/.65),r=v-down
- dawnLetterPose(z<.13?0:r<.66?2:1,239,315)
- let x=R(257+21*r),y=R(238-26*r)
- if(r<.44){envelope(x,y);return}
- // Unfold towards the reader, in front of the palms. Leave the hood and beard visible.
- let w=R(13+9*ease85((r-.44)/.5)),h=R(8+9*r)
- poly([x-w,y-h,x+w,y-h+5,x+w-5,y+h+5,x-w-4,y+h],'#ffecb4','#51212a',2)
- for(let j=0;j<4;j++)poly([x-w+4,y-h+6+j*5,x+w-6-j%2*6,y-h+9+j*5,x+w-6-j%2*6,y-h+10+j*5,x-w+4,y-h+7+j*5],'#ab6533',null)
- rect(x+w-13,y+h-5,6,6,'#a22716');rect(x+w-12,y+h-4,2,2,'#eb6341')
+ let r=ease85((z-.13)/.52)-ease85((z-1.86)/.52)
+ if(r<.68){
+  dawnLetterPose(z<.13?0:2,239,315)
+  envelope(257+14*r,238-17*r);return
+ }
+ // Hands and parchment share the exposure. Vary only the upper body's lean,
+ // tapering to zero at the belt so the boots stay firmly planted.
+ let k=135/1386,ph=R(1536*k*canvas.height/360)
+ let a=dawnLayerRaster('introReader',R(ph*2/3),ph)||A.introReader
+ let split=R(a.height*853/1536),lean=.012*S(t*2.7)+.035*(1-r)
+ c.save();c.translate(239,315);c.scale(k,k);c.translate(-465,-1441)
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ c.drawImage(a,0,split,a.width,a.height-split,0,853,1024,683)
+ c.transform(1,0,lean,1,-853*lean,0)
+ c.drawImage(a,0,0,a.width,split,0,0,1024,853)
+ c.restore()
 }
 function carrots(x,y){
  shadow(x+4,y,65)

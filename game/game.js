@@ -57,6 +57,7 @@ function cue(key){
  if(key===ivTrack&&forestCursor92!=null){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
+ forestAudio()
  target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):scene=='march'?'chapter_01':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?'redvid_io_giant_watermelon_roll':''):scene=='menu'?'menu':stops.includes(scene)?'menu':workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!='menu')cue('menu');return}
@@ -109,6 +110,7 @@ function advance(){
  typed=0;speech.lines.shift()
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='intro'&&k!=='intro'){roomPlate06=null;clearDawnPlates()}
  if(scene==='dawn'&&k!=='dawn')clearDawnPlates()
  if(k==='dawn')prepareDawnPlates()
  if(k!=='promise')preparationIV=null
@@ -179,30 +181,11 @@ function chestLute(x,y,angle,z){
 // Empty hands and shoes belong to the same exposure. One full stride to the chest.
 function walkToChest(x,y,i){
  shadow(x,y,34);dawnWalk(x,y,i)}
-function bedding84(a){
- // Expose the pillow as he sits; leave a folded quilt behind him.
- if(a>=1.85){
- c.save();c.translate(37,201)
- c.drawImage(A.wake1,8,157,41,65,0,0,31,42)
- c.translate(60,0);c.scale(-1,1);c.drawImage(A.wake1,8,157,41,65,0,0,31,42);c.restore()}
- if(a>=2.58){
- c.drawImage(A.wake1,160,169,91,62,121,207,67,38)
- c.save();c.translate(122,0);c.scale(-1,1);c.drawImage(A.wake1,160,169,91,62,0,207,63,38);c.restore()}}
 function intro(){
  const a=wakeTime(age)
- doorway(A.bedroom,[0,0,1254,626],[0,0,640,360],[533,287,75,184],(a-7.38)*2.8,true)
+ bedroom06(a)
  rect(415,178,36,26,'rgba(255,174,10,'+(.12+.1*S(t*18))+')')
  mug(274,212)
- // Keep both original posts. Use bare straw below the animated pillow and quilt.
- c.save();c.beginPath();c.rect(28,154,184,158);c.clip()
- // Restore matching logs behind the headboard and the space beneath the rail.
- for(let x=28;x<118;x+=43)c.drawImage(A.bedroom,631,264,83,145,x,152,43,84)
- c.drawImage(A.bedroom,222,347,118,49,71,216,141,31)
- rect(28,281,184,27,'#271427')
- c.drawImage(A.bedroom,58,537,351,8,28,305,184,7)
- c.drawImage(A.strawBed,28,155,185,142)
- c.restore()
- bedding84(a)
  if(a<4.96){shadow(289,240,35);chestLute(270,231,.52,.52)}
  messenger(age)
  if(a<1.1){pose('wake',0,109,245+S(age*5),162);label('z  z',71,142-a*9,16)}
@@ -346,7 +329,7 @@ function draw(){
  else if(bonusScenes.includes(scene))drawBonus()
  else if(stops.includes(scene))marketDraw()
  else if(scene=='menu')menu()
- else if(scene=='intro'){intro();if(age<.4){c.save();c.globalAlpha=1-ease85(age/.4);rect(0,0,640,360,'#100e21');c.restore()}}
+ else if(scene=='intro')intro()
  else if(workScenes.includes(scene))drawWork()
  else{forest()
  if(scene=='play')hud()
@@ -371,9 +354,7 @@ function tick(dt){
  else if(bonusScenes.includes(scene))tickBonus(dt)
  else if(scene=='intro'){
  let a=wakeTime(age),old=wakeTime(age-dt)
- for(let z of [3.28,3.46,3.88,4.14,4.44])if(age>=z&&age-dt<z)sfx(1430+R(S(z*31)*220),.132,2370,'sine',.032)
  if(old<4.96&&a>=4.96)audio()
- if(a<4.96&&Math.floor(age/2.7)!==Math.floor((age-dt)/2.7))noise(.26,2.4,.007)
  if(age>=9.54&&age-dt<9.54)say([['ПИСЬМО ОТ НИКОДИМА','Феофанушка! Заказов на драм нынче видимо-невидимо. Вдвоём нам с драмодеем не управиться! Айда ко мне, да лесную братию прихвати. Есть у меня и задумка драма особенного!'],['ФЕОФАН','Что ж, пора братию собирать. Дело доброе затевается!']],()=>{})
  if(a>=5.65&&old<5.65){fast=false;sfx(460,.26,280)}
  if(a>=7.38&&old<7.38)doorSound();if(a>=8.4){db.seen=true;go('exit')}}
@@ -536,7 +517,7 @@ for(let event of ['touchcancel','touchend'])window.addEventListener(event,e=>{
 for(let event of ['pageshow','focus'])window.addEventListener(event,clearInput86)
 canvas.onpointermove=e=>{if(scene=='hut'&&roomPointer(e))return;if(e.pointerType=='mouse')canvas.style.cursor=hitButton(e)?'pointer':'default'}
 canvas.oncontextmenu=e=>e.preventDefault()
-window.addEventListener('pagehide',()=>{clearInput86();save();music.pause()});window.onblur=()=>{arrows93="";hush();clearInput86();acc=last=0;if(!paused)pause()}
+window.addEventListener('pagehide',()=>{clearInput86();save();forestSound?.pause();music.pause()});window.onblur=()=>{arrows93="";hush();clearInput86();acc=last=0;if(!paused)pause()}
 window.addEventListener("pageshow",()=>{if(!document.hidden){sleeping=false;audio()}})
 document.onvisibilitychange=()=>{acc=last=0;sleeping=document.hidden;if(sleeping)window.onblur();else {clearInput86();fit()}audio()}
 let last=0,acc=0

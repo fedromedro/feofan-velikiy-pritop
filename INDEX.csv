@@ -173,3 +173,5 @@ prologue/woods.png;1;1;1672;941;introWoods
 prologue/cottage.png;1;1;1672;941;introCottage
 prologue/foreground.png;4;2;627;627;introBranch, introGrass, introCloud, introFern
 prologue/letter_poses.png;1;1;2172;724;introLetterPoses
+prologue/brook.png;1;1;1672;941;introBrook
+prologue/reader.png;1;1;1024;1536;introReader

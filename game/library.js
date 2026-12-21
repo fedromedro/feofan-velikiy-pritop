@@ -1,4 +1,6 @@
 const sheets={
+"prologue/brook":[1672,941,1,["introBrook"]],
+"prologue/reader":[1024,1536,1,["introReader"]],
 "workshop/master":[1672,941,1,["workshopMaster"]],
 "home/straw_mattress":[316,185,1,["strawBed"]],
 "forest/citadel_waterfalls":[2172,724,1,["citadel"]],
