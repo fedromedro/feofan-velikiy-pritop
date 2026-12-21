@@ -1,0 +1,575 @@
+// Chapter IV. Coordinates are in ground space. Project only the vertical axis.
+const ivScenes=['sweet','search','rider','den','reckoning','homeward','ivEnd']
+const ivOpen=()=>db.cleared&&db.complete2&&db.complete3
+const ivTrack='fox_chapter',riderTrack='rider_theme'
+records8.push([ivTrack,'Разборки с лисой',189.231,'#8e4725'])
+const ivY=.67
+const pathsIV=[
+ [[180,1700],[560,1700],[820,1530],[1050,1600]],
+ [[1050,1600],[1130,1260],[890,1050],[530,1080],[390,840]],
+ [[890,1050],[1160,810],[1420,930],[1600,1160],[1830,1150]],
+ [[1050,1600],[1300,1840],[1650,1760],[1700,1480],[1830,1150],[2070,1250]],
+ [[1650,1760],[1910,2050],[2110,2000],[2110,1700],[2070,1250],[2110,890],[1960,610],[2110,450]],
+ [[2110,890],[2220,890],[2280,940],[2360,890],[2470,890]],
+ [[2470,890],[2520,560],[2900,390],[3270,540],[3350,900]],
+ [[2470,890],[2770,1070],[3070,850],[3350,900],[3630,1180],[3970,1110],[4110,810]],
+ [[2470,890],[2440,1400],[2720,1670],[3040,1580],[3290,1820],[3690,1760],[3630,1180]],
+ [[3040,1580],[2930,1270],[3070,850]],
+ [[3690,1760],[3940,1980],[4270,1820],[4430,1450],[4270,1230],[3970,1110]],
+ [[4430,1450],[4770,1530],[4990,1300],[5260,1180]],
+ [[4270,1820],[4570,2050],[4860,1910],[4770,1530]],
+ [[3350,900],[3620,660],[3900,400],[4100,450],[4330,355],[4620,480]]
+]
+const segIV=pathsIV.flatMap((a,k)=>a.slice(1).map(([X,Y],i)=>{
+ let [x,y]=a[i],u=X-x,v=Y-y
+ return {x,y,u,v,len:u*u+v*v,w:k===5?37:k===9?58:k===0?122:84+((i*37+k*43)%37)}
+}))
+function edgeIV(x,y){
+ let d=600
+ for(let e of segIV){
+ let a=x-e.x,b=y-e.y,l=clamp((a*e.u+b*e.v)/e.len,0,1)
+ let dx=a-l*e.u,dy=b-l*e.v
+ d=Math.min(d,Math.sqrt(dx*dx+dy*dy)-e.w)}
+ return d}
+function riverIV(y){return 2280+38*S((y-900)/192)}
+function safeIV(x,y){
+ if(abs(x-riverIV(y))<89&&abs(y-890-Math.max(0,50-abs(x-2280)*.79))>34)return false
+ return edgeIV(x,y)<0&&!(x<327&&y<1685)&&!(x>5220&&y<1160)}
+let iv,trailIV,camIV,fadeIV,actIV,tilesIV=new Map(),decorIV=[],popIV=0,adviceIV=0
+function startIV(resume){
+ if(!ivOpen())return go('menu')
+ puzzleIV=null;db.stage=4
+ iv=db.caseIV=resume&&db.caseIV||{x:380,y:1700,dir:1,dist:0,time:0,seen:{},trail:[],hint:false}
+ trailIV=iv.trail
+ if(!trailIV.length)for(let x=iv.x;x>=iv.x-148;x-=3)trailIV.push([x,iv.y,1])
+ camIV=[iv.x,iv.y*ivY];fadeIV=new Map();actIV=null;adviceIV=iv.time;popIV=0
+ if(!decorIV.length)seedIV()
+ go('search');save()
+ if(!iv.seen.camp)say([['НИКОДИМ','Тут, у колеи, листва примята. Приглядишься — дай Медведю взять след.'],['ЗАЯЦ',touch?'Веди пальцем по джойстику. У следа коснись кнопки с названием находки.':'Стрелки или WASD — идти. У находки нажми F.']],()=>{})}
+function rngIV(n){return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
+function seedIV(){
+ let r=rngIV(915)
+ for(let j=0;j<15800;j++){
+ let x=R(r()*5990-300),y=R(r()*2980-350),d=edgeIV(x,y)
+ if(abs(x-riverIV(y))<79||d<10||x<490&&y>1470&&y<1760||x>5060&&y<1230&&y>920)continue
+ let big=j<2550&&d>48
+ if(big&&decorIV.some(a=>a.big&&(a.x-x)**2+(a.y-y)**2<3200))continue
+ if(!big&&d>200&&r()<.65)continue
+ let n=big?[0,1,2,2,12,13][R(r()*5)]:[4,5,6,7,9,10,14,15,4,5][Math.floor(r()*10)]
+ decorIV.push({x,y,n,big,h:R(big?119+r()*115:n==15?16+r()*16:22+r()*49),dir:r()<.5?1:-1})}
+ decorIV.sort((a,b)=>a.y-b.y);partition94()}
+// Lazy ground tiles. Path widths and ford match the collision network.
+function terrainIV(X,Y){
+ let id=X+','+Y,g=tilesIV.get(id)
+ if(g)return g
+ g=document.createElement('canvas');g.width=g.height=320
+ let q=g.getContext('2d'),r=rngIV(471*X+8911*Y+930),x=X*320,y=Y*320
+ q.fillStyle='#42672d';q.fillRect(0,0,320,320)
+ q.save();q.translate(-x,-y);q.scale(1,ivY);q.lineCap='round'
+ for(let [f,col] of [[1.45,'#557b2b'],[1.16,'#719239'],[.92,'#96ae40'],[.73,'#74812e'],[.66,'#966433'],[.59,'#c38b4c'],[.48,'#dca961']]){
+ q.strokeStyle=col
+ for(let e of segIV){q.lineWidth=e.w*2*f;q.beginPath();q.moveTo(e.x,e.y);q.lineTo(e.x+e.u,e.y+e.v);q.stroke()}}
+ q.restore()
+ for(let j=0;j<14800;j++){
+ let u=R(r()*320),v=R(r()*320),l=j<1200?14:j<5200?5:2
+ q.fillStyle=r()<.5?'#40231924':'#fff79d36';q.fillRect(u,v,1+r()*l*1.6,1+r()*l*.55)}
+ for(let j=0;j<290;j++){
+ let u=R(r()*320),v=R(r()*320),d=edgeIV(x+u,(y+v)/ivY)
+ if(d<-49){q.fillStyle='#935728aa';q.fillRect(u,v,5,2);q.fillStyle='#ffe2a0';q.fillRect(u,v-1,4,1)}
+ else{q.fillStyle='#22462598';q.fillRect(u,v,9,3);q.fillStyle='#9aca42';for(let i=0;i<4;i++)q.fillRect(u+i*2,v,1,-1-r()*5)}}
+ for(let v=0;v<320;v+=2){
+ let h=(v+y)/ivY,u=R(riverIV(h))-x
+ if(u< -120||u>440)continue
+ for(let [w,k] of [[108,'#685838'],[102,'#b29b68'],[95,'#c7eacf'],[91,'#369ca6'],[70,'#207397'],[46,'#175378']]){
+ q.fillStyle=k;q.fillRect(u-w+R(3*S(h/7)),v,2*w,2)}
+ for(let i=0;i<4;i++){q.fillStyle='#c9fff36e';q.fillRect(u-91+181*r(),v,3+r()*14,1)}}
+ if(tilesIV.size>=25)tilesIV.delete(tilesIV.keys().next().value)
+ tilesIV.set(id,g);return g}
+function walkIV(dt){
+ let previousNik=partyIV()[2]
+ let [u,v]=axis91(),l=1
+ let x=iv.x,y=iv.y,step=dt*(abs(x-riverIV(y))<110?88:128)/l
+ let dx=u*step,dy=v*step
+ if(safeIV(x+dx,y+dy)){iv.x+=dx;iv.y+=dy}
+ else if(safeIV(x+dx,y)&&dx)iv.x+=dx
+ else if(safeIV(x,y+dy))iv.y+=dy
+ else if(u||v)for(let s of [1,-1]){
+ let a=(u-v*s)*step*.46,b=(v+u*s)*step*.46
+ if(safeIV(x+a,y+b)){iv.x+=a;iv.y+=b;break}}
+ let moved=Math.hypot(x-iv.x,y-iv.y)
+ if(u)iv.dir=Math.sign(u)
+ iv.go=moved>.001;iv.fast94=moved>dt*108
+ if(iv.go){
+ let last=trailIV[0]
+ if(Math.hypot(iv.x-last[0],iv.y-last[1])>=2.6){trailIV.unshift([iv.x,iv.y,iv.dir]);if(trailIV.length>76)trailIV.pop()}
+ if(Math.floor(iv.dist/29)!=Math.floor((iv.dist+moved)/29)){
+ let bank=abs(x-riverIV(y))<145
+ if(bank)sfx(184,.13,52,'triangle',.012);noise(bank?.45:1.75,.095,.013);sfx(bank?98:144,.072,60,'sine',.018)}
+ iv.dist+=moved}
+ if(iv.go){
+ let [nx,ny]=partyIV()[2],dx=nx-previousNik[0],dy=ny-previousNik[1]
+ let gait=iv.gait||(iv.gait={u:1,v:0,dist:0})
+ if(dx||dy){
+ gait.u=gait.u*.65+dx;gait.v=gait.v*.65+dy
+ gait.dist+=Math.min(7,Math.hypot(dx,dy*ivY))
+ gait.depth=abs(gait.v)>abs(gait.u)*(gait.depth?.91:1.35)?Math.sign(gait.v):0}}
+ for(let i=0;i<2;i++)camIV[i]+=((i?iv.y*ivY:iv.x)-camIV[i])*(1-Math.exp(-dt*6))
+}
+function partyIV(){
+ let a=[[iv.x,iv.y,iv.dir]],left=47,last=a[0]
+ for(let p of trailIV){
+ let dx=p[0]-last[0],dy=p[1]-last[1],len=Math.hypot(dx,dy)
+ if(len>=left){
+ let ratio=left/len
+ a.push([last[0]+dx*ratio,last[1]+dy*ratio,p[2],abs(dy)>abs(dx)*1.24?-Math.sign(dy):0])
+ if(a.length===4)break
+ left+=47}
+ left-=len;last=p}
+ while(a.length<4)a.push(trailIV[trailIV.length-1])
+ return a}
+function ivKey(k){
+ if(scene==='sweet'){if(['left','right','jump','down'].includes(k))keys[k]=true
+ if(['use','enter','space'].includes(k))offerSweet()
+ return}
+ if(scene==='rider')return
+ if(scene!='search'){if(['use','enter','space'].includes(k))skipIV();return}
+ if(actIV||puzzleIV)return
+ if(['left','right','jump','down'].includes(k))keys[k]=true
+ if(['use','space','enter'].includes(k))investigateIV()}
+const cluesIV=[
+ ['camp',525,1695,'Листья у колеи','Сыр наш, а след лисий. Свежий! Гляди, к развилке ведёт.','leaves',1],
+ ['stale',1100,1410,'Мелкие следы','Апчхи! Пыль одна. Эти следы ещё до дождя оставлены.','old',-1],
+ ['hoof',760,1060,'Глубокая вмятина','Подкова! Да откуда здесь конь?','hoof',-1],
+ ['fur',1220,1755,'Рыжая прядь','А вот и рыжий волос. Свежий запах тянется к воде.','fur',1],
+ ['berries',1220,833,'Примятая трава','Здесь кабан ягоды ел. Глянь, в траве раздвоенный след.','hoof',1],
+ ['meal',1680,1590,'Обрывок бечёвки','На такой бечёвке у нас колбаса висела! Запах уходит к ручью.','meat',1],
+ ['bank',2110,1250,'Мокрые отпечатки','У воды запах пропал. Поищем камни выше по течению.','paw',1],
+ ['mud',2125,1960,'Следы в иле','Здесь глубоко. А эти лапы с перепонками. Утки!','old',-1],
+ ['ford',2150,900,'Клочок на осоке','Рыжая шерсть! Через ручей по плоским камням шла.','fur',1],
+ ['print',2430,890,'След на песке','Из воды вышла с добычей. Видишь, сыр раскрошился?','cheese',1],
+ ['nibble',2700,1030,'Крошки','Свежий сыр. Дальше по тропе, за большой елью, ещё следы.','cheese',1],
+ ['deer',3210,518,'Парные следы','Сохатый тут бродил. Вон как кору ободрал!','hoof',-1],
+ ['rush',3040,1580,'Ветка под листьями','Хрустнула ветвь под лапой. Тяжела, видно, поклажа!','leaves',1],
+ ['snack',3570,1120,'Красная шкурка','Колбаса! След сворачивает под гору, к старым корням.','meat',1],
+ ['burrow',4090,810,'След в мху','Беличий запас. Мы чужого не берём!','old',-1],
+ ['tracks',4070,1890,'Отпечатки лап','И здесь побывала! Прыгнула на камень да повернула к бурелому.','paw',1],
+ ['briar',4460,1470,'Надломленная ветка','Кора ещё сырая. За кустами к поваленному дереву пробиралась.','fur',1],
+ ['last',4960,1330,'Примятый мох','Вот она где! Под корнями и сыром, и лисой пахнет.','leaves',1],
+ ['root',5190,1185,'Заглянуть под корни','Вижу железное кольцо за папоротником! Отодвиньте ветки.','root',1]]
+const nearIV=(x,y,r)=>Math.hypot(iv.x-x,iv.y-y)<r
+function findIV(){
+ if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
+ if(!db.meta.lights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
+ return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&nearIV(x,y,k==='root'?100:71))}
+function noteIV(){let s=iv.seen
+ if(iv.x>2400&&s.frog)return s.last?(s.root?'Потяни за кольцо на дверце.':'Поищи тёмный лаз у корней.'):'На востоке ищи бурелом. Примятый мох выдаст лису.'
+ if(!s.camp&&iv.x<800)return 'Начни у телеги. Под листьями остались крошки.'
+ if(!(s.fur||s.meal||s.ford||s.print||s.nibble))return 'Свежий след пахнет сыром. Ищи рыжую шерсть у тропы.'
+ if(s.frog&&!confirmedIV())return "Сравни отпечатки на песке за бродом."
+ if(!s.frog)return 'У ручья ищи камни. Лягушки любят мелководье.'
+ if(!s.last)return 'К востоку за ручьём две тропы сходятся у бурелома.'
+ return s.root?'Потяни за кольцо на дверце.':'Пусти Косого под корни рядом с примятым мхом.'}
+function investigateIV(){
+ let a=findIV();if(!a)return
+ if(a[0]==='rider'){iv.go=false;go('rider');return}
+ if(a[0]==='sweet')return startSweet()
+ if(a[0]==='root'){
+ if(iv.seen.root)return go('den')
+ if(!iv.seen.last||!iv.seen.frog||!confirmedIV()){
+ notify(!iv.seen.last?'Сперва проверим примятый мох перед завалом.':'Сверим следы у ручья или на ветке перед буреломом.');return}}
+ clearInput86();iv.go=false
+ if(checkIV(a))return
+ traceIV(a)}
+function traceIV(a){iv.dir=a[1]<iv.x?-1:1
+ actIV={a,z:0,who:a[0]=='root'?3:1};noise(1.6,.24,.033)}
+function finishClueIV(){
+ let [k,x,y,name,msg]=actIV.a
+ iv.seen[k]=true;actIV=null;adviceIV=iv.time;save()
+ let speaker=['fur','hoof','root','rush','burrow'].includes(k)?'ЗАЯЦ':['bank','meal','briar','deer'].includes(k)?'НИКОДИМ':'МЕДВЕДЬ'
+ say([[speaker,msg]],()=>{})}
+function searchTick(dt){
+ iv.time+=dt;popIV-=dt;if(puzzleIV)return
+ if(actIV){
+ let z=actIV.z+=dt
+ if(z>=.78&&z-dt<.78){noise(.95,.12,.034);sfx(172,.15,261)}
+ if(z>=1.13&&z-dt<1.13)noise(.85,.15,.035)
+ if(z>=1.52&&z-dt<1.52&&actIV.a[5]=='old'){noise(2,.27,.055);sfx(277,.24,72)}
+ if(z>2.45)finishClueIV()
+ return}
+ walkIV(dt);gather94()
+ if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
+ if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;sfx(390,.11,183);save()}
+
+ if(iv.time-adviceIV>46&&!iv.hint){iv.hint=true;notify(noteIV());ttl=5}
+ let water=abs(iv.x-riverIV(iv.y))
+ if(water<340&&Math.floor(iv.time*3)!=Math.floor((iv.time-dt)*3))noise(.69,.49,.014*(1-water/340))
+ if(Math.floor(iv.time/7)!=Math.floor((iv.time-dt)/7)){sfx(1750,.19,2410,'sine',.006);sfx(2070,.16,1580,'sine',.005,.23)}
+}
+function ivTick(dt){if(scene==='sweet')sweetTick(dt);else if(scene==='search')searchTick(dt);else storyTickIV(dt)}
+function cropIV(img,a,x,y,w,h,d=1){
+ c.save();c.translate(R(x),R(y));c.scale(d,1);c.imageSmoothingEnabled=true
+ c.drawImage(A['iv_'+img],...a,-R(w/2),-h,w,h);c.restore()}
+function wildIV(n,x,y,h,d=1){
+ let a=[[0,0,655,694],[659,273,595,421],[0,731,631,500],[639,708,615,523]][n]
+ cropIV('wild',a,x,y,R(h*a[2]/a[3]),h,d)}
+function bearIV(i,x,y,h,d=1){
+ let j=i%4
+ cropIV('tracker',[j*443,i<4?68:422,443,i<4?268:409],x,y,R(h*1.08),i<4?R(h*.65):h,d)}
+function foodIV(x,y,meat=false){shadow(x,y,13);stamp('food',meat?4:3,x,y,21)}
+function pawIV(x,y,angle,alpha=1,hoof=false){
+ c.save();c.globalAlpha*=alpha;c.translate(R(x),R(y));c.rotate(angle)
+ if(hoof){for(let i of [-1,1])oval(i*3,0,2.4,6,'#4e3025')}
+ else{oval(0,1,4,3,'#61341a');for(let i of [-4,0,4])oval(i,-5+abs(i)*.45,1.6,2,'#59301d')}
+ c.restore()}
+function clueIV(a){
+ let [k,x,y,,,kind]=a;y=R(y*ivY)
+ let z=actIV?.a===a?actIV.z:0
+ if(k==='root')return
+ c.save();if(iv.seen[k])c.globalAlpha=.46
+ if(kind==='fur'){
+ poly([x-18,y,x+12,y-21,x+5,y-9,x+19,y-11,x+3,y-5,x-8,y+1],'#7e4920','#422217')
+ for(let j=0;j<6;j++)poly([x+j,y-12,x+6+j,y-19,x+9+j,y-20-j%3,x+6+j,y-12],j%2?'#ffcd70':'#ec5d13',null)
+ }else if(kind==='meat'||kind==='cheese')foodIV(x,y,kind==='meat')
+ else for(let j=-1;j<2;j++)pawIV(x+j*18,y+j*4+(j%2)*4,k==='stale'?-.25:1.9,kind==='old'?.53-j*.21:1,kind==='hoof')
+ if(kind==='leaves'){
+ let open=iv.seen[k]?1:ease85(z/.78)
+ for(let j=-4;j<=4;j++)sprite('leafFall'+((j+6)%6),x+j*(4+open*6),y+5+7*S(j*19)-9*open,13)
+ if(k==='camp')foodIV(x+32,y+4)
+ else{
+ poly([x-33,y+1,x-16,y-8,x-18,y-5,x-8,y-6,x-16,y-2,x-34,y+4],'#8b4e24','#432819')
+ rect(x-34,y,3,3,'#fbd991')}}
+ c.restore()}
+function walkerIV(i,p){
+ let [x,y,d]=p,fr=Math.floor(iv.dist/11),moving=iv.go,z=actIV?.z||0
+ if(i===actIV?.who){
+ let a=actIV.a,v=ease85(z/.78)*(1-ease85((z-1.72)/.73))
+ let tx=a[1]+(i===3?46:37)*iv.dir
+ x+=(tx-x)*v;y+=(a[2]+(i===3?-38:10)-y)*v
+ if(i===1)y-=43*S(Math.PI*v)
+ d=i===3?iv.dir:-iv.dir;moving=v<.98;fr=Math.floor(z*12)
+ if(z>1.56&&z<1.82)d=a[6]}
+ y*=ivY
+ return {y:i===3&&actIV?.who===3&&z>.76&&z<1.78?760:y,paint(){
+ let sw=[18,22,17,11][i]
+ oval(x,y+1,sw+3,5,'#182c2529');oval(x,y,sw,4,'#1c1b2f6b');oval(x,y,sw*.58,2,'#19102073')
+ if(!i){if(actIV&&z<.86)tile(z<.22?4:6,x,y,68,d)
+ else if(moving)run(x,y,fr%8,d,70);else talk93(x,y,64,d)}
+ if(i===1){if(z>.71&&z<1.8&&i===actIV?.who)bearIV(z<1.29?1:z>1.52&&actIV.a[5]=='old'?3:2,x,y,74,d)
+ else if(moving)free94(x,y,68,d,iv.dist/12,p[3],iv.fast94)
+ else bearIV(t%5>4.1?1:t%7>6.48?2:0,x,y,76,d)}
+ if(i===2){
+ let g=iv.gait,depth=g?.depth||0
+ if(moving)nikWalk92(x,y,55,g?.dist||iv.dist,Math.sign(g?.u)||d,depth)
+ else walkFrame92(depth<0?'depth1':'depth5',x,y,55,406,1)}
+ if(i===3){let f=moving||t%3<.5?Math.floor(t*9)%4:0;pose('hop',f,x,y-(moving?abs(S(t*7))*8:0),39,d)}
+ }}}
+function renderIV(){
+ let X=R(camIV[0])-320,Y=R(camIV[1])-192
+ c.save();c.translate(-X,-Y)
+ for(let x=Math.floor(X/320);x<=Math.floor((X+640)/320);x++)for(let y=Math.floor(Y/320);y<=Math.floor((Y+360)/320);y++)c.drawImage(terrainIV(x,y),x*320,y*320)
+ let visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
+ if(X<2450&&X>1450){
+ for(let j=0;j<90;j++){let y=Y+(j*67-Y+3600+t*23)%360,x=riverIV(y/ivY)+S(j*347)*71
+ rect(x,y,5+S(t*4+j)*4,1,'#93ecff')}
+ for(let j=-5;j<=5;j++){
+ let x=2280+j*20,y=(890+Math.max(0,50-abs(j)*16))*ivY
+ oval(x,y+3,17,11,'#194e65');oval(x,y,16,10,'#52595e');oval(x,y-3,14,9,'#929482');oval(x-3,y-6,9,5,'#c7c394')}
+ animal(6,2216,ivY*868,1,false)}
+ if(X<600)for(let j=-1;j<=1;j++)wildIV(2,384+j*54+2*S(t*3+j),565+11*j,94+j*13,j===1?-1:1)
+ if(X>3590&&!db.meta.lights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
+ plant(8+j%3,x,y-22,31+j%3*13);candy(j%4,x+10,y+5+11*S(j*7),.68);if(j%3==0)flutter(x+14*S(t+j),y-37+6*S(t*2+j),t+j,.73)}
+ let actors=partyIV(),layers=actors.map((p,i)=>walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
+ tracesIV(X,Y)
+ for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
+ let x=m.x,y=R(m.y*ivY);cover.push([x,y-12])
+ layers.push({y,paint(){shadow(x,y,13);prop(0,x,y,27)}})}
+ if(visible(249,1102,200))layers.push({y:1102,paint:()=>supplyWagon(249,1102)})
+ for(let a of cluesIV)if(visible(a[1],a[2]*ivY)){clueIV(a);cover.push([a[1],a[2]*ivY])}
+ if(visible(5255,798,240)){
+ layers.push({y:785,paint(){wildIV(1,5310,793,168)
+ let v=iv.seen.root?1:actIV?.who===3?ease85((actIV.z-1.6)/.83):0
+ if(v>0){c.save();c.globalAlpha=v;wildIV(3,5230,787,87);c.restore()}
+ wildIV(2,5211-56*v,802,90);wildIV(2,5251+53*v,794,96,-1)}})}
+ for(let a of nearby94(X,Y)){
+ let {x,y,h,n,dir,big}=a;y=R(y*ivY)
+ if(x<(X>>7)*128-h||x>(X>>7)*128+768+h||y<Y-60||y>Y+360+h)continue
+ let hide=h>39&&cover.some(([u,v])=>v<y&&v>y-h-8&&abs(u-x)<.48*h+14)
+ if(actIV&&abs(x-actIV.a[1])<h*.48+62&&abs(y-actIV.a[2]*ivY)<h)hide=true
+ let from=fadeIV.get(a)??(hide?.23:1),to=hide?.23:1
+ let alpha=hide?Math.min(.33,from+(to-from)*.4):from+(to-from)*.18;fadeIV.set(a,alpha)
+ layers.push({y,staticArt:alpha>.999?a:null,paint(){
+ c.save();c.globalAlpha=alpha
+ if(big)shadow(x,y,h*.28)
+ foliage94(a,x,y)
+ c.restore()}})}
+ layers.sort((a,b)=>a.y-b.y);paintLayers94(layers)
+ c.restore()
+ let shade=c.createRadialGradient(320,180,92,320,180,365)
+ shade.addColorStop(0,'#ffec8100');shade.addColorStop(1,'#0c193654');c.fillStyle=shade;c.fillRect(0,0,640,360)
+}
+function huntHud(){
+ if(speech||paused)return
+ box(8,7,191,33);label(iv.x<720&&iv.y<1150?'Мшистый овраг':iv.x<650?'Старая стоянка':iv.x<1930?'Развилка':iv.x<2570?'Звонкий ручей':iv.x<4250?'Глухая чаща':'Бурелом',103,24,15,gold)
+ box(207,7,90,33);prop(0,227,35,23);label(db.balance,265,24,14,gold)
+ button('II',607,25,46,39,pause)
+ let a=findIV()
+ if(popIV>0)aside71(false,popIV)
+ else if(ttl>0)label(toast,320,67,13,white)
+ if(puzzleIV){buttons=[];puzzleDrawIV();button('II',607,25,46,39,pause);return}
+ if(actIV)return
+ if(touch)drawStick()
+ if(a){
+ let title=a[0]==='root'&&iv.seen.root?'Открыть дверцу':a[3]
+ button((touch?'':'F   ·   ')+title,touch?484:320,322,260,46,'use',true,15)}
+}
+function ivDraw(){
+ if(scene==='sweet')return sweetDraw()
+ if(scene==='search'){renderIV();huntHud()}
+ else storyDrawIV()}
+function skipIV(){if(scene==='rider'){iv.seen.rider=true;go('search');save()}else if(scene==='den')go('reckoning');else if(scene==='reckoning')go('homeward');else if(scene==='homeward')endIV()}
+function endIV(){
+ let earned=rehearsal||db.complete4?0:8
+ db.complete4=true;db.balance+=earned;iv.prize=earned
+ if(!rehearsal&&ivTrack&&!db.meta.discs.includes(ivTrack))db.meta.discs.push(ivTrack)
+ if(!rehearsal&&!db.meta.achievements.includes('IV'))db.meta.achievements.push('IV')
+ db.caseStats={time:iv.time,count:Object.keys(iv.seen).length,rider:!!iv.seen.rider}
+ db.stage=5;db.caseIV=null;go('ivEnd');save();tune([392,494,587,784])}
+function storyTickIV(dt){
+ function beat(z){return age>=z&&age-dt<z}
+ if(scene==='rider')return riderTick94(dt)
+ if(scene==='den'){
+ if(beat(.35)){sfx(113,1.52,423,'triangle',.02);noise(.32,.68,.018)}
+ if(beat(1.87))noise(1.64,.42,.04)
+ if(beat(3.14))say([['ФЕОФАН','А ну, рыжая, выходи! Где припасы наши?'],['ЛИСА','Не мните мои телеса! Всё верну, честное слово!']],()=>go('reckoning'))}
+ if(scene==='reckoning'){
+ if(beat(.83)||beat(1.63)){sfx(155,.16,73);sfx(723,.32,1087,'sine',.016,.03)}
+ if(beat(2.4))say([['НИКОДИМ','Чужое брать негоже.'],['ЛИСА','Вот ваш сыр, вот колбасы. Всё до крошечки!']],()=>{})
+ if(beat(4.32))say([['ФЕОФАН','На что тебе столько припасов, рыжая?'],['ЛИСА','А вы дальше своей поляны давно глядели? Скоро сами за припасами побежите!'],['НИКОДИМ','Ты о чём это?'],['ЛИСА','Ступайте в дальнюю чащу — сами увидите!']],()=>{})
+ if(age>6.58)skipIV()}
+ if(scene==='homeward'){
+ if(beat(2.1))say([['ЗАЯЦ','И припасы на месте, и бочка со звездой целёхонька!'],['ФЕОФАН','Что ж там, в дальней чаще? Не дают мне покоя Лисины слова…']],()=>{})
+ if(age>3.1)endIV()}}
+function backdropIV(){
+ vistaPixels(310,0,640,360,0,0,640,360)
+ for(let i=0;i<17;i++)plant(i%3?2:0,i*43-18,202+23*S(i*11),131+49*S(i*15))
+ c.drawImage(terrainIV(1,3),0,189);c.drawImage(terrainIV(2,3),320,189)
+ for(let i=0;i<20;i++)plant([4,7,10,5][i%4],i*35,208+6*S(i),34+29*S(i*4)**2)
+ for(let [x,h] of [[-5,315],[631,276]])sprite('tree',x,254,h)
+ for(let x of [18,85,553,640])wildIV(2,x,384,100)}
+function riderTick94(dt){
+ let u=age,b=n=>u>=n&&u-dt<n
+ if(b(10.3))say([['ФЕОФАН','Не наш то след, братцы. Не будем мешать чужим разборкам…']],()=>{})
+ let gallop=u>=15.45,rate=gallop?6.8:3.2
+ if((u>2&&u<5.4||gallop&&u<17.35)&&Math.floor(u*rate)!==Math.floor((u-dt)*rate)){
+ sfx(gallop?91:78,.16,39,'triangle',.036);noise(.44,.13,.017)}
+ if(b(5.62)||b(6.6)||b(13.5)||b(15.27))noise(.43,.36,.025)
+ if(b(5.18)||b(14.98)){noise(.25,.55,.036);sfx(133,.36,73,'triangle',.018)}
+ if(u>=18.1)skipIV()}
+function breeze94(dt){
+ if(age<5.2||age>16)return
+ let pulse=n=>Math.floor(t/n)!==Math.floor((t-dt)/n)
+ if(pulse(.97))noise(.17,1.56,.013+.006*S(t*2))
+ if(pulse(.45))noise(.69,.45,.006)
+ if(pulse(2.84)){noise(.25,.49,.032);sfx(83,.26,46,'triangle',.016)}
+ if(age>=8&&age<12.5&&pulse(1.6)){noise(.63,.19,.021);noise(.44,.26,.014)}}
+function riderIV(z){
+ let wind=ease85((z-6.15)/2.4)*(1-ease85((z-13.6)/3.3)),air=wind*(.72+.28*S(3*t))
+ let reveal=ease85((z-1.42)/2),leave=ease85((z-10.43)/1.92)
+ c.save();let zoom=reduce?1:1+.45*(1-reveal)
+ c.translate(150,274);c.scale(zoom,zoom);c.translate(-150,-274)
+ duskForest(.28)
+ for(let j=0;j<9;j++)plant(2,34+70*j,178,129+S(j)*35)
+ // Bank and recessed lane behind the great roots.
+ rect(0,169,640,55,'#5d482b');rect(0,176,640,33,'#936d43')
+ let r=rngIV(715)
+ for(let j=0;j<920;j++){
+ let x=640*r(),y=169+57*r()
+ rect(x,y,r()*19+2,1+r()*2,y>209?'#2e281f66':r()<.52?'#efb4764e':'#40252044')}
+ for(let j=0;j<40;j++)plant(4+(j%2),j*17,174+S(2*j)*4,19+j%6*3)
+ function gust(layer){
+ if(!wind)return
+ let rand=rngIV(layer+332)
+ for(let j=0;j<30;j++){
+ let m=(t*(.33+.13*layer)+rand()*12)%1,X=rand()*720-38+wind*134*m,Y=217+layer*55+rand()*67-((rand()*69+39)*Math.sin(m*Math.PI)+33*S(m*12))*air
+ sprite('leafFall'+j%6,X,Y,(6+layer*5+j%6)*wind,j%2?-1:1,j+t*6)}}
+ gust(0)
+ let ride=ease85((z-2.05)/3.11),away=ease85((z-15.45)/1.9)
+ let x=-115+341*ride+546*away
+ let cloakDraw;shadow(x,206,73)
+ if(z<5.52||z>=15.45){
+ let i=[2,0,3,0][Math.floor(t*(z<5.52?6:11))%4]
+ if(z>=5.16&&z<5.52)i=1
+ cropIV('rider',[[94,0,530,362],[817,12,573,350],[110,362,530,378],[835,373,565,370]][i],x,206,174,128)}
+ else if(z<6.68||z>=14.29){
+ let f=Math.min(2,Math.floor(Math.max(0,Math.min(z-5.52,15.45-z))/.387))
+ cropIV('dismount',[768*(f%2),512*(f>>1),768,512],x,212,222,148)}
+ else{
+ let cycle=[0,1,2,3,2,1,0,4,5,6,7,5],k=cycle[Math.floor(t*4.5)%cycle.length]
+ stamp('horse',k,x,205,121)
+ if(k===2||k===3||k===6)for(let j=0;j<5;j++){
+ let a=(t*2+j*.2)%1;c.save();c.globalAlpha=.24*(1-a)
+ oval(x+62+28*a,142+(k===3?10:0)-12*a,4+a*9,3+6*a,'#d7dcff');c.restore()}
+ let u=clamp((z-6.68)/1.49,0,1)-clamp((z-12.8)/1.49,0,1),walk=u<1
+ let look=[8,9,10,9,8,7,8,11,10,9][Math.floor(t*5)%10]
+ let k2=walk?Math.floor(t*7)%4:z<9.09?4+Math.floor((z-8.17)*4):z>11.94?Math.max(4,7-Math.floor((z-11.94)*4)):look
+ let X=x+39+116*u,Y=210+22*u
+ cloakDraw=()=>{shadow(X,Y,27);stamp('cloak',k2,X,Y,105,z>=12.8?-1:1)}}
+ // The passing mount is occluded by the tree in the near ditch.
+ c.save();c.translate(502,259);c.rotate(-.015*S(t*4)*air);wildIV(0,0,0,311);c.restore()
+ plant(7,407,244,86);plant(7,591,249,84);if(cloakDraw)cloakDraw()
+ let squeeze=wind&&Math.floor(t*1.65)%5!==0
+ cropIV('rider',squeeze?[822,765,637,257]:[89,761,626,263],502,243,92,38)
+ for(let j=0;j<9;j++)plant(j%2?7:4,380+j*10+R(3*S(t*7+j)*air),262+S(j)*4,47+j%4*4)
+ for(let j=0;j<6;j++)plant(4+j%2,556+j*12,264,49+S(j)*9)
+ c.save();c.globalCompositeOperation='multiply';rect(0,0,640,360,'#bdbee6');c.restore()
+ let start=ease85(z/1.53),show=ease85((z-2.1)/1.12)*(1-ease85((z-10.38)/.74))
+ let a=166*(start-1)-334*leave,Y=293+70*start-84*show,dx=leave?-1:1,moving=z<1.53||leave>.01
+ if(moving){nikWalk92(62+a,Y,73,z*98,dx);run(125+a,Y,Math.floor(t*9)%8,dx,78);free94(239+a,Y,94,dx,z*7)}
+ else{pose('keys',1,62,Y,74);talk93(125,Y,81);bearIV(air>.61?1:0,239,Y-29*show,91)}
+ pose('hop',moving?Math.floor(t*8)%4:0,173+a,Y+6-36*show,45,dx)
+ for(let j=0;j<11;j++){
+ c.save();c.translate(j*33-11,316+6*S(j));c.rotate(.06*S(t*4+j)*air)
+ plant(j%2?7:4,0,0,96+9*S(j),j%3?-1:1);c.restore()}
+ for(let j=0;j<12;j++)plant(j%2?7:4,j*32-23,383,122+11*S(j+t*.6))
+ gust(1);c.restore()}
+
+function denIV(z){
+ let open=ease85((z-.32)/1.97),zoom=1+.09*ease85((z-1.6)/1.55)
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ c.translate(320,180);c.scale(zoom,zoom);c.translate(-320,-180)
+ c.drawImage(A.iv_den,0,0,640,360)
+ c.fillStyle='rgba(38,13,6,'+(.94*(1-open))+')';c.fillRect(0,0,640,360)
+ if(open<1){
+ c.save();c.translate(570,0);c.scale(1-open,1);c.translate(-570,0)
+ for(let j=-1;j<10;j++){let x=j*61
+ rect(x,0,61,360,'#1d0b09');rect(x+3,0,57,360,j%2?'#502114':'#462012')
+ for(let r=0;r<17;r++)rect(x+4+(r*7)%51,(r*37)%360,2,70,'#240e0850')}
+ for(let y of [62,249]){rect(-40,y,605,27,'#100e16');for(let j=0;j<10;j++)oval(32+j*60,y+13,5,5,'#433339')}
+ c.restore()}
+ if(z<2.6){
+ // The fox bolts into the side tunnel, her white-tipped tail passing close to the lens.
+ let slide=ease85((z-1.42)/1.18),fr=Math.floor(z*9)%3
+ c.save();c.translate(152-slide*620,371);c.scale(-1,1)
+ c.drawImage(A['vixen'+fr],-377,-252,564,564);c.restore()}
+ c.restore()
+ if(z<1.38)rect(0,0,640,360,'rgba(8,4,10,'+(1-ease85(z/1.38))+')')}
+function storyDrawIV(){
+ let z=age
+ if(scene==='rider'){
+ let f=ease85(z/.72)*(1-ease85((z-17.26)/.84))
+ if(f<1)renderIV()
+ c.save();c.globalAlpha=f;riderIV(z);c.restore();return}
+ if(scene==='den'){denIV(z);return}
+ backdropIV()
+ if(scene==='reckoning'){
+ wildIV(1,488,225,164);wildIV(3,410,238,108)
+ if(A.stores93){shadow(390,227,111);sprite('stores93',390,227,139)}
+ shadow(229,274,52);shadow(338,274,33)
+ let phase=z<.46||z>2.08?0:[1,2,3,0][Math.floor((z-.46)*5)%4]
+ bearIV(4+phase,248,275,139)
+ let flee=ease85((z-4.47)/1.85)
+ if(flee<1){c.save();c.globalAlpha=1-ease85((flee-.66)/.34)
+ pose('vixen',z<2.38?3:speech&&speech.lines[0][0]!=='ЛИСА'?0:Math.floor(t*7)%3,332+(z>2.38?48*S((Math.min(z,4.32)-2.38)*1.36):0)+260*flee,275-95*flee,89-35*flee,flee||z>2.38&&z<3.53?1:-1);c.restore()}
+ plant(7,606,222,72)
+ if(z>.81&&z<2.38)for(let j=0;j<5;j++)label('★',342+33*S(z*7+j*1.257),202+7*S(z*7+j*1.257+1.57),16,gold)
+ pose('keys',1,525,288,92,-1);talk93(110,291,107);pose('hop',0,423,294,56,-1)
+ for(let j=0;j<6;j++){let u=ease85((z-2.36-j*.16)/.68)
+ foodIV(397+13*j-u*217,263+j*7-58*S(Math.PI*u),j%2)}
+ return}
+ supplyWagon(481,244)
+ let v=scene==='homeward'?ease85(z/2):1
+ if(scene==='forbidden'){
+ let u=ease85(z/2.39),x=151+261*u,y=291-56*u
+ shadow(x,y,31);if(u<1)free94(x,y,93,1,z*8);else bearIV(4,x,y,93)}
+ for(let j=0;j<4;j++){let x=j*83+68-339*(1-v)
+ if(j!==1||scene!=='forbidden')shadow(x,291,27)
+ if(j===0)pose('hop',v<1?Math.floor(z*8)%4:0,x,291,47)
+ if(j===1&&scene==='forbidden')continue
+ if(j===1)v<1?free94(x,291,96,1,z*8):bearIV(scene==='fifth'&&z>.88&&z<2?5:4,x,291,93)
+ if(j===2)v<1?nikWalk92(x,291,79,339*v):pose('keys',speech?.lines[0][0]==='НИКОДИМ'&&typed<24?Math.floor(typed/6)%4:1,x,291,83)
+ if(j===3)v<1?run(x,291,Math.floor(z*9)%8,1,92):talk93(x,291,91,scene==='forbidden'&&age>2.41?1:-1)}
+ for(let j=0;j<6;j++)foodIV(53+j*12+v*390,262-v*83-7*(j%2),j%2)
+ if(scene==='ivEnd'){
+ rect(0,0,640,360,'#160d2880');box(114,25,412,310)
+ label('IV  ·  Разборки с лисой',320,67,24,gold,'center','serif')
+ label('Припасы возвращены',320,109,19)
+ if(!rehearsal)label('Находки   '+Object.keys(iv.seen).length+'     •     '+Math.floor(iv.time/60)+' мин '+Math.floor(iv.time%60)+' с',320,155,16)
+ label(iv.seen.rider?'Тайная встреча в лесу':'Лес хранит свои тайны',320,192,15)
+ label(rehearsal?'Тестовый просмотр':iv.prize?'Награда   +'+iv.prize+' мухоморов':'Награда уже получена',320,228,17,gold)
+ button('Дальше',229,283,159,44,fifth93,true,17);button('В меню',411,283,159,44,()=>go('menu'),false,17)}}
+// Field observations. Player compares actual prints, chooses a scent and a helper.
+let puzzleIV
+function confirmedIV(){let s=iv.seen;return s.print||s.ford||s.nibble||s.snack||s.tracks||s.briar}
+function checkIV(a){
+ let k=a[0],Q
+ if(k==='camp')Q=['Медведь ищет припасы. С чего взять запах?',['Сухая ветка','Крошки сыра','Лесной гриб'],1,'Нам нужен запах того, что утащила лиса.']
+ if(k==='stale'&&!iv.seen.fur||k==='fur'&&!iv.seen.stale)Q=['Как отличить свежий след после дождя?',['Края чёткие','Внутри пыль','Края размыты'],0,'Старые отпечатки уже размыло водой.']
+ if(!confirmedIV()&&['print','ford','nibble','snack','tracks','briar'].includes(k))
+ Q=['Чей след ведёт от воды к крошкам?',['Копыто','Перепонки','Лапа с когтями'],2,'Лиса оставляет четыре пальца и подушечку.']
+ if(k==='last'||k==='rush'){
+ // Search three overlapping layers in any order, with keyboard or touch.
+ puzzleIV={a,brush:true,cleared:[false,false,false],result:'',pos:k==='last'?2:1};buttons=[];focusIndex=0;return true}
+ if(k==='root')Q=['Под корнями тесно. Как проверить лаз?',['Двинуть ствол','Послать Зайца','Громко крикнуть'],1,'Тут и лапа Медведя едва поместится!']
+ if(!Q)return false
+ puzzleIV={a,Q};buttons=[];focusIndex=0;return true}
+function answerIV(i){
+ let {a,Q}=puzzleIV
+ if(i!==Q[2]){puzzleIV.wrong=Q[3];sfx(212,.21,105);return}
+ puzzleIV=null;focusIndex=0;buttons=[];traceIV(a)}
+function puzzleDrawIV(){
+ if(puzzleIV.brush)return leafSearchIV()
+ let {Q,a,wrong}=puzzleIV
+ box(35,68,570,241);label(Q[0],320,105,16,gold)
+ for(let i=0;i<3;i++){
+ let x=148+172*i
+ c.save();c.translate(x,164);c.scale(1.65,1.65)
+ if(a[0]=='camp'){
+ if(i===1)foodIV(0,6);else if(!i)poly([-20,7,8,-9,4,-3,19,-4,7,0,-18,11],'#c68641')
+ else sprite('bolete1',0,14,30)}
+ else if(a[0]==='root'){
+ if(i===0)wildIV(1,0,15,37)
+ if(i===1)pose('hop',0,0,16,41)
+ if(i===2)label('Ау!',0,0,14,gold)}
+ else{
+ oval(0,0,26,17,'#c09258')
+ if(Q[2]===2&&i===1)poly([-13,-7,-5,-3,0,-12,4,-3,13,-8,2,10,-3,10],'#583522')
+ else{c.scale(1.65,1.65);pawIV(0,0,0,Q[2]===0?1-i*.34:1,Q[2]===2&&i===0)
+ if(Q[2]===2&&i===2)for(let k of [-4,0,4])rect(k,-9+abs(k)*.45,1,2,'#633621')}}
+ c.restore()
+ button(Q[1][i],x,229,161,45,()=>answerIV(i),false,14)}
+ label(wrong||(touch?'Коснись варианта':'Стрелки   •   F — выбрать'),320,278,14,white)}
+function tracesIV(X,Y){
+ for(let [j,path] of pathsIV.entries()){
+ for(let i=1;i<path.length;i++){
+ let [x,y]=path[i-1],[u,v]=path[i],a=Math.atan2(v-y,u-x)
+ if(![0,1,3,5,7,8,10,11,12].includes(j)||j===5||j===7&&i>4)continue
+ for(let k=0;k<4;k++){
+ let l=.35+.05*k,xx=x+(u-x)*l,yy=y+(v-y)*l
+ if(xx<X||xx>X+640||yy*ivY<Y||yy*ivY>Y+360)continue
+ let old=j===1,alpha=old?Math.max(.09,.56-i*.1-k*.035):.64
+ pawIV(xx+S(a)*6*(k%2?1:-1),yy*ivY+Math.cos(a)*5*(k%2?1:-1),a+Math.PI/2,alpha)}
+ }}
+}
+function leafSearchIV(){
+ let m=puzzleIV
+ box(40,52,560,253)
+ label('Заяц заметил что-то под листьями',320,84,17,gold)
+ c.drawImage(terrainIV(0,0),0,0,320,85,56,107,528,115)
+ for(let j=0;j<3;j++){
+ let x=154+j*166
+ c.save();c.translate(x,170);c.scale(1.8,1.8)
+ if(j===m.pos){pawIV(-6,-3,1.5);pawIV(12,1,1.5)}
+ else if(j===0) sprite('bolete2',0,12,31)
+ else poly([-21,8,7,-9,4,-3,18,-5,9,0,-13,9],'#a9632d')
+ if(!m.cleared[j]){wildIV(2,0,22,57)
+ for(let k=0;k<7;k++)sprite('leafFall'+k%6,-22+k*7,8+S(k*34)*5,19)}
+ c.restore()
+ button(m.cleared[j]?(j===m.pos?'Проверить след':'Осмотрено'):'Раздвинуть',x,239,153,36,()=>{
+ if(!m.cleared[j]){
+ noise(1.7,.3,.03);m.cleared[j]=true;m.result=j===m.pos?'Свежий след! Пусть Медведь проверит запах.':j===0?'Боровичок. Поглядим рядом.':'Просто ветка. Проверим мох.'}
+ else if(j===m.pos){puzzleIV=null;focusIndex=0;buttons=[];traceIV(m.a)}
+ },false,13)}
+ label(m.result||(touch?'Коснись зарослей':'Стрелки и F — осмотреть'),320,278,14,white)
+ if(touch){
+ for(let j=0;j<3;j++){let a=buttons[j];a.y=182;a.h=150}}
+}
