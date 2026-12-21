@@ -22,8 +22,15 @@ function gather94(){
  for(let m of caps94)if(nearIV(m.x,m.y,32)&&!db.foundCaps.includes(m.id)){collectExtra(m.id);notify('Мухомор  +1')}}
 const spatial94=new Map(),paint94=new Map()
 function partition94(){
- spatial94.clear();bands94.clear();let serial=0
+ spatial94.clear();resetBands94();let serial=0
  for(let item of decorIV){
+ // Bounds include mirrored art, foot offsets, shadows and one sampling pixel.
+ const {n,h}=item
+ const width=n===14?R(631*h/500):n===12?R(h*A.tree.width/A.tree.height):h
+ const foot=n===12||n>=14?h:R(h*[122,111,118,110,110,121][n>>2]/128)
+ item.py=R(item.y*ivY)
+ item.rx=Math.ceil(width/2)+1
+ item.top=item.py-foot-1;item.bottom=item.py+Math.max(h-foot,item.big?5:0)+1
  item.serial=++serial;let id=(item.x>>8)+128*(item.y>>8)
  if(!spatial94.has(id))spatial94.set(id,[])
  spatial94.get(id).push(item)}}
@@ -35,23 +42,23 @@ function foliage94(a,x,y,q94=c){
  let {h,n,dir}=a
  let key=n===14?'iv_wild':n===12?'tree':n===15?'bolete'+(a.x%4+4)%4:'garden'+(n===13?2:n)
  let src=A[key],id=key+'/'+h,g=paint94.get(id)
- if(canvas.width>640){
  const width=n===14?R(631*h/500):n===12||n===15?R(h*src.width/src.height):h
  if(dir<0){q94.translate(x,y);q94.scale(-1,1);x=y=0}
  const left=x-R(width/2),top=y-(n===12||n>=14?h:R(h*[122,111,118,110,110,121][n>>2]/128))
- if(n===14)q94.drawImage(src,0,731,631,500,left,top,width,h)
- else q94.drawImage(src,left,top,width,h)
- return}
- if(!g){
- g=document.createElement('canvas');g.height=h;g.width=n===14?R(631*h/500):n===12||n===15?R(h*src.width/src.height):h
- let q=g.getContext('2d');q.imageSmoothingEnabled=true
- if(n===14)q.drawImage(src,0,731,631,500,0,0,g.width,h)
- else q.drawImage(src,0,0,g.width,h)
- q.getImageData(0,0,1,1)
- if(paint94.size>=710)paint94.delete(paint94.keys().next().value)
- paint94.set(id,g)}
- if(dir<0){q94.translate(x,y);q94.scale(-1,1);x=y=0}
- q94.drawImage(g,x-R(g.width/2),y-(n===12||n>=14?h:R(h*[122,111,118,110,110,121][n>>2]/128)))}
+ const W=Math.ceil(width*canvas.width/640),H=Math.ceil(h*canvas.height/360)
+ if(!g&&q94===c&&W*H<1500000&&paintBudget94>0){
+ paintBudget94--
+ g=document.createElement('canvas');g.width=W;g.height=H
+ const q=g.getContext('2d');q.imageSmoothingQuality='medium'
+ if(n===14)q.drawImage(src,0,731,631,500,0,0,W,H)
+ else q.drawImage(src,0,0,W,H)
+ while(paintPixels94+W*H>4000000){
+ const oldest=paint94.keys().next().value,prev=paint94.get(oldest)
+ paintPixels94-=prev.width*prev.height;paint94.delete(oldest)}
+ paint94.set(id,g);paintPixels94+=W*H}
+ if(g)q94.drawImage(g,left,top,width,h)
+ else if(n===14)q94.drawImage(src,0,731,631,500,left,top,width,h)
+ else q94.drawImage(src,left,top,width,h)}
 function free94(x,y,h,d,phase,depth=0,run=false){
  let i=Math.floor(phase)%4,n=depth?(depth<0?8:10)+(i>>1):i+(run?4:0)
  stamp('wildbear',n,x,y,R(h*(depth?.79:1)),d)}
@@ -81,34 +88,54 @@ function procession94(){
  if(i===3)pose('hop',beat%4,X,y,R(72*h))}}
  for(let i=0;i<16;i++)plant(i%2+4,65*i-55-(front?0:stride),382,68+21*S(i))
  c.restore()}
-// Merge consecutive opaque scenery, keeping exactly the same order around moving actors.
+// Consecutive opaque layers only. Keep the world-space order at actor crossings.
+// Pin current entries before admitting new bands, so a busy frame cannot
+// evict its own working set. Draw overflow straight from original sprites.
 const bands94=new Map()
-function paintLayers94(layers){
+let usedPixels94=0,paintPixels94=0,paintBudget94=0
+function resetBands94(){
+ bands94.clear();paint94.clear();paintPixels94=usedPixels94=0;terrainWindowIV=shadeIV=null
+}
+function paintLayers94(layers,warm=false){
+ paintBudget94=8
+ const sx=canvas.width/640,sy=canvas.height/360,limit=16000000
+ const groups=[],keep=new Set()
  for(let i=0,end;i<layers.length;i=end){
- let l=layers[i];end=i+1
- if(!l.staticArt){l.paint();continue}
+ const l=layers[i];end=i+1
+ if(!l.staticArt){groups.push(l);continue}
  let id=''+l.staticArt.serial
- while(end<layers.length&&layers[end].staticArt&&(layers[end].y>>6)===(l.y>>6))id+='.'+layers[end++].staticArt.serial
- if(end-i<4){for(let j=i;j<end;j++)layers[j].paint();continue}
+ while(end<layers.length&&layers[end].staticArt&&(layers[end].y>>7)===(l.y>>7))id+='.'+layers[end++].staticArt.serial
+ if(end-i<4){for(let j=i;j<end;j++)groups.push(layers[j]);continue}
+ keep.add(id);groups.push({i,end,id})
+ }
+ for(const group of groups){
+ if(!group.id){if(!warm)group.paint();continue}
+ const {i,end,id}=group
  let band=bands94.get(id)
  if(!band){
  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
  for(let j=i;j<end;j++){
- let {x,h}=layers[j].staticArt,y=layers[j].y
- left=Math.min(left,x-h);top=Math.min(top,y-h);right=Math.max(right,x+h);bottom=Math.max(bottom,y+12)}
- let g=document.createElement('canvas');g.width=Math.ceil((right-left)*canvas.width/640);g.height=Math.ceil((bottom-top)*canvas.height/360)
- let q=g.getContext('2d')
- q.scale(g.width/(right-left),g.height/(bottom-top))
+ const a=layers[j].staticArt
+ left=Math.min(left,a.x-a.rx);right=Math.max(right,a.x+a.rx)
+ top=Math.min(top,a.top);bottom=Math.max(bottom,a.bottom)}
+ const w=right-left,h=bottom-top,W=Math.ceil(w*sx),H=Math.ceil(h*sy),pixels=W*H
+ if(usedPixels94+pixels>limit){
+ for(const [key,old] of bands94){
+ if(keep.has(key))continue
+ usedPixels94-=old.g.width*old.g.height;bands94.delete(key)
+ if(usedPixels94+pixels<=limit)break}}
+ if(usedPixels94+pixels>limit||W>8192||H>8192){
+ if(!warm)for(let j=i;j<end;j++)layers[j].paint()
+ continue}
+ const g=document.createElement('canvas');g.width=W;g.height=H
+ const q=g.getContext('2d');q.scale(W/w,H/h)
+ q.imageSmoothingQuality='medium'
  for(let j=i;j<end;j++){
- let a=layers[j].staticArt,x=a.x-left,y=layers[j].y-top
+ const a=layers[j].staticArt,x=a.x-left,y=a.py-top
  q.save()
  if(a.big){q.beginPath();q.ellipse(x,y,a.h*.28,5,0,0,Math.PI*2);q.fillStyle='#20112899';q.fill()}
  foliage94(a,x,y,q);q.restore()}
- q.getImageData(0,0,1,1)
- band={g,left,top,w:right-left,h:bottom-top};bands94.set(id,band)
- let pixels=0
- for(const cached of bands94.values())pixels+=cached.g.width*cached.g.height
- while(bands94.size>1&&(bands94.size>32||pixels>20000000)){
- const oldest=bands94.keys().next().value,old=bands94.get(oldest).g
- pixels-=old.width*old.height;bands94.delete(oldest)}}
- c.drawImage(band.g,band.left,band.top,band.w,band.h)}}
+ // Resolve deferred painting once on the title screen, never during play.
+ if(warm)q.getImageData(0,0,1,1)
+ band={g,left,top,w,h};bands94.set(id,band);usedPixels94+=pixels}
+ if(!warm)c.drawImage(band.g,band.left,band.top,band.w,band.h)}}

@@ -263,49 +263,112 @@ function walkerIV(i,p){
  else walkFrame92(depth<0?'depth1':'depth5',x,y,55,406,1)}
  if(i===3){let f=moving||t%3<.5?Math.floor(t*9)%4:0;pose('hop',f,x,y-(moving?abs(S(t*7))*8:0),39,d)}
  }}}
+// Keep the expensive terrain sampling out of steady scrolling frames.
+// The border covers camera movement without resampling the world at a lower density.
+let terrainWindowIV
+function paintTerrainIV(X,Y,prepare=false){
+ const sx=canvas.width/640,sy=canvas.height/360
+ let cache=terrainWindowIV
+ const tx=Math.floor(X/320),ty=Math.floor(Y/320)
+ if(sx<=1||sx*sy>20){
+ if(prepare)return
+ for(let x=tx;x<=Math.floor((X+639)/320);x++)for(let y=ty;y<=Math.floor((Y+359)/320);y++)c.drawImage(terrainIV(x,y),x*320,y*320)
+ return}
+ if(!cache||cache.sx!==sx||cache.sy!==sy||X<cache.x||X+640>cache.x+768||Y<cache.y||Y+360>cache.y+456){
+ const x=X-64,y=Y-48,g=cache?.g||document.createElement('canvas')
+ const W=Math.ceil(768*sx),H=Math.ceil(456*sy)
+ if(g.width!==W||g.height!==H){g.width=W;g.height=H}
+ const q=g.getContext('2d',{alpha:false})
+ q.setTransform(sx,0,0,sy,0,0);q.imageSmoothingQuality='medium'
+ for(let i=Math.floor(x/320);i<=Math.floor((x+767)/320);i++)
+ for(let j=Math.floor(y/320);j<=Math.floor((y+455)/320);j++)q.drawImage(terrainIV(i,j),i*320-x,j*320-y)
+ cache=terrainWindowIV={x,y,sx,sy,g}}
+ if(!prepare)c.drawImage(cache.g,cache.x,cache.y,cache.g.width/sx,cache.g.height/sy)
+}
 function renderIV(){
  let X=R(camIV[0])-320,Y=R(camIV[1])-192
  c.save();c.translate(-X,-Y)
- for(let x=Math.floor(X/320);x<=Math.floor((X+640)/320);x++)for(let y=Math.floor(Y/320);y<=Math.floor((Y+360)/320);y++)c.drawImage(terrainIV(x,y),x*320,y*320)
- let visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
+ paintTerrainIV(X,Y)
  if(X<2450&&X>1450){
  for(let j=0;j<90;j++){let y=Y+(j*67-Y+3600+t*23)%360,x=riverIV(y/ivY)+S(j*347)*71
  rect(x,y,5+S(t*4+j)*4,1,'#93ecff')}
+ if(Y<660&&Y+360>510){
  for(let j=-5;j<=5;j++){
  let x=2280+j*20,y=(890+Math.max(0,50-abs(j)*16))*ivY
  oval(x,y+3,17,11,'#194e65');oval(x,y,16,10,'#52595e');oval(x,y-3,14,9,'#929482');oval(x-3,y-6,9,5,'#c7c394')}
- animal(6,2216,ivY*868,1,false)}
- if(X<600)for(let j=-1;j<=1;j++)wildIV(2,384+j*54+2*S(t*3+j),565+11*j,94+j*13,j===1?-1:1)
- if(X>3590&&!db.meta.lights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
+ animal(6,2216,ivY*868,1,false)}}
+ if(X<600&&Y<610&&Y+360>420)for(let j=-1;j<=1;j++)wildIV(2,384+j*54+2*S(t*3+j),565+11*j,94+j*13,j===1?-1:1)
+ if(X>3590&&Y<355&&Y+360>85&&!db.meta.lights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
  plant(8+j%3,x,y-22,31+j%3*13);candy(j%4,x+10,y+5+11*S(j*7),.68);if(j%3==0)flutter(x+14*S(t+j),y-37+6*S(t*2+j),t+j,.73)}
- let actors=partyIV(),layers=actors.map((p,i)=>walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
- tracesIV(X,Y)
+ paintLayers94(buildLayersIV(X,Y,partyIV()))
+ c.restore()
+ prepareShadeIV()
+ c.save();c.resetTransform();c.drawImage(shadeIV,0,0);c.restore()
+}
+let shadeIV
+function buildLayersIV(X,Y,actors,warm=false){
+ const visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
+ const layers=actors.map((p,i)=>warm?{y:p[1]*ivY}:walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
+ if(!warm)tracesIV(X,Y)
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
  let x=m.x,y=R(m.y*ivY);cover.push([x,y-12])
  layers.push({y,paint(){shadow(x,y,13);prop(0,x,y,27)}})}
  if(visible(249,1102,200))layers.push({y:1102,paint:()=>supplyWagon(249,1102)})
- for(let a of cluesIV)if(visible(a[1],a[2]*ivY)){clueIV(a);cover.push([a[1],a[2]*ivY])}
+ for(let a of cluesIV)if(visible(a[1],a[2]*ivY)){if(!warm)clueIV(a);cover.push([a[1],a[2]*ivY])}
  if(visible(5255,798,240)){
  layers.push({y:785,paint(){wildIV(1,5310,793,168)
  let v=iv.seen.root?1:actIV?.who===3?ease85((actIV.z-1.6)/.83):0
  if(v>0){c.save();c.globalAlpha=v;wildIV(3,5230,787,87);c.restore()}
  wildIV(2,5211-56*v,802,90);wildIV(2,5251+53*v,794,96,-1)}})}
+ // Quantize the guard area, not the camera. Reuse an identical list while scrolling.
+ const ay=Math.floor(Y/32)*32
  for(let a of nearby94(X,Y)){
- let {x,y,h,n,dir,big}=a;y=R(y*ivY)
- if(x<(X>>7)*128-h||x>(X>>7)*128+768+h||y<Y-60||y>Y+360+h)continue
+ let {x,py:y,h,big}=a
+ // Offset the guard bands by depth to avoid rebuilding every row together.
+ const offset=((y>>7)*19)&63,ax=Math.floor((X+offset)/64)*64-offset
+ if(x+a.rx<ax-8||x-a.rx>ax+712||a.bottom<ay-8||a.top>ay+400)continue
  let hide=h>39&&cover.some(([u,v])=>v<y&&v>y-h-8&&abs(u-x)<.48*h+14)
- if(actIV&&abs(x-actIV.a[1])<h*.48+62&&abs(y-actIV.a[2]*ivY)<h)hide=true
- let from=fadeIV.get(a)??(hide?.23:1),to=hide?.23:1
- let alpha=hide?Math.min(.33,from+(to-from)*.4):from+(to-from)*.18;fadeIV.set(a,alpha)
+ if(!warm&&actIV&&abs(x-actIV.a[1])<h*.48+62&&abs(y-actIV.a[2]*ivY)<h)hide=true
+ let to=hide?.23:1,from=warm?to:fadeIV.get(a)??to
+ let alpha=hide?Math.min(.33,from+(to-from)*.4):from+(to-from)*.18;if(!warm)fadeIV.set(a,alpha)
  layers.push({y,staticArt:alpha>.999?a:null,paint(){
  c.save();c.globalAlpha=alpha
  if(big)shadow(x,y,h*.28)
  foliage94(a,x,y)
  c.restore()}})}
- layers.sort((a,b)=>a.y-b.y);paintLayers94(layers)
- c.restore()
- let shade=c.createRadialGradient(320,180,92,320,180,365)
- shade.addColorStop(0,'#ffec8100');shade.addColorStop(1,'#0c193654');c.fillStyle=shade;c.fillRect(0,0,640,360)
+ return layers.sort((a,b)=>a.y-b.y)
+}
+function prepareShadeIV(){
+ if(!shadeIV||shadeIV.width!==canvas.width||shadeIV.height!==canvas.height){
+ shadeIV=document.createElement('canvas')
+ shadeIV.width=canvas.width;shadeIV.height=canvas.height
+ const q=shadeIV.getContext('2d')
+ q.scale(canvas.width/640,canvas.height/360)
+ const shade=q.createRadialGradient(320,180,92,320,180,365)
+ shade.addColorStop(0,'#ffec8100');shade.addColorStop(1,'#0c193654')
+ q.fillStyle=shade;q.fillRect(0,0,640,360)}
+}
+// One preparation step per title frame. Skipping the title is always safe.
+let preparationIV
+function* prepareSearchIV(){
+ const x=R(db.caseIV?.x??380)-320,y=R((db.caseIV?.y??1700)*ivY)-192
+ if(!decorIV.length)seedIV()
+ yield
+ for(let i=Math.floor((x-64)/320);i<=Math.floor((x+703)/320);i++)
+ for(let j=Math.floor((y-48)/320);j<=Math.floor((y+407)/320);j++){
+ terrainIV(i,j);yield}
+ paintTerrainIV(x,y,true);terrainWindowIV?.g.getContext('2d').getImageData(0,0,1,1);yield
+ prepareShadeIV();shadeIV.getContext('2d').getImageData(0,0,1,1);yield
+ // Only prepare the known initial party layout. Resumed games use their saved trail.
+ if(!db.caseIV){
+ const layers=buildLayersIV(x,y,[[380,1700],[333,1700],[286,1700],[239,1700]],true)
+ const byDepth=new Map()
+ for(const l of layers){
+ const row=l.y>>7
+ if(!byDepth.has(row))byDepth.set(row,[])
+ byDepth.get(row).push(l)}
+ for(const row of byDepth.values()){paintLayers94(row,true);yield}
+ }
 }
 function huntHud(){
  if(speech||paused)return

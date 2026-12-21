@@ -1,4 +1,4 @@
-const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false,desynchronized:true}),A={},R=Math.round,S=Math.sin,clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false,desynchronized:false}),A={},R=Math.round,S=Math.sin,clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 c.imageSmoothingEnabled=false
 
 const errorBox=document.querySelector('#error')
@@ -77,7 +77,7 @@ function syncPixels(){
  const width=Math.max(640,R(box.width*displayDpr)),height=Math.max(360,R(box.height*displayDpr))
  if(canvas.width===width&&canvas.height===height)return
  canvas.width=width;canvas.height=height
- walkCache92.clear();fairyCache.clear();scaled7.clear();bands94.clear();campBackdrop=dawnBlend93=bouquets=null
+ walkCache92.clear();fairyCache.clear();scaled7.clear();resetBands94();campBackdrop=dawnBlend93=bouquets=null
 }
 function fit(){
  let v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight

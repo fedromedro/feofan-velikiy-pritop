@@ -109,6 +109,9 @@ function advance(){
  typed=0;speech.lines.shift()
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(k!=='promise')preparationIV=null
+ if((scene==='search'||scene==='rider'||scene==='promise')&&!['search','rider','promise','sweet'].includes(k))resetBands94()
+ if(k==='menu'&&tilesIV.size){resetBands94();tilesIV.clear()}
  if(k==='morning'&&db.finished94){delete db.finished94;db.stage=4;save()}arrows93=''
  if(rehearsal&&k==='menu'){db=JSON.parse(rehearsal);rehearsal=null;iv=null;w=null;trip=null}
 

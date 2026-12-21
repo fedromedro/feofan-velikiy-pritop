@@ -25,6 +25,8 @@ function cutTick(dt){
 function cutDraw(){
  rect(0,0,640,360,'#100e21')
  if(scene==='promise'){
+ if(!preparationIV)preparationIV=prepareSearchIV()
+ preparationIV.next()
  c.save();c.globalAlpha=ease85(age/.65)
  label('IV. Разборки с лисой',320,137,37,gold,'center','serif')
  c.restore()
