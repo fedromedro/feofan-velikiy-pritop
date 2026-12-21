@@ -110,6 +110,8 @@ function advance(){
  typed=0;speech.lines.shift()
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(k==='exit'||k==='play'){syncPixels();warmNorth34()}
+ if(k==='menu'||k==='result')reset34()
  if(scene==='intro'&&k!=='intro'){roomPlate06=null;clearDawnPlates()}
  if(scene==='dawn'&&k!=='dawn')clearDawnPlates()
  if(k==='dawn')prepareDawnPlates()

@@ -1,4 +1,10 @@
 const sheets={
+"forest/storm":[1672,941,1,["storm34"]],
+"forest/taiga":[1774,887,1,["taiga34"]],
+"forest/ledge":[2172,724,1,["ledge34"]],
+"forest/limbs":[1774,887,1,["limbs34"]],
+"forest/banks":[2172,724,1,["banks34"]],
+"forest/knoll":[2172,724,1,["knoll34"]],
 "prologue/brook":[1672,941,1,["introBrook"]],
 "prologue/reader":[1024,1536,1,["introReader"]],
 "workshop/master":[1672,941,1,["workshopMaster"]],

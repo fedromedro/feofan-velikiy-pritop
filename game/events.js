@@ -206,17 +206,14 @@ function details(){
  c.drawImage(A.sign,x-44,y-46,88,26)}
  if(cam<1040){
  for(let x of [809,831,923,942]){poly([x,260,x+9,260,x+4,274],'#ff7721');poly([x+3,261,x-3,248,x+5,254,x+10,249,x+6,261],'#83cb28')}}
- if(abs(cam-4340)<540){oval(4570,213,76,58,'#6a3624');oval(4570,215,48,41,'#32182a');sprite('bough',4574,179,73)
- for(let j=0;j<20;j++){let a=j*.16,x=4570+53*Math.cos(a),y=214-46*S(a)
- oval(x,y,9,7,'#4e251c');oval(x,y-3,8,6,j%2?'#b9622c':'#86401e')
- if(j%4==0)poly([x-6,y-8,x+4,y-8,x-3,y+12,x+1,y+27,x-8,y+12],'#8c451d')};sprite('bough',4540,267,59);sprite('bough',4618,263,58)}
  if(cam>4460&&cam<6280||cam>7840&&cam<8900){
  for(let [x,y,w] of (cam>7840?[[8570,302,290]]:[[5280,302,186],[5520,299,298]])){
- c.save();c.beginPath();c.rect(x-12,y-8,w+24,195);rect(x-12,y-8,w+24,195,"#195678");c.clip()
+ if(x>cam+655||x+w<cam-15)continue
+ c.save();c.beginPath();c.rect(x-12,y,w+24,138);c.clip()
  for(let j=-12;j<w+12;j+=184)for(let k=0;k<6;k++){
  let u=Math.floor(4*S(t*3+k))
  c.drawImage(A.world,217+u,528+k*9,318,20,x+j,y+k*23,184,24)}
- c.restore();rect(x,y,w,3,'#59e6fb')
+ c.restore();if(x===5520)rect(x,y,w,3,'#59e6fb')
  for(let j=0;j<44;j++)rect(x+(j*57+t*14)%(w-10),y+S(t*3+j)*2+(j%15)*5,10,2,j%2?'#bcffff':'#237cd6')}}
  if(cam>3100&&cam<3990)for(let i=0;i<28;i++)rect(3740+i*9+S(i+t)*20,(i*38+t*24)%470-230,6,3,i%2?'#ffb934':'#ed7222')}
 function objects(){

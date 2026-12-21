@@ -25,7 +25,7 @@ async function loadArt(){
  const brush=landscape.getContext('2d')
  brush.drawImage(A.citadel,0,0)
  brush.scale(landscape.height/360,landscape.height/360)
- roots91(brush);A.citadel=landscape
+ A.clear34=A.citadel;roots91(brush);A.citadel=landscape;prepareNorth34()
  // Preserve the three edited stage areas, including the empty drum alcove.
  const studio=document.createElement('canvas')
  studio.width=A.workshopMaster.width;studio.height=A.workshopMaster.height

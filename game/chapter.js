@@ -94,33 +94,240 @@ function meadowLights(camera){
  rect(x,y,2,2,'#ffff94');if(i%13==0){let a=[1,3,5,3][Math.floor(t*13+i)%4]
  for(let j of [-1,1]){poly([x,y,x+j*a,y-5,x+j*(a+1),y-1,x+j*a,y+2,x,y+1],'#ff9220');rect(x+j*a,y-3,1,2,gold)}rect(x,y-2,1,5,ink)}}
 }
+// Chapter I only. Preserve the shared panorama for the road and investigation.
+// Compose at the existing panorama density. Feather the storm below the ridgeline.
+function vista34(src){
+ const out=document.createElement('canvas'),layer=document.createElement('canvas')
+ out.width=src.width;out.height=src.height
+ const q=out.getContext('2d'),k=out.height/360
+ q.drawImage(src,0,0)
+ layer.width=R(353*k);layer.height=R(199*k)
+ let b=layer.getContext('2d'),w=layer.width,h=layer.height
+ b.imageSmoothingQuality='high';b.drawImage(A.storm34,0,0,w,h)
+ b.globalCompositeOperation='destination-in'
+ b.save();b.scale(w,h)
+ let mask=b.createRadialGradient(.56,.59,.22,.56,.59,.53)
+ mask.addColorStop(0,'black');mask.addColorStop(.63,'#000f');mask.addColorStop(1,'#0000')
+ b.fillStyle=mask;b.fillRect(0,0,1,1)
+ let sky=b.createLinearGradient(0,.15,0,1)
+ for(let [p,v] of [[0,0],[.23,1],[.8,1],[1,0]])sky.addColorStop(p,'rgba(0,0,0,'+v+')')
+ b.fillStyle=sky;b.fillRect(0,0,1,1);b.restore()
+ q.drawImage(layer,out.width-w,R(83*k))
+ return out
+}
+let landscape34
+function northVista34(){
+ if(!landscape34)landscape34=vista34(A.clear34)
+ const k=landscape34.height/360
+ let left=(landscape34.width-640*k)*clamp(cam/(chapter.end-420),0,1)
+ c.save();c.imageSmoothingQuality='low'
+ c.drawImage(landscape34,left,0,640*k,landscape34.height,0,0,640,360);c.restore()
+ meadowLights(cam)
+}
+// Same bounded, output-density caching principle as the opening. The key
+// excludes camera position. Do not retain a second enlarged copy of large art.
+const raster34=new Map()
+let pixels34=0,density34=''
+function reset34(){limbs34.clear();raster34.clear();pixels34=0;density34=''}
+function at34(name,x,y,w,h,dir=1,warm=false){
+ let a=A[name],dw=R(w*canvas.width/640),dh=R(h*canvas.height/360)
+ let id=name+':'+dw+'/'+dh,g=raster34.get(id)
+ if(!g&&dw<=a.width&&dh<=a.height&&dw*dh<=2300000){
+  while(pixels34+dw*dh>10500000){
+   let old=raster34.keys().next().value,m=raster34.get(old)
+   pixels34-=m.width*m.height;raster34.delete(old)
+  }
+  g=document.createElement('canvas');g.width=dw;g.height=dh
+  let b=g.getContext('2d');b.imageSmoothingQuality='medium';b.drawImage(a,0,0,dw,dh)
+  raster34.set(id,g);pixels34+=dw*dh
+ }else if(g){raster34.delete(id);raster34.set(id,g)}
+ if(warm)return
+ c.save();c.translate(R(x),R(y));c.scale(dir,1)
+ c.imageSmoothingEnabled=!!g||a.width>dw;c.imageSmoothingQuality='low'
+ c.drawImage(g||a,-w/2,-h,w,h);c.restore()
+}
+// Trace the clear gaps between the four crowns in the original transparent atlas.
+function splitTrees34(){
+ for(let [key,src,x,y,w,h] of [
+  ['span34','banks34',0,0,2172,444],['sod34','ledge34',0,0,2172,327],
+  ['deep34','ledge34',0,150,2172,157],['rim340','ledge34',96,345,528,374],
+  ['rim341','ledge34',705,334,722,390],['rim342','ledge34',1510,370,580,344]
+ ]){
+  let g=document.createElement('canvas');g.width=w;g.height=h
+  let b=g.getContext('2d');b.drawImage(A[src],-x,-y)
+  if(key==='span34')b.clearRect(450,360,1272,84)
+  A[key]=g
+ }
+ const edges=[[0],[448,457,440,434,396,389,380,397,385],[795,790,774,800,819,836,852,828,810],[1200,1224,1240,1192,1167,1180,1180,1170,1170],[1774]]
+ const edge=(i,j)=>edges[i][j]??edges[i][0]
+ for(let i=0;i<4;i++){
+  const l=Math.min(...edges[i]),r=Math.max(...edges[i+1]),g=document.createElement('canvas')
+  g.width=r-l;g.height=887
+  const b=g.getContext('2d');b.translate(-l,0);b.beginPath()
+  for(let n=0;n<9;n++)b.lineTo(edge(i,n),n*100)
+  b.lineTo(edge(i,8),887);b.lineTo(edge(i+1,8),887)
+  for(let n=8;n>=0;n--)b.lineTo(edge(i+1,n),n*100)
+  b.closePath();b.clip();b.drawImage(A.taiga34,0,0);A['north'+i]=g
+ }
+}
+// Irregular stands and open water sightlines. Coordinates belong to each
+// plane, so the far treeline drifts independently from nearer solitary trees.
+const stands34=[
+ [.36,[[33,1,167],[355,2,127],[401,1,173],[459,1,102],[672,0,182],[790,2,156],
+ [1064,1,124],[1110,1,191],[1185,0,155],[1462,2,168],[1545,1,137],[1770,0,199],
+ [1845,1,149],[2327,1,122],[2370,2,164],[2480,0,216],[2770,1,139],[2850,1,189],[3103,2,149]]],
+ [.72,[[453,0,311],[814,2,257],[1060,1,312],[1295,0,380],[1590,3,259],[1750,2,226],
+ [2030,0,342],[2410,1,285],[2910,2,267],[3110,0,326],[3548,1,241],[3680,2,221],
+ [3895,0,355],[4330,2,242],[4450,1,299],[4690,3,261],[5220,0,342],[5560,1,281],
+ [5845,2,279],[6090,0,350],[6590,1,228],[6960,2,240]]]
+]
+// The panorama and the atlas cuts never depend on the viewport.
+function prepareNorth34(){
+ if(!A.north0)splitTrees34()
+ if(!landscape34)landscape34=vista34(A.clear34)
+}
+function warmNorth34(){
+ let size=canvas.width+'/'+canvas.height
+ if(density34===size)return
+ reset34();density34=size
+ for(let [x,,w] of chapter.steps)if(forks34.has(x))limbs34.set(x,bakeFork34(x,w||107))
+ const items=[['sod34',724,114],['deep34',724,58],['span34',214,66],['span34',318,79],['knoll34',410,158]]
+ for(let n=0;n<3;n++)items.push(['rim34'+n,53,40],['rim34'+n,43,40])
+ for(let [speed,stand] of stands34)for(let [,n,h] of stand){
+  let key='north'+n;h+=speed<.5?72:54
+  items.push([key,R(h*A[key].width/887),h])
+ }
+ for(let [key,w,h] of items){
+  if(pixels34+w*h*canvas.width*canvas.height/230400>8700000)break
+  at34(key,0,0,w,h,1,true)
+ }
+ // Resolve deferred resampling before motion. One tiny readback during
+ // preparation only, no reads in the drawing loop.
+ const probe=document.createElement('canvas');probe.width=probe.height=1
+ const ctx=probe.getContext('2d')
+ for(let g of raster34.values())ctx.drawImage(g,0,0)
+ for(let limb of limbs34.values())ctx.drawImage(limb.plate,0,0)
+ ctx.drawImage(landscape34,0,0)
+ ctx.getImageData(0,0,1,1)
+}
+function forestLayers34(){
+ const size=canvas.width+'/'+canvas.height
+ if(density34!==size){reset34();density34=size}
+ if(!A.north0)splitTrees34()
+ northVista34()
+ for(let [speed,stand] of stands34){
+  let base=R(390-cy*speed)
+  for(let [pos,n,h] of stand){
+   h+=speed<.5?72:54
+   let x=pos-cam*speed,key='north'+n,w=R(h*A[key].width/887)
+   if(x+w/2<-1||x-w/2>641||base-h>360||base<0)continue
+   at34(key,x,base,w,h,pos%3?1:-1)
+  }
+ }
+}
+// Walkable part runs from the inner platform edge to the last patch of moss.
+// The intervening wood curves down to the trunk and is not another step.
+const forks34=new Map([
+ [2930,[3275,-1,2,63]],[3040,[3275,-1,1,55]],[3150,[3303,-1,0,49]],
+ [3280,[3270,1,3,44]],[3390,[3528,-1,2,46]],[3505,[3460,1,0,48]],[3615,[3460,1,1,53]],
+ [6780,[7060,-1,1,59]],[6890,[7060,-1,3,46]],[7000,[7000,1,2,52]],
+ [7120,[7060,1,0,44]],[7230,[7060,1,3,51]]
+])
+function bakeFork34(x,w){
+ const [root,d,n,h]=forks34.get(x),gap=Math.max(0,d*(x-root)+(d<0?-w:0))
+ const total=gap+w,tip=24,fall=Math.min(60,gap*.39)
+ const plate=document.createElement('canvas'),s=Math.min(4,canvas.width/640)
+ plate.width=R((total+tip)*s);plate.height=R((h+fall)*s)
+ let b=plate.getContext('2d'),src=A.limbs34
+ b.imageSmoothingQuality='low'
+ const top=[0,224,443,647][n],seam=[80,311,526,735][n]-top
+ const line=[[[0,6],[350,8],[1510,7],[1774,0]],
+ [[0,236],[185,247],[380,263],[610,267],[1480,246],[1590,207],[1774,209]],
+ [[0,462],[260,464],[490,467],[900,478],[1480,449],[1774,420]],
+ [[0,678],[220,686],[370,681],[795,665],[1440,661],[1774,616]],
+ [[0,887],[1774,887]]]
+ // Isolate outlines of the four rows including hanging leaves and lichens.
+ let strip=document.createElement('canvas');strip.width=1774;strip.height=267
+ let q=strip.getContext('2d')
+ q.beginPath()
+ for(let [u,v] of [...line[n],...line[n+1].slice().reverse()])q.lineTo(u,v-top)
+ q.closePath();q.clip();q.drawImage(src,0,-top)
+ const span=total+tip,scale=h/235
+ const stop=Math.floor(gap*plate.width/span)
+ for(let j=0;j<stop;j++){
+  let a=j*span/plate.width,e=(j+1)*span/plate.width
+  const source=z=>z<total?z*1500/total:1500+(z-total)*274/tip
+  let shift=fall*ease85(1-a/Math.max(1,gap))
+  b.drawImage(strip,source(a),0,source(e)-source(a),267,j,shift*s,1,267*scale*s)
+ }
+ let end=R(total*plate.width/span)
+ let start=stop*span/plate.width*1500/total
+ b.drawImage(strip,start,0,1500-start,267,stop,0,end-stop,267*scale*s)
+ b.drawImage(strip,1500,0,274,267,end,0,plate.width-end,267*scale*s)
+ b.globalCompositeOperation='destination-in'
+ let fade=b.createLinearGradient(0,0,Math.min(18,total*.12)*s,0)
+ fade.addColorStop(0,'transparent');fade.addColorStop(1,'black')
+ b.fillStyle=fade;b.fillRect(0,0,plate.width,plate.height)
+ return {plate,root,d,span,offset:seam*scale,h:h+fall}
+}
+const limbs34=new Map()
 function wood(x,y,w){
- let limb=x>=2930&&x<3750||x>=6780&&x<7390
- if(limb){
- let mid=x+w/2,stem=x<3750?(mid<3370?3275:3460):7060
- let dir=mid>stem?1:-1,base=mid-dir*(w*.5+6),h=46+R(S(x)*4)
- if((base-stem)*dir>8){
- let curl=y+22+Math.min(54,abs(base-stem)*.29)
- c.save();c.lineCap='round'
- for(let [dy,n,col] of [[0,21,'#2c1622'],[-1,17,'#612f1d'],[-4,9,'#944522'],[-6,4,'#c87332'],[-9,3,'#628417']]){
- c.beginPath();c.moveTo(stem,curl+dy)
- c.bezierCurveTo(stem+(base-stem)*.42,curl-4+dy,base-dir*47,y+4+dy,base+dir*6,y+5+dy)
- c.lineWidth=n;c.strokeStyle=col;c.stroke()}
- // Sample irregular bark along the curved supporting limb.
- let span=Math.abs(base-stem)
- for(let j=0;j<span;j+=2){
- let u=j/span,q=1-u
- let X=stem*q*q*q+3*(stem+(base-stem)*.42)*q*q*u+3*(base-dir*47)*u*u*q+(base+dir*6)*u*u*u
- let Y=curl*q*q*q+3*(curl-4)*q*q*u+3*(y+4)*u*u*q+(y+5)*u*u*u
- let size=R(29-10*u+S(j*.2)*2)
- c.drawImage(A.prop6,49+j*2%225,76+R(3*S(j*.13)),10,46,R(X)-2,R(Y-size*.53),5,size)}
- for(let i=1;i<span/44;i++){
- let u=i*44/span
- plant(4,stem+dir*i*44,curl+(y+4-curl)*ease85(u)-4,13+R(7*S(i+x)),dir)}
+ if(x===4340){
+  // The ledge of the hill itself replaces the old floating platform.
+  at34('knoll34',4495,278,410,158);return
+ }
+ if(!forks34.has(x)){prop(7,x+w/2,y+34,46,1,w+6);return}
+ if(!limbs34.has(x))limbs34.set(x,bakeFork34(x,w))
+ let {plate,root,d,span,offset,h}=limbs34.get(x)
+ c.save();c.translate(root,y-offset);c.scale(d,1)
+ c.imageSmoothingEnabled=false;c.drawImage(plate,0,0,span,h);c.restore()
+}
+function span34(x,y,w){
+ // Both abutments sit just inside the banks. The centre of the planks
+ // (source row 216) is the original collision ordinate.
+ let height=w>200?79:66
+ at34('span34',x+w/2,y+height*(1-216/444),w+28,height)
+}
+function soil34(x,y,w){
+ const stride=724
+ // Reflect the same boundary texel on adjacent panels. World-aligned
+ // phase continues over drops and across gaps.
+ c.save();c.beginPath();c.rect(x,y-32,w,320);c.clip()
+ for(let j=Math.floor(Math.max(x,cam-2)/stride);j*stride<Math.min(x+w,cam+643);j++){
+  let mid=(j+.5)*stride,dir=j%2?-1:1
+  for(let a=0;y+80+a<cy+360&&a<250;a+=56)
+   at34('deep34',mid,y+137+a,stride,58,dir)
+  at34('sod34',mid,y+90,stride,114,dir)
+ }
  c.restore()
- plant(4,base-dir*11,y+2,20,dir)}
- prop(6,mid+dir*9,y+R(h*.56),h,dir,w+34)}
- else prop(7,x+w/2,y+34,46,1,w+6)}
+}
+function land(camera){
+ for(let [x,y,w,k] of platforms){
+  if(k!=='land'||x>camera+643||x+w<camera-2||y<cy-280||y>cy+392)continue
+  soil34(x,y,w)
+ }
+ for(let [x,y,w,k] of platforms){
+  if(k!=='land')continue
+  for(let d of [1,-1]){
+   let z=d===1?x:x+w
+   if(z<camera-82||z>camera+722||y>cy+383||y<cy-90)continue
+   let [,other,kind]=groundAt(z-d)
+   let drop=other-y
+   if(drop<0)continue
+   let cliff=drop>0&&!kind
+   let size=Math.min(w+9,cliff?86:kind==='bridge'?43:53)
+   let n=(z+R(z/8))%3
+   at34('rim34'+n,z+d*(size*.5-(cliff?12:4)),y+(cliff?drop+7:31),size,cliff?drop+20:40,d)
+  }
+ }
+ for(let [x,y,w,k] of platforms){
+  if(k==='land')continue
+  let root=forks34.get(x)?.[0]??x
+  if(Math.min(root,x)>camera+720||Math.max(root,x+w)<camera-85||y<cy-200||y>cy+390)continue
+  if(k==='bridge')span34(x,y,w)
+  else ground(x,y,w,k)
+ }
+}
 function ground(x,y,w,k){
  if(k=='log'){wood(x,y,w);return}
  if(k=='lily'){
@@ -144,35 +351,17 @@ function ground(x,y,w,k){
  }
  if(k=='leaves')for(let j=0;j<81;j++)rect(x+(j*73)%w,y-4-S(j)*8,6,4,['#ffaf10','#af3816','#ffdb26','#df5112'][j%4])
 }
-function land(camera){
- for(let [x,y,w,k] of platforms)if(x<camera+650&&x+w>camera-10&&y>cy-260&&y<cy+394)ground(x,y,w,k)
- for(let [x,y] of terrain){
- if(x<camera-38||x>camera+680||!x)continue
- let prev=groundAt(x-1)[1]
- if(y===prev||groundAt(x)[2]||groundAt(x-1)[2])continue
- let top=Math.min(y,prev),dir=y>prev?1:-1
- for(let j=0;j<3;j++){let v=top+20+j*13
- c.save();c.beginPath();c.rect(x-12,v-8,24,17);c.clip()
- c.drawImage(A.turf,110+j*157,148,74,40,x-13,v-9,26,19);c.restore()}
- plant(4,x-8*dir,top+6,25,dir);plant(5,x+13*dir,Math.max(y,prev)+5,30,-dir)
- }}
 function front(camera){}
 function woods(){
- forestVista(cam)
+ forestLayers34()
  if(scene=='meet'&&!missing().length){
  c.save();c.globalAlpha=clamp(age/1.75,0,1);sprite('tree',35,283,380);sprite('tree',622,283,370,-1);c.restore()}
- for(let j=0;j<15;j++){
- let x=378+j*487-cam*.72
- if(x<-210||x>850||[0,4,5,9,10,13,14].includes(j))continue
- let base=Math.max(385,380-cy*.41)
- sprite('tree',x,base,345+55*S(j*24),j%2?1:-1)
-}
  c.save();c.translate(-R(cam),-R(cy)+R(kick*15*S(t*100)))
- if(Math.abs(cam-3040)<820){
- sprite('tree',3460,301,600,-1)
- sprite('tree',3275,307,612)
+ if(cam>2375&&cam<3700){
+ at34('north3',3460,301,425,600,-1)
+ at34('tree',3275,307,503,612)
 }
- if(Math.abs(cam-6850)<800)sprite('tree',7060,307,538,-1)
+ if(cam>6210&&cam<7270)at34('north3',7060,307,384,538,-1)
  details();land(cam);rootDecor();meadow();if(cam>5550&&cam<6560&&cy>10){c.save();c.globalAlpha=clamp(cy/65,0,1);wood(6220,374,310);c.restore()}}
 function flockStep(){
  if(!trail.length||Math.hypot(trail[0].x-p.x,trail[0].y-p.y)>1.8){
