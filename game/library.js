@@ -1,4 +1,7 @@
 const sheets={
+"craft09/house":[1254,1254,1,["house09"]],
+"craft09/kit":[1254,1254,1,["kit09"]],
+"craft09/gestures":[1254,1254,1,["gestures09"]],
 "march08/duo":[1254,1254,1,["duo08"]],
 "march08/hare":[1254,1254,1,["hare08"]],
 "march08/bear":[1920,1600,1,["bear08"]],

@@ -1,31 +1,31 @@
 window.pagesVersions={
  "library.js": [
-  "81d8c31175224d92511f",
-  11852
+  "0a30ac58ed923b5614ec",
+  11983
  ],
  "art.js": [
   "04c4c8b7edfb377f18b4",
   7017
  ],
  "cells.js": [
-  "d8067aee5e3956202e53",
-  6196
+  "306933f58bab0d3c91c0",
+  7818
  ],
  "chapter.js": [
   "587d5b8cf97720439e1e",
   22577
  ],
  "events.js": [
-  "41a8a14789798660c1ce",
-  24886
+  "3f367038a09c361147d0",
+  24788
  ],
  "market.js": [
   "8ebf629c5d12f739c0af",
   7416
  ],
  "work.js": [
-  "b9b25c7dd0b2aa2ab5be",
-  29079
+  "6e01523eeb7e91804a72",
+  34150
  ],
  "bonus.js": [
   "d6dfb951db282f812c28",
@@ -72,8 +72,20 @@ window.pagesVersions={
   12279
  ],
  "game.js": [
-  "68d80d5d7fb363abcf82",
-  35525
+  "f563b3ae11b5b918658e",
+  35464
+ ],
+ "art/craft09/house.png": [
+  "304259d79aa92ca27447",
+  2419606
+ ],
+ "art/craft09/kit.png": [
+  "9b604d43a6695b9aa75a",
+  2242034
+ ],
+ "art/craft09/gestures.png": [
+  "280b15389cf3d7c4c5e0",
+  1671953
  ],
  "art/march08/duo.png": [
   "9490d6cc5a5d487239e1",

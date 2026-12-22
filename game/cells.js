@@ -36,14 +36,24 @@ function act(r,i,x,y,h,d=1){
 
 let analyser,spectrum=new Uint8Array(128),sampleTime=-1,voices=new Set(),noiseBuffer
 function equalizer(x,y,width,height){
- rect(x,y,width,height,'#190f23')
- if(!paused&&t-sampleTime>=.05){
- sampleTime=t
- if(analyser&&!music.paused&&musicVol())analyser.getByteFrequencyData(spectrum)
- else spectrum.fill(0)}
- for(let i=0;i<11;i++){
- let h=R(height*spectrum[[1,2,3,4,5,7,10,14,20,30,44][i]]/255)
- if(h)rect(x+1+i*width/11,y+height-h,width/11-2,h,scene=='work'?'#ffcd49':'#adff42')}}
+ if(!paused&&(t-sampleTime>=.04||t<sampleTime)){
+  sampleTime=t
+  if(analyser&&!music.paused&&musicVol()&&level>0)analyser.getByteFrequencyData(spectrum)
+  else spectrum.fill(0)
+ }
+ c.save();c.beginPath();c.rect(x,y,width,height);c.clip()
+ c.fillStyle='#0a1220';c.fillRect(x,y,width,height)
+ const step=width/13,h=height/8
+ for(const [j,bin] of [1,2,3,4,5,7,9,12,16,21,28,37,48].entries()){
+  const n=R(8*spectrum[bin]/255)
+  for(let k=0;k<8;k++){
+   let col=k<5?'#84f965':k<7?'#ffcd45':'#ff6238'
+   c.fillStyle=k<n?col:'#183032'
+   c.fillRect(x+(j+.1)*step,y+height-(k+.92)*h,step*.8,h*.74)
+  }
+  if(n){c.fillStyle='#91ff6c24';c.fillRect(x+j*step,y+height-(n+.5)*h,step,h*(n+.5))}
+ }
+ c.restore()}
 function hush(){for(let o of voices)try{o.stop()}catch{}voices.clear()}
 function voice(o,len,vol,delay=0){
  let g=ctx.createGain(),now=ctx.currentTime+delay
@@ -99,8 +109,33 @@ function cone81(img,cx,cy,r,l,top,sx,sy){
  if(img===A.workshop)studioPixels(cx-r,cy-r,r*2,r*2,x-k*sx,y-k*sy,k*2*sx,k*2*sy)
  else c.drawImage(img,cx-r,cy-r,r*2,r*2,x-k*sx,y-k*sy,k*2*sx,k*2*sy)
  c.restore()}
-function speakers(x,top,s,menu=false){
- let sx=menu?R(499*s)/499:s,l=x-(menu?R(499*s/2):499*s/2)
- for(let u of [131.5,390]){
- cone81(A.studio,u,284,17,l,top,sx,s)
- cone81(A.studio,u,248,11,l,top,sx,s)}}
+// Source coordinates below are on a 627-unit drawing grid. Match the old
+// doorway exactly so the entry animation and collision positions stay put.
+function facade09(x,top,s,open=0){
+ const l=x-249.5*s,dx=s*77/91,dy=s*147/178
+ const left=l+222*s-272*dx,y=top+410*s-502*dy
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
+ doorway(A.house09,[0,0,1254,1254],[left,y,627*dx,627*dy],[l+222*s,top+410*s,77*s,147*s],open)
+ c.translate(left,y);c.scale(dx,dy)
+ // Carved lintel, recessed bevel and copper fittings.
+ poly([226,207,250,195,315,169,380,195,406,207,406,273,226,273],'#220e18','#27131a',5)
+ poly([227,203,315,166,405,203,405,268,227,268],'#93401a','#f99f34',3)
+ poly([235,208,315,177,397,208,397,260,235,260],'#512020','#401319',3)
+ for(let j=0;j<3;j++){
+  rect(231,262+j*2,169,1,['#ffa542','#c35d1c','#6a291c'][j])
+  for(let d of [-1,1]){
+   let a=315+d*(27+21*j),b=183+8*j
+   poly([a-6,b,a,b-5,a+6,b,a,b+5],'#ffd367','#51121c',2)
+   oval(a,b,2,2,'#aa271c')
+  }
+ }
+ for(const a of [231,401])for(const b of [212,232,253]){oval(a,b,3,4,'#431b19');oval(a,b-1,2,2,'#ffcb61')}
+ poly([303,180,315,168,327,180,315,193],'#ad2517','#ffcf69',2)
+ oval(315,180,5,5,'#ffdd83');oval(315,180,2,2,'#851a15')
+ poly([239,211,301,186,315,198,329,186,393,211,393,256,239,256],'#140f21','#ffbd55',2)
+ rect(241,214,150,40,'#080e20')
+ equalizer(242,211,148,42)
+ for(let a of [159,475])for(let [b,r] of [[349,23],[304,14]])cone81(A.house09,a*2,b*2,r*2,0,0,.5,.5)
+ c.restore()
+}
+

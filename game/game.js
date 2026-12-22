@@ -228,9 +228,7 @@ function menu(){
  back(94+S(t*.24)*46)
  sprite('tree',-37,315,346)
  sprite('tree',620,315,330,-1)
- sprite('studio',415,270,238)
- speakers(415,32,238/491,true)
- equalizer(386,102,64,33)
+ facade09(415,32,238/491)
  stageLawn()
  for(let j=0;j<4;j++){
  let x=223-j*7,y=259+j*11
