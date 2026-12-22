@@ -189,6 +189,7 @@ function finishClueIV(){
  say([[speaker,msg]],()=>{})}
 function searchTick(dt){
  iv.time+=dt;popIV-=dt;if(puzzleIV)return
+ if(actIV?.find134)return tick134(dt)
  if(actIV){
  let z=actIV.z+=dt
  if(z>=.78&&z-dt<.78){noise(.95,.12,.034);sfx(172,.15,261)}
@@ -197,6 +198,7 @@ function searchTick(dt){
  if(z>2.45)finishClueIV()
  return}
  walkIV(dt);gather94()
+ if(begin134())return
  if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
  if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;song10(5,.12,.038);save()}
 
@@ -249,6 +251,12 @@ function walkerIV(i,p){
  return {y:i===3&&actIV?.who===3&&z>.76&&z<1.78?760:y,paint(){
  let sw=[18,22,17,11][i]
  oval(x,y+1,sw+3,5,'#182c2529');oval(x,y,sw,4,'#1c1b2f6b');oval(x,y,sw*.58,2,'#19102073')
+ if(actIV?.find134){
+  if(!i)return hero134(x,y,d)
+  const show=actIV.find134==='acorn'&&z>1.16
+  if(show&&i===1)return bearIV(z<1.6?1:2,x,y,76,x<iv.x?1:-1)
+  if(show&&i===2)return walkFrame92(z<1.7?'depth1':'depth5',x,y-2,55,406,x<iv.x?1:-1)
+ }
  if(!i){if(actIV&&z<.86)tile(z<.22?4:6,x,y,68,d)
  else if(moving)run(x,y,fr%8,d,70);else talk93(x,y,64,d)}
  if(i===1){if(z>.71&&z<1.8&&i===actIV?.who)bearIV(z<1.29?1:z>1.52&&actIV.a[5]=='old'?3:2,x,y,74,d)
@@ -306,7 +314,7 @@ let shadeIV
 function buildLayersIV(X,Y,actors,warm=false){
  const visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
  const layers=actors.map((p,i)=>warm?{y:p[1]*ivY}:walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
- if(!warm)tracesIV(X,Y)
+ if(!warm){tracesIV(X,Y);ground134(layers,visible)}
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
  let x=m.x,y=R(m.y*ivY);cover.push([x,y-12])
  layers.push({y,paint(){shadow(x,y,13);prop(0,x,y,27)}})}

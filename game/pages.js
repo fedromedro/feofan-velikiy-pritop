@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "17e79175e1645c184833",
-  12541
+  "f5ba4cc3148960ea68ae",
+  12585
  ],
  "art.js": [
   "eea03a344b68960a5726",
@@ -60,8 +60,8 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "491b5a083d4038996bf9",
-  39750
+  "d2fe80a930aa804112e4",
+  40084
  ],
  "update.js": [
   "b9ada1c218d1978f2c70",
@@ -80,12 +80,16 @@ window.pagesVersions={
   16104
  ],
  "keeps133.js": [
-  "27af613cd2b68bb035b7",
-  9727
+  "c8b83f595a990d18a2d9",
+  15339
  ],
  "game.js": [
   "81beac15614bac5a09d9",
   38699
+ ],
+ "art/relics133/pair.png": [
+  "4a75829e7fed48cb6f50",
+  1354599
  ],
  "art/relics133/mole.png": [
   "586cc85bf1c6d9c54f4e",

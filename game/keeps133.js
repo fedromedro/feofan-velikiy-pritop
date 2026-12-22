@@ -3,7 +3,8 @@ const relics133=[
  ['cap','Лесная валюта','Удивительный народ торговый! Люд честной за монеты торгует, а наш молодец — за мухоморы. На что ему столько, не ведаю. Да и спрашивать не стал: уж больно лихой у него вид да огонёк в глазах озорной!'],
  ['axe','Топор серьёзного молодца','Всё твердили мне: Феофанушка, пора бы и за дело серьёзное взяться! Ну, взял я топор да срубил избу. Дело серьёзное? Серьёзное! Теперь совесть чиста — баламуть да балагурь себе на здоровье! Избу-то срубил, а дурь никуда и не делась!'],
  ['goggles','Очки отчаянного Крота','Судьба горазда подкидывать шансы, да не всякий сулит благодать. Бывает, страшно сделать верный шаг, но страху воли давать негоже. А коли надобно прыгнуть выше собственной головы — прыгай, не робей! Даже если всю жизнь под землёй прожил, а вместо парашюта у тебя один лишь листок.'],
- ['accordion','Разорванная гармонь','Знатное, видать, было празднество! Разошёлся гармонист не на шутку, меха разорвал — вовек не сшить! Вот она, силушка древнерусского рейва. Эх, жаль, не довелось мне на том гулянье поприсутствовать!']
+ ['accordion','Разорванная гармонь','Знатное, видать, было празднество! Разошёлся гармонист не на шутку, меха разорвал — вовек не сшить! Вот она, силушка древнерусского рейва. Эх, жаль, не довелось мне на том гулянье поприсутствовать!'],
+ ['pair','Жёлудь сердечный да колечко неприметное']
 ]
 function inherit133(){
  const m=db.meta
@@ -16,6 +17,7 @@ function take133(id){
  db.meta.relics.push(id);save();sfx(710,.16,1350)
 }
 function item133(id,x,y,w,h=w){
+ if(id==='pair')return art134(2,x,y,w,h)
  if(id==='cap')return prop(0,x,y,Math.min(w,h))
  const f=props133[id],k=Math.min(w/f[2],h/f[3])
  image132(A.items133,f,x,y,R(f[2]*k),R(f[3]*k))
@@ -50,6 +52,7 @@ function relicMenu133(){
  plaque('Закрыть',320,311,148,()=>openShelf(''),32,16)
 }
 function relicCard133(id){
+ if(id==="pair")return pairCard134()
  const [,name,story]=relics133.find(row=>row[0]===id)
  hutWood(320,180,594,333)
  box(38,28,564,253)
@@ -201,4 +204,110 @@ function drawMole133(i,x,y,flight=false){
 }
 function forestCam133(x){
  return x<173?Math.max(-206,(x-173)*1.12):clamp(x-228,0,chapter.end-420)
+}
+
+// Chapter IV. The two finds persist outside the clue ledger and campaign slot.
+const finds134=[['ring',535,924],['acorn',568,1010]]
+const stories134=[
+ ['Колечко неприметное','Подобрал на лесной тропинке, где всадник чудной нас переполошил. Золотое вроде, да ни каменьев, ни узорчика. Примерил — ничего особенного. Хотел Торговцу предложить, да тот окромя мухоморов ничего и знать не желает. Зато подставочка из него вышла славная!'],
+ ['Жёлудь сердечный','Сколько лет по лесам хожу, а такого чуда ещё не видывал! Сердечком уродился, бока лоснятся, шапочка ладная — загляденье, да и только! Будто сама природа-матушка любовью своей делится. Эх, попался бы кабану лесному — схрумкал бы и не заметил! Хотел на полочку поставить, да всё набок валился. Благо колечко то неприметное пригодилось. Теперь любуюсь да нарадоваться не могу!']
+]
+function pairCard134(){
+ const j=hut.story134||0,[title,text]=stories134[j]
+ hutWood(320,180,616,342);box(23,19,594,264)
+ label(relics133.find(r=>r[0]==='pair')[1],320,43,20,gold,'center','serif')
+ art134(2,118,235,153,151)
+ label(title,397,73,17,gold,'center','serif')
+ c.save();c.font='bold 15px sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillStyle=white
+ const rows=['']
+ for(const word of text.split(' ')){
+  const i=rows.length-1,line=rows[i]?rows[i]+' '+word:word
+  if(c.measureText(line).width>390)rows.push(word)
+  else rows[i]=line
+ }
+ const dy=Math.min(19,181/rows.length)
+ rows.forEach((s,i)=>c.fillText(s,201,179+dy*(i-(rows.length-1)/2)))
+ c.restore()
+ plaque(j?'О колечке':'О жёлуде',211,313,173,()=>{hut.story134=1-j},34,16)
+ plaque('К предметам',427,313,173,()=>openShelf('items'),34,16)
+}
+function available134(key){
+ return iv.seen.rider&&!owns133('pair')&&!db.meta.finds134?.[key]
+}
+function ground134(layers,visible){
+ finds134.forEach(([key,x,v],i)=>{
+  const y=R(v*ivY)
+  if(!visible(x,y,28)||!available134(key)||actIV?.find134===key&&actIV.z>.3)return
+  layers.push({y,paint(){oval(x,y,7,2,'#24160980');art134(i,x,y,i?17:14,i?19:9)}})
+ })
+}
+function begin134(){
+ if(!iv.seen.rider||!iv.go)return false
+ const a=finds134.find(([key,x,y])=>available134(key)&&nearIV(x,y,23))
+ if(!a)return false
+ clearInput86();iv.go=false;iv.dir=iv.x>a[1]?-1:1
+ actIV={a,find134:a[0],z:0,who:-1}
+ return true
+}
+function tick134(dt){
+ const a=actIV,ring=a.find134==='ring'
+ a.z+=dt
+ if(a.away){
+  if(a.z-a.away<.64)return
+  const found=db.meta.finds134||(db.meta.finds134={})
+  found[a.find134]=true
+  if(found.ring&&found.acorn&&!owns133('pair'))db.meta.relics.push('pair')
+  actIV=null;clearInput86();save()
+  return
+ }
+ if(a.z<(ring?2.45:2.08))return
+ const away=()=>{a.away=a.z;clearInput86()}
+ if(ring)say([['ФЕОФАН','Колечко как колечко. Даже узорчика никакого нет. Надобно будет Орлушку попросить, чтоб старцу одному его доставил. Может, тот с путниками этими знаком']],away)
+ else say([['ФЕОФАН','Ох ты ж, диво дивное! Братцы, глядите, какой жёлудь! Сердечком уродился! А бока-то гладенькие, а шапочка-то какая ладная! Будто сама природа-матушка любовью своей делится!']],()=>{
+  a.close=true
+  say([['ФЕОФАН','А ну как кабан лесной набредёт? Схрумкает и даже не заметит, какую красоту слопал! Нет уж, заберу тебя с собой, чудо маленькое!']],away)
+  speech.rest133=t+.48
+ })
+}
+const sheet134=[
+ [66,73,297,282],[468,12,315,347],[887,12,314,356],
+ [95,385,242,408],[518,385,235,408],[886,385,305,408],
+ [72,867,280,369],[494,798,228,435],[890,802,306,431]]
+function art134(i,x,y,w,h,d=1){
+ const f=sheet134[i],s=Math.min(w/f[2],h/f[3])
+ const shift=([0,0,0,4,0,0,5,0,9][i])*d
+ image132(A.pair134,f,x+shift,y,f[2]*s,f[3]*s,d)
+}
+function hero134(x,y,d){
+ const a=actIV,z=a.z,ring=a.find134==='ring'
+ const face=partyIV()[1][0]<x?-1:1
+ if(a.away){
+  let q=z-a.away
+  if(q<.25)return art134(ring?4:7,x,y,56,66,d)
+  if(q<.44){
+   framePose(7,0,x,y,56,d)
+   return art134(ring?0:1,x+d*15,y-44+52*(q-.25),ring?6:11,12)
+  }
+  return talk93(x,y,64,d,0)
+ }
+ if(z<.16)return framePose(7,0,x,y,53,d)
+ if(z<.48){
+  if(ring)return framePose(7,1,x,y,49,d)
+  return art134(6,x,y,50,56,d)
+ }
+ if(ring){
+  if(z<.65||z>=1.82&&z<2.02){talk93(x,y,64,d,2);return art134(0,x+d*15,y-31,6,6)}
+  if(z<1.17)return art134(3,x,y,50,66,d)
+  if(z<1.82){
+   art134(4,x,y,50,66,d)
+   // A narrow plain band on the fingertip.
+   oval(x+2*d,y-37,1,1.5,'#efbd45')
+   return
+  }
+  if(z<2.45)return art134(5,x,y,54,66,d)
+  return talk93(x,y,64,d,0)
+ }
+ if(z<1.16||a.close)return art134(7,x,y,50,66,d)
+ if(z<1.33)return art134(7,x,y,50,66,face)
+ art134(8,x,y,55,66,face)
 }

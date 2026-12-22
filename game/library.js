@@ -1,4 +1,5 @@
 const sheets={
+"relics133/pair":[1254,1254,1,["pair134"]],
 "relics133/mole":[1254,1254,1,["mole133"]],
 "relics133/leaf":[1254,1254,1,["leaf133"]],
 "relics133/items":[1254,1254,1,["items133"]],
