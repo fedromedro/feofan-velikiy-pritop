@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "748d819b8b2792a7a6e2",
-  11731
+  "81d8c31175224d92511f",
+  11852
  ],
  "art.js": [
   "04c4c8b7edfb377f18b4",
@@ -32,8 +32,8 @@ window.pagesVersions={
   18559
  ],
  "road.js": [
-  "54d83e52e06b2e67db9a",
-  34862
+  "6e3a764a7e04344d7ae8",
+  34899
  ],
  "room.js": [
   "fa5e4ab6e9a0ed75f638",
@@ -52,8 +52,8 @@ window.pagesVersions={
   12877
  ],
  "story.js": [
-  "53ff249064920c49d2c3",
-  6309
+  "e8516f183916445680f4",
+  8682
  ],
  "hunt.js": [
   "8092f571855b0b981a3f",
@@ -68,12 +68,24 @@ window.pagesVersions={
   7796
  ],
  "stage94.js": [
-  "1776254e0d9968bbff10",
-  6710
+  "6b249e44871c416c1a81",
+  12279
  ],
  "game.js": [
-  "d4ad643b896cbd47e62f",
-  35140
+  "68d80d5d7fb363abcf82",
+  35525
+ ],
+ "art/march08/duo.png": [
+  "9490d6cc5a5d487239e1",
+  1773961
+ ],
+ "art/march08/hare.png": [
+  "2388a0b4ff3d851d8192",
+  1917150
+ ],
+ "art/march08/bear.png": [
+  "6a5483c2bd610762aa73",
+  2554208
  ],
  "art/motion05/owl.png": [
   "2b29aa68006b266a8502",
@@ -870,5 +882,9 @@ window.pagesVersions={
  "art/rider_theme.mp3": [
   "d5ab7933cfdde57fe5bc",
   1539305
+ ],
+ "art/steel08.mp3": [
+  "d9cb55bcd47833dce347",
+  818326
  ]
 };

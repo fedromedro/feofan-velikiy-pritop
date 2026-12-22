@@ -58,7 +58,7 @@ function cue(key){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
  forestAudio()
- target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):scene=='march'?'chapter_01':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?'redvid_io_giant_watermelon_roll':''):scene=='menu'?'menu':stops.includes(scene)?'menu':workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):['morning','march','promise'].includes(scene)?(scene==='morning'&&age<4.25?'':'steel08'):ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?'redvid_io_giant_watermelon_roll':''):scene=='menu'?'menu':stops.includes(scene)?'menu':workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!='menu')cue('menu');return}
  if(scene=='ride'&&!trip.started&&!trip.finished){
@@ -88,6 +88,7 @@ function fade(dt){
  vol=musicVol()*clamp(Math.min(.36+trip.q*2.7,(travel-trip.q)/3),0,1)
  if(music.readyState>=2&&abs(music.currentTime-trip.q)>.68&&!music.seeking)music.currentTime=trip.q}
  if(scene==='forbidden')vol*=.43*(1-ease85((age-3.46)/1.16))
+ if(track==='steel08'&&target===track)vol=musicVol()*.82
  if(track===riderTrack)vol*=.62
  if(track===ivTrack&&scene==='search'){
  let pos=music.currentTime
@@ -108,9 +109,13 @@ function advance(){
  if(speech.peek&&typed>=speech.lines[0][1].length&&t-speech.start<2.74){speech.finish=true;return}
  if(typed<speech.lines[0][1].length){typed=999;return}
  typed=0;speech.lines.shift()
+ if(scene==='morning'&&speech.lines[0]?.[0]==='МЕДВЕДЬ')rumble08()
+ if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
  if(scene==='rider'&&k!=='rider')release07()
+ if((scene==='march'||scene==='morning')&&k!=='march')clearMarch08()
+ if(scene==='theft'&&k!=='theft')pawLayer08=null
  if(k==='exit'||k==='play'){syncPixels();warmNorth34()}
  if(k==='menu'||k==='result')reset34()
  if(scene==='intro'&&k!=='intro'){roomPlate06=null;clearDawnPlates()}

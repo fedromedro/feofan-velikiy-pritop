@@ -1,8 +1,8 @@
 // Story-only scenes never change the unlocked chapter or the campaign ledger.
-const cuts86={dawn:[null,prologueLength,'intro'],night:[null,3.8,'theft'],theft:['paw91',3.65,'roadEnd'],morning:[null,6.7,'march'],march:[null,6.25,'promise']}
+const cuts86={dawn:[null,prologueLength,'intro'],night:[null,3.8,'theft'],theft:['paw91',3.65,'roadEnd'],morning:[null,6.7,'march'],march:[null,9.6,'promise']}
 function nextCut(){
  if(scene==='morning'){
- age=6.7
+ age=6.7;audio()
  say([['ФЕОФАН','Куда же сыр да колбаса подевались?'],
  ['НИКОДИМ','Вечером всё на месте было. Сам сундук укрывал!'],
  ['МЕДВЕДЬ','Ур-р-р...'],
@@ -18,8 +18,9 @@ function cutTick(dt){
  if(scene==='night')sfx(2140,.29,2460,'sine',.009)
  if(scene==='morning')sfx(1680,.19,2410,'sine',.014)}
  if(scene==='morning'){
+ if(age>=4.25&&age-dt<4.25)audio()
  for(let v of [.25,2.1,3.65,5.64,7.36,9.12,10.48,11.67])if(age>=v&&age-dt<v){noise(.33,2.4,.01);sfx(1725,.12,2450,'sine',.009);sfx(2230,.19,1730,'sine',.008,.16)}}
- if(scene==='march'&&Math.floor(age*3.875)!==Math.floor((age-dt)*3.875)){noise(.65,.12,.016);sfx(107,.11,51,'sine',.018)}
+ if(scene==='march'&&Math.floor(age*1.52)!==Math.floor((age-dt)*1.52)){noise(.65,.12,.016);sfx(107,.11,51,'sine',.018)}
  if(age>=cuts86[scene][1])nextCut()
 }
 function cutDraw(){
@@ -33,19 +34,17 @@ function cutDraw(){
  c.restore()
  button(db.caseIV?'Продолжить поиск':'В путь!',320,232,208,42,()=>startIV(true),true,16);return}
  let [key,len]=cuts86[scene],u=ease85(age/len),z=1+(reduce?0:u*.076)
- if(scene==="night"||scene==="morning"||scene==="march")z=1
+ if(scene==="theft"||scene==="night"||scene==="morning"||scene==="march")z=1
  let x=320,y=180
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  c.translate(x,y);c.scale(z,z);c.translate(-x,-y)
  if(scene==='night'||scene==='morning')camp85(scene==='night'?8.45+age:13+age)
  else if(scene==='march')procession94()
- else if(scene==='theft'){
- let d=1-ease85(age/2.1);c.drawImage(A[key],0,0,640,360)
- let shade=c.createLinearGradient(0,0,366,0);shade.addColorStop(0,'#0e0920');shade.addColorStop(.67,'rgba(14,9,32,'+d+')');shade.addColorStop(1,'transparent');rect(0,0,640,360,shade)}
+ else if(scene==='theft')theft08()
  else c.drawImage(A[key],0,0,640,360)
 
  c.restore()
- c.save();c.globalAlpha=1-Math.min(scene==='night'?1:ease85(age/.45),scene==='morning'?1:ease85((len-age)/.53));rect(0,0,640,360,'#100e21');c.restore()
+ c.save();c.globalAlpha=1-Math.min(scene==='night'||scene==='theft'||scene==='march'?1:ease85(age/.45),scene==='morning'||scene==='night'?1:ease85((len-age)/.53));rect(0,0,640,360,'#100e21');c.restore()
 }
 
 // Corresponding frames have individual, hand-measured pivots on the same baseline.
@@ -56,12 +55,12 @@ function restParty(z){
  let sy=[5,343,641,935][row],sw=[339,343,326,257][row],sh=[335,292,290,305][row]
  let am=scene==='morning',wake=am?ease85((age-3.48)/2.77):0,nap=am?1-ease85((age-2.5)/1.33):ease85((z-5.3-row*.23)/2.46)
  if(wake>.035){
- let v=ease85((wake-.035)/.96),dx=x+([373,548,245,440][row]-x)*v,dy=y+([236,241,222,251][row]-y)*v+(row===0?36*S(Math.PI*v):0),j=Math.floor(t*9),walking=v<.998
+ let v=ease85((wake-.035)/.96),dx=x+([371,577,229,465][row]-x)*v,dy=y+([241,248,237,253][row]-y)*v+(row===0?67*S(Math.PI*v):row===2?-24*S(Math.PI*v):0),j=Math.floor(v*16),walking=v<.998
+ if(row===3)return
  shadow(dx,dy,w*.3)
- if(row==0){if(walking)run(dx,dy,j%8,1,123);else talk93(dx,dy,130)}
+ if(row==0){if(walking)walkFrame92('mailWalk'+j%8,dx,dy,115,431,1);else talk93(dx,dy,119)}
  if(row==1){if(walking)nikWalk92(dx,dy,118,v*118,1,v<.27?-1:0);else pose('keys',1,dx,dy,126,-1)}
- if(row==2){if(walking)act(8,j%4,dx,dy,138,-1);else bearIV(4,dx,dy,146)}
- if(row==3)pose('hop',walking?j%4:0,dx,dy,73,-1)
+ if(row==2){if(walking)free94(dx,dy,117,-1,v*6);else bearIV(speech?.lines[0]?.[0]==='МЕДВЕДЬ'?3:1,dx,dy,137)}
  return}
  shadow(x,y,w*.43)
  if(nap>.28){
@@ -69,7 +68,11 @@ function restParty(z){
  let [left,top,sw,sh]=[[[181,0,367,344],[649,1,423,342]],[[162,346,370,302],[648,348,404,312]],[[178,649,367,291],[637,678,444,259]],[[199,948,301,306],[665,1003,331,244]]][row][ix]
  let width=w*[.94,.98,1.04,1.18][row],height=width*sh/sw
  c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=true
- c.drawImage(A.doze91,left,top,sw,sh,-width/2,-height,width,height);c.restore();return}
+ c.drawImage(A.doze91,left,top,sw,sh,-width/2,-height,width,height)
+ if(row===3&&ix===1&&scene==='theft'){
+  c.translate(-width/2,-height);c.scale(width/sw,height/sh);eye08(age)
+ }
+ c.restore();return}
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  c.drawImage(A.rest,sx,sy,sw,sh,-w/2,-h,w,h);c.restore()}
@@ -85,7 +88,7 @@ function restParty(z){
  for(let j=0;j<18;j++){rect(-37+j*4,0,1,8,'#6a392a');if(j%7!=2&&j%7!=6)rect(-37+j*4,0,3,5,ink)}
  for(let j=0;j<5;j++)rect(-35+j*6,-5,3,3,j?'#fee56a':'#d74821')
  c.restore()
- if(sip!=2)for(let i=0;i<6;i++){
+ if(scene!=='theft'&&sip!=2)for(let i=0;i<6;i++){
  let k=(z*1.36+i/6)%1;oval(181+S(k*7+z)*3,231-sip*13-k*21,1+k*2,2,'rgba(255,235,192,'+(.35*(1-k))+')')}
 }
 // Clean only matte adjacent to transparency and detached fragments. Keep the in-game animated strike trail.
@@ -110,4 +113,64 @@ function trimEdges86(){
  if(blank>=2&&dark>=2&&d[n]>153&&d[n+1]>146&&d[n+2]>133&&Math.max(d[n],d[n+1],d[n+2])-Math.min(d[n],d[n+1],d[n+2])<40){
  d[n]=38;d[n+1]=24;d[n+2]=36;d[n+3]=Math.min(190,d[n+3])}}
  q.putImageData(im,0,0)}
+}
+
+// Two simultaneous views: preserve the wide camp and uncover only the paw.
+let pawLayer08
+function foregroundHare08(){
+ const wake=ease85((age-3.48)/2.77)
+ if(wake<=.035)return
+ const v=ease85((wake-.035)/.96),x=225+240*v,y=315-62*v+48*S(v*Math.PI)
+ shadow(x,y,18)
+ pose('hop',v<.998?Math.floor(v*16)%4:0,x,y-9*abs(S(v*4*Math.PI)),73,v<.98?1:-1)
+}
+function theft08(){
+ camp85(12.25+age)
+ if(!pawLayer08){
+  const g=pawLayer08=document.createElement('canvas')
+  g.width=A.paw91.width;g.height=A.paw91.height
+  const q=g.getContext('2d'),m=q.createLinearGradient(0,0,g.width,0)
+  q.drawImage(A.paw91,0,0);q.globalCompositeOperation='destination-in'
+  m.addColorStop(.04,'transparent');m.addColorStop(.25,'#000')
+  q.fillStyle=m;q.fillRect(0,0,g.width,g.height)
+ }
+ c.save();c.globalAlpha=ease85(age/.54)*(1-ease85((age-2.67)/.55))
+ c.drawImage(pawLayer08,224,0,512,360);c.restore()
+}
+function eye08(z){
+ const phase=Math.floor(6*Math.min(ease85((z-.53)/.62),1-ease85((z-2.94)/.48)))
+ if(!phase)return
+ // Upper lid, iris and highlight are separate pixel drawings at native scale.
+ const [lift,iris,shine]=[[0,0,0],[4,2,0],[8,5,0],[12,7,1],[16,8,2],[19,9,3],[23,9,4]][phase]
+ c.save();c.translate(231,115)
+ for(let x=0;x<37;x++){
+  const p=x/36,b=R(29*p+3*S(p*Math.PI)),h=R(lift*S(p*Math.PI))
+  rect(x,b-h-3,1,h+6,'#281522')
+  if(h>4)rect(x,b-h+1,1,h-3,'#fff5dc')
+  const k=iris*iris-(x-23)**2
+  if(k>0){
+   const a=Math.min(h-2,2*R(Math.sqrt(k)))
+   rect(x,b-h,1,a,'#744031')
+   if(a>4)rect(x,b-h,1,a-3,'#140f21')
+  }
+ }
+ if(shine)oval(25,23-lift*.69,shine,shine,'#fff9e0')
+ c.restore()
+}
+function rumble08(){
+ if(!ctx||!db.fx||paused)return
+ const rate=ctx.sampleRate,b=ctx.createBuffer(1,Math.floor(rate*1.36),rate),a=b.getChannelData(0)
+ let phase=0,n=0
+ for(let j=0;j<a.length;j++){
+  const u=j/rate
+  n=n*.973+(Math.random()-.5)*.11
+  phase+=2*Math.PI*(68+16*S(u*9)+7*S(u*27)+18*n)/rate
+  const gut=Math.exp(-((u-.35)**2)/.033)+.83*Math.exp(-((u-.91)**2)/.071)
+  a[j]=gut*(.77+.2*S(u*41))*(.44*S(phase)+.28*S(2*phase)+.16*S(3*phase)+n)
+ }
+ const node=ctx.createBufferSource(),gain=ctx.createGain()
+ node.buffer=b;gain.gain.value=.032*db.fx
+ node.connect(gain);gain.connect(ctx.destination);voices.add(node)
+ node.onended=()=>{voices.delete(node);node.disconnect();gain.disconnect()}
+ node.start()
 }

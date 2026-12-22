@@ -517,7 +517,7 @@ function supplyWagon(x,y){
  c.save();c.translate(-45,-119);c.scale(.54,.54)
  c.beginPath();c.moveTo(2,104);for(let p of [[2,9],[18,1],[151,0],[154,96],[139,105]])c.lineTo(...p)
  c.closePath();c.clip();c.drawImage(A.bedroom,490,410,156,107,0,0,156,107);c.restore()
- if(scene==='morning'){
+ if(scene==='morning'&&age>=4.25){
  rect(-45,-147,84,47,'#382034');rect(-42,-144,78,40,'#8e4625')
  for(let j=0;j<5;j++){rect(-40,-142+j*8,74,2,'#cd7c3d');rect(-39,-136+j*8,73,1,'#563023')}
  for(let u of [-36,26]){rect(u,-147,4,43,ink);rect(u,-145,2,41,gold)}
@@ -592,4 +592,5 @@ function camp85(z){
  let v=(z*(.6+j%4*.11)+j/21)%1
  rect(320+S(j*22+v*3)*22+16*v,266-v*96,2,2,'rgba(255,196,63,'+b*(1-v)+')')}
  c.save();c.globalCompositeOperation='multiply';c.globalAlpha=dark;rect(0,0,640,360,'#9696d6');c.restore()
+ if(am)foregroundHare08()
  if(z<.65)rect(0,0,640,360,'rgba(24,16,46,'+(1-ease85(z/.65))+')')}

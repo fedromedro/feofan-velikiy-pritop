@@ -1,4 +1,7 @@
 const sheets={
+"march08/duo":[1254,1254,1,["duo08"]],
+"march08/hare":[1254,1254,1,["hare08"]],
+"march08/bear":[1920,1600,1,["bear08"]],
 "motion05/owl":[1254,1254,1,["owl05"]],
 "motion05/owlTurn":[1254,1254,1,["owlTurn05"]],
 "motion05/beaver":[1254,1254,1,["beaver05"]],
