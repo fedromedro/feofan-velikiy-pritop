@@ -1,4 +1,4 @@
-const prices={hearts:[8,12,16],life:3,food:[1,2,3]}
+const prices={hearts:[8,12,16],life:5,lifeStep:3,food:[1,2,3]}
 const names=['Заяц','Птичка','Ёж','Кабан','Белка','Сова','Лягушка','Лиса','Бобр']
 const maxHP=()=>3+db.hearts
 const missing=()=>names.map((_,i)=>i).filter(i=>!p.friends.includes(i))
@@ -11,25 +11,51 @@ function finish(){
 function continueRun(){
  if(db.stage===3&&db.finished94){trip=db.finished94;go('roadEnd');return}
  if(db.stage===5&&unlockV())return fifth93();if(db.stage==4&&ivOpen()){startIV(true);return}if(db.stage==3){beginRoad(!!db.road);return}if(db.stage==2&&db.work)beginWork(true);else if(db.stage==1&&db.slot)start(true);else if(db.camp)go('arrival');else start()}
+const merchantLines=[
+ 'Здрав будь, Феофанушка! Чего душа нынче пожелает?',
+ 'А вот и добрый молодец пожаловал! Гляди, чего припас для тебя!',
+ 'Мухоморчики принёс? Тогда и товар для тебя сыщется!',
+ 'Подходи, Феофанушка! Товар добротный, цены грибные!',
+ 'Доброму путнику добрые припасы надобны! Выбирай, чего не хватает!',
+ 'Ох и славные нынче мухоморы в лесу уродились! Ну-с, чего изволишь?']
+function greetMerchant(){
+ // Keep the advice in the existing arrival dialogue. Never gate either option.
+ let lines
+ if(db.stage===1&&db.cleared&&!db.work&&!db.complete2&&!db.lifeAdvice&&!db.lifePurchases){
+  db.lifeAdvice=true
+  lines=['Слыхал, к Никодимушке драм варить собрался? Дело сие непростое, да порой и взрывоопасное!',
+         'Ты бы жизнями запасся, Феофанушка. Лишними не будут!']
+ }else{
+  const count=merchantLines.length
+  db.merchantLine=db.merchantLine===-1?Math.floor(Math.random()*count):(db.merchantLine+1)%count
+  lines=[merchantLines[db.merchantLine]]
+ }
+ save()
+ say(lines.map(line=>['ТОРГОВЕЦ',line]),()=>choice=true)
+}
+function lifePrice(){return prices.life+prices.lifeStep*db.lifePurchases}
 function goods(){
  return [['Сердце',prices.hearts[db.hearts],'Максимум здоровья навсегда +1'],
- ['Жизнь',prices.life,'При 0 HP возврат к последней опоре'],
+ ['Жизнь',lifePrice(),'При 0 HP возврат к последней опоре'],
  ['Ягоды',prices.food[0],'Восстановят одно сердце'],
  ['Белый гриб',prices.food[1],'Восстановит два сердца'],
  ['Хлеб',prices.food[2],'Полностью восстановит здоровье'],
  ['Комплект',null,'Белая мантия и электробалалайка']]}
-function buy(){
- if(scene!='shop'||age<lockUntil)return
+function buy(item,shown){
+ if(scene!='shop'||vinylShop||age<lockUntil||item!==selected)return
  let i=selected,cost=goods()[i][1]
+ if(cost!==shown)return
  if(cost==null)return notify(i?'Комплект пока недоступен':'Достигнут предел сердец')
  if(i>=2&&db.camp.hp>=maxHP())return notify('Здоровье уже полное')
  if(db.balance<cost)return notify('Не хватает мухоморов')
  lockUntil=age+.7
  db.balance-=cost
  if(i===0){db.hearts++;db.camp.hp++;if(db.work)db.work.hp++}
- else if(i===1)db.lives++
+ else if(i===1){db.lives++;db.lifePurchases++}
  else db.camp.hp=Math.min(maxHP(),db.camp.hp+(i===4?maxHP():i-1))
- if(db.work&&i>=2)db.work.hp=db.camp.hp;p.hp=db.camp.hp;save();notify('Куплено!   -'+cost+'  •  '+goods()[i][0]);sfx(760,.3,1460);sfx(510,.19,920)}
+ if(db.work&&i>=2)db.work.hp=db.camp.hp
+ if(i!==1)p.hp=db.camp.hp
+ save();notify('Куплено!   -'+cost+'  •  '+goods()[i][0]);sfx(760,.3,1460);sfx(510,.19,920)}
 function wagon(x,y,w,spin=0){
  let r=w/A.wagon.width
  c.save();c.translate(R(x-w/2),R(y-w/2));c.scale(r,r)
@@ -68,10 +94,11 @@ function bazaar(){if(vinylShop)return store8()
  if(v!=null)sprite('cap',x+2,y+22,19)
  label(v??(i?'Скоро':'Предел'),x+(v==null?14:27),y+13,14,gold)})
  box(7,266,626,88)
- let [s,v,msg]=goods()[selected]
+ const item=selected
+ let [s,v,msg]=goods()[item]
  label(ttl>0?toast:msg,27,295,16,gold,'left')
  label(selected==1?'Полные HP без отката к флажку':selected==5?'Комплект пока нельзя купить':'Здоровье перейдёт в повтор главы',27,326,14,white,'left')
- if(v!=null)button(age<lockUntil?'Готово':'Купить за '+v,525,310,180,54,buy,true,16)
+ if(v!=null)button(age<lockUntil?(item===1?'Далее за '+v:'Готово'):'Купить за '+v,525,310,180,54,()=>buy(item,v),true,16)
  else label(selected?'Скоро':'Максимум',525,310,17,gold);sleeves8(offers8(),241)}
 function roadside(){
  let atHome=db.stage==1,arrive=scene=='arrival',leave=scene=='leaving',result=scene=='result'

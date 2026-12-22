@@ -20,8 +20,8 @@ window.pagesVersions={
   24822
  ],
  "market.js": [
-  "8ebf629c5d12f739c0af",
-  7416
+  "94cc8b5442aac2f6ee27",
+  9101
  ],
  "work.js": [
   "6e01523eeb7e91804a72",
@@ -76,8 +76,8 @@ window.pagesVersions={
   12279
  ],
  "game.js": [
-  "d8e41513ccdf0684b445",
-  35485
+  "2956434519509cc1e551",
+  35584
  ],
  "art/life10/perched.png": [
   "83e5eb06624c50c4d4f0",

@@ -1,6 +1,6 @@
 const gold='#ffdc63',white='#fff7da',ink='#130e29',music=new Audio(),storage='pritop.05'
 music.loop=true
-const fresh=()=>({version:5,meta:{flowers:false,achievements:[]},melonFailed:false,fairyWon:false,concertFlowers:false,foundCaps:[],earned:[],stage:1,album:[],legacy:0,volume:5,fx:7,best:0,balance:0,hearts:0,lives:0,chapters:[1],cleared:false})
+const fresh=()=>({version:5,meta:{flowers:false,achievements:[]},melonFailed:false,fairyWon:false,concertFlowers:false,foundCaps:[],earned:[],stage:1,album:[],legacy:0,volume:5,fx:7,best:0,balance:0,hearts:0,lives:0,lifePurchases:0,lifeAdvice:false,merchantLine:-1,chapters:[1],cleared:false})
 let ctx,db=fresh(),scene='loading',age=0,paused=false,panel='',buttons=[],down={},touch=navigator.maxTouchPoints>0,fast=false,slow=false,muted=false
 let level=0,musicGain
 let volatile=false,unlocked=false,track='',target='',sleeping=false
@@ -11,6 +11,8 @@ try{
  if(current&&!localStorage.getItem(storage+'.before08'))try{localStorage.setItem(storage+'.before08',current)}catch{}
  let raw=JSON.parse(current||prev)
  Object.assign(db,raw);delete db.menuVol
+ // Older saves record the remaining stock, which can include a bonus life.
+ if(!Number.isSafeInteger(db.lifePurchases)||db.lifePurchases<0)db.lifePurchases=0
  if(raw.version!==5){
  db.meta.achievements=[...new Set([...(raw.achievements||[]),...db.earned])]
  db.version=5
@@ -367,7 +369,7 @@ function tick(dt){
  else if(scene=='exit'){
  p.x=137+95*clamp(age/.97,0,1);p.y=252+20*clamp((age-.22)/.42,0,1);p.v=100;p.phase=age/.09
  if(age>=.97){p.v=0;p.safe=p.x;go('play')}}
- else if(scene=='arrival'&&age>=2.5&&!choice)say([['ТОРГОВЕЦ','Доброго здравия! Лесных диковинок желаете?']],()=>choice=true)
+ else if(scene=='arrival'&&age>=2.5&&!choice)greetMerchant()
  else if(scene=='leaving'){
  if(age-dt<.001)say([['ТОРГОВЕЦ','Доброго пути, братия!']],()=>{})
  if(age>2.75){if(db.stage==3)go("menu");else if(db.stage==2)beginRoad();else beginWork(!!db.work)}}
