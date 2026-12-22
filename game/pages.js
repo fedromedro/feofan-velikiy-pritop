@@ -24,12 +24,12 @@ window.pagesVersions={
   9101
  ],
  "work.js": [
-  "6e01523eeb7e91804a72",
-  34150
+  "5ad446e56e0b4ad1b607",
+  34188
  ],
  "bonus.js": [
-  "d6dfb951db282f812c28",
-  18559
+  "81b967f59f7ef3c9e272",
+  18567
  ],
  "road.js": [
   "f6a2f1be4d344afc18d5",
@@ -76,8 +76,8 @@ window.pagesVersions={
   12279
  ],
  "game.js": [
-  "2956434519509cc1e551",
-  35584
+  "e3568d08ae2305a28610",
+  37530
  ],
  "art/life10/perched.png": [
   "83e5eb06624c50c4d4f0",

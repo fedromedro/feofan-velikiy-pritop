@@ -234,7 +234,7 @@ function drawBonus(){
  let q=scene=='return'?1-age/1.35:(age-.8)/1.3
  if(q>0)glow(q);return}
  gardenRoad()
- if(scene=='gift'||scene=='smash')return
+ if(scene=='gift'||scene=='smash'||speech)return
  box(7,7,132,44);ball(32,29,17,0,b.hp)
  for(let j=0;j<3;j++)heart(66+j*23,29,j<b.hp,1)
  box(177,8,292,34);rect(191,21,264,8,'#5e3b2b');rect(191,21,b.d*264/routeLength,8,gold);plant(20,451,36,23)

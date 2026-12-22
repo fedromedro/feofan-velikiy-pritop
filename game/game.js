@@ -109,7 +109,12 @@ function say(lines,done){speech={lines,done};typed=0;clearInput86();buttons=[]}
 function advance(){
  if(!speech)return
  if(speech.peek&&typed>=speech.lines[0][1].length&&t-speech.start<2.74){speech.finish=true;return}
- if(typed<speech.lines[0][1].length){typed=999;return}
+ const page=page12()
+ if(typed<page.end){typed=speech.page+1===speech.pages.length?999:page.end;return}
+ if(speech.page+1<speech.pages.length){
+  speech.page++;typed=page12().start;return
+ }
+ speech.pages=null
  typed=0;speech.lines.shift()
  if(scene==='morning'&&speech.lines[0]?.[0]==='МЕДВЕДЬ')rumble08()
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
@@ -163,18 +168,67 @@ function button(s,x,y,w,h,fn,active=false,size=14){
  }else label(s,x,y+1,size,active?gold:white)
  buttons.push({x,y,w,h,fn})}
 function mug(x,y){rect(x+6,y-12,7,10,'#482032');rect(x+8,y-10,3,6,gold);rect(x-9,y-16,18,17,'#401632');rect(x-7,y-15,14,14,'#bb5a1b');for(let i of [-14,-5])rect(x-7,y+i,14,2,gold);rect(x-8,y-16,16,2,white)}
-function dialog(who,msg,time){
- box(18,281,604,69);let face=portrait91(who);label(who,face?100:39,302,14,gold,'left')
- let n=Math.floor(time*29);label('»',596,301,17,gold)
- let lines=[],size=15
- for(;size>=10;size--){
- c.font='900 '+size+'px sans-serif';lines=['']
- for(let word of msg.split(' ')){let j=lines.length-1,full=lines[j]?lines[j]+' '+word:word
- if(c.measureText(full).width>(face?491:556))lines.push(word);else lines[j]=full}
- if(lines.length<=2)break}
- let off=0
- lines.forEach((v,j)=>{label(v.slice(0,Math.max(0,n-off)),face?100:39,lines.length==1?327:320+j*17,size,white,'left');off+=v.length+1})
- if(!paused&&n<msg.length&&n%2==1&&slow!==n){sfx(355+20*(n%7),.034);slow=n}}
+// Logical 640 x 360 coordinates. Page offsets always refer to the unmodified
+// message so speech-driven animation and narrative callbacks stay on one line.
+function pages12(text){
+ const rows=[]
+ c.save();c.font='900 16px sans-serif'
+ let start=0
+ while(start<text.length){
+  let end=start,space=-1
+  for(const ch of text.slice(start)){
+   if(ch==='\n')break
+   const next=end+ch.length
+   if(end>start&&c.measureText(text.slice(start,next)).width>500)break
+   if(ch===' ')space=end
+   end=next
+  }
+  if(end<text.length&&text[end]!=='\n'&&text[end]!==' '&&space>start)end=space
+  rows.push({start,end})
+  start=end
+  if(text[start]===' '||text[start]==='\n')start++
+ }
+ // Leave the closing phrase together when it fits on the last row.
+ if(rows.length>1){
+  const a=rows[rows.length-2],b=rows[rows.length-1]
+  if(text[a.end]===' '&&b.end-b.start<18){
+   const phrase=text.lastIndexOf('. ',a.end)+2
+   const middle=text.indexOf(' ',Math.floor((a.start+b.end)/2))+1
+   const split=phrase>a.start+6?phrase:middle
+   if(split>a.start&&split<b.start&&c.measureText(text.slice(split,b.end)).width<=500){
+    a.end=split-1;b.start=split
+   }
+  }
+ }
+ c.restore()
+ const pages=[]
+ for(let i=0;i<rows.length;i+=2){
+  const pair=rows.slice(i,i+2)
+  pages.push({rows:pair,start:pair[0].start,end:pair[pair.length-1].end})
+ }
+ return pages
+}
+function page12(){
+ if(!speech.pages){speech.pages=pages12(speech.lines[0][1]);speech.page=0}
+ return speech.pages[speech.page]
+}
+function dialog(){
+ const [who,msg]=speech.lines[0],page=page12(),n=Math.min(page.end,Math.floor(typed))
+ box(18,272,604,81)
+ c.save();c.translate(0,-2)
+ portrait91(who==='ЕЩЁ В ЛЕСУ'?'НИКОДИМ':who==='ПОДАРОК ФЕИ'?'ФЕЯ':who)
+ c.restore()
+ label(who,101,292,15,gold,'left')
+ const more=speech.pages.length>1
+ label(more?(speech.page+1)+'/'+speech.pages.length+'  »':'»',604,292,16,gold,'right')
+ page.rows.forEach(({start,end},i)=>{
+  if(n>start)label(msg.slice(start,Math.min(end,n)),101,page.rows.length===1?323:313+i*20,16,white,'left')
+ })
+ if(n<page.end&&n%2===1&&slow!==n){sfx(355+20*(n%7),.034);slow=n}
+}
+// Raise only the scene behind the panel, never the input or screen overlays.
+const framing12={intro:54,play:25,meet:26,arrival:17,leaving:17,invite:24,loadCart:30,
+ ride:48,patch:52,gift:22,rider:42,den:24,reckoning:48,homeward:32,fifth:32,forbidden:32}
 function chestLute(x,y,angle,z){
  // Isolate the same painted soundboard and headstock held in the strumming pose.
  c.save();c.translate(R(x),R(y));c.rotate(angle);c.scale(z,z);c.translate(-119,-140)
@@ -331,6 +385,9 @@ function draw(){
  c.globalAlpha=1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';rect(0,0,640,360,ink)
  buttons=[]
  if(scene=='hut')return drawHut()
+ const speaking=speech&&!paused
+ const lift=speaking?(framing12[scene]||0):0
+ if(lift){c.save();c.translate(0,-lift)}
  if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
  else if(cuts86[scene]||scene=='promise')cutDraw()
  else if(scene=='ride'||scene=='roadEnd')drawRoad()
@@ -340,9 +397,15 @@ function draw(){
  else if(scene=='intro')intro()
  else if(workScenes.includes(scene))drawWork()
  else{forest()
- if(scene=='play')hud()
+ if(scene=='play'&&!speaking)hud()
  }
- if(speech&&!paused){buttons=[];c.save();if(scene=='intro'||scene=='arrival'||speech.peek)c.translate(0,-232);dialog(...speech.lines[0],typed/29);c.restore();if(speech.peek)showPeek()}
+ if(lift)c.restore()
+ if(speaking){
+  buttons=[]
+  if(speech.peek){c.save();c.translate(0,-88);showPeek();c.restore()}
+  if(lift||speech.peek)rect(0,270,640,90,ink)
+  dialog()
+ }
  if(paused||panel)overlay()
  if(inMenu()&&buttons.length){
  focusIndex=clamp(focusIndex,0,buttons.length-1)

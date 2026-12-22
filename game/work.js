@@ -204,7 +204,7 @@ function journey(){
 function drawWork(){
  if(scene!='work'){journey();return}
  let z=w.clock,m=w.mode,i=w.i,x=w.x,job=orders[Math.min(4,w.index)],alarm=m=='alarm',boom=m=='blast',roll=!!w.delivery,gift=w.delivery?.paid,hot=i==4&&m=='game'&&w.index==4
- c.save();if(boom&&!reduce)c.translate(R(3*S(t*120)),R(3*S(t*90)))
+ c.save();if(speech&&!paused)c.translate(0,-23);if(boom&&!reduce)c.translate(R(3*S(t*120)),R(3*S(t*90)))
  c.drawImage(A.workshop,0,0,640,360)
  let steam=m=='steam'||m=='valve'||m=='ready'&&w.nextMode=='valve'
  if(steam){
