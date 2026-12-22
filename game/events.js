@@ -154,9 +154,15 @@ function foe(a){
  else{framePose(6,Math.floor(t*(phase=='warn'?23:14))%2,x,y+17,47,d)
  if(phase=='warn'){let z=x+d*12;c.beginPath();c.moveTo(z,y);c.lineTo(z+a.ax*17,y+a.ay*17);c.strokeStyle='#942139';c.lineWidth=2;c.stroke()}}}
 function collect(dt){
+ if(p.passFade>0)p.passFade-=dt
  for(let k of ['attack','cool','stun','immune'])p[k]=Math.max(0,p[k]-dt)
  if(p.attack<=.305&&p.attack+dt>.305)sfx(435,.18,111)
- motion(dt);flockStep()
+ if(p.mountain)return passTick132(dt)
+ const oldX=p.x
+ motion(dt);gateCheck132(oldX)
+ if(p.mountain)return
+ if(p.ridge&&Object.keys(p.ridge.queue).length)ferry132(dt)
+ flockStep()
  let hare=chapter.pets[0][1]
  if(!p.metHare&&!p.friends.includes(0)&&abs(p.x-hare)<104){
  quietStop();p.dir=p.x<hare?1:-1;p.v=0;p.attack=0
@@ -172,7 +178,7 @@ function collect(dt){
  if(!db.album.includes(id)){db.album.push(id);db.balance++}
  save()}})
  chapter.pets.forEach(([k,x,y,h],i)=>{
- if(!p.friends.includes(i)&&hit(x,y-h/2)){if(i==6)p.frogUntil=t+1.85;p.friends.push(i);flock[i]={x,y,d:1,born:t};emit(x,y-h,11,'star');sfx(470,.32,920);save()}})
+ if(i!==1&&!p.friends.includes(i)&&hit(x,y-h/2)){if(i==6)p.frogUntil=t+1.85;p.friends.push(i);flock[i]={x,y,d:1,born:t};emit(x,y-h,11,'star');sfx(470,.32,920);save()}})
  food.forEach(([x,y,n])=>{
  if(p.hp<maxHP()&&!p.used.includes(x)&&hit(x,y-12)){p.used.push(x);p.hp=n==3?maxHP():Math.min(maxHP(),p.hp+n);emit(x,y-15,5,'hp');sfx(490,.26,910);save()}})
  for(let a of particles){if(a.type!='circle'){a.x+=a.v*dt;a.y+=a.u*dt;a.u+=275*dt}a.l-=dt}
@@ -349,7 +355,7 @@ function objects(){
  sprite('cap',x,y+9+2*S(t*4+i),23)
  if(S(t*5+i)>.1){rect(x+7,y-14,7,1,'#fff');rect(x+10,y-17,1,7,'#fff')}}})
  chapter.pets.forEach(([k,x,y,h],i)=>{
- if(abs(x-cam-320)>390)return; if(i==0)carrots(x,y);if(i==1||i==5)nest(x,y-3);if(p.friends.includes(i))return
+ if(i===1||abs(x-cam-320)>390)return; if(i==0)carrots(x,y);if(i==5)nest(x,y-3);if(p.friends.includes(i))return
  if(i==4){let u=clamp(1-abs(p.x-x)/182,0,1);framePose(2,u<.2?0:1+Math.floor(t*7)%4,x-26*(1-u),y-13*S(u*3.14),45,1);return}
  if(!i&&speech){shadow(x,y,16);pose("hop",speech.lines[0][0]=="ЗАЯЦ"&&t%1<.22?1:0,x,y,52,-p.dir);return}
  let patrol=i==0||i==2||i==3||i==7,offset=patrol?S(t*1.6+i)*19:0
@@ -357,6 +363,7 @@ function objects(){
  animal(i,x+offset,y,patrol&&Math.cos(t*1.6+i)<0?-1:1,patrol&&abs(Math.cos(t*1.6+i))>.43)})
  for(let j=p.friends.length-1;j>=0;j--){
  let i=p.friends[j],q=flock[i]
+ if(p.ridge?.queue[i])continue
  if(!q)continue
  let x=q.x,y=q.y,fly=i==1||i==5
  if(['meet','enterCabin','result'].includes(scene)){

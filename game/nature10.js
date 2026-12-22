@@ -124,6 +124,7 @@ function fieldTick10(){
  if(scene==='play'){
   dx=(p.x<7100?clamp(p.x,5325,5990):8705)-p.x
   falls=clamp(1-abs(p.x-8640)/580,0,1)
+  if(p.mountain){dx=850-p.x;falls=clamp(1-abs(dx)/565,0,1)}
   if(abs(p.x-5716)<215&&due('frog',4,4,.52))song10(5,.3,.026)
  }
  if(scene==='search'){

@@ -1,4 +1,10 @@
 const sheets={
+"pass132/crags":[1254,1254,1,["crags132"]],
+"pass132/eagle":[1254,1254,1,["eagle132"]],
+"pass132/flight":[1254,1254,1,["flight132"]],
+"pass132/call":[1774,887,1,["call132"]],
+"pass132/karelia":[1774,887,1,["karelia132"]],
+
 "life10/perched":[1254,1254,1,["perched10"]],
 "life10/nemea":[1254,1254,1,["nemea10"]],
 "life10/fire":[1254,1254,1,["fire10"]],

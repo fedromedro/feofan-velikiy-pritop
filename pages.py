@@ -21,6 +21,21 @@ if set(files)-set(versions)-{'pages.js','index.html','Feofan.cmd'}:
     print('Extra files:',set(files)-set(versions)-{'pages.js','index.html','Feofan.cmd'})
 dest=game/'pages.js'
 source='window.pagesVersions='+json.dumps(versions,ensure_ascii=False,indent=1)+';\n'
+# Older cached launchers also fetch pages.js on every visit. Supply the
+# current module order to their inert template before the loader reads it.
+source+="""{
+ const template=document.querySelector('template')
+ if(template){
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')).map(path=>{
+   const tag=document.createElement('script')
+   tag.setAttribute('src',path)
+   return tag
+  })
+  while(template.content.firstChild)template.content.removeChild(template.content.firstChild)
+  for(const tag of tags)template.content.appendChild(tag)
+ }
+}
+"""
 if '--check' in sys.argv:
     if not dest.exists() or dest.read_text(encoding='utf8')!=source: raise SystemExit('Run python pages.py')
 else: dest.write_text(source,encoding='utf8')

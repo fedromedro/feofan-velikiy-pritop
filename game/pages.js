@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "1476e193aa53f2c78d0e",
-  12184
+  "43e26fc7ce5ec27c47c6",
+  12407
  ],
  "art.js": [
   "04c4c8b7edfb377f18b4",
@@ -12,12 +12,12 @@ window.pagesVersions={
   7830
  ],
  "chapter.js": [
-  "561e24393554a49fae77",
-  26266
+  "b8e719101e99d3b5f2d9",
+  26295
  ],
  "events.js": [
-  "391ecf3b11e7f7df1a34",
-  25004
+  "41002c3b55b4e9852617",
+  25231
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -44,8 +44,8 @@ window.pagesVersions={
   12922
  ],
  "nature10.js": [
-  "82dc14e70f93fc7c3bf0",
-  13095
+  "c56c59135a4bffa343a1",
+  13155
  ],
  "entry.js": [
   "68dcf938414d158c8816",
@@ -75,9 +75,33 @@ window.pagesVersions={
   "6b249e44871c416c1a81",
   12279
  ],
+ "pass.js": [
+  "3f92cd7bc0487dd181d0",
+  16104
+ ],
  "game.js": [
-  "ea63ba915f457f373679",
-  37573
+  "e33381bf9eee30b39e64",
+  38319
+ ],
+ "art/pass132/crags.png": [
+  "00d80aa9a2ae1ac53d26",
+  2821508
+ ],
+ "art/pass132/eagle.png": [
+  "dacfe28138db46c4cd5c",
+  1905999
+ ],
+ "art/pass132/flight.png": [
+  "e3b897bac0e597d52d3e",
+  1248223
+ ],
+ "art/pass132/call.png": [
+  "1d580e91ef452729fe16",
+  1272420
+ ],
+ "art/pass132/karelia.png": [
+  "ad5f770accc43ec8b99b",
+  3360861
  ],
  "art/life10/perched.png": [
   "83e5eb06624c50c4d4f0",
@@ -924,3 +948,15 @@ window.pagesVersions={
   818326
  ]
 };
+{
+ const template=document.querySelector('template')
+ if(template){
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')).map(path=>{
+   const tag=document.createElement('script')
+   tag.setAttribute('src',path)
+   return tag
+  })
+  while(template.content.firstChild)template.content.removeChild(template.content.firstChild)
+  for(const tag of tags)template.content.appendChild(tag)
+ }
+}

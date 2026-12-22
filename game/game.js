@@ -45,7 +45,7 @@ function save(){if(rehearsal)return;inherit8()
  if(db.cleared&&!db.meta.achievements.includes('I'))db.meta.achievements.push('I')
  if(db.complete2&&!db.chapters.includes(3))db.chapters.push(3)
  if(db.complete2&&!db.meta.achievements.includes('II'))db.meta.achievements.push('II')
- if(scene=='play')db.slot={metHare:p.metHare,seek:p.seek,elapsed:p.elapsed,x:p.safe,y:p.sy,hp:p.hp,used:p.used,checkpoint:p.checkpoint,got:[...p.got],friends:[...p.friends]}
+ if(scene=='play')db.slot={mountain:!!p.mountain,ridge:p.ridge,metHare:p.metHare,seek:p.seek,elapsed:p.elapsed,x:p.safe,y:p.sy,hp:p.hp,used:p.used,checkpoint:p.checkpoint,got:[...p.got],friends:[...p.friends]}
  try{localStorage.setItem(storage,JSON.stringify(db))}catch{volatile=true}}
 function musicVol(){return (target?db.volume:0)/10}
 // Decode the menu and road track before their first playable frame.
@@ -124,7 +124,7 @@ function go(k){hush();
  if((scene==='march'||scene==='morning')&&k!=='march')clearMarch08()
  if(scene==='theft'&&k!=='theft')pawLayer08=null
  if(k==='exit'||k==='play'){syncPixels();warmNorth34()}
- if(k==='menu'||k==='result')reset34()
+ if(k==='menu'||k==='result'){fallsPlate132=null;reset34()}
  if(scene==='intro'&&k!=='intro'){roomPlate06=null;clearDawnPlates()}
  if(scene==='dawn'&&k!=='dawn')clearDawnPlates()
  if(k==='dawn')prepareDawnPlates()
@@ -144,10 +144,12 @@ vinylShop=false;
 function start(resume=false){if(!resume)db.forestTime=0;
  let slot=resume&&db.slot;hints={};db.stage=1
  // Old campaign saves on the former east bank now resume on the new shore.
- if(slot&&slot.x>=5818&&slot.x<5990&&slot.y===272)slot.x=6009
+ if(slot&&!slot.mountain&&slot.x>=5818&&slot.x<5990&&slot.y===272)slot.x=6009
  reset(slot?slot.x:232,slot?slot.y:272)
  p.metHare=!!slot?.metHare;p.seek=slot?.seek;p.elapsed=slot?.elapsed||0;p.hp=db.camp?.hp||maxHP()
- if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;seedTrail();go('play')}
+ if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;p.mountain=!!slot.mountain;p.ridge=slot.ridge
+ if(p.mountain){if(!p.ridge.awake)p.ridge.call=0;view132(true)}
+ seedTrail();go('play')}
  else go('dawn')}
 function pause(){arrows93="";if(scene=='hut')return;if(![...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
  hush();if(scene=='work'){w.held=null;w.grace=['fox','ready','alarm','blast','cool'].includes(w.mode)?0:.75;w.to=null}quietStop();focusIndex=0;paused=!paused;buttons=[];clearInput86();panel='';save();audio()}
@@ -324,10 +326,10 @@ function hud(){
  label('×'+db.lives,125,28,15,gold)
  box(153,8,90,38);sprite('cap',173,37,22);label(p.got.length+'/'+caps.length,211,28,14)
  box(244,8,77,38);sprite('rabbit',262,42,30);label(p.friends.length+'/'+chapter.pets.length,296,28,14)
- box(322,8,209,38);label(chapter.areas.filter(a=>p.x>=a[0]).pop()[1],426,25,13)
- rect(333,36,184,2,'#633440');rect(333,36,184*p.x/chapter.end,2,gold)
+ box(322,8,209,38);label(p.mountain?(p.x<635?'Скальный подъём':p.x<1080?'Водопад':p.x<2074?'Орлиное ущелье':'Сосновый спуск'):chapter.areas.filter(a=>p.x>=a[0]).pop()[1],426,25,13)
+ rect(333,36,184,2,'#633440');rect(333,36,184*(p.mountain?gate132+p.x:p.x>=gate132?p.x+width132:p.x)/(chapter.end+width132),2,gold)
  if(p.seek&&missing().length&&ttl<=0){
- let i=missing().sort((i,j)=>abs(p.x-chapter.pets[i][1])-abs(p.x-chapter.pets[j][1]))[0],x=chapter.pets[i][1]
+ let i=missing().sort((i,j)=>abs(p.x-target132(i))-abs(p.x-target132(j)))[0],x=target132(i)
  label(names[i]+'   '+(x<p.x?'левее':'правее')+'   '+R(abs(x-p.x)/10)+' м',320,67,16,gold)}
  button(db.volume?'♫':'×',561,27,42,37,()=>{db.volume=db.volume?0:6;audio();save()},false,19)
  button('II',608,27,42,37,pause)
@@ -335,6 +337,9 @@ function hud(){
  if(touch){
  button('◀',42,320,65,58,'left',false,24);button('▶',114,320,65,58,'right',false,24)
  button('↓',185,320,61,58,'down',false,25);button('F',431,320,46,51,'use');button('Удар',497,320,72,56,'attack',false,16);button('▲',592,319,76,64,'jump',true,26)}
+ if(p.mountain){
+ if(callReady132())button(touch?'Позвать Орла':'F  •  Позвать Орла',320,89,208,38,summon132,true)
+ return}
  let hint=p.x<625&&!hints.move?(touch?'Бег • две стрелки слева':'Бег   A / D   или стрелки'):p.x>=625&&p.x<940&&!hints.jump?(touch?'Прыжок • стрелка справа':'Прыжок   Пробел'):p.x>=940&&p.x<1350&&!hints.attack?(touch?'Нажми «Удар»':'Удар   E / У   или ЛКМ'):canLook()&&!p.duck?(touch?'Держи кнопку ↓ — осмотреться внизу':'Удерживай ↓ — осмотреться внизу'):null
  if(!p.duck&&!byFlower()&&!paused&&!panel&&!speech&&hint&&ttl<=0&&age>2.4&&!p.seek)label(hint,320,touch?82:328,15,gold)
  if(p.frogUntil>t)aside71(false,p.frogUntil-t)
@@ -398,7 +403,9 @@ function draw(){
  else if(scene=='menu')menu()
  else if(scene=='intro')intro()
  else if(workScenes.includes(scene))drawWork()
- else{forest()
+ else{if(scene==='play'&&p.mountain)drawPass132()
+ else forest()
+ if(scene==='play'&&p.passFade>0)rect(0,0,640,360,'rgba(22,31,42,'+p.passFade*3+')')
  if(scene=='play'&&!speaking)hud()
  }
  if(lift)c.restore()
@@ -495,7 +502,10 @@ function action(k){
  if(bonusScenes.includes(scene)){rollKey(k);return}
  if(scene=='work'){workKey(k);return}
  if(k=='space')k='jump'
- if(scene=='play'){quietStop();hints[k]=true;if(k=='left'||k=='right')hints.move=true
+ if(scene=='play'){
+ if(p.mountain&&p.ridge.call)return
+ if(k==='use'&&callReady132())return summon132()
+ quietStop();hints[k]=true;if(k=='left'||k=='right')hints.move=true
  if(k=='attack')strike();if(k=='jump'&&!keys.jump)p.buffer=.15;if(k=='use'){if(byFlower()){portal();return}knock()};keys[k]=true}}
 const map={KeyQ:'castL',KeyF:'use',ArrowDown:'down',KeyS:'down',KeyX:'attack',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ArrowUp:'jump',Space:'space',Escape:'pause',KeyE:'attack',Enter:'enter'}
 const pausePad=[158,220].map((y,i)=>({x:175,y,w:60,h:54,up:i===0}))
