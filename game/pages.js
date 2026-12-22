@@ -1,23 +1,23 @@
 window.pagesVersions={
  "library.js": [
-  "0a30ac58ed923b5614ec",
-  11983
+  "dd50e51762cb0aaebf2d",
+  12152
  ],
  "art.js": [
   "04c4c8b7edfb377f18b4",
   7017
  ],
  "cells.js": [
-  "306933f58bab0d3c91c0",
-  7818
+  "4eb567f85fb148bae90c",
+  7830
  ],
  "chapter.js": [
-  "587d5b8cf97720439e1e",
-  22577
+  "29338a7c5f5a9ae0ba63",
+  22463
  ],
  "events.js": [
-  "3f367038a09c361147d0",
-  24788
+  "de766cfddd53bd88c509",
+  24822
  ],
  "market.js": [
   "8ebf629c5d12f739c0af",
@@ -32,16 +32,20 @@ window.pagesVersions={
   18559
  ],
  "road.js": [
-  "6e3a764a7e04344d7ae8",
-  34899
+  "f6a2f1be4d344afc18d5",
+  34203
  ],
  "room.js": [
-  "fa5e4ab6e9a0ed75f638",
-  21266
+  "788a147d53787439056a",
+  19473
  ],
  "hearth.js": [
-  "9ac02b59fa2153887b79",
-  16321
+  "644c7daa1a5ab03c9a68",
+  12992
+ ],
+ "nature10.js": [
+  "a20fbf0df300214ed068",
+  13095
  ],
  "entry.js": [
   "68dcf938414d158c8816",
@@ -52,12 +56,12 @@ window.pagesVersions={
   12877
  ],
  "story.js": [
-  "e8516f183916445680f4",
-  8682
+  "b8b16cb057a2bdbb1c28",
+  8403
  ],
  "hunt.js": [
-  "8092f571855b0b981a3f",
-  40004
+  "491b5a083d4038996bf9",
+  39750
  ],
  "update.js": [
   "b9ada1c218d1978f2c70",
@@ -72,8 +76,24 @@ window.pagesVersions={
   12279
  ],
  "game.js": [
-  "f563b3ae11b5b918658e",
-  35464
+  "d8e41513ccdf0684b445",
+  35485
+ ],
+ "art/life10/perched.png": [
+  "83e5eb06624c50c4d4f0",
+  1599946
+ ],
+ "art/life10/nemea.png": [
+  "8900fe36020900e2b7a1",
+  2908821
+ ],
+ "art/life10/fire.png": [
+  "f974509ac05151aea8fd",
+  1511086
+ ],
+ "art/life10/birch.png": [
+  "3c19a2ea6d322a1ecc7f",
+  1320218
  ],
  "art/craft09/house.png": [
   "304259d79aa92ca27447",

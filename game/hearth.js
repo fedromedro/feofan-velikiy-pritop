@@ -69,7 +69,7 @@ function castLight(n){
  litSurfaces=document.createElement('canvas');litSurfaces.width=canvas.width;litSurfaces.height=canvas.height;castLight.mask=null}
  let g=litSurfaces.getContext('2d')
  g.globalCompositeOperation='copy';g.drawImage(canvas,0,0)
- let stove=.89+.052*S(8*t)+.042*S(t*14.1),wick=.78+.09*S(t*9.3)+.045*S(18*t)
+ let stove=hut.lit*(.89+.025*S(5*t)+.016*S(t*9.1)),wick=.78+.09*S(t*9.3)+.045*S(18*t)
  let sources=[[213,125,94,105,.54,'116,167,255'],[153,241,129,56,.29,'102,151,248'],
  [242,208,112,91,wick,'255,146,34'],[240,241,121,39,.63*wick,'255,175,48'],
  [402,184,184,165,stove,'255,111,12'],[398,285,191,65,.56*stove,'255,139,32']]
@@ -108,65 +108,15 @@ function roomLight(){
  let sun=c.createRadialGradient(0,0,0,0,0,1);sun.addColorStop(0,'rgba(255,251,215,'+alpha*b+')');sun.addColorStop(1,'#eafaff00')
  c.fillStyle=sun;c.fillRect(-1,-1,2,2);c.restore()}}
  hutGlow(201,157,177,.16*d+.18*e+.09*s)
- hutGlow(402,184,147,(.085+.13*n+.18*s+.13*d)*(.96+.04*S(t*9)))
+ hutGlow(402,184,147,a.lit*(.085+.13*n+.18*s+.13*d)*(.96+.04*S(t*9)))
  hutGlow(241,215,95,a.lit*(.18+.01*S(t*6)))
  if(lights){
- hutGlow(404,183,161,n*(.22+.04*S(t*8)))
+ hutGlow(404,183,161,a.lit*n*(.22+.04*S(t*8)))
  hutGlow(241,209,94,n*(.17+.035*S(t*9.3)))
  let moon=c.createRadialGradient(212,126,0,212,126,108)
  moon.addColorStop(0,'rgba(118,179,255,'+.23*n+')');moon.addColorStop(1,'#89bfff00')
  c.fillStyle=moon;c.fillRect(102,16,220,220)}
- if(a.visitor=='ring'){
- let v=emberPower(a)*(1-a.fly)**2*(.95+.05*S(t*10))
- c.beginPath();c.rect(0,0,640,360);c.rect(174,74,36,38);c.rect(217,74,32,38);c.clip("evenodd")
- // Reflections on the wooden surround, sill and fabric follow the flame.
- for(let [x,y,rx,ry,p] of [[238,87,68,61,.49],[253,104,19,57,.7],[214,99,9,47,.46],[224,116,43,9,.65],[228,168,62,11,.47],[267,112,29,60,.55],[279,109,66,77,.23],[160,119,24,57,.26]]){
- c.save();c.translate(x,y);c.scale(rx,ry)
- let g=c.createRadialGradient(0,0,0,0,0,1)
- g.addColorStop(0,'rgba(255,97,12,'+v*p+')');g.addColorStop(.52,'rgba(255,49,4,'+v*p*.56+')');g.addColorStop(1,'#ff200000')
- c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
- }
- c.restore()
- if(a.visitor=='ring'&&a.flameCenter){
- c.save();c.beginPath();c.rect(174,74,75,38);c.clip()
- emberSpiral(...a.flameCenter,emberPower(a));c.restore()}}
-function emberPower(a){return .11*a.light[0]+.37*a.light[2]+.68*a.light[3]+a.light[4]}
-function emberSpiral(x,y,v){
- c.save();c.translate(x,y);c.rotate(-.53);c.scale(.7,1)
- oval(0,0,4.35,4.4,'#400615')
- for(let j=0;j<3;j++){
- c.beginPath()
- for(let i=0;i<33;i++){
- let u=i/32,angle=j*2.094+u*5.2-t*4.7,r=4.25-3.85*u
- c.lineTo(r*Math.cos(angle),r*S(angle))}
- c.strokeStyle=['#ff8b16','#ff4308','#ffc248'][j];c.lineWidth=.85+v*.29;c.stroke()}
- oval(0,0,.98,1,'#200815')
  c.restore()}
-function wing81(x,y,f,back=false){
- // Individual shoulder, wrist and primary feather positions in each cel.
- let [elbow,rise,tip,high,spread]=[[-9,-9,-18,-17,7],[-11,-6,-25,-10,8],[-12,0,-26,1,9],[-8,4,-18,12,10],[-5,4,-9,14,8],[-9,-2,-18,3,7],[-8,-5,-16,-5,6],[-8,-3,-18,-4,4]][f]
- c.save();c.translate(x,y)
- for(let j=4;j>=0;j--){
- let tx=tip+j*spread/4,ty=high+j*1.55
- poly([0,2,elbow,rise,tx,ty,tx+3,ty+3,-2,6],back?'#291021':['#671221','#521123','#3c0c20','#2e1021','#200e1b'][j],'#210c15')
- if(!back)poly([elbow,rise+j*.8,tx+1,ty+1,elbow+3,rise+j*.8+1],j%2?'#c23918':'#8c1d16',null)}
- c.restore()}
-function firebird81(x,y,a){
- let z=a.elapsed%213,r=a.perched?(z<.24?6:z>4.78?1:7):[0,1,2,3,4,5][Math.floor(a.elapsed*15)%6]
- let foot=a.perched&&z<.25?1:0
- let v=emberPower(a)
- if(v>.01){hutGlow(x+46,y+10,18,v*.78);hutGlow(x+26,y+16,20,v*.40)}
- if(r<7)wing81(x+33,y+12,r,true)
- c.drawImage(parts[11],0,0,52,22,x,y+foot,52,22)
- if(a.perched||a.fly<.2)c.drawImage(parts[11],0,22,52,12,x,y+22,52,12)
- else poly([x+28,y+20,x+36,y+23,x+26,y+24,x+29,y+21],'#75231b')
- if(r<7)wing81(x+33,y+15,r)
- else{
- let breathe=R(S(z*4))
- for(let i=0;i<3;i++)poly([x+13+i*3,y+11+i*2+breathe,x+30,y+14+i*2,x+23,y+15+i*2],'#872020','#46121a')
- }
-
- a.flameCenter=[x+47,y+10+foot]}
 function desk81(){
  let a=hut
  // Slide the separate book stack left onto the extended edge of the desktop.
@@ -281,20 +231,3 @@ function texture81(freq,q,duration,gain,delay=0){
  env.gain.linearRampToValueAtTime(peak*.5,now+duration*.68);env.gain.linearRampToValueAtTime(0,now+duration)
  voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();filter.disconnect();env.disconnect()}
  source.start(now,Math.random()*(5.8-duration),duration);return source}
-function atmosphere81(a){
- let v=a.mix,n=a.night
- if(age>a.log){
- a.log=age+1.3+Math.random()*4.1
- let f=420+Math.random()*750
- texture81(f,1,.046,.017);texture81(f*1.6,2,.028,.009,.08+Math.random()*.16)
- sfx(163,.088,76,'sine',.003*v)}
- if(age>a.nextWind){
- a.nextWind=age+5+Math.random()*4
- texture81(245+130*Math.random(),1.7,4.9,.024);texture81(650,1.5,3.8,.006*(1-n*.8),.6)}
- if(age>(a.cricket||3)){
- a.cricket=age+3.1+Math.random()*6
- if(n>.01)for(let i=0;i<4;i++)sfx(3150,.082,3320,'sine',.00094*v*n,.127*i)}
- if(age>(a.owl||11)){
- a.owl=age+19+Math.random()*24
- if(n>.01){sfx(442,.48,335,'sine',.0038*n*v);sfx(361,.91,304,'sine',.0033*n*v,.55)}
- else if(!a.visitor){sfx(1530,.18,2030,'sine',.0015*(1-n)*v);sfx(1930,.19,1410,'sine',.0013*v*(1-n),.22)}}}

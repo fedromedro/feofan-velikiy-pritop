@@ -17,7 +17,7 @@ function cutRoom(){
  wall.drawImage(plate,27,83,3,10,131,83,9,10)
  writer84()
  prepareSprites05()
- prepare81()}
+ prepare81();prepare10()}
 function enterHut(){
  go('hut')
  hut={mix:1,start:performance.now(),view:'',fade:1,clean:false,cursor:false,card:0,gesture:'',pet:0,wind:0,disc:null,spin:0,arm:0,playing:false,
@@ -51,7 +51,7 @@ function graceMode(){hut.clean=!hut.clean;openShelf('')}
 function drawHut(){
  c.drawImage(A.hut,0,0,640,360)
  c.drawImage(A.hut,30*A.hut.width/640,83*A.hut.height/360,110*A.hut.width/640,24*A.hut.height/360,21,83,110,24)
- c.drawImage(plate,131,83,9,24,131,83,9,24);drawNature();drawFire();drawWriter();drawBear();vinyl81();drawKeeps();roomLight()
+ c.drawImage(plate,131,83,9,24,131,83,9,24);drawNature();drawFire();drawWriter();drawBear();vinyl81();drawKeeps();roomLight();ember10(hut)
  let a=hut;c.save();c.globalAlpha=a.fade
  if(a.view){subShelf();if(a.view=='music')hitArea(211,113,134,136,graceMode)}
  else{
@@ -98,20 +98,21 @@ function lifeTick(dt){
  if(a.gesture=='mumble')for(let [f,d] of [[96,.22],[114,.5],[99,.91],[108,1.17],[97,1.48]]){sfx(f,.27,f*.88,'triangle',.007*vol,d);sfx(f*3,.19,f*2.6,'sine',.0019*vol,d)}}
  let z=age-a.act
  if(z>2.42)a.gesture=''
- if(!a.gesture&&age>a.lastInk&&age%6<4.6){texture81(1600,2,.105,.006);a.lastInk=age+.21+Math.random()*.23}
+ if(!a.gesture&&age>a.lastInk&&age%6<4.48){texture81(1600,2,.105,.006);a.lastInk=age+.21+Math.random()*.23}
  if(a.gesture=='mug'&&z>.85&&a.lick<a.act){a.lick=age;sfx(268,.19,97,'sine',.009*vol);sfx(146,.17,197,'sine',.007*vol,.27)}
- atmosphere81(a)
+
  a.pet=clamp(a.pet+dt*(age-a.pt<1.6?1.69:-1.28),0,1)
  a.fur=a.fur.filter(v=>age-v.at<.55)
  if(a.pet>.05){
  if(age>a.rumble){a.rumble=age+.68;rumble91((.46+.54*a.pet)*vol)}
  }else if(age>a.exhale){
  a.exhale=age+4.6-age%4.6
- if(age%4.6<1){a.snore=sfx(64,1.66,94,'triangle',.009*vol);a.breathing=texture81(185,1.8,1.5,.034)}}
+ if(age%4.6<1){a.snore=texture81(98,5,1.46,.052);a.breathing=texture81(185,1.8,1.5,.034)}}
  if(age%4.6>2.3&&age>a.breath&&a.pet<.1){a.breath=age+4.1;a.breathing=texture81(310,1.3,1.67,.019)}}
 function drawBear(){
  let a=hut,b=parts[8],breathe=(1-Math.cos(2*Math.PI*age/4.6))*1.6
  shadow(169,337,77)
+ c.save();c.imageSmoothingQuality="low"
  for(let i=0;i<160;i+=2){
  let d=R(breathe*Math.exp(-((i-60)**2)/1200)),dent=0,center=0
  for(let v of a.fur){let f=clamp(1-abs(v.x-89-i)/17,0,1)*(1-(age-v.at)/.55)
@@ -123,6 +124,7 @@ function drawBear(){
  for(let j=0;j<74;j+=step){
  let e=Math.min(j+step,74),u=mark(j),v=mark(e)
  c.drawImage(b,i,j,2,e-j,89+i,268+u,2,v-u)}}
+ c.restore()
  if(a.pet){c.save();c.beginPath();c.ellipse(209,311,31,26,0,0,7);c.clip()
  for(let n=0;n<3;n++){
  c.globalAlpha=ease85(a.pet*3-n)
@@ -130,15 +132,11 @@ function drawBear(){
  else c.drawImage(A.fond91,n*1085,0,1085,725,89,250,160,107)}c.restore()}}
 function hutGlow(x,y,r,alpha){
  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,154,33,'+alpha+')');g.addColorStop(1,'#ff760000');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
-function flame8(x,y,h){
- let f=S(Math.floor(t*13)*1.32+x)
- for(let [k,d] of [['#ef4e10',1],['#ffb019',.73],['#fff4a8',.46]]){
- let u=h*d;poly([x-u*.29,y,x-u*.21,y-u*.49,x+f*u*.12,y-u,x+u*.16,y-u*.53,x+u*.25,y-u*.6,x+u*.28,y],k,null)}}
 function drawFire(){
- hutGlow(402,183,66,.31+.06*S(t*8))
- for(let i=0;i<6;i++)flame8(385+i*7,189,16+abs(S(i+Math.floor(t*11)*.4))*17)
- for(let i=0;i<4;i++){let x=380+10*i;rect(x,187,13,6,'#511914');rect(x+1,188,11,2,'#b64419');oval(x+11,190,3,3,'#da7022')}
- for(let j=0;j<6;j++){let v=(t*.6+j*.19)%1;rect(391+j*5+S(v*7)*4,185-v*32,1,2,'#ffcb48')}}
+ const heat=hut.lit>.005?hut.lit:0
+ if(heat)hutGlow(402,183,61,heat*(.28+.021*S(t*5.2)))
+ c.save();c.beginPath();arch(376,194,52,48);c.clip();blaze10(402,188,42,heat,false);c.restore()
+}
 function drawWriter(){
  let a=hut,z=age-a.act,k=a.gesture,cycle=[0,1,2,3,2,1],pose=age%6>4.6?0:cycle[Math.floor(age*5)%6]
  let sip=k=='mug',read=k=='page'||k=='scroll'
@@ -297,52 +295,21 @@ function subShelf(){
  names8.filter(Boolean).forEach((v,j)=>label(v,220+200*(j%2),95+30*(j>>1),14))
  label('Награды мастерской   '+db.earned.filter(x=>x!='barrel/1').length,320,272,14)}
  plaque('Закрыть',320,311,140,()=>openShelf(''),32,16)}
-function birdTick(){
- let a=hut,elapsed=a.elapsed=(performance.now()-a.start)/1000,phase=elapsed%213
- if(elapsed>=a.visit+12){
- a.visit=elapsed+12+Math.random()*27
- // Reserve a full 12-second ordinary flight outside the rare window.
- let near=Math.round(a.visit/213)*213
- if(near>0&&a.visit>=near-14&&a.visit<near+8)a.visit=near+8+Math.random()*10
- }
- let j=elapsed-a.visit
- let rare=elapsed>=213&&phase<6||phase>=212
- let seen=rare?'ring':j>=0&&j<12?'blue':''
- let u=rare?(phase>=212?phase-213:phase):j-1
- a.perched=!!seen&&u>=0&&u<(rare?5:10)
- a.fly=clamp(Math.max(-u,u-(rare?5:10)),0,1)
- if(seen&&a.visitor!=seen){
- sfx(rare?662:1175,.18,rare?428:1880,'sine',.002*a.mix);if(!rare)sfx(1470,.18,1175,'sine',.0026*a.mix,.26)}
- if(elapsed>a.turn){a.turn=elapsed+1+Math.random()*3;a.facing*=-1;a.hop=elapsed}
- a.visitor=seen}
 function drawNature(){
- let a=hut
- for(let j=0;j<5;j++)if(hut.light[j]>.001){c.save();c.globalAlpha=a.light[j];c.drawImage(skies[j],171,74,82,96,171,74,82,96);c.restore()}
- let dx=R(S(t*1.7)),y=108+dx
+ const a=hut
+ for(let j=0;j<5;j++)if(a.light[j]>.001){c.save();c.globalAlpha=a.light[j];c.drawImage(skies[j],171,74,82,96,171,74,82,96);c.restore()}
  c.save();c.beginPath();c.rect(174,74,75,38);c.clip()
- poly([171,95,190,103,236,y,253,103,253,106,237,y+3,190,106,171,101],'#64391e','#291a1b')
- for(let j=0;j<5;j++)oval(177+j*4,96+j+S(t*2+j)*2,4,2,j%2?'#547529':'#749636')
- if(a.visitor=='ring'){
- let x=193+R(a.fly*47),b=y-34-R(a.fly*30)
- firebird81(x,b,a)}
- if(a.visitor=='blue'){
- let z=a.elapsed-a.visit-1,leaving=z>=10
- let x=232+R(ease85(a.fly)*44),base=y-R(ease85(a.fly)*21)
- let stage=a.perched?'rest':leaving?(a.fly<.12?'touch':a.fly<.26?'lift':'air'):
-  a.fly<.13?'touch':a.fly<.38?'brake':'air'
- let face=!a.perched?(leaving?1:-1):z<.45?-1:z>9.6?1:a.facing
- if(a.perched)base-=R(3*Math.max(0,1-(a.elapsed-a.hop)*4))
- bird(x,base,19,face,false,!a.perched,stage,a.elapsed)
- }
+ window10(a)
  c.restore();c.drawImage(plate,210,74,7,39,210,74,7,39)
 
+ c.save();c.imageSmoothingQuality="low"
  // Warp only interior fabric strips. Both hems stay anchored against the jambs.
  for(let [left,right] of [[141,174],[249,280]]){
  for(let y=78;y<145;y++){
  let q=(y-78)/67,w=right-left,u=R(2.4*q*S(t*1.46+q+left))
  let mid=left+16
  c.drawImage(plate,left,y,16,1,left,y,16+u,1)
- c.drawImage(plate,mid,y,w-16,1,mid+u,y,w-16-u,1)}}}
+ c.drawImage(plate,mid,y,w-16,1,mid+u,y,w-16-u,1)}}c.restore()}
 
 // Mouth anchors measured separately on every desk pose, including the raised mug.
 const writerFrames05=[]

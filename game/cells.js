@@ -54,7 +54,7 @@ function equalizer(x,y,width,height){
   if(n){c.fillStyle='#91ff6c24';c.fillRect(x+j*step,y+height-(n+.5)*h,step,h*(n+.5))}
  }
  c.restore()}
-function hush(){for(let o of voices)try{o.stop()}catch{}voices.clear()}
+function hush(){silence10();for(let o of voices)try{o.stop()}catch{}voices.clear()}
 function voice(o,len,vol,delay=0){
  let g=ctx.createGain(),now=ctx.currentTime+delay
  g.gain.value=.0001;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(vol*db.fx,now+.006);g.gain.exponentialRampToValueAtTime(.0001,now+len)

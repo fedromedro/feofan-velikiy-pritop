@@ -74,8 +74,6 @@ function roadTick(dt){
  if(a.finished){
  a.eyes+=dt
  if(a.eyes>9)go('night')
- else if(a.eyes>.7&&Math.floor(a.eyes*4)!=Math.floor((a.eyes-dt)*4)){
- noise(.45,.09,.009);if(a.eyes%1<.28)sfx(134,.06,47,'triangle',.012)}
  return}
  if(!a.started){
  let prev=a.s;a.approach+=dt
@@ -562,7 +560,7 @@ function camp85(z){
  campBackdrop=document.createElement('canvas');campBackdrop.width=canvas.width;campBackdrop.height=canvas.height
  campBackdrop.getContext('2d').drawImage(canvas,0,0)}
  if(am)duskForest(day);else c.drawImage(campBackdrop,0,0,640,360)
- let beat=Math.floor(t*13),f=.9+.07*S(t*15)+.04*S(t*27),b=am?0:clamp(z/.77,0,1)*(1-ease85((z-5)/5))
+ let f=.87+.034*S(t*5)+.028*S(t*8.4),b=campHeat10(z,am)
  supplyWagon(481,213)
  plant(7,102,211,95)
  let peek=(z+.14)%3.52
@@ -577,20 +575,12 @@ function camp85(z){
  shade.addColorStop(0,'#fff0c0');shade.addColorStop(.5,'#ae8292');shade.addColorStop(1,'#62518e')
  c.fillStyle=shade;c.fillRect(0,0,640,360);c.restore()
  c.save();c.globalCompositeOperation='screen'
- hutGlow(320,270,198,.61*b*f);hutGlow(320,273,98,.78*b*f)
+ hutGlow(320,270,155,.39*b*f);hutGlow(320,273,94,.53*b*f)
  c.translate(320,280);c.scale(1,.26);hutGlow(0,0,212,b*.6*f);c.restore()
  for(let j=0;j<16;j++){
  let a=j*Math.PI/8,x=320+49*S(a),y=282+13*Math.cos(a)
  oval(x,y,12,7,'#291729');oval(x,y-2,10,5,j%2?'#725048':'#5c3b39');oval(x-2,y-5,6,2,'#d88b51')}
- for(let d of [-1,1]){
- c.save();c.translate(320,280);c.scale(d,1)
- poly([-32,4,21,-23,27,-16,-25,11],'#772e1b','#2d1621',2)
- oval(-29,7,6,6,'#dd8435');oval(-29,7,3,3,'#8f3a18');c.restore()}
- for(let j=0;j<10;j++){let v=(z*.46+j/10)%1;oval(321+v*37+S(v*9+t)*7,242-v*111,3+v*12,5+v*7,'rgba(193,153,158,'+(.096*b*(1-v))+')')}
- if(b>.05)for(let j=0;j<6;j++)flame8(300+8*j,282,b*(24+23*S(j*.63)+10*S(j*15+beat)))
- for(let j=0;j<21;j++){
- let v=(z*(.6+j%4*.11)+j/21)%1
- rect(320+S(j*22+v*3)*22+16*v,266-v*96,2,2,'rgba(255,196,63,'+b*(1-v)+')')}
+ blaze10(320,279,61,b,true)
  c.save();c.globalCompositeOperation='multiply';c.globalAlpha=dark;rect(0,0,640,360,'#9696d6');c.restore()
  if(am)foregroundHare08()
  if(z<.65)rect(0,0,640,360,'rgba(24,16,46,'+(1-ease85(z/.65))+')')}

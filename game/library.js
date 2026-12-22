@@ -1,4 +1,8 @@
 const sheets={
+"life10/perched":[1254,1254,1,["perched10"]],
+"life10/nemea":[1254,1254,1,["nemea10"]],
+"life10/fire":[1254,1254,1,["fire10"]],
+"life10/birch":[1774,887,1,["birch10"]],
 "craft09/house":[1254,1254,1,["house09"]],
 "craft09/kit":[1254,1254,1,["kit09"]],
 "craft09/gestures":[1254,1254,1,["gestures09"]],

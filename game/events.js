@@ -38,7 +38,7 @@ function damage(fall=false,dir=-1){
  quietStop();p.attack=0;p.buffer=0
  if(p.immune<=0){p.hp--;sfx(195,.23,61);p.immune=2;emit(p.x,p.y-47,9,'hit')}
  if(fall||p.hp<=0){
- if(fall){rustle(p.x>5100&&p.x<6300);notify('Прыгай у края с разбега');let water=p.x>5100&&p.x<6300;emit(p.x,p.y-25,18,water?'water':'dust')}
+ if(fall){if(p.x>5100&&p.x<6300)step10("lily",1.85);else rustle(false);notify('Прыгай у края с разбега');let water=p.x>5100&&p.x<6300;emit(p.x,p.y-25,18,water?'water':'dust')}
  if(p.hp<=0){p.hp=maxHP();if(db.lives>0){db.lives--;notify('Жизнь потрачена • HP полные')}else{p.safe=p.checkpoint;p.sy=groundAt(p.safe)[1];notify('Снова в путь!')}}
  p.x=p.safe;p.y=p.sy;focusY=p.sy-floor;p.v=p.vy=p.stun=0;p.on=true;p.immune=2
  p.surface=platforms.find(([x,y,w])=>p.x>=x&&p.x<=x+w&&p.y==y)?.[3]||'land'

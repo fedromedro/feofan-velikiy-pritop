@@ -13,13 +13,8 @@ function nextCut(){
 }
 function cutTick(dt){
  if(scene==='promise'){if(age>2.65)startIV(true);return}
- if(age>=.8&&age-dt<.8){
- if(scene==='theft')noise(.83,.19,.026)
- if(scene==='night')sfx(2140,.29,2460,'sine',.009)
- if(scene==='morning')sfx(1680,.19,2410,'sine',.014)}
- if(scene==='morning'){
- if(age>=4.25&&age-dt<4.25)audio()
- for(let v of [.25,2.1,3.65,5.64,7.36,9.12,10.48,11.67])if(age>=v&&age-dt<v){noise(.33,2.4,.01);sfx(1725,.12,2450,'sine',.009);sfx(2230,.19,1730,'sine',.008,.16)}}
+ if(scene==='theft'&&age>=.8&&age-dt<.8)noise(.83,.19,.026)
+ if(scene==='morning'&&age>=4.25&&age-dt<4.25)audio()
  if(scene==='march'&&Math.floor(age*1.52)!==Math.floor((age-dt)*1.52)){noise(.65,.12,.016);sfx(107,.11,51,'sine',.018)}
  if(age>=cuts86[scene][1])nextCut()
 }

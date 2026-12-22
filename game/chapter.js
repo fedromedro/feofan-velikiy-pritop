@@ -53,7 +53,7 @@ function motion(dt){
  p.support=surface
  if(pass&&!db.dropHint){db.dropHint=true;notify('Вниз + прыжок — спрыгнуть с платформы')}
  p.on=true;p.y=y;p.surface=k=="land"&&underOak(p.x)?"leaves":k
- if(!was){let water=k=='lily'||k=='ford';if(water||p.surface=='leaves')rustle(water);else if(k=='bridge'||k=='log')sfx(195,.14,74,'triangle');else sfx(p.vy>650?110:145,p.vy>650?.24:.08,48);dust(Math.min(22,R(p.vy/55)));if(p.vy>650&&!reduce)kick=.15}
+ if(!was){step10(p.surface,1.1+clamp(p.vy/900,0,.6));dust(Math.min(22,R(p.vy/55)));if(p.vy>650&&!reduce)kick=.15}
  p.vy=0;focusY=y-floor
  if(p.x>x+Math.min(32,w/3)&&p.x<x+w-Math.min(32,w/3)&&!threat(75)){
  p.safe=p.x;p.sy=y
@@ -61,7 +61,7 @@ function motion(dt){
  break}}
  if(!(p.x>=6215&&p.x<=6535)&&p.y>groundAt(p.x)[1]+62||!p.on&&p.vy>0&&p.y>315&&p.x>=5280&&p.x<6244)damage(true)
  p.phase+=Math.abs(p.v)*dt/(chapter.speed*.09)
- if(was&&p.on&&Math.abs(p.v)>20&&Math.floor(p.phase/4)!=p.step){dust(3);p.step=Math.floor(p.phase/4)}
+ if(was&&p.on&&Math.abs(p.v)>20&&Math.floor(p.phase/4)!=p.step){step10(p.surface,.55);dust(3);p.step=Math.floor(p.phase/4)}
  cam+=(clamp(p.x-228,0,chapter.end-420)-cam)*(1-Math.exp(-7*dt))
  if(p.y>focusY+286)focusY=p.y-274+Math.min(96,p.vy*.14)
  if(!p.on)p.duck=false

@@ -351,7 +351,7 @@ function draw(){
  if(volatile)label('Сохранение недоступно • только этот сеанс',320,scene=='play'?102:348,12,gold)}
 function tick(dt){
  if(paused||sleeping)return
- if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
+ if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
  if(chapterVScenes.includes(scene))return tickV93(dt)
  if(ivScenes.includes(scene))return ivTick(dt)
@@ -523,7 +523,7 @@ for(let event of ['touchcancel','touchend'])window.addEventListener(event,e=>{
 for(let event of ['pageshow','focus'])window.addEventListener(event,clearInput86)
 canvas.onpointermove=e=>{if(scene=='hut'&&roomPointer(e))return;if(e.pointerType=='mouse')canvas.style.cursor=hitButton(e)?'pointer':'default'}
 canvas.oncontextmenu=e=>e.preventDefault()
-window.addEventListener('pagehide',()=>{clearInput86();save();forestSound?.pause();music.pause()});window.onblur=()=>{arrows93="";hush();clearInput86();acc=last=0;if(!paused)pause()}
+window.addEventListener('pagehide',()=>{clearInput86();save();hush();forestSound?.pause();music.pause()});window.onblur=()=>{arrows93="";hush();clearInput86();acc=last=0;if(!paused)pause()}
 window.addEventListener("pageshow",()=>{if(!document.hidden){sleeping=false;audio()}})
 document.onvisibilitychange=()=>{acc=last=0;sleeping=document.hidden;if(sleeping)window.onblur();else {clearInput86();fit()}audio()}
 let last=0,acc=0

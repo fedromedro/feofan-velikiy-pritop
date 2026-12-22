@@ -198,12 +198,9 @@ function searchTick(dt){
  return}
  walkIV(dt);gather94()
  if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
- if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;sfx(390,.11,183);save()}
+ if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;song10(5,.12,.038);save()}
 
  if(iv.time-adviceIV>46&&!iv.hint){iv.hint=true;notify(noteIV());ttl=5}
- let water=abs(iv.x-riverIV(iv.y))
- if(water<340&&Math.floor(iv.time*3)!=Math.floor((iv.time-dt)*3))noise(.69,.49,.014*(1-water/340))
- if(Math.floor(iv.time/7)!=Math.floor((iv.time-dt)/7)){sfx(1750,.19,2410,'sine',.006);sfx(2070,.16,1580,'sine',.005,.23)}
 }
 function ivTick(dt){if(scene==='sweet')sweetTick(dt);else if(scene==='search')searchTick(dt);else storyTickIV(dt)}
 function cropIV(img,a,x,y,w,h,d=1){
