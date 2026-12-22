@@ -1,0 +1,874 @@
+window.pagesVersions={
+ "library.js": [
+  "748d819b8b2792a7a6e2",
+  11731
+ ],
+ "art.js": [
+  "04c4c8b7edfb377f18b4",
+  7017
+ ],
+ "cells.js": [
+  "d8067aee5e3956202e53",
+  6196
+ ],
+ "chapter.js": [
+  "587d5b8cf97720439e1e",
+  22577
+ ],
+ "events.js": [
+  "41a8a14789798660c1ce",
+  24886
+ ],
+ "market.js": [
+  "8ebf629c5d12f739c0af",
+  7416
+ ],
+ "work.js": [
+  "b9b25c7dd0b2aa2ab5be",
+  29079
+ ],
+ "bonus.js": [
+  "d6dfb951db282f812c28",
+  18559
+ ],
+ "road.js": [
+  "54d83e52e06b2e67db9a",
+  34862
+ ],
+ "room.js": [
+  "fa5e4ab6e9a0ed75f638",
+  21266
+ ],
+ "hearth.js": [
+  "9ac02b59fa2153887b79",
+  16321
+ ],
+ "entry.js": [
+  "68dcf938414d158c8816",
+  1037
+ ],
+ "prologue.js": [
+  "ecbe5193ed19c1a1aec9",
+  12877
+ ],
+ "story.js": [
+  "53ff249064920c49d2c3",
+  6309
+ ],
+ "hunt.js": [
+  "8092f571855b0b981a3f",
+  40004
+ ],
+ "update.js": [
+  "b9ada1c218d1978f2c70",
+  11798
+ ],
+ "story93.js": [
+  "b619ffe39921a41a3e0a",
+  7796
+ ],
+ "stage94.js": [
+  "1776254e0d9968bbff10",
+  6710
+ ],
+ "game.js": [
+  "d4ad643b896cbd47e62f",
+  35140
+ ],
+ "art/motion05/owl.png": [
+  "2b29aa68006b266a8502",
+  1627015
+ ],
+ "art/motion05/owlTurn.png": [
+  "e4ef1072d10d3b22e25b",
+  1603076
+ ],
+ "art/motion05/beaver.png": [
+  "8a3257cf858c55b9f71b",
+  1333238
+ ],
+ "art/motion05/lap.png": [
+  "a690ea06c55568013e0e",
+  2049437
+ ],
+ "art/motion05/tit.png": [
+  "42b66a6ef12a2f85eed8",
+  1197541
+ ],
+ "art/motion05/titTurn.png": [
+  "df252de36589adaf3dde",
+  1136101
+ ],
+ "art/forest/storm.png": [
+  "8394d5d3dbf56825d8e5",
+  3755922
+ ],
+ "art/forest/taiga.png": [
+  "f29a5cddaadc05285b0a",
+  3112219
+ ],
+ "art/forest/ledge.png": [
+  "f29360edbad5c98e01ef",
+  2859050
+ ],
+ "art/forest/limbs.png": [
+  "be383d2c24c90d3369fc",
+  2222531
+ ],
+ "art/forest/banks.png": [
+  "7efca76b773853980dfd",
+  2485736
+ ],
+ "art/forest/knoll.png": [
+  "3f2ede15c132bd546bb9",
+  2574199
+ ],
+ "art/prologue/brook.png": [
+  "cf828ab6d42ec01b630f",
+  4123325
+ ],
+ "art/prologue/reader.png": [
+  "85ec04c1484ff3344095",
+  2023157
+ ],
+ "art/workshop/master.png": [
+  "95e52a5d5b5156bd4258",
+  3311930
+ ],
+ "art/home/straw_mattress.png": [
+  "cb2b64f962042754ab11",
+  86560
+ ],
+ "art/forest/citadel_waterfalls.png": [
+  "936f5d5d7c2673430f6d",
+  2898334
+ ],
+ "art/feofan/balalaika.png": [
+  "1201eb6e0c729435e4c3",
+  296132
+ ],
+ "art/nikodim/keyboard.png": [
+  "9232ca747341303b3075",
+  342442
+ ],
+ "art/nikodim/walk.png": [
+  "7a7cc50d25261839564e",
+  940070
+ ],
+ "art/feofan/strike.png": [
+  "07bdf67594e1302678c6",
+  82880
+ ],
+ "art/animals/hare/jump.png": [
+  "9cdea8f049f133526f25",
+  183774
+ ],
+ "art/animals/fox/run.png": [
+  "b25cd73bc4c48e59237b",
+  202861
+ ],
+ "art/feofan/wake_up.png": [
+  "d6f07d54c900899af2e8",
+  256152
+ ],
+ "art/bear/dance.png": [
+  "7e01b7bd040673563abe",
+  265395
+ ],
+ "art/feofan/without_instrument.png": [
+  "39ec64c74f403a84d713",
+  811172
+ ],
+ "art/animals/blue_tit/body.png": [
+  "392c182ae536a3755908",
+  19136
+ ],
+ "art/animals/owl/body.png": [
+  "20fbecc4ed079c7a9e9d",
+  24204
+ ],
+ "art/forest/wooden_bridge.png": [
+  "3ac1a9fb5ba7483361b6",
+  13365
+ ],
+ "art/forest/nikodim_workshop.png": [
+  "6b7490759b8e6fd81df2",
+  421745
+ ],
+ "art/forest/feofan_cottage.png": [
+  "2ccb5115cb1aa7ce9660",
+  342587
+ ],
+ "art/forest/oak.png": [
+  "7c6bd4e518abb1b0a0d9",
+  1436587
+ ],
+ "art/forest/platform_ground.png": [
+  "1dddffb7f8e7fbecd701",
+  637262
+ ],
+ "art/merchant/shop_wagon.png": [
+  "cd31cbfa721973441214",
+  2788454
+ ],
+ "art/home/interior.png": [
+  "ac5a55a7f14383959eda",
+  3479174
+ ],
+ "art/bonus/grass.png": [
+  "ab0b3c7e148b1a14b686",
+  51655
+ ],
+ "art/workshop/interior.png": [
+  "a8bc71c4543a2b10b990",
+  584136
+ ],
+ "art/workshop/valve.png": [
+  "b08ce3867529e789a2c7",
+  14150
+ ],
+ "art/feofan/run.png": [
+  "a6a44bc8718de19e971b",
+  1483186
+ ],
+ "art/bonus/watermelon_roll.png": [
+  "958eb348e6ed4529f636",
+  160472
+ ],
+ "art/forest/mountain_lake.png": [
+  "6a0c283124c594d7becd",
+  1648499
+ ],
+ "art/home/bedroom.png": [
+  "caa2c98a2626eeb46a91",
+  1903020
+ ],
+ "art/forest/direction_board.png": [
+  "d26ac1a6a8895f081db2",
+  35733
+ ],
+ "art/items/fly_agaric.png": [
+  "ccef2da2159c85fb86b5",
+  63979
+ ],
+ "art/items/drum_barrel.png": [
+  "1d53d120a224658a95c8",
+  59954
+ ],
+ "art/cart/wheel.png": [
+  "595ee3e21e9ed895ff48",
+  71416
+ ],
+ "art/forest/bush.png": [
+  "49f620e94a7b51bef04e",
+  75908
+ ],
+ "art/cart/body.png": [
+  "5070825bacd459e343eb",
+  103077
+ ],
+ "art/forest/branch.png": [
+  "8caeae98954df511d772",
+  113279
+ ],
+ "art/forest/grass_platform.png": [
+  "e8fc545144bbdef85887",
+  167730
+ ],
+ "art/animals/hedgehog/move.png": [
+  "be0e2d0096d06438b846",
+  264969
+ ],
+ "art/animals/boar/run.png": [
+  "4c8ae0efb88dd48481b3",
+  249268
+ ],
+ "art/animals/squirrel/jump.png": [
+  "03d2dbc3995804cf6db8",
+  288428
+ ],
+ "art/animals/frog/jump.png": [
+  "b05d63bb7175052a9837",
+  170050
+ ],
+ "art/animals/snake/attack.png": [
+  "f21b38eccd7e8caedfc4",
+  192272
+ ],
+ "art/animals/wasp/fly.png": [
+  "24805ebd488100438efc",
+  79939
+ ],
+ "art/feofan/duck.png": [
+  "f7b556319ce1c4d9bcc4",
+  149968
+ ],
+ "art/feofan/drink.png": [
+  "d53d21de622aefcfa37c",
+  232763
+ ],
+ "art/feofan/mix.png": [
+  "62fa15890c2e39d8e75b",
+  82235
+ ],
+ "art/feofan/lever.png": [
+  "9f4ffa9d76e54c83af8b",
+  238096
+ ],
+ "art/feofan/soot.png": [
+  "bd11e9267904a001804d",
+  262781
+ ],
+ "art/nikodim/dj.png": [
+  "94e98d9d8fc90f89ce97",
+  294169
+ ],
+ "art/animals/hare/carry.png": [
+  "d2eb2972941fbb61108b",
+  166469
+ ],
+ "art/animals/hedgehog/receive.png": [
+  "59bb565874f51b499ff8",
+  281757
+ ],
+ "art/animals/blue_tit/courier.png": [
+  "2781caf5ef48e038a854",
+  176723
+ ],
+ "art/animals/bee/attack.png": [
+  "380d6d37c2362e1d12d2",
+  165329
+ ],
+ "art/bear/pull_cart.png": [
+  "8932e2e89b227d354297",
+  271090
+ ],
+ "art/animals/beaver/valve.png": [
+  "dc14fd1172c6dd1d2ad8",
+  299024
+ ],
+ "art/drummer/play.png": [
+  "2a3ee0bc284adac52af6",
+  80844
+ ],
+ "art/feofan/fairy_gift.png": [
+  "6f10759b49daf617b7ea",
+  64496
+ ],
+ "art/feofan/bonus_run.png": [
+  "6efd321d937da4f5cb23",
+  67603
+ ],
+ "art/feofan/bonus_dodge.png": [
+  "7b710fad0866017847af",
+  73041
+ ],
+ "art/animals/moose/cross.png": [
+  "1759d112f13553826944",
+  62370
+ ],
+ "art/animals/boar/charge.png": [
+  "c4cd5ecaec06b542b7d0",
+  76177
+ ],
+ "art/animals/blue_tit/fly.png": [
+  "9dd7a0024006751a9c1c",
+  57355
+ ],
+ "art/plants/oak.png": [
+  "8a61d9a223cf78cb532b",
+  28806
+ ],
+ "art/plants/willow.png": [
+  "e43ee2855f091c4a42b5",
+  26186
+ ],
+ "art/plants/spruce.png": [
+  "de8b4577583a2c8945dc",
+  18999
+ ],
+ "art/plants/apple_tree.png": [
+  "3d55ba81d863219b7fe1",
+  26724
+ ],
+ "art/plants/fern.png": [
+  "eb83ed386a3cf37197cd",
+  23874
+ ],
+ "art/plants/burdock.png": [
+  "c528d53cd0c2e81c6727",
+  28433
+ ],
+ "art/plants/strawberries.png": [
+  "76ddf5a0f82612e7cbb4",
+  27380
+ ],
+ "art/plants/shrub.png": [
+  "33f708301e550de9e382",
+  26876
+ ],
+ "art/plants/sunflower.png": [
+  "e4d06bf666c691cf39eb",
+  19639
+ ],
+ "art/plants/daisies.png": [
+  "78d2fb19323e60d3e417",
+  28529
+ ],
+ "art/plants/wildflowers.png": [
+  "e37b82462041a23e0704",
+  30648
+ ],
+ "art/plants/wheat.png": [
+  "a57e1e2da68a96d00d73",
+  27902
+ ],
+ "art/obstacles/stone.png": [
+  "235d9761045f55c20751",
+  23922
+ ],
+ "art/obstacles/stump.png": [
+  "c9b8b7701168def920b7",
+  23676
+ ],
+ "art/obstacles/roots.png": [
+  "35779e7dbf02147cd30c",
+  23562
+ ],
+ "art/obstacles/branch.png": [
+  "38a6d8687099545cd412",
+  16058
+ ],
+ "art/obstacles/puddle.png": [
+  "d839a2a6546c6011ba77",
+  22008
+ ],
+ "art/obstacles/mud.png": [
+  "cd6725d39f3c5c7393c3",
+  20751
+ ],
+ "art/obstacles/pit.png": [
+  "405a6f4b395b3cb3de3a",
+  26678
+ ],
+ "art/bonus/watermelons.png": [
+  "23cfc9e74a0c8b837d5e",
+  28991
+ ],
+ "art/bonus/fairy_house.png": [
+  "115f66f19825c94c80ac",
+  33797
+ ],
+ "art/bonus/melon_slice.png": [
+  "fd285e7f7b7836e445ca",
+  11858
+ ],
+ "art/animals/butterfly/fly.png": [
+  "54ef581b26902e896b4c",
+  30513
+ ],
+ "art/fairy/gestures.png": [
+  "fe50421d59ab773b095f",
+  696004
+ ],
+ "art/fairy/portrait.png": [
+  "041e35896f61a113f34d",
+  390512
+ ],
+ "art/home/write.png": [
+  "6afcc3d4106605d771fd",
+  507177
+ ],
+ "art/home/read.png": [
+  "f08f3f6e43e6f7e07817",
+  259477
+ ],
+ "art/home/tea.png": [
+  "359ca5212f8deccfa8af",
+  253641
+ ],
+ "art/home/sleeping_bear.png": [
+  "94e47a189ebabc923d8b",
+  525495
+ ],
+ "art/home/desk.png": [
+  "244dfbd627b53444fad7",
+  386952
+ ],
+ "art/home/cuckoo.png": [
+  "ca74890091ab3444efa5",
+  171251
+ ],
+ "art/home/think.png": [
+  "a22ad91fa42948c4009e",
+  894620
+ ],
+ "art/home/talk.png": [
+  "534f830317392385d83f",
+  904876
+ ],
+ "art/village/cabin.png": [
+  "46ea7fd1364e844c6fc9",
+  144745
+ ],
+ "art/village/blue_house.png": [
+  "c173490052c3a7dbe846",
+  158124
+ ],
+ "art/village/thatched_house.png": [
+  "9c6f0f8fce2d316b4a86",
+  154273
+ ],
+ "art/village/manor.png": [
+  "75d06c68f89a16ba5c66",
+  174298
+ ],
+ "art/village/mill.png": [
+  "411a82cf711282345279",
+  115699
+ ],
+ "art/village/forge.png": [
+  "9f334f085faa44e3717e",
+  155720
+ ],
+ "art/village/barn.png": [
+  "418f76cdf9ee92012aa0",
+  140866
+ ],
+ "art/village/chapel.png": [
+  "b126c7ccbab377bc998f",
+  138628
+ ],
+ "art/village/well.png": [
+  "ba6d310144edab1378b9",
+  121304
+ ],
+ "art/village/haystack.png": [
+  "4dabfc4dd1031e412bea",
+  127720
+ ],
+ "art/village/firewood.png": [
+  "b27da1ce5362701eeb0f",
+  116686
+ ],
+ "art/village/vegetables.png": [
+  "811acf686ff1a2a4dc5f",
+  113989
+ ],
+ "art/village/stall.png": [
+  "3a4fad81d038f535aee2",
+  155292
+ ],
+ "art/village/table.png": [
+  "f2925d89c0a6929ecd67",
+  129607
+ ],
+ "art/village/fence.png": [
+  "ad1c28db7ccf1da852ae",
+  121550
+ ],
+ "art/village/gate.png": [
+  "7a583a415402f044b609",
+  144073
+ ],
+ "art/villagers/smith.png": [
+  "70587fc2a2a4fbf6d4ad",
+  425097
+ ],
+ "art/villagers/miller.png": [
+  "dd04f864a5730b61ce35",
+  408201
+ ],
+ "art/villagers/grandmother.png": [
+  "01f9f3003412f2024783",
+  475660
+ ],
+ "art/villagers/farmer.png": [
+  "719a86646c034fee88fd",
+  388911
+ ],
+ "art/villagers/musician.png": [
+  "e0cf781c241a701595c4",
+  295145
+ ],
+ "art/villagers/trader.png": [
+  "18b2d4843e8be4988855",
+  365301
+ ],
+ "art/villagers/tatiana.png": [
+  "8ef26239dced28728723",
+  333094
+ ],
+ "art/villagers/father.png": [
+  "5a72d9db5229a10a16c5",
+  304548
+ ],
+ "art/villagers/child.png": [
+  "022bd0f328dd339fed97",
+  139074
+ ],
+ "art/animals/rooster/cross.png": [
+  "cdb24066f3674aa399b6",
+  178833
+ ],
+ "art/animals/goose/cross.png": [
+  "4f03df2923819eb0f30b",
+  142325
+ ],
+ "art/animals/goat/cross.png": [
+  "4de2abe847e7bda0bf50",
+  174146
+ ],
+ "art/cart/nikodim.png": [
+  "f2e81a1b4a024aba7ccf",
+  360316
+ ],
+ "art/cart/feofan_balance.png": [
+  "134eeeaf581b959db8ea",
+  432995
+ ],
+ "art/cart/feofan_throw.png": [
+  "5e95b24b8e339d1c6800",
+  327689
+ ],
+ "art/cart/feofan_reactions.png": [
+  "052e39a6bfd7045ca6e8",
+  355428
+ ],
+ "art/portraits/frog.png": [
+  "f01f6a65801daf8da67c",
+  138869
+ ],
+ "art/portraits/tatiana.png": [
+  "491d78e6cad0fad71e8a",
+  182347
+ ],
+ "art/animals/moose/walk.png": [
+  "548f191efd1e56225273",
+  347252
+ ],
+ "art/forest/woodland_boletes.png": [
+  "1c291a24396207cc3012",
+  1431
+ ],
+ "art/forest/oak_litter.png": [
+  "04fca4b2dfaae51f2535",
+  886
+ ],
+ "art/bear/peek_01.png": [
+  "d44f8d3bf36f91342b8d",
+  47152
+ ],
+ "art/bear/peek_02.png": [
+  "0455f15f946cf7142bad",
+  93373
+ ],
+ "art/bear/peek_03.png": [
+  "437ac4224af64c7197b5",
+  138593
+ ],
+ "art/bear/peek_04.png": [
+  "f278209feb9085f3739a",
+  169917
+ ],
+ "art/bear/peek_05.png": [
+  "d8f2498d611bbcd7e599",
+  171690
+ ],
+ "art/bear/peek_06.png": [
+  "25babc052f12fbe67124",
+  175943
+ ],
+ "art/bear/peek_07.png": [
+  "d7dcf4acc5a48ac2519c",
+  179260
+ ],
+ "art/bear/peek_08.png": [
+  "90c5d1da3d75c8d9d74e",
+  183886
+ ],
+ "art/bear/peek_09.png": [
+  "add7bdae849326c60bb0",
+  177856
+ ],
+ "art/bear/peek_10.png": [
+  "ec5603b5292c2b7d44eb",
+  181042
+ ],
+ "art/bear/peek_11.png": [
+  "565a98f6c5439d4ffae2",
+  136564
+ ],
+ "art/bear/peek_12.png": [
+  "d2e3645fb56e9305d86e",
+  76042
+ ],
+ "art/story/prologue_dawn.png": [
+  "dd21cef8e39d658a76de",
+  3397360
+ ],
+ "art/story/rest.png": [
+  "a8919c5cf3b2ef56a601",
+  2162399
+ ],
+ "art/home/daylight.png": [
+  "3caa028ce15e0ec4c321",
+  17890
+ ],
+ "art/investigation/den.png": [
+  "2b4274cf21cf8a4a0ac3",
+  3195794
+ ],
+ "art/investigation/rider.png": [
+  "2dea220e0f82d6671cc8",
+  2230152
+ ],
+ "art/investigation/tracker.png": [
+  "99d37add84fbfb02ac72",
+  1435677
+ ],
+ "art/investigation/wild.png": [
+  "2ee4244ae6b128bbe5ea",
+  2749606
+ ],
+ "art/investigation/dismount.png": [
+  "f73f308bceabf87a7410",
+  2129308
+ ],
+ "art/story/paw.png": [
+  "93604ed05a671cdd15c2",
+  3092280
+ ],
+ "art/story/doze.png": [
+  "307a3b5e4ed1b448d645",
+  1565913
+ ],
+ "art/home/fond.png": [
+  "c5c14136122b9d266ee9",
+  1569184
+ ],
+ "art/nikodim/walk_depth.png": [
+  "dcd54b9a8d3b1623fd47",
+  1148138
+ ],
+ "art/feofan/walk_letter.png": [
+  "2c8369b404bf50cad9f2",
+  1362555
+ ],
+ "art/items/provisions.png": [
+  "cb59757518b7692314f8",
+  914221
+ ],
+ "art/feofan/conversation.png": [
+  "43eeab481723f07d8c7c",
+  1658600
+ ],
+ "art/story/forbidden_barrel.png": [
+  "9c7bf321b6b118a83afd",
+  4056514
+ ],
+ "art/story/stop_bear.png": [
+  "89f17b60b3ede802543a",
+  3813657
+ ],
+ "art/forest/infected_clearing.png": [
+  "b3ea0c9750049706ad62",
+  2897936
+ ],
+ "art/investigation/stores.png": [
+  "3659ab65aba488e46add",
+  2747104
+ ],
+ "art/home/seated.png": [
+  "e4f061181934a3aac7c6",
+  1216051
+ ],
+ "art/investigation/approach.png": [
+  "30828c576f9030568b9a",
+  2124841
+ ],
+ "art/investigation/horse.png": [
+  "3689d5db546a149998db",
+  1715473
+ ],
+ "art/investigation/cloak.png": [
+  "7f9246655e061c2ab3e9",
+  1327953
+ ],
+ "art/village/windfall.png": [
+  "cf231034e3515700e1f8",
+  1810447
+ ],
+ "art/merchant/greeting.png": [
+  "40df22c5a5fc30503c97",
+  1632207
+ ],
+ "art/investigation/free_bear.png": [
+  "c64d40ec9caf8ac29195",
+  1606156
+ ],
+ "art/prologue/valley.png": [
+  "e762a3905bda4aa07450",
+  3408705
+ ],
+ "art/prologue/woods.png": [
+  "9fec1a0083cd7830f3a7",
+  3702305
+ ],
+ "art/prologue/cottage.png": [
+  "27f36bfe14a90aa59358",
+  3557800
+ ],
+ "art/prologue/foreground.png": [
+  "f9a43d740322192ed0a6",
+  1629681
+ ],
+ "art/prologue/letter_poses.png": [
+  "c37d510f494e7a067380",
+  1316862
+ ],
+ "art/Neon.mp3": [
+  "a9cee1c6484740dc81eb",
+  6479560
+ ],
+ "art/Remeslo.mp3": [
+  "1b4f4ebbea280645cb33",
+  7310254
+ ],
+ "art/chapter_01.mp3": [
+  "15450c9b4d4f51e4ffc9",
+  6650923
+ ],
+ "art/forest06.mp3": [
+  "545568bac344f3917bdd",
+  645895
+ ],
+ "art/fox_chapter.mp3": [
+  "fda66f49eb3f844ebaf3",
+  7569388
+ ],
+ "art/menu.mp3": [
+  "4c7b7419be93269d56ce",
+  721977
+ ],
+ "art/ne otpuskai menya.mp3": [
+  "6f867d702ebdc55d2b4c",
+  7302939
+ ],
+ "art/nebo.mp3": [
+  "1fde761e3c713b9322f8",
+  6773176
+ ],
+ "art/propadom.mp3": [
+  "a7a43275d95e2832f706",
+  5845307
+ ],
+ "art/redvid_io_giant_watermelon_roll.mp3": [
+  "4866aff1967fed1e0ee2",
+  3516050
+ ],
+ "art/rider_theme.mp3": [
+  "d5ab7933cfdde57fe5bc",
+  1539305
+ ]
+};

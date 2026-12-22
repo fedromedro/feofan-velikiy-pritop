@@ -419,83 +419,174 @@ function backdropIV(){
  for(let i=0;i<20;i++)plant([4,7,10,5][i%4],i*35,208+6*S(i),34+29*S(i*4)**2)
  for(let [x,h] of [[-5,315],[631,276]])sprite('tree',x,254,h)
  for(let x of [18,85,553,640])wildIV(2,x,384,100)}
-function riderTick94(dt){
- let u=age,b=n=>u>=n&&u-dt<n
- if(b(10.3))say([['ФЕОФАН','Не наш то след, братцы. Не будем мешать чужим разборкам…']],()=>{})
- let gallop=u>=15.45,rate=gallop?6.8:3.2
- if((u>2&&u<5.4||gallop&&u<17.35)&&Math.floor(u*rate)!==Math.floor((u-dt)*rate)){
- sfx(gallop?91:78,.16,39,'triangle',.036);noise(.44,.13,.017)}
- if(b(5.62)||b(6.6)||b(13.5)||b(15.27))noise(.43,.36,.025)
- if(b(5.18)||b(14.98)){noise(.25,.55,.036);sfx(133,.36,73,'triangle',.018)}
- if(u>=18.1)skipIV()}
-function breeze94(dt){
- if(age<5.2||age>16)return
- let pulse=n=>Math.floor(t/n)!==Math.floor((t-dt)/n)
- if(pulse(.97))noise(.17,1.56,.013+.006*S(t*2))
- if(pulse(.45))noise(.69,.45,.006)
- if(pulse(2.84)){noise(.25,.49,.032);sfx(83,.26,46,'triangle',.016)}
- if(age>=8&&age<12.5&&pulse(1.6)){noise(.63,.19,.021);noise(.44,.26,.014)}}
-function riderIV(z){
- let wind=ease85((z-6.15)/2.4)*(1-ease85((z-13.6)/3.3)),air=wind*(.72+.28*S(3*t))
- let reveal=ease85((z-1.42)/2),leave=ease85((z-10.43)/1.92)
- c.save();let zoom=reduce?1:1+.45*(1-reveal)
- c.translate(150,274);c.scale(zoom,zoom);c.translate(-150,-274)
+// Chapter IV, encounter. z stops for dialogue, t continues for incidental motion.
+let lane07,roots07,cover07,fade07
+function release07(){lane07=roots07=cover07=fade07=null}
+function plate07(paint){
+ const layer=document.createElement('canvas'),out=c
+ layer.width=canvas.width;layer.height=canvas.height
+ try{
+  c=layer.getContext('2d')
+  c.scale(layer.width/640,layer.height/360);c.imageSmoothingQuality='medium'
+  paint()
+  if(paint!==renderIV){c.globalCompositeOperation="source-atop";rect(0,0,640,360,"#10103935")}
+ }finally{c=out}
+ return layer
+}
+function lanePaint07(){
  duskForest(.28)
- for(let j=0;j<9;j++)plant(2,34+70*j,178,129+S(j)*35)
- // Bank and recessed lane behind the great roots.
- rect(0,169,640,55,'#5d482b');rect(0,176,640,33,'#936d43')
- let r=rngIV(715)
- for(let j=0;j<920;j++){
- let x=640*r(),y=169+57*r()
- rect(x,y,r()*19+2,1+r()*2,y>209?'#2e281f66':r()<.52?'#efb4764e':'#40252044')}
- for(let j=0;j<40;j++)plant(4+(j%2),j*17,174+S(2*j)*4,19+j%6*3)
- function gust(layer){
- if(!wind)return
- let rand=rngIV(layer+332)
- for(let j=0;j<30;j++){
- let m=(t*(.33+.13*layer)+rand()*12)%1,X=rand()*720-38+wind*134*m,Y=217+layer*55+rand()*67-((rand()*69+39)*Math.sin(m*Math.PI)+33*S(m*12))*air
- sprite('leafFall'+j%6,X,Y,(6+layer*5+j%6)*wind,j%2?-1:1,j+t*6)}}
- gust(0)
- let ride=ease85((z-2.05)/3.11),away=ease85((z-15.45)/1.9)
- let x=-115+341*ride+546*away
- let cloakDraw;shadow(x,206,73)
- if(z<5.52||z>=15.45){
- let i=[2,0,3,0][Math.floor(t*(z<5.52?6:11))%4]
- if(z>=5.16&&z<5.52)i=1
- cropIV('rider',[[94,0,530,362],[817,12,573,350],[110,362,530,378],[835,373,565,370]][i],x,206,174,128)}
- else if(z<6.68||z>=14.29){
- let f=Math.min(2,Math.floor(Math.max(0,Math.min(z-5.52,15.45-z))/.387))
- cropIV('dismount',[768*(f%2),512*(f>>1),768,512],x,212,222,148)}
- else{
- let cycle=[0,1,2,3,2,1,0,4,5,6,7,5],k=cycle[Math.floor(t*4.5)%cycle.length]
- stamp('horse',k,x,205,121)
- if(k===2||k===3||k===6)for(let j=0;j<5;j++){
- let a=(t*2+j*.2)%1;c.save();c.globalAlpha=.24*(1-a)
- oval(x+62+28*a,142+(k===3?10:0)-12*a,4+a*9,3+6*a,'#d7dcff');c.restore()}
- let u=clamp((z-6.68)/1.49,0,1)-clamp((z-12.8)/1.49,0,1),walk=u<1
- let look=[8,9,10,9,8,7,8,11,10,9][Math.floor(t*5)%10]
- let k2=walk?Math.floor(t*7)%4:z<9.09?4+Math.floor((z-8.17)*4):z>11.94?Math.max(4,7-Math.floor((z-11.94)*4)):look
- let X=x+39+116*u,Y=210+22*u
- cloakDraw=()=>{shadow(X,Y,27);stamp('cloak',k2,X,Y,105,z>=12.8?-1:1)}}
- // The passing mount is occluded by the tree in the near ditch.
- c.save();c.translate(502,259);c.rotate(-.015*S(t*4)*air);wildIV(0,0,0,311);c.restore()
- plant(7,407,244,86);plant(7,591,249,84);if(cloakDraw)cloakDraw()
- let squeeze=wind&&Math.floor(t*1.65)%5!==0
- cropIV('rider',squeeze?[822,765,637,257]:[89,761,626,263],502,243,92,38)
- for(let j=0;j<9;j++)plant(j%2?7:4,380+j*10+R(3*S(t*7+j)*air),262+S(j)*4,47+j%4*4)
- for(let j=0;j<6;j++)plant(4+j%2,556+j*12,264,49+S(j)*9)
- c.save();c.globalCompositeOperation='multiply';rect(0,0,640,360,'#bdbee6');c.restore()
- let start=ease85(z/1.53),show=ease85((z-2.1)/1.12)*(1-ease85((z-10.38)/.74))
- let a=166*(start-1)-334*leave,Y=293+70*start-84*show,dx=leave?-1:1,moving=z<1.53||leave>.01
- if(moving){nikWalk92(62+a,Y,73,z*98,dx);run(125+a,Y,Math.floor(t*9)%8,dx,78);free94(239+a,Y,94,dx,z*7)}
- else{pose('keys',1,62,Y,74);talk93(125,Y,81);bearIV(air>.61?1:0,239,Y-29*show,91)}
- pose('hop',moving?Math.floor(t*8)%4:0,173+a,Y+6-36*show,45,dx)
- for(let j=0;j<11;j++){
- c.save();c.translate(j*33-11,316+6*S(j));c.rotate(.06*S(t*4+j)*air)
- plant(j%2?7:4,0,0,96+9*S(j),j%3?-1:1);c.restore()}
- for(let j=0;j<12;j++)plant(j%2?7:4,j*32-23,383,122+11*S(j+t*.6))
- gust(1);c.restore()}
-
+ if(!A.north0)splitTrees34()
+ for(const [x,n,h] of [[15,1,206],[81,0,151],[137,2,193],[181,1,105],[326,0,148],[366,1,219],[435,3,179],[575,2,229],[615,0,168]])sprite('north'+n,x,159,h)
+ const r=rngIV(715)
+ // Rounded verge, raised lip and shaded ditch. Keep road contact at y=169.
+ for(let x=0;x<640;x+=2){
+  let y=143+4*S(x*.034)+2*S(x*.092),edge=180+3*S(x*.042)+r()*3
+  rect(x,y,2,edge-y+15,'#443424');rect(x,y,2,edge-y,'#8e6846')
+  rect(x,y,2,7+r()*4,'#645032');rect(x,edge,2,3+r()*3,'#57412d')
+ }
+ for(let i=0;i<1650;i++){
+  const x=r()*640,y=150+r()*45
+  rect(x,y,1+r()*13,1+r(),y>181?'#23162355':r()<.45?'#f7bf7344':'#40252044')
+ }
+ for(let x=-5;x<646;x+=11+22*r())plant(r()<.7?4:5,x,154+4*S(x*.034),14+r()*25)
+ for(let x=0;x<645;x+=8+13*r()){
+  let y=198+5*S(x*.042)
+  sprite('introGrass',x,y,13+r()*18,r()<.5?1:-1)
+ }
+ for(let i=0;i<70;i++)sprite('leafFall'+i%6,r()*640,196+r()*158,3+r()*3,i%2?1:-1,r()*3)
+ for(let [x,y,n,h] of [[26,226,14,86],[304,225,12,39],[344,238,4,50],[578,274,12,49],[366,311,14,78],[411,329,12,49],[499,299,4,28],[561,340,5,50]])plant(n,x,y,h)
+ rect(0,0,640,360,'#16193733')
+}
+function rootsPaint07(){
+ shadow(521,257,114);wildIV(0,521,268,306)
+ wildIV(1,615,284,83,-1)
+ sprite('introFern',409,270,61)
+ plant(12,447,273,33);plant(5,574,265,54)
+ for(let i=0;i<19;i++)sprite('leafFall'+i%6,402+i*11,265+6*S(i*4),4+i%4,1,i)
+}
+function coverPaint07(){
+ // An irregular screen of ferns. The only berry bush is at the far edge.
+ plant(7,3,327,119)
+ for(const [x,y,h,d] of [[58,330,100,1],[118,325,86,-1],[177,322,59,1],[238,342,106,-1],[296,327,81,1],[338,346,75,-1]])sprite('introFern',x,y,h,d)
+ for(let i=0;i<8;i++)sprite('introGrass',i*44,364+6*S(i),58+12*S(i*3),i%2?1:-1)
+ wildIV(1,105,407,125);plant(5,270,382,98)
+ sprite('introFern',611,380,112,-1);plant(4,519,368,73)
+}
+function wind07(z){
+ const lull=1-.86*ease85((z-11.8)/1.1)*(1-ease85((z-14.9)/1.1))
+ return ease85((z-1.6)/2.1)*lull*(1-ease85((z-15.8)/2.26))*(reduce?.34:1)
+}
+function riderTick94(dt){
+ const b=n=>age>=n&&age-dt<n
+ if(b(10.3))say([['ФЕОФАН','Не наш то след, братцы. Не будем мешать чужим разборкам…']],()=>{})
+ let fast=age>=15.45,rate=fast?6.8:3.2
+ if((age>2&&age<5.12||fast&&age<17.35)&&Math.floor(age*rate)!==Math.floor((age-dt)*rate)){
+  sfx(fast?91:78,.16,39,'triangle',.036);noise(.44,.13,.017)}
+ for(const at of [5.62,6.6,7.15,7.78,12.99,13.54,14.18,15.27])if(b(at))noise(.43,.23,.016)
+ if(b(5.18)||b(14.98))noise(.25,.55,.036)
+ if(age>=18.1)skipIV()
+}
+function breeze94(dt){
+ const w=wind07(age),pulse=n=>Math.floor(t/n)!==Math.floor((t-dt)/n)
+ if(pulse(.97)&&w)noise(.17,1.56,w*(.011+.006*S(t*2)))
+ if(pulse(.45)&&w)noise(.69,.45,.006*w)
+ if(age>=6.68&&age<14.29){
+  if(pulse(5.2)){noise(.31,.43,.032);noise(.57,.21,.019)}
+  if((t%5.2)>=2.92&&(t%5.2)<2.92+dt)noise(.4,.13,.024)
+ }
+ if(age>=9.3&&age<12.5&&pulse(3.6)){noise(.63,.19,.018);noise(.44,.26,.012)}
+}
+function laneWind07(w){
+ const force=w*(.78+.22*S(t*3))
+ for(const [x,y,h] of [[62,155,32],[114,192,21],[296,157,24],[323,193,21],[432,151,30],[609,168,39]]){
+  sprite('introGrass',x,y,h,1,-force*(.21+.08*S(5*t+x)))
+ }
+ // The overhanging bough pivots at the trunk. No transform touches the trunk.
+ c.save();c.translate(485,4);c.rotate(-force*(.038+.026*S(t*3.1)))
+ c.drawImage(A.introBranch,-143,-46,158,103);c.restore()
+ if(!w)return
+ const rand=rngIV(701)
+ for(let i=0;i<29;i++){
+  let p=(t*(.43+.23*rand())+rand())%1
+  let x=466-p*510,y=156-rand()*54-force*(24+48*rand())*S(p*Math.PI)+9*S(i+9*p)
+  c.save();c.globalAlpha=w*Math.min(1,6*p,6*(1-p))*.88
+  sprite('leafFall'+i%6,x,y,3+i%5,i%2?1:-1,i-t*(4+i%3));c.restore()
+ }
+}
+const mounted07=[[130,8,461,345],[856,45,518,308],[149,374,460,359],[889,386,462,347]]
+function mount07(z){
+ const out=z>=15.45
+ let u=clamp((z-2.05)/3.11,0,1),v=clamp((z-15.45)/1.9,0,1)
+ let x=215-310*(1-ease85(u))+553*v*v
+ shadow(x,169,61)
+ if(z<5.52||out){
+  const stride=out?9*(z-15.45):5.6*(5.16-z)
+  const k=stride<=0?0:[0,2,0,3][Math.floor(stride)%4]
+  const a=mounted07[k]
+  cropIV('rider',a,x,169,146,R(146*a[3]/a[2]));return
+ }
+ const step=Math.min(z-5.52,15.45-z)
+ if(step<.61){
+  // Match the near forehoof instead of the centre of each padded cell.
+  const k=step<.32?0:1
+  cropIV('dismount',k?[876,40,551,425]:[104,26,568,434],x-(k?4:2),169,146,k?110:112);return
+ }
+ let phase=step<1.23?1:t%5.2
+ const k=phase<.33?3:phase<.57?2:phase<.93?4:phase<2.6?0:phase<2.85?1:phase<3.12?6:phase<3.38?7:0
+ stamp('horse',k,x,170,110)
+ if(phase<.33)for(let i=0;i<4;i++){
+  const a=(phase+i*.025)/.42
+  oval(x+53-16*a,127-14*a+i*2,3+a*8,2+4*a,'rgba(215,220,255,'+.21*(1-a)+')')}
+ // Finish the step off the stirrup on foot. Avoid the large lateral
+ // displacement baked into the third combined horse-and-rider drawing.
+ const progress=clamp((step-.61)/2.04,0,1)
+ const foot=194+185*(progress+progress*progress*(1-progress)),y=173,back=z>=12.8
+ let frame=4,d=1
+ if(z<8.17||back){
+  const stride=step-.61
+  d=back?-1:1
+  if(stride>.06&&stride<1.92)frame=Math.floor(stride*5.7)%4
+ }else{
+  const bend=Math.min(z-8.17,12.8-z)
+  // 11 is a different crawling silhouette. Hold the anchored listening pose.
+  frame=bend<.14?4:bend<.29?5:bend<.49?6:bend<.72?7:8
+  if(bend>=.72){
+   const sniff=t%3.6
+   if(bend>.89&&sniff>.23&&sniff<.94)frame=9
+   else if(bend>.89&&sniff>=.94&&sniff<1.48&&wind07(z)>.5)frame=10
+  }
+ }
+ const ankle=[198,180,185,176,195,186,184,179,164,162,165][frame]
+ shadow(foot,y,23)
+ stamp('cloak',frame,foot-d*(ankle-154)*.34,y+1,96,d)
+}
+function party07(z){
+ const enter=ease85(z/1.53),leave=ease85((z-10.43)/1.92)
+ const peek=ease85((z-2.1)/1.12)*(1-ease85((z-10.38)/.74))
+ const a=305*(enter-1)-334*leave,d=leave>0?-1:1,moving=z<1.53||leave>0
+ const y=314-14*peek
+ if(moving){
+  nikWalk92(56+a,y,70,z*98,d);run(122+a,y,Math.floor(z*9)%8,d,76);free94(257+a,y,89,d,z*7)
+ }else{
+  pose('keys',1,56,y-10*peek+2*S(t*1.1),70);talk93(122,y+2*S(t*.94),76);bearIV(0,257,y-6,91)
+ }
+ pose('hop',moving?Math.floor(z*8)%4:0,175+a,y-24,44,d)
+}
+function riderIV(z){
+ if(!lane07||lane07.width!==canvas.width||lane07.height!==canvas.height){
+  release07();lane07=plate07(lanePaint07);roots07=plate07(rootsPaint07);cover07=plate07(coverPaint07)
+ }
+ c.drawImage(lane07,0,0,640,360)
+ mount07(z)
+ c.drawImage(roots07,0,0,640,360)
+ laneWind07(wind07(z))
+ const huddle=z>4.5&&z<15.9
+ shadow(521,251,45)
+ cropIV('rider',huddle?[822,765,637,257]:[89,761,626,263],521,252,89,37)
+ sprite('introGrass',479,266,25);sprite('introGrass',562,265,23,-1)
+ party07(z)
+ c.drawImage(cover07,0,0,640,360)
+}
 function denIV(z){
  let open=ease85((z-.32)/1.97),zoom=1+.09*ease85((z-1.6)/1.55)
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
@@ -520,8 +611,12 @@ function storyDrawIV(){
  let z=age
  if(scene==='rider'){
  let f=ease85(z/.72)*(1-ease85((z-17.26)/.84))
- if(f<1)renderIV()
- c.save();c.globalAlpha=f;riderIV(z);c.restore();return}
+ riderIV(z)
+ if(f<1){
+  if(!fade07)fade07=plate07(renderIV)
+  c.save();c.globalAlpha=1-f;c.drawImage(fade07,0,0,640,360);c.restore()
+ }else fade07=null
+ return}
  if(scene==='den'){denIV(z);return}
  backdropIV()
  if(scene==='reckoning'){

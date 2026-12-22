@@ -36,7 +36,7 @@ for (let el of document.querySelectorAll('script[data-mime]')){
  return src}})
 }
 </script>"""
-html=html.replace('<script src="library','<!--PACK--><script src="library')
+html=html.split('</template>')[0].replace('<template>','<!--PACK-->')+'</html>'
 for name in ['library','art','cells','chapter','events','market','work','bonus','road','room','hearth','entry','prologue','story','hunt','update','story93','stage94','game']:
  html=html.replace(f'<script src="{name}.js"></script>','<script>'+(d/(name+'.js')).read_text(encoding='utf8')+'</script>')
 before,after=html.split('<!--PACK-->')

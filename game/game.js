@@ -110,6 +110,7 @@ function advance(){
  typed=0;speech.lines.shift()
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='rider'&&k!=='rider')release07()
  if(k==='exit'||k==='play'){syncPixels();warmNorth34()}
  if(k==='menu'||k==='result')reset34()
  if(scene==='intro'&&k!=='intro'){roomPlate06=null;clearDawnPlates()}
@@ -528,4 +529,4 @@ function frame(now){
  while(acc>=1/120){tick(1/120);acc-=1/120}
  draw();requestAnimationFrame(frame)}
 label('Загружаем лес…',320,180,18,gold)
-loadArt().then(()=>{reset();go('menu');requestAnimationFrame(frame)}).catch(e=>{errorBox.textContent='Не загружен ресурс '+e.message;console.error(e);label('Не удалось открыть графику',320,221)})
+loadArt().then(()=>{reset();go('menu');requestAnimationFrame(frame)}).catch(e=>{errorBox.textContent='Не загружен ресурс '+e.message+' ';const btn=document.createElement('button');btn.textContent='Повторить';btn.onclick=()=>location.reload();errorBox.appendChild(btn);console.error(e);label('Не удалось открыть графику',320,221)})

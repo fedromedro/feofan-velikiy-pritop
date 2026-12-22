@@ -1,11 +1,38 @@
-const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false,desynchronized:false}),A={},R=Math.round,S=Math.sin,clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+const canvas=document.querySelector('canvas'),A={},R=Math.round,S=Math.sin,clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+let c=canvas.getContext('2d',{alpha:false,desynchronized:false})
 c.imageSmoothingEnabled=false
 
 const errorBox=document.querySelector('#error')
-const url=k=>window.pack?.[k]||'art/'+k+(k in sheets?'.png':'.mp3')
+function url(k){
+ if(window.pack?.[k])return window.pack[k]
+ const path='art/'+k+(k in sheets?'.png':'.mp3'),v=window.pagesVersions?.[path]
+ return path.split('/').map(encodeURIComponent).join('/')+(v&&location.protocol.startsWith('http')?'?v='+v[0]:'')
+}
+async function sheetImage(path){
+ const src=url(path),name='art/'+path+'.png',online=!window.pack&&location.protocol.startsWith('http')
+ for(let i=0;;i++){
+  let object,timer
+  try{
+   if(online){
+    const ctrl=new AbortController()
+    timer=setTimeout(()=>ctrl.abort(),45000)
+    const response=await fetch(src+(i?(src.includes('?')?'&':'?')+'retry='+Date.now():''),{signal:ctrl.signal,cache:i?'no-store':'default'})
+    if(!response.ok)throw Error('HTTP '+response.status)
+    const blob=await response.blob(),length=window.pagesVersions?.[name]?.[1]
+    if(length&&blob.size!==length)throw Error(blob.size+' / '+length+' байт')
+    object=URL.createObjectURL(blob)
+   }
+   const img=new Image()
+   await new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error('ошибка декодирования PNG'));img.src=object||src})
+   return img
+  }catch(e){
+   if(!online||i===2)throw Error(name+' · '+e.message)
+   await new Promise(ok=>setTimeout(ok,350*(i+1)))
+  }finally{clearTimeout(timer);if(object)URL.revokeObjectURL(object)}
+ }
+}
 async function loadSheet(path){
- const [width,height,columns,frames]=sheets[path],img=new Image()
- await new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error(path));img.src=url(path)})
+ const [width,height,columns,frames]=sheets[path],img=await sheetImage(path)
  if(img.width!==width*columns||img.height!==height*Math.ceil(frames.length/columns))throw Error('Размер листа '+path)
  frames.forEach((f,i)=>{
  const [key,l,t,w,h]=Array.isArray(f)?f:[f,0,0,width,height]
