@@ -83,6 +83,7 @@ function roadTick(dt){
  return}
  let before=a.s
  a.q=Math.min(travel,a.q+dt*a.pace);a.s=metre(a.q)
+ roadPickup133(before,a)
  woodCaps.forEach(({s,u},i)=>{if(before<s&&a.s>=s&&abs(u-a.u)<26&&!db.foundCaps.includes('forest/'+i)){
  a.gathered=(a.gathered||0)+1;collectExtra('forest/'+i)}})
  let dir=Number(!!keys.right)-Number(!!keys.left)
@@ -345,6 +346,7 @@ function drawLane(){
  function put(s,u,fn){let [x,y]=project(s,u);if(x>-200&&x<840&&y>-50&&y<560)draws.push([y,()=>{
  let r=.87*scaleAt(s-a.s);c.save();c.translate(x,y);c.scale(r,r);c.translate(-x,-y);fn(x,y);c.restore()}])}
  village(put)
+ roadItem133(put)
  woodCaps.forEach(({s,u},i)=>{if(s>a.s-28&&s<a.s+1350&&!db.foundCaps.includes('forest/'+i))put(s,u,(x,y)=>{shadow(x,y,14);prop(0,x,y,32)})})
 
  for(let o of a.traps)put(o.s+(o.kind==8?(o.s-a.s-24)*.29:0),hazardLane(o),(x,y)=>obstacleRoad(o,x,y))

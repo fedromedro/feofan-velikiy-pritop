@@ -40,12 +40,12 @@ function normalizeCampaign(){
 function collectExtra(id){
  if(db.foundCaps.includes(id))return
  db.foundCaps.push(id);db.balance++;sfx(710,.16,1350);save()}
-function save(){if(rehearsal)return;inherit8()
+function save(){if(rehearsal)return;inherit8();inherit133()
  if(db.cleared&&db.complete2&&db.complete3&&!db.chapters.includes(4))db.chapters.push(4)
  if(db.cleared&&!db.meta.achievements.includes('I'))db.meta.achievements.push('I')
  if(db.complete2&&!db.chapters.includes(3))db.chapters.push(3)
  if(db.complete2&&!db.meta.achievements.includes('II'))db.meta.achievements.push('II')
- if(scene=='play')db.slot={mountain:!!p.mountain,ridge:p.ridge,metHare:p.metHare,seek:p.seek,elapsed:p.elapsed,x:p.safe,y:p.sy,hp:p.hp,used:p.used,checkpoint:p.checkpoint,got:[...p.got],friends:[...p.friends]}
+ if(scene=='play')db.slot={mole:p.mole,mountain:!!p.mountain,ridge:p.ridge,metHare:p.metHare,seek:p.seek,elapsed:p.elapsed,x:p.safe,y:p.sy,hp:p.hp,used:p.used,checkpoint:p.checkpoint,got:[...p.got],friends:[...p.friends]}
  try{localStorage.setItem(storage,JSON.stringify(db))}catch{volatile=true}}
 function musicVol(){return (target?db.volume:0)/10}
 // Decode the menu and road track before their first playable frame.
@@ -107,7 +107,7 @@ function notify(m){toast=m;ttl=2.3}
 let focusIndex=0,speech=null,choice=false,typed=0,hints={}
 function say(lines,done){speech={lines,done};typed=0;clearInput86();buttons=[]}
 function advance(){
- if(!speech)return
+ if(!speech||speech.rest133>t)return
  if(speech.peek&&typed>=speech.lines[0][1].length&&t-speech.start<2.74){speech.finish=true;return}
  const page=page12()
  if(typed<page.end){typed=speech.page+1===speech.pages.length?999:page.end;return}
@@ -147,7 +147,7 @@ function start(resume=false){if(!resume)db.forestTime=0;
  if(slot&&!slot.mountain&&slot.x>=5818&&slot.x<5990&&slot.y===272)slot.x=6009
  reset(slot?slot.x:232,slot?slot.y:272)
  p.metHare=!!slot?.metHare;p.seek=slot?.seek;p.elapsed=slot?.elapsed||0;p.hp=db.camp?.hp||maxHP()
- if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;p.mountain=!!slot.mountain;p.ridge=slot.ridge
+ if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;p.mountain=!!slot.mountain;p.ridge=slot.ridge;p.mole=slot.mole
  if(p.mountain){if(!p.ridge.awake)p.ridge.call=0;view132(true)}
  seedTrail();go('play')}
  else go('dawn')}
@@ -327,7 +327,7 @@ function hud(){
  box(153,8,90,38);sprite('cap',173,37,22);label(p.got.length+'/'+caps.length,211,28,14)
  box(244,8,77,38);sprite('rabbit',262,42,30);label(p.friends.length+'/'+chapter.pets.length,296,28,14)
  box(322,8,209,38);label(p.mountain?(p.x<635?'Скальный подъём':p.x<1080?'Водопад':p.x<2074?'Орлиное ущелье':'Сосновый спуск'):chapter.areas.filter(a=>p.x>=a[0]).pop()[1],426,25,13)
- rect(333,36,184,2,'#633440');rect(333,36,184*(p.mountain?gate132+p.x:p.x>=gate132?p.x+width132:p.x)/(chapter.end+width132),2,gold)
+ rect(333,36,184,2,'#633440');rect(333,36,184*(p.mountain?gate132+p.x:p.x>=gate132?p.x+width132:Math.max(0,p.x))/(chapter.end+width132),2,gold)
  if(p.seek&&missing().length&&ttl<=0){
  let i=missing().sort((i,j)=>abs(p.x-target132(i))-abs(p.x-target132(j)))[0],x=target132(i)
  label(names[i]+'   '+(x<p.x?'левее':'правее')+'   '+R(abs(x-p.x)/10)+' м',320,67,16,gold)}
@@ -340,8 +340,9 @@ function hud(){
  if(p.mountain){
  if(callReady132())button(touch?'Позвать Орла':'F  •  Позвать Орла',320,89,208,38,summon132,true)
  return}
+ if(canMole133())button(touch?'Подбодрить Крота':'F  •  Подбодрить Крота',320,89,246,39,cheer133,true)
  let hint=p.x<625&&!hints.move?(touch?'Бег • две стрелки слева':'Бег   A / D   или стрелки'):p.x>=625&&p.x<940&&!hints.jump?(touch?'Прыжок • стрелка справа':'Прыжок   Пробел'):p.x>=940&&p.x<1350&&!hints.attack?(touch?'Нажми «Удар»':'Удар   E / У   или ЛКМ'):canLook()&&!p.duck?(touch?'Держи кнопку ↓ — осмотреться внизу':'Удерживай ↓ — осмотреться внизу'):null
- if(!p.duck&&!byFlower()&&!paused&&!panel&&!speech&&hint&&ttl<=0&&age>2.4&&!p.seek)label(hint,320,touch?82:328,15,gold)
+ if(!p.watch133&&!canMole133()&&!p.duck&&!byFlower()&&!paused&&!panel&&!speech&&hint&&ttl<=0&&age>2.4&&!p.seek)label(hint,320,touch?82:328,15,gold)
  if(p.frogUntil>t)aside71(false,p.frogUntil-t)
  if(p.y==374&&!byFlower())label(db.melonFailed?'Арбуз разбился   •   Прыжок — наверх':'К цветам — влево   •   Прыжок — наверх',320,91,14,gold)
  if(byFlower())button(touch?'F  •  Коснуться':'F / А   •   Коснуться',320,91,193,40,portal,true)
@@ -404,6 +405,7 @@ function draw(){
  else if(scene=='intro')intro()
  else if(workScenes.includes(scene))drawWork()
  else{if(scene==='play'&&p.mountain)drawPass132()
+ else if(scene==='play'&&p.watch133&&p.watchY133!=null)forestWatch133()
  else forest()
  if(scene==='play'&&p.passFade>0)rect(0,0,640,360,'rgba(22,31,42,'+p.passFade*3+')')
  if(scene=='play'&&!speaking)hud()
@@ -425,7 +427,7 @@ function draw(){
  if(volatile)label('Сохранение недоступно • только этот сеанс',320,scene=='play'?102:348,12,gold)}
 function tick(dt){
  if(paused||sleeping)return
- if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
+ if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
  if(chapterVScenes.includes(scene))return tickV93(dt)
  if(ivScenes.includes(scene))return ivTick(dt)
@@ -504,6 +506,7 @@ function action(k){
  if(k=='space')k='jump'
  if(scene=='play'){
  if(p.mountain&&p.ridge.call)return
+ if(k==='use'&&canMole133())return cheer133()
  if(k==='use'&&callReady132())return summon132()
  quietStop();hints[k]=true;if(k=='left'||k=='right')hints.move=true
  if(k=='attack')strike();if(k=='jump'&&!keys.jump)p.buffer=.15;if(k=='use'){if(byFlower()){portal();return}knock()};keys[k]=true}}

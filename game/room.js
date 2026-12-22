@@ -27,7 +27,7 @@ function enterHut(){
 function leaveHut(){closeDisc();hut=null;go('menu')}
 function openShelf(k){hut.which=-1;hut.view=k;hut.cursor=false;focusIndex=0;buttons=[]}
 function hutKey(k){
- if(k=='pause'){if(hut.clean)graceMode();else if(hut.view)openShelf('');else leaveHut();return}
+ if(k=='pause'){if(hut.clean)graceMode();else if(hut.view.startsWith("relic/"))openShelf("items");else if(hut.view)openShelf('');else leaveHut();return}
  if(hut.clean)return
  draw()
  if(['left','right','jump','down'].includes(k)){
@@ -264,14 +264,13 @@ function store8(){
  label(ttl>0?toast:'Мухоморы   '+db.balance,320,250,17,gold)
  button('К товарам',191,306,190,42,closeShop8)}
 function drawKeeps(){
- let m=db.meta
- if(db.album.length)prop(0,42,86,20)
- if(m.flowers)plant(9,72,87,25)
- if(m.achievements.includes('all'))keg(101,85,4,22)
+ keeps133()
 }
 function subShelf(){
  let a=hut,m=db.meta,k=a.view
  if(k=='music')return songs8()
+ if(k==='items')return relicMenu133()
+ if(k.startsWith('relic/'))return relicCard133(k.slice(6))
  hutWood(320,180,422,310)
  if(k=='actors'){
  let list=[['Феофан',true],['Белый Феофан',false],['Никодим',m.achievements.includes('I')],['Медведь',true],['Михаил • драммодей',m.achievements.includes('I')],['Фея',m.flowers],...names.map((n,i)=>[n,db.slot?.friends?.includes(i)||m.achievements.includes('I')])]
@@ -281,12 +280,6 @@ function subShelf(){
  else label('Образ пока закрыт',320,160,17)
  for(let d of [-1,1])plaque(d<0?'‹':'›',320+148*d,169,50,()=>a.card=(j+d+list.length)%list.length,54,30)
  label((j+1)+' / '+list.length,320,278,12)
- }else if(k=='items'){
- label('Предметы',320,60,21)
- prop(0,190,154,50);label('Мухоморы   '+db.album.length+' / '+caps.length,352,128,16)
- label('Звери   '+db.best+' / '+names.length,320,174,16)
- label('Архив 0.1    '+db.legacy+' / 66',320,209,15)
- if(m.flowers){plant(9,201,264,39);label('Цветы Феи',325,249,16)}
  }else{
  label('Достижения',320,56,20)
  let texts={I:'Под драм легко',II:'Ремесло',III:'Драм для Ивана',fairy:'Бонус Феи',all:'Все заказы',clean:'Без взрывов'}

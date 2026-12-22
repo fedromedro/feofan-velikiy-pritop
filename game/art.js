@@ -65,7 +65,7 @@ async function loadArt(){
  const poseBare=document.createElement('canvas');poseBare.width=142;poseBare.height=266
  const inkBare=poseBare.getContext('2d');inkBare.imageSmoothingQuality='high'
  inkBare.drawImage(A.bare,0,0,142,266);A.bare=poseBare
- trimEdges86();cutRoom();A.rabbit=A.hop0;errorBox.textContent=''
+ trimEdges86();prepare133();cutRoom();A.rabbit=A.hop0;errorBox.textContent=''
 }
 // One resampling from the supplied source at each final screen size.
 const fairyCache=new Map()

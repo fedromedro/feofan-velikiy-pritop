@@ -1,23 +1,23 @@
 window.pagesVersions={
  "library.js": [
-  "43e26fc7ce5ec27c47c6",
-  12407
+  "17e79175e1645c184833",
+  12541
  ],
  "art.js": [
-  "04c4c8b7edfb377f18b4",
-  7017
+  "eea03a344b68960a5726",
+  7030
  ],
  "cells.js": [
   "4eb567f85fb148bae90c",
   7830
  ],
  "chapter.js": [
-  "b8e719101e99d3b5f2d9",
-  26295
+  "11d1c259c1c4af084992",
+  26334
  ],
  "events.js": [
-  "41002c3b55b4e9852617",
-  25231
+  "8aa641ceb332c17320b9",
+  25279
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -32,12 +32,12 @@ window.pagesVersions={
   16262
  ],
  "road.js": [
-  "f6a2f1be4d344afc18d5",
-  34203
+  "5405d7cf97cd5c7e94c3",
+  34246
  ],
  "room.js": [
-  "45ad58c02d3cc23ef1be",
-  20181
+  "c5cbd9b88db72af8cdb6",
+  19863
  ],
  "hearth.js": [
   "f61b253287e303256c41",
@@ -79,9 +79,25 @@ window.pagesVersions={
   "3f92cd7bc0487dd181d0",
   16104
  ],
+ "keeps133.js": [
+  "27af613cd2b68bb035b7",
+  9727
+ ],
  "game.js": [
-  "e33381bf9eee30b39e64",
-  38319
+  "81beac15614bac5a09d9",
+  38699
+ ],
+ "art/relics133/mole.png": [
+  "586cc85bf1c6d9c54f4e",
+  1813916
+ ],
+ "art/relics133/leaf.png": [
+  "d3a9f5e2469c411da17b",
+  1699109
+ ],
+ "art/relics133/items.png": [
+  "56844cb3f2fa7134c246",
+  3267937
  ],
  "art/pass132/crags.png": [
   "00d80aa9a2ae1ac53d26",

@@ -16,7 +16,7 @@ const terrain=[[0,272],[1410,322],[1610,372],[2170,316],[2540,272],[5280,272,'br
 function groundAt(x){return terrain.filter(a=>x>=a[0]).pop()||terrain[0]}
 // Keep a single continuous strip for drawing. Split only its collision surface.
 const hatch13=[6392,6508]
-let bounds=[...new Set([...terrain.map(a=>a[0]),...chapter.pits.flatMap(([x,w])=>[x,x+w]),9800])].sort((a,b)=>a-b)
+let bounds=[...new Set([-216,...terrain.map(a=>a[0]),...chapter.pits.flatMap(([x,w])=>[x,x+w]),9800])].sort((a,b)=>a-b)
 for(let i=0;i<bounds.length-1;i++){
  let x=bounds[i],w=bounds[i+1]-x,[,y,k='land']=groundAt(x)
  if(!chapter.pits.some(([a,b])=>x>=a&&x<a+b))platforms.push([x,y,w,k])}
@@ -41,7 +41,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let p,cam=0,t=0,trail=[],particles=[],keys={},toast='',ttl=0
 function reset(x=175,y=groundAt(x)[1]){
  p={x,y,v:0,vy:0,dir:1,on:true,phase:0,buffer:0,grace:.1,idle:0,safe:x,sy:y,got:[],friends:[],hp:3,immune:0,stun:0,attack:0,cool:0,action:'',wait:5+Math.random()*3,checkpoint:175,used:[],surface:'land',step:0}
- look=0;cam=clamp(x-228,0,chapter.end-420);cy=focusY=y-floor;trail=[];particles=[];flock=[];kick=0;initEvents()}
+ look=0;cam=forestCam133(x);cy=focusY=y-floor;trail=[];particles=[];flock=[];kick=0;initEvents()}
 function motion(dt){
  p.duck=!!keys.down&&p.on&&p.attack<=0&&p.stun<=0&&p.buffer<=0
  p.bend=p.duck?(p.bend||0)+dt:0
@@ -60,7 +60,7 @@ function motion(dt){
  focusY=support===hatchSurface13?102:groundAt(p.x)[1]-floor}}
  if(p.buffer>0&&p.grace>0&&p.stun<=0){p.duck=false;p.vy=-485;p.grace=p.buffer=0;sfx(270,.13,520);dust(6)}
  p.buffer-=dt
- let nx=clamp(p.x+p.v*dt,40,chapter.end)
+ let nx=clamp(p.x+p.v*dt,-154,chapter.end)
  if(p.y>272&&p.x>=6215&&p.x<=6535)nx=clamp(nx,6223,6527)
  if(groundAt(nx)[1]<groundAt(p.x)[1]&&p.y>groundAt(nx)[1]+2&&abs(nx-p.x)<3&&!chapter.pits.some(([a,w])=>p.x>=a&&p.x<=a+w))p.v=0
  else p.x=nx
@@ -79,7 +79,7 @@ function motion(dt){
  if(!(p.x>=6215&&p.x<=6535)&&p.y>groundAt(p.x)[1]+62||!p.on&&p.vy>0&&p.y>315&&p.x>=5280&&p.x<5990)damage(true)
  p.phase+=Math.abs(p.v)*dt/(chapter.speed*.09)
  if(was&&p.on&&Math.abs(p.v)>20&&Math.floor(p.phase/4)!=p.step){step10(p.surface,.55);dust(3);p.step=Math.floor(p.phase/4)}
- cam+=(clamp(p.x-228,0,chapter.end-420)-cam)*(1-Math.exp(-7*dt))
+ cam+=(forestCam133(p.x)-cam)*(1-Math.exp(-7*dt))
  if(p.y>focusY+286)focusY=p.y-274+Math.min(96,p.vy*.14)
  if(!p.on)p.duck=false
  look+=((p.duck?Math.min(121,groundAt(p.x)[1]-p.y+32):0)-look)*(1-Math.exp(-7*dt))
@@ -376,6 +376,7 @@ function land(camera){
   if(k!=='land')continue
   for(let d of [1,-1]){
    let z=d===1?x:x+w
+   if(z===0)continue
    if(z<camera-82||z>camera+722||y>cy+383||y<cy-90)continue
    let [,other,kind]=groundAt(z-d)
    let drop=other-y
@@ -392,7 +393,7 @@ function land(camera){
     soil34(z-34,y,68);c.restore()
    }
    let size=Math.min(w+9,cliff?86:kind==='bridge'?43:53)
-   let n=(z+R(z/8))%3
+   let n=Math.abs(z+R(z/8))%3
    at34('rim34'+n,z+d*(size*.5-(cliff?12:4)),y+(cliff?drop+7:31),size,cliff?drop+20:40,d)
   }
  }
@@ -476,6 +477,7 @@ function hero(x,y){if(speech)return talk93(x,y,85,p.dir)
  c.globalAlpha=1}
 function forest(){
  woods();objects()
+ if(scene==='play')outdoors133()
  let below=platforms.find(([x,y,w])=>x<=p.x&&x+w>=p.x&&y>=p.y)
  if(below)shadow(p.x,below[1],clamp(23-(below[1]-p.y)*.08,6,23))
  if(scene=='enterCabin'){

@@ -157,9 +157,10 @@ function collect(dt){
  if(p.passFade>0)p.passFade-=dt
  for(let k of ['attack','cool','stun','immune'])p[k]=Math.max(0,p[k]-dt)
  if(p.attack<=.305&&p.attack+dt>.305)sfx(435,.18,111)
+ moleTick133(dt)
  if(p.mountain)return passTick132(dt)
  const oldX=p.x
- motion(dt);gateCheck132(oldX)
+ motion(dt);moleCamera133(dt);gateCheck132(oldX)
  if(p.mountain)return
  if(p.ridge&&Object.keys(p.ridge.queue).length)ferry132(dt)
  flockStep()
@@ -183,6 +184,7 @@ function collect(dt){
  if(p.hp<maxHP()&&!p.used.includes(x)&&hit(x,y-12)){p.used.push(x);p.hp=n==3?maxHP():Math.min(maxHP(),p.hp+n);emit(x,y-15,5,'hp');sfx(490,.26,910);save()}})
  for(let a of particles){if(a.type!='circle'){a.x+=a.v*dt;a.y+=a.u*dt;a.u+=275*dt}a.l-=dt}
  particles=particles.filter(a=>a.l>0)
+ pickup133()
  if(abs(p.safe-(db.slot?.x||0))>80)save()}
 const frames05={
  owl:[[50,1,294,378,213,330],[416,54,405,315,635,331],[827,137,426,223,1050,331],[47,495,325,324,211,691],[457,495,327,292,631,691],[869,444,371,348,1046,747],[36,915,338,294,211,1205],[513,906,225,303,631,1205],[931,906,225,303,1049,1205]],

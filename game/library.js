@@ -1,4 +1,7 @@
 const sheets={
+"relics133/mole":[1254,1254,1,["mole133"]],
+"relics133/leaf":[1254,1254,1,["leaf133"]],
+"relics133/items":[1254,1254,1,["items133"]],
 "pass132/crags":[1254,1254,1,["crags132"]],
 "pass132/eagle":[1254,1254,1,["eagle132"]],
 "pass132/flight":[1254,1254,1,["flight132"]],
