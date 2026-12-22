@@ -12,12 +12,12 @@ window.pagesVersions={
   7830
  ],
  "chapter.js": [
-  "29338a7c5f5a9ae0ba63",
-  22463
+  "561e24393554a49fae77",
+  26266
  ],
  "events.js": [
-  "a0aef2ef9951d103ce0f",
-  24818
+  "391ecf3b11e7f7df1a34",
+  25004
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -28,8 +28,8 @@ window.pagesVersions={
   34188
  ],
  "bonus.js": [
-  "81b967f59f7ef3c9e272",
-  18567
+  "3c661469d784eb7b020b",
+  16262
  ],
  "road.js": [
   "f6a2f1be4d344afc18d5",
@@ -44,7 +44,7 @@ window.pagesVersions={
   12922
  ],
  "nature10.js": [
-  "a20fbf0df300214ed068",
+  "82dc14e70f93fc7c3bf0",
   13095
  ],
  "entry.js": [
@@ -76,8 +76,8 @@ window.pagesVersions={
   12279
  ],
  "game.js": [
-  "bb5cdaa6f21eaafb35cd",
-  37435
+  "ea63ba915f457f373679",
+  37573
  ],
  "art/life10/perched.png": [
   "83e5eb06624c50c4d4f0",

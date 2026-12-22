@@ -91,7 +91,7 @@ function meadow(){
  for(let j=0;j<7;j++)plant([6,9,4,9,6,9,4][j],6357+27*j,273,23+7*S(j*13),j%2?-1:1)
  for(let j=0;j<4;j++)plant(22+Math.floor(t*7+j)%2,6388+20*j+S(t*2+j)*10,228+S(t*3+j)*10-j*5,25,j%2?-1:1)
 
- secretSoil()
+
  c.save();c.beginPath();c.moveTo(6210,377)
  for(let y=377;y>314;y-=3)c.lineTo(6212+6*S(y*.19),y)
  for(let x=6216;x<6530;x+=3)c.lineTo(x,298+4*S(x*.08)+3*S(x*.19))
@@ -103,7 +103,7 @@ function meadow(){
  plant(8,6299,374,76);flutter(6300,329,scene=='portal'?76+Math.max(0,age-.55)*320:45)
  c.restore()
  c.save();c.globalAlpha=clamp(1-cy/65,0,1);c.beginPath();c.rect(6210,300,330,100);c.ellipse(6300,348,57,45,0,0,2*Math.PI);c.clip("evenodd")
- c.drawImage(soil84,5818,290,1470,286);c.restore()
+ soil34(6200,272,360);c.restore()
  if(cy<65){
  c.save();c.translate(6450,274);c.globalAlpha=clamp(1-cy/65,0,1)
  // The soil texture shows through the shadow, leaving the grassy lip intact.
@@ -291,47 +291,4 @@ function festivalGarden(){
  let x=227+i*11+S(t+i)*7,y=i%3?339+18*S(i*19+t):173+S(i*21+t)*27
  c.save();c.globalAlpha=.4+.36*S(t*3+i*8);oval(x,y,3,3,'#ffec5266');rect(x,y,2,2,'#fffc9a');c.restore()}}
 
-
-let soil84
-function secretSoil(){
- if(!soil84){
- let g=soil84=document.createElement('canvas');g.width=2940;g.height=572
- let q=g.getContext('2d');q.imageSmoothingEnabled=false
- let seed=68491,r=n=>(seed=Math.imul(seed,1664525)+1013904223>>>0)%n
- q.fillStyle='#391929';q.fillRect(0,0,g.width,g.height)
- // Sample the original 1200 by 168 strip at its native density.
- const src=document.createElement('canvas');src.width=1200;src.height=168
- const brush=src.getContext('2d');brush.drawImage(A.turf,-7,-66)
- const rgb=brush.getImageData(0,0,1200,168).data,body=q.createImageData(g.width,g.height)
- for(let u=0;u<g.width;u++){
- const x=u/2,offset=R(16*S(x*.042)+10*S(x*.073))
- for(let v=0;v<g.height;v++){
- const y=v/2,j=(v*g.width+u)*4,row=v+offset+180,layer=Math.floor(row/120),k=row%120
- const l=u+R(6*S(y*.125+x*.02)+4*S(y*.077))
- const sample=(z,k)=>4*(1200*k+abs(((z*442+l+10800)%2120)-1060)+60)
- const a=sample(layer,k),b=sample(layer-1,k+120),w=Math.min(k/40,1)
- for(let i=0;i<3;i++)body.data[j+i]=w===1?rgb[a+i]:R(rgb[a+i]*w+rgb[b+i]*(1-w))
- body.data[j+3]=255}}
- q.putImageData(body,0,0);q.scale(2,2)
- for(let x=0;x<1470;x++){
- let v=74+11*S(x*.035)+4*S(x*.16)
- q.fillStyle='#5e231c73';q.fillRect(x,v,1,43+12*S(x*.06))
- q.fillStyle='#1f102980';q.fillRect(x,v+54+9*S(x*.06),1,214)}
- for(let i=0;i<2100;i++){
- let x=r(1470),y=r(282),h=1+r(4)
- q.fillStyle='#32162b';q.fillRect(x,y,2*h,h+1)
- q.fillStyle=['#914638','#b57642','#79506a','#443444'][i%4];q.fillRect(x+1,y,2*h-1,h);q.fillStyle='#e99c5c';q.fillRect(x+1,y,h,1)}
- for(let i=0;i<36;i++){
- let x=r(1470),y=i%2?0:85+r(79),l=14+r(51)
- for(let j=0;j<l;j++){
- x+=S(j*.15+i)*.78+.38*S(i);let h=1+R(4*(1-j/l))
- q.fillStyle='#311320';q.fillRect(R(x),y+j,h+2,3);q.fillStyle='#934328';q.fillRect(R(x)+1,y+j,h,1)
- q.fillStyle='#ed9852';q.fillRect(R(x)+1,y+j,1,1)
- if(j%21==9)for(let k=0;k<11;k++)q.fillRect(R(x)+k*(i%2?-1:1),y+j+k,2,1)}}
- let img=q.getImageData(0,0,g.width,84)
- for(let i=3;i<img.data.length;i+=4)img.data[i]*=clamp((Math.floor(i/4/g.width)-14)/70,0,1)
- q.putImageData(img,0,0)}
- c.save()
- // Preserve both sides of the actual pit at 6720 while extending the cliff into the depth.
- c.beginPath();c.rect(5818,290,901,286);c.rect(6779,290,509,286);c.clip();c.drawImage(soil84,5818,290,1470,286);c.restore()}
 

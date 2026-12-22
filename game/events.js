@@ -13,7 +13,15 @@ function dust(n){
  if((k=='ford'||k=='lily'))particles.push({x:p.x,y:p.y,v:0,u:0,l:.5,type:'circle'})}
 function effects(){
  for(let {x,y,l,v,type:k} of particles){
- if(k=='circle'){c.lineWidth=1;c.strokeStyle='#b9ffff';c.beginPath();c.ellipse(x,y,(.51-l)*59,3,0,0,7);c.stroke();continue}
+ if(k=='circle'){
+  c.save();c.lineWidth=1
+  for(const delay of [0,.16]){
+   const u=(.5-l-delay)/(.5-delay)
+   if(u<=0)continue
+   c.globalAlpha=(1-u)*.85;c.strokeStyle='#c9fff5';c.beginPath()
+   c.ellipse(x,y,5+u*30,2+u*5,0,0,Math.PI*2);c.stroke()
+  }
+  c.restore();continue}
  if(k=='hp'){heart(x,y,true,.5);continue}
  if(k=='leaves'){sprite('leafFall'+Math.floor(abs(v)%6),x,y,5+R(3*abs(S(l*13))),v>0?1:-1,l*7);continue}
  if(k=='grass'||k=='dust'){oval(x,y,1+l*4,1+l*3,k=='grass'&&S(x)>.25?'#c5ed26':'#ffe2acaa');continue}
@@ -40,7 +48,7 @@ function damage(fall=false,dir=-1){
  if(fall||p.hp<=0){
  if(fall){if(p.x>5100&&p.x<6300)step10("lily",1.85);else rustle(false);notify('Прыгай у края с разбега');let water=p.x>5100&&p.x<6300;emit(p.x,p.y-25,18,water?'water':'dust')}
  if(p.hp<=0){p.hp=maxHP();if(db.lives>0){db.lives--;notify('Жизнь потрачена • HP полные')}else{p.safe=p.checkpoint;p.sy=groundAt(p.safe)[1];notify('Снова в путь!')}}
- p.x=p.safe;p.y=p.sy;focusY=p.sy-floor;p.v=p.vy=p.stun=0;p.on=true;p.immune=2
+ p.drop=p.support=null;p.x=p.safe;p.y=p.sy;focusY=p.sy-floor;p.v=p.vy=p.stun=0;p.on=true;p.immune=2
  p.surface=platforms.find(([x,y,w])=>p.x>=x&&p.x<=x+w&&p.y==y)?.[3]||'land'
  keys={};trail=[];seedTrail();p.friends.forEach((i,j)=>{flock[i]={...trail[(j+1)*21],born:t-2}})
  if(abs(cam-p.x)>540){cam=clamp(p.x-228,0,chapter.end-420);cy=focusY}}
@@ -315,7 +323,7 @@ function details(){
  if(cam<1040){
  for(let x of [809,831,923,942]){poly([x,260,x+9,260,x+4,274],'#ff7721');poly([x+3,261,x-3,248,x+5,254,x+10,249,x+6,261],'#83cb28')}}
  if(cam>4460&&cam<6280||cam>7840&&cam<8900){
- for(let [x,y,w] of (cam>7840?[[8570,302,290]]:[[5280,302,186],[5520,299,298]])){
+ for(let [x,y,w] of (cam>7840?[[8570,302,290]]:[[5280,302,186],[5520,299,470]])){
  if(x>cam+655||x+w<cam-15)continue
  c.save();c.beginPath();c.rect(x-12,y,w+24,138);c.clip()
  for(let j=-12;j<w+12;j+=184)for(let k=0;k<6;k++){
@@ -330,7 +338,7 @@ function objects(){
  else{c.save();c.translate(x,y);c.rotate(Math.atan2(a.u,a.v));poly([-29,0,-4,-4,-4,4],'#ff3718',null);poly([13,0,-6,-6,-10,0,-6,6],'#482137',ink,2);poly([11,0,-6,-4,-3,-1],'#ffbc53',null)
  for(let j of [0,6]){c.beginPath();c.arc(-6-j,0,13, -1.02,1.02);c.lineWidth=2;c.strokeStyle='#ff4026';c.stroke()}c.restore()}}
  if(cam>4500&&cam<6250){
- for(let x of [5532,5655,5788])for(let i=0;i<5;i++){
+ for(let x of [5532,5641,5767,5870,5960])for(let i=0;i<5;i++){
  let a=x+i*5,y=283+S(i*43+x)*11,b=a+R(S(t*2+i)*2)
  oval(a,309,9,2,'#90d4ba');poly([a,308,b-1,y,b+1,y,a+2,308],'#9fb845','#42542c')
  for(let j of [-1,1])poly([a,308,a+j*4,291,a+j*(8+i),285+i,a+j*5,298,a+1,308],i%2?'#7eaf22':'#55842b','#304928')

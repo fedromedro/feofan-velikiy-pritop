@@ -1,7 +1,7 @@
 const chapter={title:'Под драм легко',end:9350,speed:122,
  areas:[[0,'Опушка'],[630,'Заячья поляна'],[1400,'Грибная низина'],[2790,'Большой дуб'],[3750,'Листопад'],[4210,'Лисья нора'],[5030,'Ручей и запруда'],[6500,'Медовый бор'],[8400,'У Никодима']],
  pets:[['rabbit',680,272,52],['bird',3670,-233,27],['hedge',1820,372,35],['boar',2460,316,47],['squirrel',3260,56,39],['owl',7085,36,45],['frog',5716,296,44],['fox',4550,216,57],['beaver',5400,272,49]],
- pits:[[1230,55],[2030,58],[2730,54],[4080,60],[4890,54],[5520,56],[5636,36],[5760,58],[6720,58],[7410,61],[7980,55]],
+ pits:[[1230,55],[2030,58],[2730,54],[4080,60],[4890,54],[5520,56],[5636,36],[5760,39],[5864,38],[5954,36],[6720,58],[7410,61],[7980,55]],
  bridges:[[5280,186],[8570,290]],
  steps:[[1030,205],[1140,133],[1480,233],[1590,165],[1710,163,195],[1940,293],[2220,245],[2370,188],
  [2930,200],[3040,128],[3150,56,153],[3280,-18],[3390,-92,138],[3505,-165],[3615,-233,135],
@@ -12,8 +12,10 @@ const floor=272,platforms=[],caps=[
  [3070,105,'fork'],[3724,-256,'sky'],[3870,249,'amber'],[4840,60,'den'],[5535,78,'mist'],
  [6120,135,'dam'],[6600,108,'honey'],[7280,-128,'owl'],[7880,105,'sun'],[8270,114,'maple'],[8990,249,'echo'],
  [742,249,'glade'],[2635,249,'hazel'],[5060,249,'bank'],[8108,249,'linden']]
-const terrain=[[0,272],[1410,322],[1610,372],[2170,316],[2540,272],[5280,272,'bridge'],[5466,272],[5576,301,'lily'],[5672,296,'lily'],[5818,272],[7500,313],[7710,272],[8570,272,'bridge'],[8860,272]]
+const terrain=[[0,272],[1410,322],[1610,372],[2170,316],[2540,272],[5280,272,'bridge'],[5466,272],[5576,301,'lily'],[5672,296,'lily'],[5799,299,'lily'],[5902,297,'lily'],[5990,272],[7500,313],[7710,272],[8570,272,'bridge'],[8860,272]]
 function groundAt(x){return terrain.filter(a=>x>=a[0]).pop()||terrain[0]}
+// Keep a single continuous strip for drawing. Split only its collision surface.
+const hatch13=[6392,6508]
 let bounds=[...new Set([...terrain.map(a=>a[0]),...chapter.pits.flatMap(([x,w])=>[x,x+w]),9800])].sort((a,b)=>a-b)
 for(let i=0;i<bounds.length-1;i++){
  let x=bounds[i],w=bounds[i+1]-x,[,y,k='land']=groundAt(x)
@@ -21,6 +23,19 @@ for(let i=0;i<bounds.length-1;i++){
 for(let [x,y,w=107] of chapter.steps)platforms.push([x,y,w,'log',true])
 platforms.push([6220,374,310,'log'])
 platforms.sort((a,b)=>a[1]-b[1])
+const ground13=platforms.find(([x])=>x===5990)
+const [lip13,end13]=hatch13
+const hatchSurface13=[lip13,272,end13-lip13,'land',true]
+const contacts13=platforms.flatMap(s=>s!==ground13?[s]:[
+ [s[0],272,lip13-s[0],'land'],hatchSurface13,[end13,272,s[0]+s[2]-end13,'land']])
+function over13(s,x){
+ // Adjacent edges of the hatch are exclusive. Real platform edges retain
+ // the original five-unit allowance for feet and late jumps.
+ if(s===hatchSurface13)return x>=lip13&&x<end13
+ if(s[3]==='land'&&s[0]===end13)return x>=end13&&x<=s[0]+s[2]+5
+ if(s[3]==='land'&&s[0]+s[2]===lip13)return x>=s[0]-5&&x<lip13
+ return x>=s[0]-5&&x<=s[0]+s[2]+5
+}
 let look=0,cy=0,focusY=0,kick=0,flock=[],hazards=[],food=[],quiet=null
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let p,cam=0,t=0,trail=[],particles=[],keys={},toast='',ttl=0
@@ -38,28 +53,30 @@ function motion(dt){
  if(d&&p.v*d< -45&&p.on&&!p.stun&&!p.brake){dust(7);p.brake=true}
  if(abs(p.v)<20)p.brake=false
  if(p.drop&&p.y>p.drop[1]+4)p.drop=null
- if(p.buffer>0&&p.on&&keys.down&&p.stun<=0&&p.support?.[4]){
- p.drop=p.support;p.support=null;p.buffer=p.grace=0;p.on=p.duck=false;p.bend=0;p.vy=103
- p.y+=1;focusY=groundAt(p.x)[1]-floor}
+ if(p.buffer>0&&p.on&&keys.down&&p.stun<=0){
+ const support=contacts13.find(s=>s[1]===p.y&&over13(s,p.x))
+ if(support?.[4]){
+ p.drop=support;p.support=null;p.buffer=p.grace=0;p.on=p.duck=false;p.bend=0;p.vy=103
+ focusY=support===hatchSurface13?102:groundAt(p.x)[1]-floor}}
  if(p.buffer>0&&p.grace>0&&p.stun<=0){p.duck=false;p.vy=-485;p.grace=p.buffer=0;sfx(270,.13,520);dust(6)}
  p.buffer-=dt
- if(p.bend>.36&&p.y==272&&abs(p.x-6450)<58){p.y+=1;p.on=false;p.grace=0;focusY=102}
  let nx=clamp(p.x+p.v*dt,40,chapter.end)
  if(p.y>272&&p.x>=6215&&p.x<=6535)nx=clamp(nx,6223,6527)
  if(groundAt(nx)[1]<groundAt(p.x)[1]&&p.y>groundAt(nx)[1]+2&&abs(nx-p.x)<3&&!chapter.pits.some(([a,w])=>p.x>=a&&p.x<=a+w))p.v=0
  else p.x=nx
  let old=p.y,was=p.on;p.vy+=1070*dt;p.y+=p.vy*dt;p.on=false
- for(let surface of platforms){let [x,y,w,k,pass]=surface;if(surface!==p.drop&&p.x>=x-5&&p.x<=x+w+5&&old<=y&&p.y>=y&&p.vy>=0){
+ for(let surface of contacts13){let [x,y,w,k,pass]=surface;if(surface!==p.drop&&over13(surface,p.x)&&old<=y&&p.y>=y&&p.vy>=0){
  p.support=surface
- if(pass&&!db.dropHint){db.dropHint=true;notify('Вниз + прыжок — спрыгнуть с платформы')}
+ if(pass&&surface!==hatchSurface13&&!db.dropHint){db.dropHint=true;notify('Вниз + прыжок — спрыгнуть с платформы')}
  p.on=true;p.y=y;p.surface=k=="land"&&underOak(p.x)?"leaves":k
- if(!was){step10(p.surface,1.1+clamp(p.vy/900,0,.6));dust(Math.min(22,R(p.vy/55)));if(p.vy>650&&!reduce)kick=.15}
+ if(!was){if(k==='lily')p.padHit={surface,time:t}
+ step10(p.surface,1.1+clamp(p.vy/900,0,.6));dust(Math.min(22,R(p.vy/55)));if(p.vy>650&&!reduce)kick=.15}
  p.vy=0;focusY=y-floor
  if(p.x>x+Math.min(32,w/3)&&p.x<x+w-Math.min(32,w/3)&&!threat(75)){
  p.safe=p.x;p.sy=y
  for(let a of [1420,2830,4200,5050,6320,7520,8440,8870])if(p.x>a&&p.x<a+75&&k=='land'&&p.checkpoint!=a+35){p.checkpoint=a+35;sfx(610,.24,1000)}}
  break}}
- if(!(p.x>=6215&&p.x<=6535)&&p.y>groundAt(p.x)[1]+62||!p.on&&p.vy>0&&p.y>315&&p.x>=5280&&p.x<6244)damage(true)
+ if(!(p.x>=6215&&p.x<=6535)&&p.y>groundAt(p.x)[1]+62||!p.on&&p.vy>0&&p.y>315&&p.x>=5280&&p.x<5990)damage(true)
  p.phase+=Math.abs(p.v)*dt/(chapter.speed*.09)
  if(was&&p.on&&Math.abs(p.v)>20&&Math.floor(p.phase/4)!=p.step){step10(p.surface,.55);dust(3);p.step=Math.floor(p.phase/4)}
  cam+=(clamp(p.x-228,0,chapter.end-420)-cam)*(1-Math.exp(-7*dt))
@@ -101,18 +118,23 @@ function vista34(src){
  out.width=src.width;out.height=src.height
  const q=out.getContext('2d'),k=out.height/360
  q.drawImage(src,0,0)
- layer.width=R(353*k);layer.height=R(199*k)
+ layer.width=R(260*k);layer.height=R(146*k)
  let b=layer.getContext('2d'),w=layer.width,h=layer.height
  b.imageSmoothingQuality='high';b.drawImage(A.storm34,0,0,w,h)
  b.globalCompositeOperation='destination-in'
  b.save();b.scale(w,h)
- let mask=b.createRadialGradient(.56,.59,.22,.56,.59,.53)
- mask.addColorStop(0,'black');mask.addColorStop(.63,'#000f');mask.addColorStop(1,'#0000')
+ let mask=b.createRadialGradient(.5,.53,.20,.5,.53,.49)
+ mask.addColorStop(0,'black');mask.addColorStop(.44,'#000d');mask.addColorStop(1,'#0000')
  b.fillStyle=mask;b.fillRect(0,0,1,1)
  let sky=b.createLinearGradient(0,.15,0,1)
  for(let [p,v] of [[0,0],[.23,1],[.8,1],[1,0]])sky.addColorStop(p,'rgba(0,0,0,'+v+')')
  b.fillStyle=sky;b.fillRect(0,0,1,1);b.restore()
- q.drawImage(layer,out.width-w,R(83*k))
+ // Fade into the treeline before reaching any edge of the source plate.
+ b.globalCompositeOperation='source-atop'
+ let mist=b.createLinearGradient(0,0,0,h)
+ mist.addColorStop(0,'#86caff99');mist.addColorStop(.63,'#609fc717');mist.addColorStop(1,'#73aa7500')
+ b.fillStyle=mist;b.fillRect(0,0,w,h)
+ q.drawImage(layer,out.width-w-R(12*k),R(109*k))
  return out
 }
 let landscape34
@@ -150,7 +172,7 @@ function at34(name,x,y,w,h,dir=1,warm=false){
 function splitTrees34(){
  for(let [key,src,x,y,w,h] of [
   ['span34','banks34',0,0,2172,444],['sod34','ledge34',0,0,2172,327],
-  ['deep34','ledge34',0,150,2172,157],['rim340','ledge34',96,345,528,374],
+  ['rim340','ledge34',96,345,528,374],
   ['rim341','ledge34',705,334,722,390],['rim342','ledge34',1510,370,580,344]
  ]){
   let g=document.createElement('canvas');g.width=w;g.height=h
@@ -158,6 +180,36 @@ function splitTrees34(){
   if(key==='span34')b.clearRect(450,360,1272,84)
   A[key]=g
  }
+ // Continue the native rock bed under the moss. Stagger the overlaps so
+ // no two boulder rows end together. This canvas is built once on load.
+ const sod=A.sod34,bed=document.createElement('canvas')
+ bed.width=2172;bed.height=729
+ const pen=bed.getContext('2d')
+ for(let row=4;row>=0;row--){
+  let strip=document.createElement('canvas')
+  strip.width=2172;strip.height=177
+  const q=strip.getContext('2d')
+  for(let x=0;x<2172;x+=4){
+   let lift=R(10*S(x*.018+row)+6*S(x*.053))
+   let sx=Math.min(2168,Math.abs((x+row*468)%4344-2172))
+   q.drawImage(sod,sx,150,4,173,x,lift,4,173)
+  }
+  q.globalCompositeOperation='destination-in'
+  let fade=q.createLinearGradient(0,110,0,row===4?210:155)
+  fade.addColorStop(0,'black');fade.addColorStop(1,'transparent')
+  q.fillStyle=fade;q.fillRect(0,0,2172,177)
+  pen.drawImage(strip,0,188+row*108)
+ }
+ const top=sod.getContext('2d')
+ top.globalCompositeOperation='destination-in'
+ let edgeFade=top.createLinearGradient(0,254,0,323)
+ edgeFade.addColorStop(0,'black');edgeFade.addColorStop(1,'transparent')
+ top.fillStyle=edgeFade;top.fillRect(0,0,2172,327)
+ pen.drawImage(sod,0,0)
+ pen.globalCompositeOperation='source-atop'
+ let shade=pen.createLinearGradient(0,170,0,690)
+ shade.addColorStop(0,'#25102600');shade.addColorStop(.6,'#220f2766');shade.addColorStop(1,'#170d24dc')
+ pen.fillStyle=shade;pen.fillRect(0,0,2172,729);A.sod34=bed
  const edges=[[0],[448,457,440,434,396,389,380,397,385],[795,790,774,800,819,836,852,828,810],[1200,1224,1240,1192,1167,1180,1180,1170,1170],[1774]]
  const edge=(i,j)=>edges[i][j]??edges[i][0]
  for(let i=0;i<4;i++){
@@ -191,7 +243,7 @@ function warmNorth34(){
  if(density34===size)return
  reset34();density34=size
  for(let [x,,w] of chapter.steps)if(forks34.has(x))limbs34.set(x,bakeFork34(x,w||107))
- const items=[['sod34',724,114],['deep34',724,58],['span34',214,66],['span34',318,79],['knoll34',410,158]]
+ const items=[['sod34',724,254],['span34',214,66],['span34',318,79],['knoll34',410,158]]
  for(let n=0;n<3;n++)items.push(['rim34'+n,53,40],['rim34'+n,43,40])
  for(let [speed,stand] of stands34)for(let [,n,h] of stand){
   let key='north'+n;h+=speed<.5?72:54
@@ -229,7 +281,7 @@ function forestLayers34(){
 // The intervening wood curves down to the trunk and is not another step.
 const forks34=new Map([
  [2930,[3275,-1,2,63]],[3040,[3275,-1,1,55]],[3150,[3303,-1,0,49]],
- [3280,[3270,1,3,44]],[3390,[3528,-1,2,46]],[3505,[3460,1,0,48]],[3615,[3460,1,1,53]],
+ [3280,[3270,1,3,44]],[3390,[3370,1,2,46]],[3505,[3460,1,0,48]],[3615,[3460,1,1,53]],
  [6780,[7060,-1,1,59]],[6890,[7060,-1,3,46]],[7000,[7000,1,2,52]],
  [7120,[7060,1,0,44]],[7230,[7060,1,3,51]]
 ])
@@ -295,13 +347,27 @@ function soil34(x,y,w){
  c.save();c.beginPath();c.rect(x,y-32,w,320);c.clip()
  for(let j=Math.floor(Math.max(x,cam-2)/stride);j*stride<Math.min(x+w,cam+643);j++){
   let mid=(j+.5)*stride,dir=j%2?-1:1
-  for(let a=0;y+80+a<cy+360&&a<250;a+=56)
-   at34('deep34',mid,y+137+a,stride,58,dir)
-  at34('sod34',mid,y+90,stride,114,dir)
+  at34('sod34',mid,y+230,stride,254,dir)
  }
  c.restore()
 }
 function land(camera){
+ // Recessed ravines behind the physical edges. Water has its own surface.
+ for(const [x,w] of chapter.pits){
+  if(x+w<camera-20||x>camera+660||x>=5520&&x<5990)continue
+  const y=groundAt(x-1)[1]
+  if(y>cy+380)continue
+  const depth=c.createLinearGradient(0,y,0,y+115)
+  depth.addColorStop(0,'#27143200');depth.addColorStop(.38,'#24152bcb');depth.addColorStop(1,'#110e20')
+  rect(x-2,y,w+4,230,depth)
+  for(const d of [1,-1]){
+   const edge=d===1?x:x+w
+   c.save();c.beginPath();c.moveTo(edge-d*2,y)
+   for(let j=0;j<=206;j+=3)c.lineTo(edge+d*(6+Math.min(j*.115,10)+4*S(j*.13+x)+2*S(j*.37)),y+j)
+   c.lineTo(edge-d*2,y+206);c.closePath();c.clip()
+   soil34(edge-29,y,58);c.restore()
+  }
+ }
  for(let [x,y,w,k] of platforms){
   if(k!=='land'||x>camera+643||x+w<camera-2||y<cy-280||y>cy+392)continue
   soil34(x,y,w)
@@ -315,6 +381,16 @@ function land(camera){
    let drop=other-y
    if(drop<0)continue
    let cliff=drop>0&&!kind
+   if(cliff){
+    // Break the vertical cut at the foot of each ledge with a stone apron.
+    c.save();c.beginPath();c.moveTo(z+d*2,y+5)
+    for(let i=0;i<=150;i+=3){
+     const reach=10+6*S(i*.107+z)+4*S(i*.23)+8*S(i*.039)
+     c.lineTo(z-d*reach,y+i+5)
+    }
+    c.lineTo(z+d*2,y+155);c.closePath();c.clip()
+    soil34(z-34,y,68);c.restore()
+   }
    let size=Math.min(w+9,cliff?86:kind==='bridge'?43:53)
    let n=(z+R(z/8))%3
    at34('rim34'+n,z+d*(size*.5-(cliff?12:4)),y+(cliff?drop+7:31),size,cliff?drop+20:40,d)
@@ -331,12 +407,16 @@ function land(camera){
 function ground(x,y,w,k){
  if(k=='log'){wood(x,y,w);return}
  if(k=='lily'){
+ const hit=p.padHit,dt=hit&&hit.surface[0]===x?t-hit.time:10
+ const sway=reduce?0:S(t*1.73+x)*.94+S(t*2.7+x*.07)*.45
+ y=298+(y-298)*.48+sway+(reduce||dt>1?0:3*S(dt*13)*Math.exp(-dt*5))
+ c.save();c.translate(x+w/2,y);c.rotate(sway*.018);c.scale(x===5672||x===5902?-1:1,1);c.translate(-x-w/2,-y)
  oval(x+w/2,y+5,w/2,10,'#173c42');oval(x+w/2,y+2,w/2,9,'#409935');oval(x+w/2,y,w/2-2,7,'#aadf32')
  for(let j=0;j<7;j++)rect(x+5+j*w/9,y+S(j)*3,6,2,'#76bf25')
  poly([x+w-5,y-4,x+w*.58,y,x+w,y+2],'#166671',null)
- for(let i=-2;i<=2;i++)oval(x+11+i*3,y-9+abs(i)*2,3,6,i%2?'#ff8dac':'#ffe6c3')
+ if(x!==5799&&x!==5576)for(let i=-2;i<=2;i++)oval(x+11+i*3,y-9+abs(i)*2,3,6,i%2?'#ff8dac':'#ffe6c3')
  for(let a=1;a<8;a++){let dx=Math.cos(a*.8),dy=S(a*.8);poly([x+w*.5,y,x+w*(.5+.41*dx),y+6*dy,x+w*(.5+.35*dx),y+5*dy+1],'#649b25',null)}
- oval(x+11,y-6,4,3,gold);return}
+ if(x!==5799&&x!==5576)oval(x+11,y-6,4,3,gold);c.restore();return}
  if(k=='bridge'){crossing(x,y,w);return}
  c.save();c.beginPath();c.rect(x,y-36,w,306);c.clip()
  rect(x,y+5,w,265,'#68331f')

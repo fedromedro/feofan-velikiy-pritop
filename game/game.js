@@ -143,6 +143,8 @@ vinylShop=false;
  audio()}
 function start(resume=false){if(!resume)db.forestTime=0;
  let slot=resume&&db.slot;hints={};db.stage=1
+ // Old campaign saves on the former east bank now resume on the new shore.
+ if(slot&&slot.x>=5818&&slot.x<5990&&slot.y===272)slot.x=6009
  reset(slot?slot.x:232,slot?slot.y:272)
  p.metHare=!!slot?.metHare;p.seek=slot?.seek;p.elapsed=slot?.elapsed||0;p.hp=db.camp?.hp||maxHP()
  if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;seedTrail();go('play')}
