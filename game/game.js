@@ -326,7 +326,7 @@ function hud(){
  label('×'+db.lives,125,28,15,gold)
  box(153,8,90,38);sprite('cap',173,37,22);label(p.got.length+'/'+caps.length,211,28,14)
  box(244,8,77,38);sprite('rabbit',262,42,30);label(p.friends.length+'/'+chapter.pets.length,296,28,14)
- box(322,8,209,38);label(p.mountain?(p.x<635?'Скальный подъём':p.x<1080?'Водопад':p.x<2074?'Орлиное ущелье':'Сосновый спуск'):chapter.areas.filter(a=>p.x>=a[0]).pop()[1],426,25,13)
+ box(322,8,209,38);label(p.mountain?(p.x<635?'Скальный подъём':p.x<1080?'Водопад':p.x<2074?'Орлиное ущелье':'Сосновый спуск'):(chapter.areas.filter(a=>p.x>=a[0]).pop()||chapter.areas[0])[1],426,25,13)
  rect(333,36,184,2,'#633440');rect(333,36,184*(p.mountain?gate132+p.x:p.x>=gate132?p.x+width132:Math.max(0,p.x))/(chapter.end+width132),2,gold)
  if(p.seek&&missing().length&&ttl<=0){
  let i=missing().sort((i,j)=>abs(p.x-target132(i))-abs(p.x-target132(j)))[0],x=target132(i)

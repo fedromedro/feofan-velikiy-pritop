@@ -90,7 +90,7 @@ function prepare133(){
  for(let i=3;i<v.length;i+=4)v[i]=clamp((v[i]-228)*16,0,255)
  b.putImageData(img,0,0);A.items133=g
 }
-const log133=-91,tip133=3690,den133=3820,glasses133=3846
+const axeScale133=.6,log133=-91,tip133=3690,den133=3820,glasses133=3846
 const released133=8.32,buried133=9.14
 function canMole133(){
  return scene==='play'&&!speech&&!p.mountain&&!p.mole&&!owns133('goggles')&&p.on&&p.y===-233&&abs(p.x-tip133)<82
@@ -133,7 +133,7 @@ function forestWatch133(){
 }
 function pickup133(){
  if(!p.on||p.y!==272)return
- if(abs(p.x-log133)<38&&!owns133('axe'))take133('axe')
+ if(abs(p.x-log133)<38*axeScale133&&!owns133('axe'))take133('axe')
  if(p.mole?.time>=released133&&abs(p.x-glasses133)<24&&!owns133('goggles'))take133('goggles')
 }
 function molePath133(s){
@@ -147,12 +147,14 @@ function molePath133(s){
  return {x:3807+13*u+23*S(u*Math.PI*4)*S(u*Math.PI),y:-152+424*(u+u*(1-u)**5-.55*u**6*(1-u))}
 }
 function outdoors133(){
- if(cam<log133+60){
-  shadow(log133,272,32);item133('stump',log133,274,62,43)
+ if(cam<log133+60*axeScale133){
+  c.save();c.translate(log133,272);c.scale(axeScale133,axeScale133)
+  shadow(0,0,32);item133('stump',0,2,62,43)
   if(!owns133('axe')){
-   c.save();c.translate(log133-4,240);c.rotate(-1.22)
+   c.save();c.translate(-4,-32);c.rotate(-1.22)
    item133('axe',21,10,61,44);c.restore()
   }
+  c.restore()
  }
  if(cam>den133+90||cam+640<tip133-65)return
  shadow(den133,272,29);item133('hole',den133,276,51,28)

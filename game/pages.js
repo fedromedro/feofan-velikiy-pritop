@@ -80,12 +80,12 @@ window.pagesVersions={
   16104
  ],
  "keeps133.js": [
-  "c8b83f595a990d18a2d9",
-  15339
+  "01e448662eee8cf15823",
+  15440
  ],
  "game.js": [
-  "81beac15614bac5a09d9",
-  38699
+  "fd795470a3c936fe802c",
+  38719
  ],
  "art/relics133/pair.png": [
   "4a75829e7fed48cb6f50",
