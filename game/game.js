@@ -167,7 +167,7 @@ function button(s,x,y,w,h,fn,active=false,size=14){
  rect(-4,0,9,9,gold);c.restore()
  }else label(s,x,y+1,size,active?gold:white)
  buttons.push({x,y,w,h,fn})}
-function mug(x,y){rect(x+6,y-12,7,10,'#482032');rect(x+8,y-10,3,6,gold);rect(x-9,y-16,18,17,'#401632');rect(x-7,y-15,14,14,'#bb5a1b');for(let i of [-14,-5])rect(x-7,y+i,14,2,gold);rect(x-8,y-16,16,2,white)}
+function mug(x,y){c.save();c.translate(x+13,y-17);c.scale(-1,1);c.drawImage(A.ceramic12,0,0,23,19);c.restore()}
 // Logical 640 x 360 coordinates. Page offsets always refer to the unmodified
 // message so speech-driven animation and narrative callbacks stay on one line.
 function pages12(text){

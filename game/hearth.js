@@ -143,9 +143,8 @@ function candles81(){
  if(w>1)rect(xx-w+1,top-3-j,w*2-2,1,'#fffaad')}
  c.restore()}}}
 function cup81(){
- // Reuse the painted ceramic itself from the pick-up frame.
  shadow(340,237,10)
- c.drawImage(parts[6],63,75,19,23,331,215,19,23)
+ c.drawImage(A.ceramic12,327,215,23,23)
  for(let i=0;i<9;i++){let v=(t*.42+i/9)%1;rect(340+3*S(v*9+t*2),213-v*18,2,2,'rgba(255,244,206,'+(.39-v*.37)+')')}}
 function vinyl81(){
  let a=hut

@@ -302,14 +302,16 @@ function drawNature(){
  window10(a)
  c.restore();c.drawImage(plate,210,74,7,39,210,74,7,39)
 
- c.save();c.imageSmoothingQuality="low"
- // Warp only interior fabric strips. Both hems stay anchored against the jambs.
- for(let [left,right] of [[141,174],[249,280]]){
- for(let y=78;y<145;y++){
- let q=(y-78)/67,w=right-left,u=R(2.4*q*S(t*1.46+q+left))
- let mid=left+16
- c.drawImage(plate,left,y,16,1,left,y,16+u,1)
- c.drawImage(plate,mid,y,w-16,1,mid+u,y,w-16-u,1)}}c.restore()}
+ // Gathers stay attached to the rail. Only the free hems drift.
+ linen12(163,66,37,82,-1,1.05*S(t*1.46))
+ linen12(260,66,36,82,1,.91*S(t*1.46+.48))
+}
+function linen12(x,y,w,h,side,wind=0){
+ c.save();c.translate(x,y)
+ c.transform(-side,0,(side*4+wind)/h,1,0,0)
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
+ c.drawImage(A.linen12,-w/2,0,w,h);c.restore()
+}
 
 // Mouth anchors measured separately on every desk pose, including the raised mug.
 const writerFrames05=[]
@@ -323,6 +325,7 @@ function writer84(){
  sheet.width=source.width;sheet.height=source.height;writerFrames05[i]=sheet
  let q=sheet.getContext('2d'),sx=sheet.width/118,sy=sheet.height/101
  q.drawImage(source,0,0)
+ if(i===6||i===7)paintCup12(q,i)
  let im=q.getImageData(0,0,sheet.width,sheet.height),a=im.data
  for(let v=R((y-13)*sy);v<R((y+6)*sy);v++)for(let u=R((x-16)*sx);u<R((x+14)*sx);u++){
  let dx=u/sx-x,dy=v/sy-y
@@ -341,3 +344,21 @@ function writer84(){
  q.fillStyle=i==16?'#201119':'#824339';q.fillRect(x-2,y,4,1)
  q.fillStyle='#9b5140';q.fillRect(x-1,y+1,3,1)})}
 
+
+// Map the glaze to each grip once at load time. Retain the original handle,
+// fingers and the elliptical underside when the cup is tipped towards the face.
+function paintCup12(q,i){
+ q.save();q.beginPath()
+ if(i===6){
+  q.moveTo(159,198);q.lineTo(207,198);q.lineTo(204,231)
+  q.lineTo(195,246);q.lineTo(161,246);q.closePath();q.clip()
+  q.drawImage(A.ceramic12,123,18,345,410,158,194,50,56)
+ }else{
+  q.moveTo(159,125);q.lineTo(203,109);q.lineTo(204,119)
+  q.lineTo(201,124);q.lineTo(204,141);q.lineTo(209,146)
+  q.lineTo(186,150);q.lineTo(172,159);q.closePath();q.clip()
+  q.translate(157,116);q.rotate(-.30)
+  q.drawImage(A.ceramic12,123,81,345,307,0,0,49,43)
+ }
+ q.restore()
+}

@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "dd50e51762cb0aaebf2d",
-  12152
+  "1476e193aa53f2c78d0e",
+  12184
  ],
  "art.js": [
   "04c4c8b7edfb377f18b4",
@@ -16,8 +16,8 @@ window.pagesVersions={
   22463
  ],
  "events.js": [
-  "de766cfddd53bd88c509",
-  24822
+  "a0aef2ef9951d103ce0f",
+  24818
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -36,12 +36,12 @@ window.pagesVersions={
   34203
  ],
  "room.js": [
-  "788a147d53787439056a",
-  19473
+  "45ad58c02d3cc23ef1be",
+  20181
  ],
  "hearth.js": [
-  "644c7daa1a5ab03c9a68",
-  12992
+  "f61b253287e303256c41",
+  12922
  ],
  "nature10.js": [
   "a20fbf0df300214ed068",
@@ -52,8 +52,8 @@ window.pagesVersions={
   1037
  ],
  "prologue.js": [
-  "ecbe5193ed19c1a1aec9",
-  12877
+  "f4512a9da6fa06409ea6",
+  12928
  ],
  "story.js": [
   "b8b16cb057a2bdbb1c28",
@@ -76,8 +76,8 @@ window.pagesVersions={
   12279
  ],
  "game.js": [
-  "e3568d08ae2305a28610",
-  37530
+  "bb5cdaa6f21eaafb35cd",
+  37435
  ],
  "art/life10/perched.png": [
   "83e5eb06624c50c4d4f0",
@@ -235,13 +235,17 @@ window.pagesVersions={
   "3ac1a9fb5ba7483361b6",
   13365
  ],
- "art/forest/nikodim_workshop.png": [
-  "6b7490759b8e6fd81df2",
-  421745
+ "art/home/linen.png": [
+  "027ab71b8c2aaf509793",
+  673295
+ ],
+ "art/home/ceramic.png": [
+  "c4e5a3f6332051515860",
+  331183
  ],
  "art/forest/feofan_cottage.png": [
-  "2ccb5115cb1aa7ce9660",
-  342587
+  "297abc97f47b2ff9bfe6",
+  2440172
  ],
  "art/forest/oak.png": [
   "7c6bd4e518abb1b0a0d9",
@@ -860,8 +864,8 @@ window.pagesVersions={
   3702305
  ],
  "art/prologue/cottage.png": [
-  "27f36bfe14a90aa59358",
-  3557800
+  "feef00e447e953893c0c",
+  3354597
  ],
  "art/prologue/foreground.png": [
   "f9a43d740322192ed0a6",

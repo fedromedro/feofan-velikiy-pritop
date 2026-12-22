@@ -69,11 +69,12 @@ forest/branch.png;1;1;490;202;prop6
 forest/bush.png;1;1;222;190;prop3
 forest/citadel_waterfalls.png;1;1;2172;724;citadel
 forest/direction_board.png;1;1;269;80;sign
-forest/feofan_cottage.png;1;1;464;448;cottage
+forest/feofan_cottage.png;1;1;1277;1232;cottage
 forest/grass_platform.png;1;1;487;199;prop7
 forest/infected_clearing.png;1;1;1629;966;sick93
 forest/mountain_lake.png;1;1;1254;626;world
-forest/nikodim_workshop.png;1;1;499;491;studio
+home/linen.png;1;1;380;988;linen12
+home/ceramic.png;1;1;474;444;ceramic12
 forest/oak.png;1;1;809;984;tree
 forest/oak_litter.png;6;6;16;8;leafFall0, leafFall1, leafFall2, leafFall3, leafFall4, leafFall5
 forest/platform_ground.png;1;1;1214;242;turf

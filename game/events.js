@@ -368,8 +368,8 @@ function home(x,y,studio,open){
  let bottom=y+(studio?18:12),top=bottom-h*scale
  if(studio)facade09(x,top,scale,open)
  else{
-  const im=A.cottage,l=x-im.width*scale/2
-  doorway(im,[0,0,im.width,im.height],[l,top,im.width*scale,h*scale],[l+202*scale,top+394*scale,61*scale,111*scale],open)
+  const im=A.cottage,l=x-w*scale/2
+  doorway(im,[0,0,im.width,im.height],[l,top-5*scale,w*scale,460*scale],[l+202*scale,top+394*scale,61*scale,111*scale],open)
  }
  for(let j=0;j<5;j++){let a=(t*.42+j*.2)%1;oval(x+76+a*20+5*S(a*7),top+44-a*64,4+a*9,5+a*9,'rgba(255,249,220,'+(.6-a*.6)+')')}}
 

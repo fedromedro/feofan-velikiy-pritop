@@ -290,4 +290,6 @@ function bedroom06(a){
  }
  let src=roomPlate06||A.bedroom
  doorway(src,[0,0,src.width,src.height],[0,0,640,360],[533,287,75,184],(a-7.38)*2.8,true)
+ linen12(197,86,39,89,-1)
+ linen12(293,86,40,89,1)
 }
