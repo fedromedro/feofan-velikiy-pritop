@@ -60,12 +60,12 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "a5aecf66cafeb1c7bbdf",
-  41174
+  "ae710da2b6ebcaf90965",
+  41178
  ],
  "update.js": [
-  "50b4d4d3176eadc79384",
-  11912
+  "db052d761d38ee4082e8",
+  12563
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -84,8 +84,8 @@ window.pagesVersions={
   20398
  ],
  "game.js": [
-  "99419a870778a738e377",
-  40241
+  "3539189205f2aa089e0b",
+  40657
  ],
  "art/pass132/cascade.png": [
   "3f6b85a1013eaf1363cd",

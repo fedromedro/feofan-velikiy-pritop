@@ -32,17 +32,25 @@ function portrait91(who){
  c.restore();return true}
 function stageLights(){
  for(let [x,y,d,col] of [[245,267,1,'255,110,184'],[611,269,-1,'109,242,252'],[349,253,1,'255,204,86'],[483,252,-1,'174,147,255']]){
- let z=t*1.25+x,X=x+d*(94+80*S(z*.57))
- c.save();c.globalCompositeOperation='screen'
- let g=c.createLinearGradient(x,y,X,8)
+ const z=t*1.25+x,dx=d*(94+80*S(z*.57)),rise=y-4-18
+ shadow(x,y,17);rect(x-13,y-5,26,6,'#241831')
+ // One pivot on the fixed base. The lens and beam share the barrel's local axis.
+ c.save();c.translate(x,y-4);c.rotate(Math.atan2(dx,rise))
+ rect(-8,-10,16,10,'#452e4b');rect(-5,-8,3,7,'#866180')
+ oval(0,-10,9,4,'#291636');oval(0,-11,7,3,'rgb('+col+')')
+ c.translate(0,-11)
+ const length=Math.hypot(dx,rise)-11
+ c.globalCompositeOperation='screen'
+ const g=c.createLinearGradient(0,0,0,-length)
  for(let [p,v] of [[0,.61],[.47,.38+.1*S(z*3)],[1,0]])g.addColorStop(p,'rgba('+col+','+v+')')
- poly([x-6,y-8,X-50,18,X+50,18,x+6,y-8],g,null);c.restore()
- shadow(x,y,17);rect(x-13,y-5,26,6,'#241831');rect(x-8,y-14,16,10,'#452e4b');rect(x-5,y-12,3,7,'#866180');oval(x,y-14,9,4,'#291636');oval(x,y-15,7,3,'rgb('+col+')')}}
+ c.beginPath();c.moveTo(-6,0);c.lineTo(-50,-length);c.lineTo(50,-length);c.lineTo(6,0);c.closePath()
+ c.fillStyle=g;c.fill();c.restore()
+ }}
 const gifts91=[[185,238],[436,127],[684,328],[321,521],[134,830],[587,895],[1008,823],[1322,914],[1574,688],[1070,477],[1264,162],[1590,286]]
 const islands91=[[453,330,106,82],[395,737,130,79],[1157,640,103,71],[1412,364,91,65]]
 let basket
 function startSweet(){
- if(db.meta.lights)return
+ if(db.concertLights)return
  iv.go=false;save();basket={x:148,y:514,dir:1,items:[],count:[0,0,0,0],walk:0,give:0}
  go('sweet');say([['ФЕОФАН','Знакомая тропинка! К Феечке ведёт. Айда ещё раз её навестим, да не с пустыми руками — сладостей ей насобираем!']],()=>notify('Собери по три сладости каждого вида'))}
 function leaveSweet(){basket=null;go('search');save()}
@@ -59,9 +67,12 @@ function sweetTick(dt){
  if(a.give){
  let f=Math.min(1,dt*6)
  a.x+=(1427-a.x)*f;a.y+=(519-a.y)*f;a.dir=1
- if((a.give+=dt)>2.1)say([['ФЕОФАН','Здравствуй, Феечка! Гостинцев тебе принёс. Коли выступать доведётся, поможешь мне с убранствами?'],['ФЕЯ','Вот уж порадовал ты меня, Феофанушка! А к убранствам ещё и огоньков разноцветных добавлю!']],()=>{
- db.meta.lights=true;if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
- leaveSweet();notify('Открыта светомузыка на главном экране!');tune([392,523,659,784])})
+ if((a.give+=dt)>2.1)say([['ФЕОФАН','Здравствуй, Феечка! Гостинцев тебе принёс. Коли выступать доведётся, поможешь мне с убранствами?'],['ФЕЯ',db.concertFlowers
+ ?'Вот уж порадовал ты меня, Феофанушка! Цветами я тебя уж не обделю, а нынче ещё и огоньков разноцветных добавлю!'
+ :'Вот уж порадовал ты меня, Феофанушка! Будет у тебя празднество огоньками разноцветными сиять!']],()=>{
+ const firstLights=!db.meta.lights
+ db.concertLights=db.meta.lights=true;if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
+ leaveSweet();notify(firstLights?'Открыта светомузыка на главном экране!':'Разноцветные огоньки для концерта!');tune([392,523,659,784])})
  return}
  let x=a.x,y=a.y
  if(free91(x+dx*l,y))a.x+=dx*l

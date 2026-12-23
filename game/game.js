@@ -1,6 +1,6 @@
 const gold='#ffdc63',white='#fff7da',ink='#130e29',music=new Audio(),storage='pritop.05'
 music.loop=true
-const fresh=()=>({version:5,meta:{flowers:false,achievements:[]},melonFailed:false,fairyWon:false,concertFlowers:false,foundCaps:[],earned:[],stage:1,album:[],legacy:0,volume:5,fx:7,best:0,balance:0,hearts:0,lives:0,lifePurchases:0,lifeAdvice:false,merchantLine:-1,chapters:[1],cleared:false})
+const fresh=()=>({version:5,meta:{flowers:false,lights:false,achievements:[]},melonFailed:false,fairyWon:false,concertFlowers:false,concertLights:false,foundCaps:[],earned:[],stage:1,album:[],legacy:0,volume:5,fx:7,best:0,balance:0,hearts:0,lives:0,lifePurchases:0,lifeAdvice:false,merchantLine:-1,chapters:[1],cleared:false})
 let ctx,db=fresh(),scene='loading',age=0,paused=false,panel='',buttons=[],down={},touch=navigator.maxTouchPoints>0,fast=false,slow=false,muted=false
 let level=0,musicGain
 let volatile=false,unlocked=false,track='',target='',sleeping=false
@@ -29,6 +29,11 @@ try{
  normalizeCampaign();if(db.complete4&&db.stage===4&&!db.caseIV)db.stage=5;save()
 }catch{volatile=true}
 function normalizeCampaign(){
+ // Old saves only tracked lights permanently. Never infer a campaign win from meta.
+ db.concertFlowers=db.concertFlowers===true||db.fairyWon===true
+ db.concertLights=db.concertLights===true
+ db.meta.lights=!!(db.meta.lights||db.concertLights||db.meta.achievements?.includes('sweets'))
+ db.meta.flowers=!!(db.meta.flowers||db.concertFlowers||db.meta.achievements?.includes('fairy'))
  // Only campaign evidence counts. Permanent trophies may belong to a prior game.
  db.cleared=!!(db.cleared||db.chapters?.includes(2)||db.camp?.caps!=null&&db.best>=9)
  db.complete2=!!(db.cleared&&(db.complete2||db.stats?.index===5))

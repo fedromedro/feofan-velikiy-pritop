@@ -179,7 +179,7 @@ const nearIV=(x,y,r)=>Math.hypot(iv.x-x,iv.y-y)<r
 function findIV(){
  if(hidden15()&&nearIV(sleeve15[1],sleeve15[2],49))return sleeve15
  if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
- if(!db.meta.lights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
+ if(!db.concertLights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
  return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&nearIV(x,y,k==='root'?100:71))}
 function noteIV(){let s=iv.seen
  if(iv.x>2400&&s.frog)return s.last?(s.root?'Потяни за кольцо на дверце.':'Поищи тёмный лаз у корней.'):'На востоке ищи бурелом. Примятый мох выдаст лису.'
@@ -332,7 +332,7 @@ function renderIV(){
  oval(x,y+3,17,11,'#194e65');oval(x,y,16,10,'#52595e');oval(x,y-3,14,9,'#929482');oval(x-3,y-6,9,5,'#c7c394')}
  animal(6,2216,ivY*868,1,false)}}
  if(X<600&&Y<610&&Y+360>420)for(let j=-1;j<=1;j++)wildIV(2,384+j*54+2*S(t*3+j),565+11*j,94+j*13,j===1?-1:1)
- if(X>3590&&Y<355&&Y+360>85&&!db.meta.lights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
+ if(X>3590&&Y<355&&Y+360>85&&!db.concertLights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
  plant(8+j%3,x,y-22,31+j%3*13);candy(j%4,x+10,y+5+11*S(j*7),.68);if(j%3==0)flutter(x+14*S(t+j),y-37+6*S(t*2+j),t+j,.73)}
  paintLayers94(buildLayersIV(X,Y,partyIV()))
  c.restore()
