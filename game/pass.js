@@ -498,45 +498,43 @@ function froth135b(x,y,w,power){
  }
  c.restore()
 }
-// Continuous waterline on the descent. The last field marks the lip of a drop.
-const brook135b=[
- [4515,-76,4],[4577,-72,12,1],[4621,-16,16],[4672,-12,9],[4760,-1,12],
- [4838,8,7],[4929,11,12,1],[4976,34,14],[5092,44,9],[5146,47,10,1],
- [5174,104,17],[5222,107,9],[5289,112,13],[5413,121,7],[5500,134,10],
- [5590,145,9],[5633,149,14,1],[5687,197,17],[5758,201,10],[5810,205,8,1],
- [5842,234,12],[5898,242,9],[5945,246,7,1],[5969,278,10],[6002,280,1]
-]
+// The upper brook runs out at the east lip. Sound uses the same outlet.
+const brook135b=[[4472,-84,0],[4585,-84,1,1]]
 function brookDraw135b(){
- for(let i=0;i<brook135b.length-1;i++){
-  const [x,y,w,drop]=brook135b[i],[u,v,r]=brook135b[i+1]
-  if(x>cam+670||u<cam-30)continue
-  const len=u-x,h=v-y
-  // Restrict ripples to the curved bed, behind the player's feet.
-  const path=(s,side=0)=>[x+s*len,y+h*(drop?s*s:s)+S(Math.PI*s)*(drop?-3:3*S(x))+(w+(r-w)*s)*side]
-  c.save();c.beginPath()
-  for(let k=0;k<=18;k++)c.lineTo(...path(k/18,-.34))
-  for(let k=18;k>=0;k--)c.lineTo(...path(k/18,1))
-  c.closePath();c.fillStyle='#073756a6';c.fill();c.clip()
-  const color=c.createLinearGradient(x,y,x,v+r)
-  color.addColorStop(0,'#2dbbc991');color.addColorStop(.7,drop?'#a1f2ffbe':'#248ac4a8');color.addColorStop(1,'#9bede974')
-  c.fillStyle=color;c.fillRect(x,y-w-6,len,h+r+w+10)
-  if(drop)flow135b(x-7,y-4,len+14,h+r+5,128,.75,x)
-  for(let j=0;j<13;j++){
-   const s=(t*(drop?99:41)/len+j*.618)%1,side=.32+.57*S(19*j)
-   c.strokeStyle=j%3?'#cdf8ffc9':'#4980b9be';c.lineWidth=1+(j%3===0)
-   c.beginPath();c.moveTo(...path(s,side));c.lineTo(...path(Math.min(1,s+.16),side));c.stroke()
-  }
-  c.restore()
-  if(drop){
-   crag132(3,u+10,v+7,34,12,i%2?1:-1)
-   froth135b(u+2,v+2,29,.52)
-  }else if(i%3===1){
-   crag132(3,u-12,v+6,25,9);oval(u-12,v+5,14,2,'#7ce4f9a6')
-  }
+ const [l,y]=brook135b[0],x=brook135b[1][0]
+ if(cam+640<l-28||cam>x+40)return
+ // Native river texture at a uniform scale, masked to the granite channel.
+ c.save();c.translate(x,y)
+ c.beginPath();c.moveTo(-116,-4)
+ c.bezierCurveTo(-98,-15,-62,-6,-37,-10)
+ c.bezierCurveTo(-14,-14,16,-7,22,10)
+ c.lineTo(22,28);c.lineTo(4,28);c.quadraticCurveTo(2,1,-9,3)
+ c.bezierCurveTo(-49,9,-78,-1,-114,2);c.closePath();c.clip()
+ c.drawImage(A.river135,78,246,736,244,-139,-26,184,61)
+ for(let i=0;i<18;i++){
+  const u=(i*.618+t*.44)%1
+  c.drawImage(A.river135,223+i*8,295+i%4*5,42,6,-112+116*u,-6+7*S(i*31)*.47+S(t*5+i),10.5,1.5)
  }
+ c.restore()
+ const depth=Math.max(40,R(cy)+368-y)
+ c.save();c.beginPath()
+ c.moveTo(x-3,y+1);c.quadraticCurveTo(x+6,y-2,x+7,y+24)
+ c.lineTo(x+9,y+depth);c.lineTo(x+25,y+depth)
+ c.lineTo(x+21,y+23);c.quadraticCurveTo(x+20,y-9,x-3,y-7)
+ c.closePath();c.clip()
+ for(let k=0;k<depth+7;k+=112){
+  c.save();c.translate(x-4,y+k-7+(k%224?112:0))
+  c.scale(1,k%224?-1:1)
+  c.drawImage(A.cascade135,288,378,124,448,0,0,31,112)
+  c.restore()
+ }
+ flow135b(x-4,y-8,31,depth+10,151,.84,0)
+ c.restore()
+ crag132(3,l+1,y+3,39,14);crag132(3,x-62,y+4,21,7,-1)
+ froth135b(x+6,y-3,20,.62)
 }
 function waterRim135b(){
- if(cam+640>4490&&cam<6040)brookDraw135b()
+ brookDraw135b()
  for(const {rock,type} of terraces135b){
   const [l,y,w]=rock
   if(rapids135c?.breaks.has(rock))continue
@@ -572,14 +570,14 @@ function joining135(){
 }
 const groves135=[
  [62,302,1],[191,217,0],[412,162,2],[576,203,0],[778,120,0],[1030,143,2],
- [1392,109,4],[3425,94,0],[3795,126,0],[4458,131,0],[4530,90,3],
- [4670,183,2],[4875,137,4],[5051,230,1],[5222,151,1],[5364,212,0],
+ [1392,109,4],[3400,94,0],[3795,126,0],[4450,131,0],[4764,91,3],
+ [4695,183,2],[4875,137,4],[5051,230,1],[5222,151,1],[5364,212,0],
  [5568,258,2],[5750,291,1],[5886,194,0],[6020,315,3],[6129,245,2]
 ]
 function pine135(x,h,n){
  const r=onRock132(x),y=height135(r,x)
  if(n===4)crag132(4,x,y+h*.09,h*410/391,h,x%3?-1:1)
- else at34('north'+n,x,y+h*.035,h*A['north'+n].width/887,h,x%3?1:-1)
+ else at34('north'+n,x,y+h*.062+1,h*A['north'+n].width/887,h,x%3?1:-1)
 }
 function nesting135(){
  // Native pine fork (280,176) carries the nest, the roots cross the soil line.
@@ -597,27 +595,57 @@ function contactShade135(x,y,w){
 }
 // Precompute a native-density cut for each outcrop only on first approach.
 // The cap is the same straight plane used by height135, including its pitch.
+// Lay a feathered strip of forest turf on the collision plane. The original
+// rock supplies the hanging lichen below it. Wet shelves keep shorter growth.
+function moss136(b,w,rise,j,wet){
+ const run=Math.hypot(w,rise),size=wet? .095+.012*S(j*5):.151+.019*S(j*1.72)
+ const g=document.createElement('canvas')
+ g.width=Math.ceil(run*3);g.height=54
+ const q=g.getContext('2d')
+ q.scale(3,3)
+ const span=2172*size,seed=19+j*151
+ for(let k=0;k*span-seed%span<run;k++){
+  const start=k*span-seed%span,flip=(j+k)%2
+  q.save();q.translate(start+(flip?span:0),0);q.scale(flip?-1:1,1)
+  q.drawImage(A.sod34,0,0,2172,168,0,5-65*size,span,168*size)
+  q.restore()
+ }
+ q.globalCompositeOperation='destination-in'
+ const mask=q.createLinearGradient(0,0,0,wet?10:16)
+ mask.addColorStop(0,'transparent');mask.addColorStop(.31,'#000');mask.addColorStop(.49,'#000');mask.addColorStop(1,'transparent')
+ q.fillStyle=mask;q.fillRect(0,0,run,18)
+ // Lower, patchier grass near the spray. Vary exposure along a single ledge.
+ for(let u=0;u<run;u+=2){
+  q.globalAlpha=clamp(.73+.24*S(u*.073+j)+.13*S(u*.151-j),.32,1)
+  q.fillStyle='#000';q.fillRect(u,0,2,18)
+ }
+ q.globalAlpha=1
+ if(wet){q.globalCompositeOperation='source-atop';q.fillStyle='#125c786b';q.fillRect(0,0,run,18)}
+ b.save();b.rotate(Math.atan2(rise,w));b.drawImage(g,0,-5,run,18);b.restore()
+}
 const faces135=new Map()
 function bed135(r,j){
  const [x,y,w,kind,rise=0]=r
+ // Keep the entire upslope inside the cached image, including moss.
+ const head=5+Math.max(0,-rise)
  let g=faces135.get(j)
  if(g){faces135.delete(j);faces135.set(j,g)}
  if(!g){
-  g=document.createElement('canvas');g.width=(w+60)*3;g.height=810
+  g=document.createElement('canvas');g.width=(w+60)*3;g.height=(265+head)*3
   const b=g.getContext('2d'),src=A.granite135
-  b.scale(3,3);b.translate(30,5)
+  b.scale(3,3);b.translate(30,head);b.save()
   const left=j>0&&ridge132[j-1][0]+ridge132[j-1][2]===x
   const right=ridge132[j+1]?.[0]===x+w
   b.beginPath()
   b.moveTo(0,0);b.lineTo(w,rise)
   function edge(d,k,joined){
-   const rim=joined?Math.min(21,k*1.75):clamp(k-8,-6,14)
-   return (d===1?w:0)+d*(k===0?0:rim+3*S(k*3.71+j+d)+2*S(k*1.35+d))
+   const rim=joined?Math.min(10,k*.86):Math.min(5,k*.32)
+   return (d===1?w:0)+d*(k===0?0:rim+(joined?1.4:2.1)*S(k*3.71+j+d)+1.2*S(k*1.35+d))
   }
   for(let k=1;k<=33;k++)b.lineTo(edge(1,k,right),8*k+rise)
   for(let k=33;k>=1;k--)b.lineTo(edge(-1,k,left),8*k)
   b.closePath();b.clip()
-  b.fillStyle='#201a32';b.fillRect(-30,-6,w+60,280)
+  b.fillStyle='#201a32';b.fillRect(-30,-head,w+60,head+270)
   const span=724,off=45+(j*293)%(span-w-98)
   b.save();b.rotate(Math.atan2(rise,w))
   if(j%2){b.translate(Math.hypot(w,rise),0);b.scale(-1,1)}
@@ -627,19 +655,20 @@ function bed135(r,j){
   tone.addColorStop(0,kind===3?'#165d8340':'#28172c00')
   tone.addColorStop(.28,kind===3?'#132c5355':'#22123022')
   tone.addColorStop(.73,'#15162a99');tone.addColorStop(1,'#141428')
-  b.fillStyle=tone;b.fillRect(-30,-5,w+60,270)
-  b.strokeStyle='#1f14388c';b.lineWidth=2;b.stroke()
+  b.fillStyle=tone;b.fillRect(-30,-head,w+60,head+270)
+  b.restore()
+  moss136(b,w,rise,j,kind===3)
   if(faces135.size>=8)faces135.delete(faces135.keys().next().value)
   faces135.set(j,g)
  }
  // Continue the dark foot below the camera even when looking up two tiers.
- if(cy+360>y+201){
-  c.fillStyle='#141428';c.fillRect(x-9,y+201,w+18,Math.max(0,cy+365-y-201))
+ if(cy+360>y+238){
+  c.fillStyle='#141428';c.fillRect(x-3,y+238,w+6,cy+365-y-238)
  }
  c.save();c.imageSmoothingEnabled=canvas.width<1920
  const fracture=rapids135c?.breaks.get(r)
  if(fracture)split135c(g,r,fracture)
- else c.drawImage(g,x-30,y-5,w+60,270)
+ else c.drawImage(g,x-30,y-head,w+60,265+head)
  c.restore()
 }
 // Recessed fracture between adjoining faces. It has no lit walkable lip.
@@ -648,8 +677,12 @@ function fissure135(r,next){
  if(r[3]===3||next[3]===3||gap<=0||gap>90||l>cam+653||end<cam-12)return
  const y=Math.max(height135(r,l),next[1])+47
  c.save();c.beginPath()
- c.moveTo(l-21,y-12);c.lineTo(l+6,y+9);c.lineTo(l+gap*.45,y+36)
- c.lineTo(end-6,y+14);c.lineTo(end+21,y-9)
+ c.moveTo(l-21,y)
+ for(let i=0;i<=12;i++){
+  const f=i/12
+  c.lineTo(l+gap*f,y+8+13*S(f*Math.PI)+4*S(17*i+l)+2*S(31*i))
+ }
+ c.lineTo(end+21,y)
  c.lineTo(end+21,y+420);c.lineTo(l-21,y+420);c.closePath();c.clip()
  c.fillStyle='#171329';c.fillRect(l-21,y-20,gap+43,440)
  c.drawImage(A.granite135,200+l%1200,155,(gap+42)*3,546,l-21,y-20,gap+42,182)
@@ -657,63 +690,21 @@ function fissure135(r,next){
  g.addColorStop(0,'#1d224397');g.addColorStop(.58,'#151430be');g.addColorStop(1,'#171329')
  c.fillStyle=g;c.fillRect(l-21,y-20,gap+42,185);c.restore()
 }
-// Bake the fork once at 3x, using the existing direction board and bridge timber.
-let forkArt135e
+// Shared native atlas. The winding lane disappears behind the rise.
 function fork135e(){
- if(cam>356||cam+640<92)return
- if(!forkArt135e){
-  const g=document.createElement('canvas'),b=g.getContext('2d'),rand=rngIV(1355)
-  g.width=810;g.height=387;b.scale(3,3)
-  // Narrow the old trail behind the sign, into the trees.
-  for(let k=0;k<60;k++){
-   const v=k/60,x=214-130*v+15*S(7*v),w=6+96*v*v,y=69+k
-   b.fillStyle='rgba(155,103,54,'+(.35+.61*v)+')'
-   b.fillRect(x-w*.5,y,w,1.3)
-   for(let j=0;j<10;j++){
-    b.fillStyle=['#ffd37696','#8b532285','#6a4523b0','#f0b55998'][j%4]
-    b.fillRect(x+(rand()-.5)*w,y,1+rand()*3,.8)
-   }
-   for(const d of [-1,1]){
-    b.fillStyle=['#728522','#38572a','#c7cb44'][k%3]
-    b.fillRect(x+d*(w*.5+rand()*3),y-rand()*3,1+rand()*2,3)
-   }
-  }
-  for(const [x,y,h] of [[214,72,8],[182,81,12],[200,90,16],[154,96,19],[91,108,23],[152,121,29]]){
-   const a=A.introGrass,w=h*a.width/a.height
-   b.drawImage(a,x-w/2,y-h,w,h)
-  }
-  b.fillStyle='#24152799';b.beginPath();b.ellipse(70,126,21,2.7,0,0,Math.PI*2);b.fill()
-  b.drawImage(A.bridge,4,7,23,85,63,29,13,98)
-  function plank(title,w,y,angle){
-   b.save();b.translate(69,y);b.rotate(angle);b.translate(-w*.39,-13)
-   b.drawImage(A.sign,0,0,w,26)
-   b.fillStyle='#cd833a';b.fillRect(w*.054,5,w*.713,16)
-   const wood=b.createLinearGradient(0,4,0,22)
-   wood.addColorStop(0,'#ffde87');wood.addColorStop(.55,'#eead51');wood.addColorStop(1,'#b86329')
-   b.fillStyle=wood;b.fillRect(w*.056,4,w*.71,18)
-   for(let j=0;j<64;j++){
-    b.fillStyle=j%3?'#793a182b':'#ffed9d62'
-    b.fillRect(w*(.06+.57*rand()),4+17*rand(),1+rand()*w*.125,.36)
-   }
-   b.font='900 12.5px DejaVu Sans, sans-serif';b.textAlign='center'
-   b.fillStyle='#ffe9a7';b.fillText(title,w*.41,18.3,w*.69)
-   b.fillStyle='#321822';b.fillText(title,w*.41,17.4,w*.69)
-   for(const k of [3,20]){
-    b.fillStyle='#512d1b';b.fillRect(w*.39-1.6,k,3,2.3)
-    b.fillStyle='#ffe298';b.fillRect(w*.39-1,k,1.6,.7)
-   }
-   b.restore()
-  }
-  plank('Через водопад',152,39,-.355)
-  plank('К Никодиму',119,85,0)
-  for(let k=0;k<44;k++){
-   b.fillStyle=['#2f491d','#617329','#ada72d','#a0cb47'][k%4]
-   b.fillRect(61+rand()*16,119+rand()*8,1+rand()*2,1.5)
-  }
-  forkArt135e=g
- }
- c.drawImage(forkArt135e,94,145,270,129)
- sprite('introGrass',152,274,14);sprite('introGrass',176,273,10,-1)
+ if(cam>239||cam+640<105)return
+ const shade=c.createRadialGradient(157,272,0,157,272,48)
+ shade.addColorStop(0,'#1c1309ba');shade.addColorStop(1,'#29170c00')
+ c.save();c.translate(0,272);c.scale(1,.12);c.translate(0,-272)
+ c.fillStyle=shade;c.fillRect(109,224,96,96);c.restore()
+ c.drawImage(A.fork136,66,2,599,594,105,144,133.1,132)
+}
+// The socket is aligned to the sleeping eagle's feet at (4320,-100).
+function eyrie136(front){
+ const a=A.fork136
+ if(front){
+  c.drawImage(a,725,418,806,52,4223,-103,201.5,13)
+ }else c.drawImage(a,725,0,806,596,4223,-207.5,201.5,149)
 }
 function terrain132(){
  const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
@@ -745,12 +736,17 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
+ if(cam<4430&&cam+640>4220)eyrie136(false)
  for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
+ if(cam<376&&cam+640>98)c.drawImage(A.fork136,0,596,1536,428,102,197,276,77)
  if(abs(bird132-cam-320)<440)nesting135()
- for(const [x,h] of [[252,45],[339,29],[627,27],[697,39],[1124,23],[1316,27],[3770,29],[4370,41],[4912,26],[4995,37],[5620,31],[5710,40],[6059,44]]){
+ for(const [x,h] of [[302,25],[339,29],[627,27],[697,39],[1124,23],[1316,27],[3770,29],[4370,41],[4912,26],[4995,37],[5620,31],[5710,35],[6059,44]]){
   if(abs(x-cam-320)<370)crag132(6,x,height135(onRock132(x),x)+4,h*396/321,h,x%2?-1:1)
  }
  for(let j=1;j<ridge132.length;j++)fissure135(ridge132[j-1],ridge132[j])
+ for(const [x,y] of [[310,272],[5950,272]]){
+  if(x>=cam-20&&x<=cam+660)c.drawImage(A.granite135,655,170,96,540,x-16,y+1,32,180)
+ }
  // Render lower faces first so the fractured lip of a step overlaps its foot.
  for(const j of depth135){
   const r=ridge132[j],[x,y,w,kind]=r
@@ -761,12 +757,12 @@ function terrain132(){
   }else bed135(r,j)
  }
  // Groups of low exposed granite at the boundary with the forest floor.
- for(const [x,w] of [[121,36],[241,65],[280,47],[5976,61],[6017,38],[6104,31]]){
+ for(const [x,w] of [[289,32],[5976,61],[6017,38],[6104,31]]){
   if(abs(x-cam-320)<370)crag132(3,x,276,w,w*134/385,x%2?-1:1)
  }
  waterRim135b()
  fork135e()
- if(abs(4320-cam-320)<420)crag132(5,4320,-73,142,78)
+
  cam=old
 }
 const depth135=ridge132.map((_,j)=>j).sort((a,b)=>ridge132[b][1]-ridge132[a][1])
@@ -1099,6 +1095,7 @@ function drawPass132(){
   }
  }
  if(cam<4450&&cam+640>3840)eagle132(e)
+ if(!e.awake&&cam<4430&&cam+640>4220)eyrie136(true)
  if(e.trip)riders135d(e)
  for(const i of p.friends){
   let a=e.queue[i]

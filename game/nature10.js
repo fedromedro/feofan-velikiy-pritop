@@ -129,7 +129,7 @@ function fieldTick10(){
     dx=clamp(p.x,1770,3200)-p.x
     falls=ease85(1-abs(dx)/535)*(.74+.26*ease85(1-abs(p.x-2480)/750))
    }else{
-    dx=clamp(p.x,4610,5870)-p.x
+    dx=clamp(p.x,4472,4585)-p.x
     falls=0
     const near=Math.min(...brook135b.filter(a=>a[3]).map(a=>abs(p.x-a[0])))
     if(near<164&&due('riffle',.35,.27))grain10(960,.98,1.3,.048*ease85(1-near/164))
