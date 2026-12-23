@@ -53,7 +53,7 @@ function drawHut(){
  c.drawImage(A.hut,30*A.hut.width/640,83*A.hut.height/360,110*A.hut.width/640,24*A.hut.height/360,21,83,110,24)
  c.drawImage(plate,131,83,9,24,131,83,9,24);drawNature();drawFire();drawWriter();drawBear();vinyl81();drawKeeps();roomLight();ember10(hut)
  let a=hut;c.save();c.globalAlpha=a.fade
- if(a.view){subShelf();if(a.view=='music')hitArea(211,113,134,136,graceMode)}
+ if(a.view)subShelf()
  else{
  plaque('Достижения',74,114,124,()=>openShelf('awards'))
  plaque('Предметы',71,53,102,()=>openShelf('items'))
@@ -161,13 +161,16 @@ function drawWriter(){
  if(k=='page')poly([272,236,296,235,303,234-13*S(z*1.29),277,234-15*S(z*1.29)],'#ffdf95','#bb762e')
  if(!sip)cup81();candles81()}
 const records8=[
- ['chapter_01','Под драм легко',166.269,'#518455'],['Remeslo','Ремесло',182.753,'#e19436'],
- ['propadom','Пропадом',146.129,'#932339',15],['ne otpuskai menya','Не отпускай меня',182.57,'#407eae',20],['nebo','Небо',236.933,'#182958',25]]
-// Only registered records can be played. Reserve the chapter V master outside records8.
-const yardDisc15=['na_dvore_16_bit','На дворе',180.149,'#346754',null,
- 'С виду — избушка неприметная, а за её оградой диво дивное творится! Отсюда и разлетается ядреный драм по лесам, полям да дальним землям. Видать, не зря тебя сюда тропинка завела!']
-const futureDisc15=['a_teper_poet_medved_16_bit','А теперь поёт Медведь',186.965,null,null,
- 'Долго Косолапый помалкивал, да пришёл и его черёд голос подать. Уж коли запоёт — вся чаща услышит!']
+ record152(['chapter_01','Под драм легко',166.269,'#518455'],'За прохождение главы I'),
+ record152(['Remeslo','Ремесло',182.753,'#e19436'],'За прохождение главы II'),
+ record152(['propadom','Пропадом',146.129,'#932339',15,'Бывает, брат, и дверь на засов запрёшь, а от дум своих не укроешься. Песнопение сие — о терзаниях сердечных да о желании отпустить всё, что душу тяготит']),
+ record152(['ne otpuskai menya','Не отпускай меня',182.57,'#407eae',20,'Бывает, брат, душа в дальние края рвётся, а сердце у родного порога остаться велит. Песнопение сие о тех, чей голос даже во тьме дорогу к свету указать способен']),
+ record152(['nebo','Небо',236.933,'#182958',25,'Эх, добрый молодец, сколько же распрей людских да злобы напрасной! А ведь над всеми нами один небосвод. Песнопение сие о мире дивном да о людях, что сами себе ворогами стали'])]
+const yardDisc15=record152(['na_dvore_16_bit','На дворе',180.149,'#346754',null,
+ 'С виду — избушка неприметная, а за её оградой диво дивное творится! Отсюда и разлетается ядреный драм по лесам, полям да дальним землям. Видать, не зря тебя сюда тропинка завела!'],'Тайная находка в главе IV')
+// Reserved outside the playable catalogue.
+const futureDisc15=record152(['a_teper_poet_medved_16_bit','А теперь поёт Медведь',186.965,null,null,
+ 'Долго Косолапый помалкивал, да пришёл и его черёд голос подать. Уж коли запоёт — вся чаща услышит!'],'Музыкальный уровень главы V')
 function inherit8(){
  let m=db.meta
  if(!m)return
@@ -191,7 +194,7 @@ function chooseDisc(row){
  if(!row||!owned().includes(row))return
  if(!hut.queue||!hut.queue.includes(row))playlist()
  music.pause();setLevel(0);music.loop=false
- track=target=row[0];music.src=url(track);hut.disc=row;hut.playing=true;audio()}
+ track=target=row[0];music.src=row.audioPath;hut.notePage=0;hut.disc=row;hut.playing=true;audio()}
 function playCollection(){
  hut.all=true
  let list=playlist();chooseDisc(list[0])}
@@ -221,28 +224,98 @@ function spine8(r,x,y,w,h){
  for(let j of [3,h-5])rect(x,j+y,w,2,r[4]==20?'#c6daec':'#eaab62')
  if(r[4]==25)for(let j=7;j<h-6;j+=6){rect(x+3,y+j,3,1,white);rect(x+4,y+j-1,1,3,white)}}
 function clock8(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
+// Keep the existing tuple indices and ownership checks. Artwork paths are relative to game/.
+function record152(row,source,artist='Нейромонах Феофан'){
+ return Object.assign(row,{artist,source:source||('У Торговца · '+row[4]+' мухоморов'),audioPath:url(row[0]),coverPath:'',labelPath:''})
+}
+const recordImages152=new Map()
+function image152(path){
+ if(!path)return null
+ let img=recordImages152.get(path)
+ if(!img){
+  img=new Image()
+  const v=window.pagesVersions?.[path]?.[0]
+  img.src=path+(v?'?v='+v:'')
+  recordImages152.set(path,img)
+ }
+ return img.complete&&img.naturalWidth?img:null
+}
+function cover152(r,x,y,size){
+ const art=image152(r.coverPath)
+ if(art){c.drawImage(art,x,y,size,size);return}
+ // Enlarge the sleeve already used on the rack.
+ c.save();c.translate(x,y);c.scale(size/128,size/128)
+ rect(0,0,128,128,r[3]);rect(0,0,8,128,'#190e2855')
+ const trim=r[4]===20?'#abc9ec':'#ffce83'
+ for(const j of [6,120])rect(5,j,118,2,trim)
+ rect(4,2,1,124,'#ffecb9')
+ for(let j=0;j<7;j++)rect(12+j*4,24-j*2,2,3,trim)
+ oval(66,66,50,50,'#140f21')
+ for(let i=46;i>20;i-=4)oval(66,66,i,i,i%8===6?'#2d2135':'#16111e')
+ oval(66,66,18,18,trim);oval(66,66,16,16,r[3]);oval(66,66,3,3,white)
+ for(let j=0;j<3;j++){rect(97+j*8,108,2,8,trim);rect(94+j*8,111,8,2,trim)}
+ c.restore()
+}
+function info152(r){
+ const small=canvas.clientWidth<850
+ hutWood(139,179,262,340);rect(17,17,244,324,'#2c1219bd')
+ if(!r){
+  label('Фонотека',139,151,23,gold,'center','serif')
+  label('Выбери пластинку',139,185,16)
+  return
+ }
+ const story=r[5]||'',size=small?15:14
+ c.font='normal '+size+'px sans-serif'
+ const lines=story?rows134(story,228):[],step=size+2
+ const capacity=lines.length>7?5:7,pages=Math.ceil(lines.length/capacity)
+ const page=(hut.notePage||0)%Math.max(1,pages)
+ const visible=lines.slice(page*capacity,(page+1)*capacity)
+ const side=story?Math.min(156,Math.floor((232-Math.min(capacity,lines.length)*step-(pages>1?30:0))/2)*2):198
+ const top=story?24:35,base=top+side
+ rect(139-side/2-2,top-2,side+4,side+4,ink)
+ cover152(r,139-side/2,top,side)
+ label(r[1],139,base+19,20,gold,'center','serif')
+ label(r.artist,139,base+41,15,white)
+ label(r.source,139,base+62,14,'#ffd397')
+ c.save();c.font='normal '+size+'px sans-serif';c.textAlign='left';c.fillStyle=white
+ visible.forEach((s,i)=>c.fillText(s,25,base+85+i*step))
+ c.restore()
+ if(pages>1)plaque('Далее  '+(page+1)+' / '+pages,139,322,135,()=>hut.notePage=(page+1)%pages,26,14)
+}
 function songs8(){
- let rows=owned(),a=hut
- hutWood(448,160,360,293);label('Музыка',449,36,19,white)
- if(!rows.length){label('На полке пока пусто',448,109,17);label('Заверши главу или загляни в лавку',448,139,14)}
+ const rows=owned(),a=hut
+ info152(a.disc)
+ hutWood(456,106,354,192)
+ if(!rows.length){label('На полке пока пусто',456,88,17);label('Заверши главу или загляни в лавку',456,118,14)}
  rows.forEach((r,j)=>{
- let compact=rows.length>5,step=compact?Math.min(23,Math.floor(140/rows.length)):28,y=compact?62+j*step:66+j*28
- rect(283,y-11,330,compact?step-1:25,r==a.disc?'#422128':'#34131894');spine8(r,290,y-10,9,Math.min(21,step-1))
- label(r[1],309,y,15,white,'left')
- label(clock8(r[2]),603,y,14,white,'right');hitArea(448,y,330,compact?step-1:27,()=>chooseDisc(r))})
+  const y=30+j*25
+  rect(288,y-12,336,24,r===a.disc?'#331821':'#34131894')
+  cover152(r,292,y-11,22)
+  label(r[1],323,y,15,r===a.disc?gold:white,'left')
+  label(clock8(r[2]),615,y,14,white,'right')
+  hitArea(456,y,336,25,()=>chooseDisc(r))
+ })
  if(rows.length){
- if(a.disc){rect(285,196,326,3,ink);rect(285,196,326*music.currentTime/a.disc[2],3,'#ecb07e');label(clock8(music.currentTime),598,207,11)}
- let opts=[['Пред.',()=>discMove(-1)],[a.playing?'Пауза':'Играть',discPause],['Стоп',()=>{closeDisc();a.all=!!(a.shuffle||a.repeat)}],['След.',()=>discMove(1)]]
- opts.forEach(([s,f],i)=>plaque(s,324+i*83,230,79,f,31))
- function mode(title,x,width,on,fn){
- if(!on)plaque(title,x,271,width,fn,33,13);else{hutWood(x,271,width,33);hitArea(x,271,width,35,fn)}
- if(on){rect(x-width/2+6,282,width-12,2,gold);rect(x-width/2+6,257,width-12,1,gold)
- oval(x-width/2+8,270,4,4,ink);oval(x-width/2+8,270,3,3,'#bdf145');label(title,x+3,272,13,gold,'center','serif',2)}}
- mode('Проиграть всё',346,121,a.all&&a.playing,playCollection)
- mode('Shuffle',459,93,a.shuffle,changeShuffle)
- mode('Repeat All',561,101,a.repeat,changeRepeat)}
- plaque('Закрыть',449,326,119,()=>openShelf(''))}
-const riddles8=["Бывает, брат, и дверь на засов запрёшь, а от дум своих не укроешься. Песнопение сие — о терзаниях сердечных да о желании отпустить всё, что душу тяготит", "Бывает, брат, душа в дальние края рвётся, а сердце у родного порога остаться велит. Песнопение сие о тех, чей голос даже во тьме дорогу к свету указать способен", "Эх, добрый молодец, сколько же распрей людских да злобы напрасной! А ведь над всеми нами один небосвод. Песнопение сие о мире дивном да о людях, что сами себе ворогами стали"]
+  rect(286,202,281,4,ink)
+  if(a.disc){
+   rect(286,202,281*clamp(music.currentTime/a.disc[2],0,1),4,'#ecb07e')
+   label(clock8(music.currentTime),598,205,13)
+  }
+  const opts=[['Пред.',()=>discMove(-1)],[a.playing?'Пауза':'Играть',discPause],['Стоп',()=>{closeDisc();a.all=!!(a.shuffle||a.repeat)}],['След.',()=>discMove(1)]]
+  opts.forEach(([s,f],i)=>plaque(s,327+(i%2)*98,227+Math.floor(i/2)*36,93,f,31,15))
+  function mode(title,x,width,on,fn){
+   plaque(title,x,299,width,fn,31,14)
+   if(on){rect(x-width/2+7,309,width-14,2,gold);oval(x-width/2+8,298,3,3,'#bdf145')}
+  }
+  mode('Проиграть всё',346,132,a.all&&a.playing,playCollection)
+  mode('Shuffle',463,94,a.shuffle,changeShuffle)
+  mode('Repeat All',576,112,a.repeat,changeRepeat)
+  for(const d of [-1,1])plaque(d<0?'-':'+',351+d*52,337,38,()=>{db.volume=clamp(db.volume+d,0,10);audio();save()},31,18)
+  label('♫ '+db.volume*10+'%',351,337,14)
+ }
+ plaque('Благодать',477,337,100,graceMode,31,14)
+ plaque('Закрыть',582,337,100,()=>openShelf(''),31,14)
+}
 function offers8(){return records8.filter(r=>r[4]&&!db.meta.discs?.includes(r[0]))}
 function purchase8(row){
  if(scene!='shop'||age<lockUntil||!offers8().includes(row))return
@@ -253,7 +326,7 @@ function sleeves8(list,y){
  list.forEach((r,j)=>{
  let x=159+(j-(list.length-1)/2)*68
  button('',x,y,59,39,()=>{vinylShop=true;offer=j;focusIndex=0;ttl=0;buttons=[]},vinylShop&&j==offer)
- rect(x-22,y-14,26,28,r[3]);oval(x-8,y,10,10,ink);oval(x-8,y,4,4,r[3]);label(r[4],x+15,y,12)
+ cover152(r,x-22,y-14,28);label(r[4],x+15,y,12)
  })}
 function closeShop8(){vinylShop=false;focusIndex=0;ttl=0;buttons=[]}
 function store8(){
@@ -262,7 +335,7 @@ function store8(){
  sleeves8(list,87)
  if(r){
  let lines=['']
- for(let word of riddles8[records8.indexOf(r)-2].split(' ')){
+ for(let word of r[5].split(' ')){
  if(lines[lines.length-1].length+word.length>53)lines.push('')
  lines[lines.length-1]+=word+' '}
  lines.forEach((s,j)=>label(s.trim(),320,137+j*22,16))

@@ -36,12 +36,12 @@ window.pagesVersions={
   34498
  ],
  "room.js": [
-  "83a3cf1b213b48334a29",
-  20804
+  "9809e9bd1d61b341e1ef",
+  23378
  ],
  "hearth.js": [
-  "723ee7d40d843952b77a",
-  13270
+  "9adca22feddb78b115c7",
+  13534
  ],
  "nature10.js": [
   "6417a9da7cdf786faecd",
@@ -60,8 +60,8 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "ae710da2b6ebcaf90965",
-  41178
+  "21753b10c2598d7d0ac4",
+  41270
  ],
  "update.js": [
   "db052d761d38ee4082e8",

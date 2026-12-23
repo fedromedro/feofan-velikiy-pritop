@@ -166,6 +166,7 @@ function vinyl81(){
  for(let y of [-27,-5])rect(0,y,w,1,r[4]==20?'#abc9ec':gold)
  for(let i=0;i<6;i++)rect(5+i*3,-8-i*2%14,1,2,white)
  oval(16,-16,8,8,ink);oval(16,-16,4,4,r[3]);rect(15,-17,2,2,gold)
+ if(r.coverPath){c.save();c.beginPath();c.rect(0,-29,w,29);c.clip();cover152(r,0,-29,29);c.restore()}
  c.restore()})
  shadow(530,262,46)
  for(let x of [496,562]){oval(x,260,5,4,'#49181a');rect(x-4,258,8,2,'#ee9235')}
@@ -183,7 +184,10 @@ function vinyl81(){
  let wobble=S(a.spin)*a.arm*.91
  c.save();c.translate(526,232+wobble);c.scale(1,.24);c.rotate(a.spin)
  for(let j=34;j>10;j-=2)oval(0,0,j,j,j%4?'#151121':'#302139')
- oval(0,0,10,10,a.disc?.[3]||'#b53528');rect(3,-3,6,5,'#fff0bd');oval(0,0,2,2,'#efe5d3')
+ oval(0,0,10,10,a.disc?.[3]||'#b53528');const decal=image152(a.disc?.labelPath)
+ if(decal){c.save();c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();c.drawImage(decal,-10,-10,20,20);c.restore()}
+ else rect(3,-3,6,5,'#fff0bd')
+ oval(0,0,2,2,'#efe5d3')
  c.restore()
  let x=566-a.arm*(18+10*(a.disc?music.currentTime/a.disc[2]:0)),y=236-a.arm*4+wobble
  oval(566,224,6,4,'#a65a25');oval(566,224,4,2,gold)
