@@ -4,11 +4,12 @@ const relics133=[
  ['axe','Топор серьёзного молодца','Всё твердили мне: Феофанушка, пора бы и за дело серьёзное взяться! Ну, взял я топор да срубил избу. Дело серьёзное? Серьёзное! Теперь совесть чиста — баламуть да балагурь себе на здоровье! Избу-то срубил, а дурь никуда и не делась!'],
  ['goggles','Очки отчаянного Крота','Судьба горазда подкидывать шансы, да не всякий сулит благодать. Бывает, страшно сделать верный шаг, но страху воли давать негоже. А коли надобно прыгнуть выше собственной головы — прыгай, не робей! Даже если всю жизнь под землёй прожил, а вместо парашюта у тебя один лишь листок.'],
  ['accordion','Разорванная гармонь','Знатное, видать, было празднество! Разошёлся гармонист не на шутку, меха разорвал — вовек не сшить! Вот она, силушка древнерусского рейва. Эх, жаль, не довелось мне на том гулянье поприсутствовать!'],
- ['pair','Жёлудь сердечный да колечко неприметное']
+ ['pair','Жёлудь сердечный да колечко неприметное'],
+ ['flowers','Цветы Феечки','Уж кто в цветах толк ведает, так это Феечка! К каждому цветочку подход знает, с любой травинкой общий язык сыщет. А уж коли за убранство празднества возьмётся — глаз не отвести! Даже самый неприметный пенёк так украсит, что вокруг него хороводы водить захочется. Вот и мне частичку красоты сей подарила']
 ]
 function inherit133(){
  const m=db.meta
- m.relics=[...new Set([...(Array.isArray(m.relics)?m.relics:[]),...(db.album.length?['cap']:[])])]
+ m.relics=[...new Set([...(Array.isArray(m.relics)?m.relics:[]),...(db.album.length?['cap']:[]),...(m.flowers?['flowers']:[])])]
 }
 function owns133(id){return !!db.meta.relics?.includes(id)}
 function take133(id){
@@ -45,13 +46,12 @@ function rows134(text,width){
 function drawNotice134(){
  const a=notices134[0]
  if(!a?.age||scene==="search"&&puzzleIV||!['play','ride','search','work','gift','roll'].includes(scene))return
- const id=a.id,name=relics133.find(r=>r[0]===id)?.[1]||({flowers:'Цветы Феи',all:'Бочонок драма'})[id]
+ const id=a.id,name=relics133.find(r=>r[0]===id)?.[1]||({all:'Бочонок драма'})[id]
  c.save();c.globalAlpha*=ease85(a.age/.28)*ease85((4-a.age)/.42)
  c.translate(0,a.id==='accordion'?22:0)
  hutWood(505,98,253,90)
  label('Новая находка',530,70,15,gold,'center','serif')
- if(id==='flowers')plant(9,408,119,42)
- else if(id==='all')keg(408,119,4,42)
+ if(id==='all')keg(408,119,4,42)
  else item133(id,408,118,44,45)
  c.font='900 13px sans-serif'
  const rows=rows134(name,186)
@@ -60,24 +60,46 @@ function drawNotice134(){
  if(a.quote)label(a.quote,320,251,13,white,'center','sans-serif',4)
  c.restore()
 }
+// The same garden flowers and tied stems at all three display sizes.
+function bouquet144(x,y,size){
+ c.save()
+ c.translate(x-size/2,y-size);c.scale(size/128,size/128)
+ for(let i=-3;i<=3;i++){
+  c.strokeStyle=['#486127','#9da82d','#6d8124','#c8bc48'][(i+3)&3]
+  c.lineWidth=3
+  c.beginPath();c.moveTo(64+i*11,46);c.lineTo(64+i*1.8,94);c.lineTo(64-i*4,126-Math.abs(i));c.stroke()
+ }
+ c.beginPath();c.moveTo(0,0);c.lineTo(128,0);c.lineTo(128,70);c.lineTo(72,97);c.lineTo(56,97);c.lineTo(0,72);c.closePath()
+ c.save();c.clip()
+ c.drawImage(A.garden10,7,-4,120,120)
+ c.drawImage(A.garden9,-1,22,82,82)
+ c.restore()
+ for(const dir of [-1,1]){
+  c.save();c.translate(64,94);c.scale(dir,1)
+  c.fillStyle='#742038';c.beginPath();c.moveTo(0,-3);c.lineTo(19,-10);c.lineTo(21,3);c.lineTo(6,3);c.lineTo(18,19);c.lineTo(12,17);c.lineTo(10,22);c.lineTo(0,4);c.fill()
+  c.fillStyle='#d94a39';c.fillRect(4,-4,15,5);c.fillRect(12,-7,6,3);c.fillRect(6,5,4,6);c.fillRect(10,11,3,5)
+  c.fillStyle='#ffae57';c.fillRect(12,-6,5,2);c.fillRect(0,-4,4,7)
+  c.restore()
+ }
+ c.restore()
+}
 function item133(id,x,y,w,h=w){
+ if(id==='flowers')return bouquet144(x,y,Math.min(w,h))
  if(id==='pair')return art134(2,x,y,w,h)
  if(id==='cap')return prop(0,x,y,Math.min(w,h))
  const f=props133[id],k=Math.min(w/f[2],h/f[3])
  image132(A.items133,f,x,y,R(f[2]*k),R(f[3]*k))
 }
 function keeps133(){
- const step=108/(relics133.length+2)
+ const step=108/(relics133.length+1)
  relics133.forEach(([id],j)=>{
   const x=22+step*(j+.5)
   item133('base',x,87,step-1,6)
   if(owns133(id))item133(id,x,83,step,18)
  })
- if(db.meta.flowers)plant(9,130-step*1.5,86,20)
  if(db.meta.achievements.includes('all'))keg(130-step/2,85,4,18)
 }
 function relicMenu133(){
- const m=db.meta
  hutWood(320,180,508,326)
  label('Предметы',320,47,22,gold,'center','serif')
  const step=440/relics133.length
@@ -92,7 +114,6 @@ function relicMenu133(){
  label('Мухоморы   '+db.album.length+' / '+caps.length,212,205,16)
  label('Звери   '+db.best+' / '+names.length,426,205,16)
  label('Архив 0.1    '+db.legacy+' / 66',320,237,15)
- if(m.flowers){plant(9,240,285,32);label('Цветы Феи',340,271,16)}
  plaque('Закрыть',320,311,148,()=>openShelf(''),32,16)
 }
 function relicCard133(id){
@@ -110,7 +131,8 @@ function relicCard133(id){
   if(i<0||c.measureText(rows[i]+' '+word).width>356)rows.push(word)
   else rows[i]+=' '+word
  }
- rows.forEach((s,j)=>c.fillText(s,224,175+(j-(rows.length-1)/2)*20))
+ const spacing=id==='flowers'?Math.min(20,174/Math.max(1,rows.length-1)):20
+ rows.forEach((s,j)=>c.fillText(s,224,175+(j-(rows.length-1)/2)*spacing))
  c.restore()
  plaque('К предметам',320,312,166,()=>openShelf('items'),34,16)
 }

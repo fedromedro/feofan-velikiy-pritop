@@ -28,8 +28,8 @@ window.pagesVersions={
   34413
  ],
  "bonus.js": [
-  "1eef3a2cce1872a7e00b",
-  16309
+  "4e9abd27a5ddcdfe2a18",
+  16353
  ],
  "road.js": [
   "c53f521bee22855cb66e",
@@ -80,8 +80,8 @@ window.pagesVersions={
   24018
  ],
  "keeps133.js": [
-  "5a380499dddcf84a618f",
-  18788
+  "9db5528c6436f86e8f72",
+  20398
  ],
  "game.js": [
   "99419a870778a738e377",

@@ -37,10 +37,11 @@ function crossingLane(a){return a.type>=25?clamp((b.d-a.at)/10,-2.5,2.5)*(a.type
 function awardFairy(){
  b.first=!db.fairyWon
  if(b.first){
- if(!db.meta.flowers)notice134('flowers',true)
+ const newGift=!db.meta.flowers&&!owns133('flowers')
  db.fairyWon=db.concertFlowers=db.meta.flowers=true
  if(!db.meta.achievements.includes('fairy'))db.meta.achievements.push('fairy')
- db.balance+=melonPrize;db.lives++;save()}
+ db.balance+=melonPrize;db.lives++;save()
+ if(newGift)notice134('flowers',true)}
  go('gift');tune([523,659,784,1047,1319],.14)}
 function contact(a){
  a.done=true
