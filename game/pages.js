@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "b3f971d2468ebd9ba067",
-  12722
+  "06c7051290c59fcd3d95",
+  12764
  ],
  "art.js": [
   "eea03a344b68960a5726",
@@ -44,8 +44,8 @@ window.pagesVersions={
   13594
  ],
  "nature10.js": [
-  "6417a9da7cdf786faecd",
-  13173
+  "ca1e6c5a62bfaa43e726",
+  13507
  ],
  "entry.js": [
   "68dcf938414d158c8816",
@@ -76,15 +76,15 @@ window.pagesVersions={
   12279
  ],
  "pass.js": [
-  "59bbf94122758c1a0db7",
-  25747
+  "f74a330ebe90ff2265a1",
+  32802
  ],
  "keeps133.js": [
   "9db5528c6436f86e8f72",
   20398
  ],
  "game.js": [
-  "36f7d8e4ad9d0c953a6a",
+  "6d587d9d58c2bf758d8d",
   40689
  ],
  "art/vinyl/chapter_01.png": [
@@ -118,6 +118,10 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/pass132/wall.png": [
+  "f4a1dd87d92ef5d6172a",
+  3747191
  ],
  "art/pass132/granite.png": [
   "bdc3c22fb94f29a9f1e5",

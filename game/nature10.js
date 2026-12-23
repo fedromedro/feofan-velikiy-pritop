@@ -124,8 +124,18 @@ function fieldTick10(){
  if(scene==='play'){
   dx=(p.x<7100?clamp(p.x,5325,5990):8705)-p.x
   falls=clamp(1-abs(p.x-8640)/580,0,1)
-  if(p.mountain){dx=clamp(p.x,1560,2440)-p.x;falls=ease85(1-abs(dx)/560)*.87}
-  if(abs(p.x-5716)<215&&due('frog',4,4,.52))song10(5,.3,.026)
+  if(p.mountain){
+   if(p.x<4070){
+    dx=clamp(p.x,1770,3200)-p.x
+    falls=ease85(1-abs(dx)/535)*(.74+.26*ease85(1-abs(p.x-2480)/750))
+   }else{
+    dx=clamp(p.x,4610,5870)-p.x
+    falls=0
+    const near=Math.min(...brook135b.filter(a=>a[3]).map(a=>abs(p.x-a[0])))
+    if(near<164&&due('riffle',.35,.27))grain10(960,.98,1.3,.048*ease85(1-near/164))
+   }
+  }
+  if(!p.mountain&&abs(p.x-5716)<215&&due('frog',4,4,.52))song10(5,.3,.026)
  }
  if(scene==='search'){
   dx=riverIV(iv.y)-iv.x
@@ -135,7 +145,7 @@ function fieldTick10(){
   }else a.distance=0
   a.lastX=iv.x;a.lastY=iv.y
  }
- const water=a.water=clamp(1-abs(dx)/410,0,1)**2,pan=clamp(dx/320,-.76,.76)
+ const water=a.water=scene==='play'&&p.mountain&&p.x<4070?0:clamp(1-abs(dx)/410,0,1)**2,pan=clamp(dx/320,-.76,.76)
  if(water&&due('stream',.29,.19)){
   grain10(1250+rand()*675,1.1,1.03,.043*water,0,pan,.31)
   if(rand()<.74)song10(4,pan,.028*water)

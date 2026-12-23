@@ -1,18 +1,40 @@
 // Coordinates in each stretch are relative to its origin on one trail.
 // Forest save keys on either side of the insertion stay unchanged.
-const gate132=2668,width132=5210,bird132=2678,nestY132=-143,
- bank132=[2950,3270],dock132=[3004,3216]
+const gate132=2668,width132=6170,bird132=3638,nestY132=-143,
+ bank132=[3910,4230],dock132=[3964,4176]
 // [left, elevation at left, run, surface, change in y]. The two flat
 // forest seams and both ferry docks stay in their original coordinate space.
 const ridge132=[
  [0,272,310,0],[310,236,200,1,-22],[510,154,141,1],[651,94,179,1,-15],
  [830,16,141,1],[971,-47,180,1,-19],[1185,-135,116,1],[1301,-202,253,1,-22],
- [1554,-287,109,3],[1707,-309,117,3],[1824,-267,135,3,12],
- [2008,-208,88,3],[2137,-242,138,3],[2275,-181,113,3],
- [2436,-122,129,3],[2565,-84,385,1],
- [3270,-84,355,1],[3659,-23,204,1,14],[3863,-47,117,1],[4012,23,185,1,15],
- [4197,97,125,1],[4340,51,151,1],[4491,117,185,1,13],
- [4710,186,159,1],[4869,226,121,1,10],[4990,272,220,0]]
+ // The three reaches of the falls. Each row ends on an assembly terrace.
+ [1590,-190,134,3],[1764,-229,91,3],[1898,-177,99,3],[2040,-203,176,3],
+ [2264,-235,77,3],[2395,-201,84,3],[2508,-165,54,3],[2588,-158,98,3],[2743,-199,177,3],
+ [2960,-147,130,3],[3130,-174,146,3],[3316,-135,174,3],
+[3525,-84,385,1],
+ [4230,-84,355,1],[4619,-23,204,1,14],[4823,-47,117,1],[4972,23,185,1,15],
+ [5157,97,125,1],[5300,51,151,1],[5451,117,185,1,13],
+ [5670,186,159,1],[5829,226,121,1,10],[5950,272,220,0]]
+const terraces135b=ridge132.slice(7,21).map((rock,i)=>{
+ const type=[2,5,10].includes(i)?'cracked':i===7?'loose':'solid'
+ return {rock,id:'falls-'+i,type}
+})
+const stops135b=(()=>{
+   const places=[]
+   for(const r of ridge132){
+    if(r[0]>=bank132[0])break
+    for(let x=r[0]+r[2]/2;x<=r[0]+r[2]-35;x+=37)places.push(x)
+    for(let x=r[0]+r[2]/2-37;x>=r[0]+35;x-=37)places.push(x)
+    if(r[2]<70)places.push(r[0]+r[2]/2)
+   }
+   places.sort((a,b)=>a-b)
+   return [places,places.slice().reverse()]
+})()
+// Open vertical lanes, independent of the platform collision list. No spawners yet.
+const lanes135b=terraces135b.slice(1).map(({rock},j)=>{
+ const a=terraces135b[j].rock,left=a[0]+a[2]
+ return {x:(left+rock[0])/2,top:-635,bottom:175,clearance:rock[0]-left}
+})
 const height135=(r,x)=>r[1]+(r[4]||0)*clamp((x-r[0])/r[2],0,1)
 // Narrow strips are only for the existing enemy line-of-sight test.
 const contacts135=ridge132.flatMap(r=>{
@@ -22,7 +44,11 @@ const contacts135=ridge132.flatMap(r=>{
 const winged132=i=>i===1||i===5
 const onRock132=(x,pad=0)=>ridge132.find(([l,,w])=>x>=l-pad&&x<l+w+pad)
 function state132(side=0){
- return {version:135,relief:1,side,awake:!!side,said:false,asked:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
+ return {version:135,relief:2,side,awake:!!side,said:false,asked:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
+}
+// Keep the forest save coordinate system; remap only the inserted pass.
+function extend135b(x){
+ return x<=1554?x:x>=2565?x+960:1554+(x-1554)*1971/1011
 }
 function restore135(){
  const old=p.ridge
@@ -30,19 +56,27 @@ function restore135(){
   const side=+!!old.side
   p.ridge=Object.assign(state132(side),{awake:old.awake||!!side,said:old.said,asked:old.asked})
   if(p.mountain){
-   const x=p.x+(p.x<236?0:p.x<2074?1520:2460)
-   const r=ridge132.filter(a=>+(a[0]>=3270)===side).sort((a,b)=>abs(x-a[0]-a[2]/2)-abs(x-b[0]-b[2]/2))[0]
+   const x=extend135b(p.x+(p.x<236?0:p.x<2074?1520:2460))
+   const r=ridge132.filter(a=>+(a[0]>=4230)===side).sort((a,b)=>abs(x-a[0]-a[2]/2)-abs(x-b[0]-b[2]/2))[0]
    p.x=p.safe=clamp(x,r[0]+14,r[0]+r[2]-14);p.y=p.sy=r[1]
   }
  }
  if(!p.mountain&&!p.ridge)return
- const e=p.ridge||(p.ridge=state132(+(p.x>=3270)))
- if(!e.relief||!old||old.version!==135){
+ const e=p.ridge||(p.ridge=state132(+(p.x>=4230)))
+ if(old===e&&e.relief!==2){
+  if(p.mountain)p.x=extend135b(p.x)
+  e.x=extend135b(e.x)
+  for(const a of Object.values(e.queue)){
+   a.x=extend135b(a.x)
+   if(Number.isFinite(a.start))a.start=extend135b(a.start)
+  }
+ }
+ if(e.relief!==2||!old||old.version!==135){
   // Keep the ferry queue, story flags and already collected IDs.
-  e.relief=1;delete e.flies
+  e.relief=2;delete e.flies
   for(const a of Object.values(e.queue))if(a.mode==='walk')a.y=walkY132(a.x)
   if(p.mountain){
-   const bank=ridge132.filter(r=>+(r[0]>=3270)===+!!e.side)
+   const bank=ridge132.filter(r=>+(r[0]>=4230)===+!!e.side)
    const gap=r=>abs(p.x-clamp(p.x,r[0]+5,r[0]+r[2]-5))
    const r=bank.sort((a,b)=>gap(a)-gap(b))[0]
    p.x=p.safe=clamp(p.x,r[0]+5,r[0]+r[2]-5)
@@ -53,7 +87,7 @@ function restore135(){
  if(!p.mountain)return
  e.beforeUntil=e.afterUntil=e.call=0
  for(const [j,i] of p.friends.entries())if(!e.queue[i]){
-  const x=clamp(p.x-j*35,e.side?3290:0,e.side?width132:2930)
+  const x=clamp(p.x-j*35,e.side?4250:0,e.side?width132:3890)
   e.queue[i]={side:e.side,x,y:walkY132(x),d:1,mode:'walk'}
  }
  loadCry135();view132(true)
@@ -88,24 +122,24 @@ function exit132(side){
  save()
 }
 function view132(snap=false,dt=0){
- const weight=ease85((505-abs(p.x-3110))/309)
- const left=p.x-228+(2790-p.x+228)*weight
+ const weight=ease85((505-abs(p.x-4070))/309)
+ const left=p.x-228+(3750-p.x+228)*weight
  cam+=(left-cam)*(snap?1:1-Math.exp(-7*dt))
  const dest=(p.on?p.y:p.sy)-272+37*ease85(Math.min(p.x,width132-p.x)/410)
  cy+=(dest-cy)*(snap?1:1-Math.exp(-6*dt))
  cy=Math.min(cy,p.y-106)
 }
 function callReady132(){
- return p.mountain&&p.on&&!p.ridge.awake&&!p.ridge.call&&p.x>=2834&&p.x<=2954
+ return p.mountain&&p.on&&!p.ridge.awake&&!p.ridge.call&&p.x>=3794&&p.x<=3914
 }
 function summon132(){
  if(!callReady132())return
  quietStop();clearInput86();p.v=p.attack=p.buffer=0;p.dir=1
- p.ridge.call=.001;p.ridge.x=3360
+ p.ridge.call=.001;p.ridge.x=4320
 }
 function cry132(short=false){
- if(!p.mountain||abs(p.x-(p.ridge.call?3360:p.ridge.x))>580)return
- const pan=clamp(((p.ridge.call?3360:p.ridge.x)-p.x)/300,-.7,.7)
+ if(!p.mountain||abs(p.x-(p.ridge.call?4320:p.ridge.x))>580)return
+ const pan=clamp(((p.ridge.call?4320:p.ridge.x)-p.x)/300,-.7,.7)
  grain10(1660,3,.32,.052,0,pan,.05)
  if(!ctx||!db.fx||!unlocked)return
  // Two slightly detuned calls with a falling, fluttering tail.
@@ -160,9 +194,10 @@ function walkY132(x){
  // Animals take off before a riser and clear the landing edge in either direction.
  for(let i=1;i<ridge132.length;i++){
   const left=ridge132[i-1],right=ridge132[i],end=left[0]+left[2]
-  if(right[0]-end>90||x<end-34||x>right[0]+34)continue
-  const u=(x-end+34)/(right[0]-end+68)
-  const low=height135(left,end-34),high=height135(right,right[0]+34)
+  const lead=Math.min(34,left[2]*.34),tail=Math.min(34,right[2]*.34)
+  if(right[0]-end>90||x<end-lead||x>right[0]+tail)continue
+  const u=(x-end+lead)/(right[0]-end+lead+tail)
+  const low=height135(left,end-lead),high=height135(right,right[0]+tail)
   return low+(high-low)*u-(32+abs(high-low)*.68)*S(Math.PI*u)
  }
  const r=onRock132(x)
@@ -203,13 +238,20 @@ function passengers132(dt,e){
   let target=waiting?edge-d*(26+rank*43):p.mountain?p.x-p.dir*(32+rank*36):a.side?width132:0
   target=a.side?clamp(target,edge+18,width132):clamp(target,0,edge-18)
   if(!waiting&&p.mountain&&abs(p.x-edge)<42+line.length*37)target=clamp(p.x-d*(38+rank*44),a.side?edge+16:0,a.side?width132:edge-16)
+  // Assign distinct resting spots behind the leader, never inside a jump arc.
+  if(p.mountain&&!waiting&&p.x>1430&&p.x<3525){
+   let index=rank
+   for(const spot of stops135b[p.dir>0?1:0]){
+    if((p.x-spot)*p.dir>=29&&index--===0){target=spot;break}
+   }
+  }
   if(!waiting&&p.mountain&&!onRock132(target)){
    const next=ridge132.find(r=>r[0]>target)
    if(next)target=next[0]+8
   }
   const rock=onRock132(target)
-  if(rock&&p.mountain&&!waiting)
-   target=clamp(target,rock[0]+(rock[0]===3270?16:35),rock[0]+rock[2]-(rock[0]+rock[2]===2950?16:35))
+  if(rock&&p.mountain&&!waiting&&rock[2]>=70)
+   target=clamp(target,rock[0]+(rock[0]===4230?16:35),rock[0]+rock[2]-(rock[0]+rock[2]===3910?16:35))
   a.move=abs(target-a.x)>1
   if(a.move)a.d=Math.sign(target-a.x)
   else if(waiting)a.d=d
@@ -222,7 +264,7 @@ function passengers132(dt,e){
 }
 function land132(r){
  const e=p.ridge,old=e.side
- e.side=+(r[0]>=3270)
+ e.side=+(r[0]>=4230)
  p.y=height135(r,p.x);p.on=true;p.vy=0;p.surface=r[3]===3?'ford':'land'
  p.safe=clamp(p.x,r[0]+14,r[0]+r[2]-14);p.sy=height135(r,p.safe)
  if(old!==e.side){
@@ -282,7 +324,7 @@ function passTick132(dt){
   if(p.on||p.vy<0)e.falling=false
   if(!p.on&&p.vy>0&&p.y>p.sy+110&&!e.falling){
    e.falling=true
-   if(p.x>1480&&p.x<3270)fallCry135()
+   if(p.x>1480&&p.x<4230)fallCry135()
   }
   if(p.y>p.sy+180){
    hurt135(true);view132(true);step10('ford',1.8);save();return
@@ -331,34 +373,159 @@ function image132(src,frame,x,y,w,h,dir=1,b=c){
 function crag132(n,x,y,w,h,d=1){
  image132(A.crags132,granite132[n],x,y,w,h,d)
 }
-let fallsPlate132
-function falls132(){
- if(cam>2770||cam+640<1180)return
- if(!fallsPlate132){
-  const g=fallsPlate132=document.createElement('canvas'),src=A.river135
-  g.width=src.width;g.height=src.height
-  const b=g.getContext('2d')
-  b.drawImage(src,0,0)
-  b.fillStyle='#92c6e126';b.fillRect(0,0,g.width,g.height)
-  b.globalCompositeOperation='destination-in'
-  for(const [w,h,lo,hi] of [[g.width,0,.17,.82],[0,g.height,.09,.91]]){
-   const fade=b.createLinearGradient(0,0,w,h)
-   for(const [x,a] of [[0,0],[lo,1],[hi,1],[1,0]])fade.addColorStop(x,'rgba(0,0,0,'+a+')')
-   b.fillStyle=fade;b.fillRect(0,0,g.width,g.height)
+// One world-space curtain. Each run samples two independent, vertically
+// periodic fields. Edges and spray are anchored to the corresponding rock.
+let fallsPlate132,waterTile135b
+function makeFlow135b(){
+ const g=document.createElement('canvas'),w=g.width=512,h=768;g.height=h*2
+ const b=g.getContext('2d'),img=b.createImageData(w,h),data=img.data
+ let seed=2597
+ function noise(nx,ny){
+  const grid=Float32Array.from({length:(nx+1)*ny},()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296))
+  return (x,y)=>{
+   const u=x*nx/w,v=y*ny/h,i=u|0,j=v|0,a=j*(nx+1)+i,k=((j+1)%ny)*(nx+1)+i
+   const f=u-i,d=v-j
+   return (grid[a]*(1-f)+grid[a+1]*f)*(1-d)+(grid[k]*(1-f)+grid[k+1]*f)*d
   }
  }
- // The river lip and plunge are in world space, independent of the camera.
+ const mass=noise(12,5),rills=noise(64,12),foam=noise(183,39),grain=noise(430,156)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=4*(y*w+x),a=mass(x,y),u=clamp(x+12*a-6,0,w-1)
+  const q=.43*a+.32*rills(u,y)+.17*foam(u,y)+.08*grain(x,y)
+  const v=clamp((q-.26)*2.1,0,1),edge=Math.min(x,w-1-x)
+  data[i]=21+224*v;data[i+1]=119+135*v;data[i+2]=168+87*v
+  data[i+3]=255*clamp((edge-35*a)/46,0,1)*clamp(.19+v,0,1)
+ }
+ b.putImageData(img,0,0);b.putImageData(img,0,h);return g
+}
+function flow135b(x,y,w,h,rate,alpha,phase){
+ if(x+w<cam-2||x>cam+642||h<=0)return
+ const g=waterTile135b||(waterTile135b=makeFlow135b())
+ c.save();c.globalAlpha*=alpha;c.imageSmoothingEnabled=true
+ const period=384,dy=((t*rate+phase)%period+period)%period
+ for(let off=0;off<h;off+=period){
+  const n=Math.min(period,h-off)
+  c.drawImage(g,0,(period-dy)*2,512,n*2,x,y+off,w,n)
+ }
+ c.restore()
+}
+function falls132(){
+ if(cam>3660||cam+640<1310)return
+ if(!fallsPlate132){
+  const g=fallsPlate132=document.createElement('canvas')
+  g.width=2172;g.height=724
+  const b=g.getContext('2d')
+  b.drawImage(A.wall135b,0,0)
+  b.globalCompositeOperation='destination-in'
+  const fade=b.createLinearGradient(0,0,g.width,0)
+  for(const [x,a] of [[0,0],[.12,1],[.87,1],[1,0]])fade.addColorStop(x,'rgba(0,0,0,'+a+')')
+  b.fillStyle=fade;b.fillRect(0,0,g.width,g.height)
+ }
  c.save();c.imageSmoothingEnabled=true
- c.drawImage(fallsPlate132,1180,-640,1590,1590*809/1942);c.restore()
+ const left=R(1300+(cam-1120)*.46)
+ c.drawImage(fallsPlate132,left,R(cy-57-(cy+425)*.23),1380,460)
+ c.restore()
+ const top=R(cy)-1
+ for(const [i,lane] of lanes135b.entries()){
+  const x=lane.x
+  if(abs(x-cam-320)>494)continue
+  const width=[101,184,211,162,251,214,178,204,256,166,229,169,74][i]
+  const power=.64+.36*ease85(1-abs(x-2480)/960)
+  flow135b(x-width*.5,top,width,364,130+i*6,power,73*i-top)
+  flow135b(x-width*.29,top,width*.52,364,267+53*S(i*13),power*.68,139*i-top)
+  flow135b(x-width*.13,top,width*.25,364,312+41*S(i*7),power*.58,71*i-top)
+ }
+ const haze=c.createLinearGradient(0,top+230,0,top+361)
+ haze.addColorStop(0,'#c7f7ff00');haze.addColorStop(1,'#c7f7ffae')
+ c.save();c.globalAlpha=ease85(Math.min(cam+320-1300,3650-cam-320)/480)
+ c.fillStyle=haze;c.fillRect(R(cam),top+230,640,132);c.restore()
+}
+function froth135b(x,y,w,power){
+ if(abs(x-cam-320)>360+w)return
+ c.save();c.translate(x,y)
+ for(let i=0;i<10;i++){
+  const u=(t*(1.15+.19*(i%4))+i*.618+x*.13)%1,d=i%2?1:-1
+  const dx=w*S(i*17+x)*.44
+  oval(dx,1+S(t*7+i),w*.14,1.5+S(i+t*6),'#d0fbffb0')
+  rect(dx+d*u*power*15,-4*u*(1-u)*power*(6+i%5*3),i%2+1,2,'#eeffffce')
+ }
+ c.restore()
+}
+// Continuous waterline on the descent. The last field marks the lip of a drop.
+const brook135b=[
+ [4515,-76,4],[4577,-72,12,1],[4621,-16,16],[4672,-12,9],[4760,-1,12],
+ [4838,8,7],[4929,11,12,1],[4976,34,14],[5092,44,9],[5146,47,10,1],
+ [5174,104,17],[5222,107,9],[5289,112,13],[5413,121,7],[5500,134,10],
+ [5590,145,9],[5633,149,14,1],[5687,197,17],[5758,201,10],[5810,205,8,1],
+ [5842,234,12],[5898,242,9],[5945,246,7,1],[5969,278,10],[6002,280,1]
+]
+function brookDraw135b(){
+ for(let i=0;i<brook135b.length-1;i++){
+  const [x,y,w,drop]=brook135b[i],[u,v,r]=brook135b[i+1]
+  if(x>cam+670||u<cam-30)continue
+  const len=u-x,h=v-y
+  // Restrict ripples to the curved bed, behind the player's feet.
+  const path=(s,side=0)=>[x+s*len,y+h*(drop?s*s:s)+S(Math.PI*s)*(drop?-3:3*S(x))+(w+(r-w)*s)*side]
+  c.save();c.beginPath()
+  for(let k=0;k<=18;k++)c.lineTo(...path(k/18,-.34))
+  for(let k=18;k>=0;k--)c.lineTo(...path(k/18,1))
+  c.closePath();c.fillStyle='#073756a6';c.fill();c.clip()
+  const color=c.createLinearGradient(x,y,x,v+r)
+  color.addColorStop(0,'#2dbbc991');color.addColorStop(.7,drop?'#a1f2ffbe':'#248ac4a8');color.addColorStop(1,'#9bede974')
+  c.fillStyle=color;c.fillRect(x,y-w-6,len,h+r+w+10)
+  if(drop)flow135b(x-7,y-4,len+14,h+r+5,128,.75,x)
+  for(let j=0;j<13;j++){
+   const s=(t*(drop?99:41)/len+j*.618)%1,side=.32+.57*S(19*j)
+   c.strokeStyle=j%3?'#cdf8ffc9':'#4980b9be';c.lineWidth=1+(j%3===0)
+   c.beginPath();c.moveTo(...path(s,side));c.lineTo(...path(Math.min(1,s+.16),side));c.stroke()
+  }
+  c.restore()
+  if(drop){
+   crag132(3,u+10,v+7,34,12,i%2?1:-1)
+   froth135b(u+2,v+2,29,.52)
+  }else if(i%3===1){
+   crag132(3,u-12,v+6,25,9);oval(u-12,v+5,14,2,'#7ce4f9a6')
+  }
+ }
+}
+function waterRim135b(){
+ if(cam+640>4490&&cam<6040)brookDraw135b()
+ for(const {rock:[l,y,w],type} of terraces135b){
+  if(type==='solid'||l>cam+660||l+w<cam-20)continue
+  // Fractures belong to the lip itself. No timers or collision changes.
+  for(let j=0;j<(type==='loose'?3:1);j++){
+   const x=l+w*(type==='loose'?.2+j*.28:.58)
+   c.save();c.translate(x,y);c.scale(j%2?-1:1,1)
+   poly([-3,0,1,1,-2,7,6,14,1,22,6,32,0,40,2,31,-4,22,2,15,-5,9],'#201832',null)
+   poly([2,16,10,12,15,6,12,13,4,19],'#291e35',null)
+   poly([-5,1,-3,1,-5,8,0,14,-7,9],'#ffda88',null)
+   c.restore()
+  }
+  if(type==='loose')for(let j=0;j<4;j++)crag132(3,l+8+j*12,y+4,15,6)
+ }
+}
+function waterFront135b(){
+ if(cam>3530||cam+640<1490)return
+ for(let i=0;i<lanes135b.length;i++){
+  const {x,clearance}=lanes135b[i]
+  if(abs(x-cam-320)>387)continue
+  const r=terraces135b[i+1].rock
+  const lip=r[0]+6,y=r[1],top=R(cy)-1
+  // A fringe meets the upstream edge, breaks to either side and spills away.
+  flow135b(lip-17,top,34,Math.max(0,y-top),272+i*8,.37,-top+i*32)
+  flow135b(r[0]-13,y,17,Math.max(0,top+364-y),181,.66,42*i)
+  flow135b(x-clearance*.42,top,clearance*.84,364,315+i*6,.42,-top+i*81)
+  froth135b(lip,y,26,.84)
+ }
 }
 function joining135(){
  return scene==='play'&&(p.mountain||cam<gate132&&cam+640>gate132)
 }
 const groves135=[
  [62,302,1],[191,217,0],[412,162,2],[576,203,0],[778,120,0],[1030,143,2],
- [1392,109,4],[2835,126,0],[3498,131,0],[3570,90,3],
- [3710,183,2],[3915,137,4],[4091,230,1],[4262,151,1],[4404,212,0],
- [4608,258,2],[4790,291,1],[4926,194,0],[5060,315,3],[5169,245,2]
+ [1392,109,4],[3425,94,0],[3795,126,0],[4458,131,0],[4530,90,3],
+ [4670,183,2],[4875,137,4],[5051,230,1],[5222,151,1],[5364,212,0],
+ [5568,258,2],[5750,291,1],[5886,194,0],[6020,315,3],[6129,245,2]
 ]
 function pine135(x,h,n){
  const r=onRock132(x),y=height135(r,x)
@@ -426,7 +593,7 @@ function bed135(r,j){
 // Recessed fracture between adjoining faces. It has no lit walkable lip.
 function fissure135(r,next){
  const l=r[0]+r[2],end=next[0],gap=end-l
- if(gap<=0||gap>90||l>cam+653||end<cam-12)return
+ if(r[3]===3||next[3]===3||gap<=0||gap>90||l>cam+653||end<cam-12)return
  const y=Math.max(height135(r,l),next[1])+47
  c.save();c.beginPath()
  c.moveTo(l-21,y-12);c.lineTo(l+6,y+9);c.lineTo(l+gap*.45,y+36)
@@ -439,7 +606,7 @@ function fissure135(r,next){
  c.fillStyle=g;c.fillRect(l-21,y-20,gap+42,185);c.restore()
 }
 function terrain132(){
- const east=p.mountain?p.x>3110:p.x>=gate132,origin=east?width132:0
+ const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
  const local=p.mountain?cam:cam-gate132+origin
  const offset=local-origin,old=cam
  const distance=Math.min(local+320,width132-local-320)
@@ -470,7 +637,7 @@ function terrain132(){
  falls132()
  for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
  if(abs(bird132-cam-320)<440)nesting135()
- for(const [x,h] of [[252,45],[339,29],[627,27],[697,39],[1124,23],[1316,27],[2810,29],[3410,41],[3952,26],[4035,37],[4660,31],[4750,40],[5099,44]]){
+ for(const [x,h] of [[252,45],[339,29],[627,27],[697,39],[1124,23],[1316,27],[3770,29],[4370,41],[4912,26],[4995,37],[5620,31],[5710,40],[6059,44]]){
   if(abs(x-cam-320)<370)crag132(6,x,height135(onRock132(x),x)+4,h*396/321,h,x%2?-1:1)
  }
  for(let j=1;j<ridge132.length;j++)fissure135(ridge132[j-1],ridge132[j])
@@ -484,10 +651,11 @@ function terrain132(){
   }else bed135(r,j)
  }
  // Groups of low exposed granite at the boundary with the forest floor.
- for(const [x,w] of [[121,36],[241,65],[280,47],[5016,61],[5057,38],[5144,31]]){
+ for(const [x,w] of [[121,36],[241,65],[280,47],[5976,61],[6017,38],[6104,31]]){
   if(abs(x-cam-320)<370)crag132(3,x,276,w,w*134/385,x%2?-1:1)
  }
- if(abs(3360-cam-320)<420)crag132(5,3360,-73,142,78)
+ waterRim135b()
+ if(abs(4320-cam-320)<420)crag132(5,4320,-73,142,78)
  cam=old
 }
 const depth135=ridge132.map((_,j)=>j).sort((a,b)=>ridge132[b][1]-ridge132[a][1])
@@ -515,7 +683,7 @@ function hurt135(fall=false,dir=1){
  if(p.hp<=0){
   p.hp=maxHP()
   if(db.lives>0){db.lives--;notify('Жизнь потрачена • HP полные')}
-  else{p.safe=p.ridge.side?3400:75;p.sy=p.ridge.side?-84:272;notify('Снова в путь!')}
+  else{p.safe=p.ridge.side?4360:75;p.sy=p.ridge.side?-84:272;notify('Снова в путь!')}
   fall=true
  }
  if(fall){
@@ -526,15 +694,15 @@ function hurt135(fall=false,dir=1){
 }
 // Keep the ten save IDs while the falling-object sequence is retired.
 // A missed drop that was already spent in an older save stays spent.
-const caps135=[207,444,743,1075,1398,1903,2599,3752,4108,4598].map(x=>[x,height135(onRock132(x),x)])
+const caps135=[207,444,743,1075,1398,1940,3559,4712,5068,5558].map(x=>[x,height135(onRock132(x),x)])
 function events135(dt,e){
  if(p.riding||e.call||speech)return
  caps135.forEach(([x,y],j)=>{
   if(abs(p.x-x)>20||p.y<y-25||p.y>y+8||e.spent.includes(j)||db.foundCaps.includes('ridge/'+j))return
   e.spent.push(j);collectExtra('ridge/'+j);emit(x,y-16,9,'star')
  })
- if(!e.flies)e.flies=[[1261,-236],[2401,-313],[3790,-128]].map(([x,y])=>({k:'fly',x,y,ox:x,oy:y,hp:1,timer:0,d:1,phase:'idle'}))
- for(const a of e.flies)if((abs(a.ox-p.x)<390&&p.x<2740||abs(a.ox-p.x)<275&&p.x>3630)&&(!p.on?a.phase!=="idle":true))enemyTick(a,dt)
+ if(!e.flies)e.flies=[[1261,-236],[2401,-313],[4750,-128]].map(([x,y])=>({k:'fly',x,y,ox:x,oy:y,hp:1,timer:0,d:1,phase:'idle'}))
+ for(const a of e.flies)if((abs(a.ox-p.x)<390&&p.x<3700||abs(a.ox-p.x)<275&&p.x>4590)&&(!p.on?a.phase!=="idle":true))enemyTick(a,dt)
 }
 function drawEvents135(e){
  caps135.forEach(([x,y],j)=>{
@@ -552,7 +720,7 @@ function eagle132(e){
  const z=e.call||0
  if(!e.awake){
   let n=z<2.64?0:z<2.95?1:z<3.12?2:z<3.43?(Math.floor(z*15)%2?3:2):z<3.63?4:z<3.79?5:z<4.02?6:z<4.18?7:z<4.32?8:9
-  let u=ease85((z-3.68)/.82),x=3360-144*u
+  let u=ease85((z-3.68)/.82),x=4320-144*u
   const f=birdFrames132[n],w=n<4?102:n<8?119:138
   image132(A.eagle132,f,x,-100+48*u-41*S(u*Math.PI),w,w*f[3]/f[2])
   return
@@ -575,7 +743,7 @@ function callButterfly132(e){
  let z=e.call
  if(!z||z>3.52)return
  let u=ease85((z-1.11)/1.48),start=ease85((z-.23)/.57),off=ease85((z-2.81)/.7)
- let x=p.x+31+(1-start)*49+(3335-p.x-31)*u+83*off
+ let x=p.x+31+(1-start)*49+(4295-p.x-31)*u+83*off
  let y=p.y-51-(1-start)*57-57*u-64*S(u*Math.PI)+u*9-132*off
  plant(22+(Math.floor(t*9)%2),x,y,27)
 }
@@ -595,7 +763,7 @@ function drawPass132(){
    else animal(i,a.x,a.y,a.d,a.move)
   }
  }
- if(cam<3490&&cam+640>2880)eagle132(e)
+ if(cam<4450&&cam+640>3840)eagle132(e)
  for(const i of p.friends){
   let a=e.queue[i]
   if(!a||winged132(i)||a.mode==='walk'||abs(a.x-cam-320)>413)continue
@@ -614,5 +782,5 @@ function drawPass132(){
   const f=clamp(Math.floor(Math.min(e.call,4.4-e.call)*5),0,3)
   pose132(4+f,p.x,p.y);callButterfly132(e)
  }else hero(p.x,p.y)
- effects();c.restore()
+ waterFront135b();effects();c.restore()
 }
