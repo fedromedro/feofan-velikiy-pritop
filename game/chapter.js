@@ -42,7 +42,28 @@ let p,cam=0,t=0,trail=[],particles=[],keys={},toast='',ttl=0
 function reset(x=175,y=groundAt(x)[1]){
  p={x,y,v:0,vy:0,dir:1,on:true,phase:0,buffer:0,grace:.1,idle:0,safe:x,sy:y,got:[],friends:[],hp:3,immune:0,stun:0,attack:0,cool:0,action:'',wait:5+Math.random()*3,checkpoint:175,used:[],surface:'land',step:0}
  look=0;cam=forestCam133(x);cy=focusY=y-floor;trail=[];particles=[];flock=[];kick=0;initEvents()}
+function padDepth134(pad){
+ if(!pad)return 0
+ if(pad.wait>0)return 21*ease85(pad.wait/.87)
+ return pad.start+pad.load*2+9*ease85((pad.load-1.96)/.54)
+}
 function motion(dt){
+ const pads=p.pads134||(p.pads134={})
+ if(p.on&&p.support?.[3]==='lily'){
+  const x=p.support[0]
+  if(!pads[x])pads[x]={load:0,wait:0,start:0}
+ }
+ for(const x in pads){
+  const pad=pads[x]
+  if(pad.wait>0){pad.wait-=dt;if(pad.wait<=0)delete pads[x]}
+  else if(p.on&&p.support?.[0]==x){
+   pad.load+=dt;pad.start=Math.min(2,pad.start+dt*13)
+   if(pad.load>=2.5){pad.wait=3;pad.load=0;p.grace=0;p.on=false;p.support=null}
+  }else{
+   pad.start=Math.max(0,padDepth134(pad)-dt*7);pad.load=0
+   if(!pad.start)delete pads[x]
+  }
+ }
  p.duck=!!keys.down&&p.on&&p.attack<=0&&p.stun<=0&&p.buffer<=0
  p.bend=p.duck?(p.bend||0)+dt:0
  const d=p.stun>0||p.duck?0:+!!keys.right-!!keys.left
@@ -65,14 +86,16 @@ function motion(dt){
  if(groundAt(nx)[1]<groundAt(p.x)[1]&&p.y>groundAt(nx)[1]+2&&abs(nx-p.x)<3&&!chapter.pits.some(([a,w])=>p.x>=a&&p.x<=a+w))p.v=0
  else p.x=nx
  let old=p.y,was=p.on;p.vy+=1070*dt;p.y+=p.vy*dt;p.on=false
- for(let surface of contacts13){let [x,y,w,k,pass]=surface;if(surface!==p.drop&&over13(surface,p.x)&&old<=y&&p.y>=y&&p.vy>=0){
+ for(let surface of contacts13){let [x,y,w,k,pass]=surface;let riding=false
+ if(k==="lily"){const pad=pads[x];if(pad?.wait>0)continue;y+=padDepth134(pad);riding=was&&p.support===surface&&p.vy>=0}
+ if(surface!==p.drop&&over13(surface,p.x)&&((old<=y&&p.y>=y&&p.vy>=0)||riding)){
  p.support=surface
  if(pass&&surface!==hatchSurface13&&!db.dropHint){db.dropHint=true;notify('Вниз + прыжок — спрыгнуть с платформы')}
  p.on=true;p.y=y;p.surface=k=="land"&&underOak(p.x)?"leaves":k
  if(!was){if(k==='lily')p.padHit={surface,time:t}
  step10(p.surface,1.1+clamp(p.vy/900,0,.6));dust(Math.min(22,R(p.vy/55)));if(p.vy>650&&!reduce)kick=.15}
- p.vy=0;focusY=y-floor
- if(p.x>x+Math.min(32,w/3)&&p.x<x+w-Math.min(32,w/3)&&!threat(75)){
+ p.vy=0;focusY=surface[1]-floor
+ if(k!=='lily'&&p.x>x+Math.min(32,w/3)&&p.x<x+w-Math.min(32,w/3)&&!threat(75)){
  p.safe=p.x;p.sy=y
  for(let a of [1420,2830,4200,5050,6320,7520,8440,8870])if(p.x>a&&p.x<a+75&&k=='land'&&p.checkpoint!=a+35){p.checkpoint=a+35;sfx(610,.24,1000)}}
  break}}
@@ -409,9 +432,14 @@ function ground(x,y,w,k){
  if(k=='log'){wood(x,y,w);return}
  if(k=='lily'){
  const hit=p.padHit,dt=hit&&hit.surface[0]===x?t-hit.time:10
- const sway=reduce?0:S(t*1.73+x)*.94+S(t*2.7+x*.07)*.45
- y=298+(y-298)*.48+sway+(reduce||dt>1?0:3*S(dt*13)*Math.exp(-dt*5))
- c.save();c.translate(x+w/2,y);c.rotate(sway*.018);c.scale(x===5672||x===5902?-1:1,1);c.translate(-x-w/2,-y)
+ const pad=p?.pads134?.[x],depth=padDepth134(pad)
+ const sway=reduce?0:S(t*1.73+x)*.94+S(t*2.7+x*.07)*.45+S(t*6)*(pad?.load||0)*.62
+ if(pad&&pad.load>0&&!reduce){
+  const q=(pad.load*1.5)%1
+  c.save();c.strokeStyle='#c2faff';c.globalAlpha=.6*(1-q);c.lineWidth=1;c.beginPath();c.ellipse(x+w/2,303,w*.4+q*17,6+q*9,0,0,7);c.stroke();c.restore()
+ }
+ y=depth+298+(y-298)*.48+sway+(reduce||dt>1?0:3*S(dt*13)*Math.exp(-dt*5))
+ c.save();c.globalAlpha*=1-.88*ease85((depth-5)/16);c.translate(x+w/2,y);c.rotate(sway*.018);c.scale(x===5672||x===5902?-1:1,1);c.translate(-x-w/2,-y)
  oval(x+w/2,y+5,w/2,10,'#173c42');oval(x+w/2,y+2,w/2,9,'#409935');oval(x+w/2,y,w/2-2,7,'#aadf32')
  for(let j=0;j<7;j++)rect(x+5+j*w/9,y+S(j)*3,6,2,'#76bf25')
  poly([x+w-5,y-4,x+w*.58,y,x+w,y+2],'#166671',null)

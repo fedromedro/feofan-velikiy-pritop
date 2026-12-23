@@ -7,6 +7,7 @@ const bassWidth=[.28,.196,.14,.105,.08],bassSpeed=[1.4,1.75,2.1,2.35,2.5]
 const charts=[[1.35,2.4,3.45,4.5,5.55],[1.2,2,2.8,3.4,4,4.8,5.6],[],[1.2,1.9,2.45,3,3.7,4.15,4.6,5.3],[1.15,1.75,2.2,2.65,3.2,3.75,4.2,4.65,5.1,5.65]]
 let w
 function beginWork(resume=false){
+ preloadBass134()
  if(!db.cleared)return
  db.stage=2
  let old=resume&&db.work
@@ -19,7 +20,7 @@ function beginWork(resume=false){
  // Recipe ids 1..4 keep the original timing tables, 5 is the completion sentinel.
  if(w.index<1||w.delivery?.id===0)Object.assign(w,{index:1,parts:[],mode:'walk',delivery:null,clock:0})
  if(old&&(!w.beats&&(w.mode=='valve'||w.nextMode=='valve'&&w.mode=='ready'))){w.mode='steam';w.clock=0}
- w.fiveOrders=true;db.work=w;w.taught=w.taught||{}
+ w.bass134=false;w.fiveOrders=true;db.work=w;w.taught=w.taught||{}
  w.v=0;w.to=null;w.held=null;w.hp=Math.min(maxHP(),w.hp)
  if(old&&w.mode=='valve')w.grace=.85
  if(old&&w.mode=='game'){w.mode='walk';w.clock=0}
@@ -29,7 +30,7 @@ function beginWork(resume=false){
 function state(mode){if(mode=='fox')Object.assign(w,{foxX:199,foxD:w.x<199?1:-1,turnUntil:0,club:0});w.mode=mode;w.clock=0;w.v=0;w.held=null;if(!['alarm','blast','cool'].includes(mode)){w.to=null;clearInput86()}buttons=[];save()}
 function award(id,value){
  if(db.earned.includes(id))return 0
- if(!db.meta.achievements.includes(id))db.meta.achievements.push(id);db.earned.push(id);db.balance+=value;w.paid+=value;return value}
+ if(!db.meta.achievements.includes(id)){db.meta.achievements.push(id);if(id==='all')notice134(id,true)}db.earned.push(id);db.balance+=value;w.paid+=value;return value}
 function dispatch(){
  w.delivery={z:0,id:w.index,paid:false}
  w.index++;w.parts=[];state(w.index==5?'final':'walk');sfx(66,.52,242);if(w.index==4)say([['НИКОДИМ','А этот особый драм я для Медведя задумал. Только силу его мы ещё не проверили. Береги крышку!']],()=>{})
@@ -70,7 +71,7 @@ function dial(){return w.i==2?w.pitch:1-abs(1-(w.clock*(w.i==4?(.56+w.index*.06)
 function targetZone(){return w.i==2?.5+.105*S(w.clock*1.65):w.i==4?[.71,.27,.68][w.step]:[.6,.34,.72,.48,.64][w.index]}
 function hitWindow(){return .19-w.index*.019}
 const fuse=1.2,radius=106
-function fail(){if(w.mode!='game')return;w.errors++;state('alarm');tune([277,185,123])}
+function fail(){if(w.mode!='game')return;w.errors++;preloadBass134();w.bass134=false;state('alarm');tune([277,185,123])}
 function success(){
  if(w.i==4){dispatch();return}
  w.parts.push(w.i);state('pipe')
@@ -114,7 +115,7 @@ function workKey(k){
  }else fail()}}
 function workUp(k){if(w.mode=='game'&&w.i==2&&w.held===k)w.held=null}
 function blast(){if(w.mode=='blast'||w.mode=='cool')return
- w.blasts++;if(w.i===0)bassBoom09();else{sfx(126,.48,31);rustle(false);noise(1.3,.8,.04);sfx(99,.65,28,"sawtooth",.015)}
+ w.blasts++;if(w.i===0){if(!w.bass134)bassBoom09(0);w.bass134=false}else{sfx(126,.48,31);rustle(false);noise(1.3,.8,.04);sfx(99,.65,28,"sawtooth",.015)}
  if(abs(w.x-sx[w.i])<=radius&&w.immune<=0){
  w.hp--;w.soot=2.6;w.immune=2;w.x=clamp(w.x+(w.x>sx[w.i]?39:-39),28,612)
  if(!w.hp){if(db.lives){db.lives--;notify('Использована жизнь')}else{w.x=78;notify('К началу цеха • заказы сохранены')}
@@ -168,7 +169,9 @@ function tickWork(dt){
  break
  case 'blast':if(z>.47)state('cool');break
  case 'cool':if(z>1.45)state('walk');break
- case 'alarm':if(z>=fuse-1e-8)blast();else if(Math.floor(z*5)!=Math.floor((z-dt)*5))sfx(430+z*250,.14,580+z*260);break}
+ case 'alarm':
+ if(w.i===0&&!w.bass134&&z>=fuse-.18)w.bass134=bassBoom09(Math.max(0,fuse-z))
+ if(z>=fuse-1e-8)blast();else if(Math.floor(z*5)!=Math.floor((z-dt)*5))sfx(430+z*250,.14,580+z*260);break}
  if(['walk','cool','alarm','blast','fox'].includes(w.mode)){
  let dx=w.to==null?+!!keys.right-!!keys.left:Math.sign(w.to-w.x)
  w.v=dx*(w.mode=='fox'?173:144);if(dx)w.dir=dx;w.x=clamp(w.x+w.v*dt,26,614)
@@ -204,7 +207,7 @@ function journey(){
 function drawWork(){
  if(scene!='work'){journey();return}
  let z=w.clock,m=w.mode,i=w.i,x=w.x,job=orders[Math.min(4,w.index)],alarm=m=='alarm',boom=m=='blast',roll=!!w.delivery,gift=w.delivery?.paid,hot=i==4&&m=='game'&&w.index==4
- c.save();if(speech&&!paused)c.translate(0,-23);if(boom&&!reduce)c.translate(R(3*S(t*120)),R(3*S(t*90)))
+ c.save();if(boom&&!reduce)c.translate(R(3*S(t*120)),R(3*S(t*90)))
  c.drawImage(A.workshop,0,0,640,360)
  let steam=m=='steam'||m=='valve'||m=='ready'&&w.nextMode=='valve'
  if(steam){
@@ -474,7 +477,7 @@ function bearWarning(){
 function showPeek(){
  let z=t-speech.start,i=[.14,.28,.44,.78,.99,1.22,1.55,1.82,1.96,2.38,2.55,2.74].findIndex(x=>z<x)
  if(i<0)return
- let floor=360+(i==0?R(38*(1-z/.14)):i==11?R(54*(z-2.55)/.19):0)
+ let floor=272+(i==0?R(38*(1-z/.14)):i==11?R(54*(z-2.55)/.19):0)
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  c.drawImage(A['peek'+i],508,floor-132,132,132);c.restore()}
 
@@ -597,17 +600,20 @@ function wheel09(hot){
  }
  oval(x,y,6,6,ink);oval(x,y-1,5,5,'#dc8330');oval(x,y-2,3,3,gold);rect(x-2,y-2,4,1,ink)
 }
-function bassBoom09(){
- if(!ctx||!db.fx||paused||sleeping||voices.size>=14)return
- const rate=ctx.sampleRate,b=ctx.createBuffer(1,R(1.8*rate),rate),a=b.getChannelData(0)
- for(let j=0;j<a.length;j++){
-  const t=j/rate,u=t-.19
-  if(t<.145)a[j]=.16*(t/.145)**3*S(6.283*(165*t+2000*t*t))*clamp((.145-t)*220,0,1)
-  if(u<0)continue
-  const p=2*Math.PI*(41*u+7*(1-Math.exp(-14*u)))
-  a[j]=clamp(u*130,0,1)*clamp((1.61-u)*12,0,1)*(.65*S(p)*Math.exp(-2.8*u)+.24*S(2.01*p)*Math.exp(-4*u)+.1*S(6.12*p)*Math.exp(-5*u))
- }
+let bassBuffer134,bassLoading134
+function preloadBass134(){
+ if(!ctx||bassLoading134||bassBuffer134)return
+ bassLoading134=fetch(url('star-wars-seismic-charge')).then(r=>{
+  if(!r.ok)throw Error(r.status)
+  return r.arrayBuffer()
+ }).then(b=>ctx.decodeAudioData(b)).then(b=>{bassBuffer134=b})
+ .catch(e=>{bassLoading134=null;console.warn('Басовый удар',e)})
+}
+function bassBoom09(lead){
+ if(!ctx||!db.fx||paused||sleeping||!bassBuffer134)return false
  const o=ctx.createBufferSource(),g=ctx.createGain()
- o.buffer=b;g.gain.value=.032*db.fx;o.connect(g);g.connect(ctx.destination)
- voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};o.start()
+ o.buffer=bassBuffer134;g.gain.value=.018*db.fx;o.connect(g);g.connect(ctx.destination)
+ voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()}
+ // The supplied recording has its first transient at 1.34 s.
+ o.start(0,1.34-lead);return true
 }

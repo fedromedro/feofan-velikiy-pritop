@@ -118,13 +118,17 @@ function roomLight(){
  c.fillStyle=moon;c.fillRect(102,16,220,220)}
  c.restore()}
 function desk81(){
+ function strip(x,y,w,h,...dest){
+  const desk=parts[10],sx=desk.width/253,sy=desk.height/131
+  c.drawImage(desk,x*sx,y*sy,w*sx,h*sy,...dest)
+ }
  let a=hut
  // Slide the separate book stack left onto the extended edge of the desktop.
- c.drawImage(parts[10],0,26,253,105,170,227,253,105)
- c.drawImage(parts[10],74,0,179,26,244,201,179,26)
- c.drawImage(parts[10],0,0,74,26,160,201,74,26)
- c.drawImage(parts[10],8,26,66,13,168,227,66,13)
- c.drawImage(parts[10],78,28,12,10,233,229,12,10)}
+ strip(0,26,253,105,170,227,253,105)
+ strip(74,0,179,26,244,201,179,26)
+ strip(0,0,74,26,160,201,74,26)
+ strip(8,26,66,13,168,227,66,13)
+ strip(78,28,12,10,233,229,12,10)}
 function candles81(){
  let lit=hut.lit
  for(let [x,y,h] of [[238,237,19],[250,239,13]]){

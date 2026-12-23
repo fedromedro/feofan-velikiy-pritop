@@ -12,36 +12,36 @@ window.pagesVersions={
   7830
  ],
  "chapter.js": [
-  "11d1c259c1c4af084992",
-  26334
+  "1f03bd0885787b2fc284",
+  27520
  ],
  "events.js": [
-  "8aa641ceb332c17320b9",
-  25279
+  "c61faaf610d5dc3ed3a7",
+  25276
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
   9101
  ],
  "work.js": [
-  "5ad446e56e0b4ad1b607",
-  34188
+  "fdd727bbc7bf1f336d0b",
+  34413
  ],
  "bonus.js": [
-  "3c661469d784eb7b020b",
-  16262
+  "1eef3a2cce1872a7e00b",
+  16309
  ],
  "road.js": [
   "5405d7cf97cd5c7e94c3",
   34246
  ],
  "room.js": [
-  "c5cbd9b88db72af8cdb6",
-  19863
+  "f08eaa5c5b6bbadf7c4d",
+  19886
  ],
  "hearth.js": [
-  "f61b253287e303256c41",
-  12922
+  "78edf5c377ddd1eccd0f",
+  12987
  ],
  "nature10.js": [
   "c56c59135a4bffa343a1",
@@ -60,12 +60,12 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "d2fe80a930aa804112e4",
-  40084
+  "5aabcb522b7875107bc9",
+  40107
  ],
  "update.js": [
-  "b9ada1c218d1978f2c70",
-  11798
+  "50b4d4d3176eadc79384",
+  11912
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -80,12 +80,12 @@ window.pagesVersions={
   16104
  ],
  "keeps133.js": [
-  "01e448662eee8cf15823",
-  15440
+  "5a380499dddcf84a618f",
+  18788
  ],
  "game.js": [
-  "fd795470a3c936fe802c",
-  38719
+  "feec4fea66a2f5e7bab8",
+  39915
  ],
  "art/relics133/pair.png": [
   "4a75829e7fed48cb6f50",
@@ -100,8 +100,8 @@ window.pagesVersions={
   1699109
  ],
  "art/relics133/items.png": [
-  "56844cb3f2fa7134c246",
-  3267937
+  "4a08cb3a78010d973315",
+  3083237
  ],
  "art/pass132/crags.png": [
   "00d80aa9a2ae1ac53d26",
@@ -966,6 +966,10 @@ window.pagesVersions={
  "art/steel08.mp3": [
   "d9cb55bcd47833dce347",
   818326
+ ],
+ "art/star-wars-seismic-charge.mp3": [
+  "09abde2d93384a49f38e",
+  66174
  ]
 };
 {

@@ -22,6 +22,7 @@ function drawStick(){
  let x=85+stick91.x*36,y=284+stick91.y*36
  oval(x,y+2,24,24,'#170e2f');oval(x,y,22,22,gold);oval(x,y,19,19,'#9b4d2b');oval(x,y-3,16,15,'#d48738');oval(x-5,y-10,7,3,'#ffec9e');c.restore()}
 function portrait91(who){
+ if(who==='КРОТ'){c.save();c.translate(59,342);c.scale(1.34,1.34);drawMole133(4,0,0);c.restore();return true}
  let a=({'ФЕОФАН':['strum0',94],'НИКОДИМ':['keys1',98],'МЕДВЕДЬ':['dance3',96],'ЛИСА':['vixen3',78],'ЗАЯЦ':['hop0',78],'ПУТНИК':['folk3',106],'МИХАИЛ':['festival0',75],'ПИСЬМО ОТ НИКОДИМА':['keys1',98],'БОБЁР':['act10_1',76]})[who]
  if(!a&&who!='ФЕЯ'&&who!='ТОРГОВЕЦ')return false
  c.save();c.beginPath();c.rect(27,288,64,54);c.clip();c.imageSmoothingEnabled=true

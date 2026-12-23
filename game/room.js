@@ -9,7 +9,7 @@ function cutRoom(){
  p.putImageData(im,0,0)}
  return g}
  plate=raster('hut',640,360)
- parts=Array.from({length:18},(_,i)=>raster('part'+i,...(i<8||i>=12?[118,101]:i<10?[160,74]:i==10?[253,131]:[52,34])))
+ parts=Array.from({length:18},(_,i)=>raster('part'+i,...(i<8||i>=12?[118,101]:i<10?[160,74]:i==10?[A.part10.width,A.part10.height]:[52,34])))
  // Move the entire shelf and its brackets together. Fill the narrow gap with the same log.
  let wall=plate.getContext('2d')
  wall.drawImage(plate,30,83,110,24,21,83,110,24)

@@ -160,7 +160,7 @@ function collect(dt){
  moleTick133(dt)
  if(p.mountain)return passTick132(dt)
  const oldX=p.x
- motion(dt);moleCamera133(dt);gateCheck132(oldX)
+ motion(dt);gateCheck132(oldX)
  if(p.mountain)return
  if(p.ridge&&Object.keys(p.ridge.queue).length)ferry132(dt)
  flockStep()
@@ -176,7 +176,7 @@ function collect(dt){
  let id='01/'+name
  if(!p.got.includes(id)&&hit(x,y)){
  p.got.push(id);emit(x,y,12,'star');sfx(710,.16,1350)
- if(!db.album.includes(id)){db.album.push(id);db.balance++}
+ if(!db.album.includes(id)){db.album.push(id);db.balance++;take133('cap')}
  save()}})
  chapter.pets.forEach(([k,x,y,h],i)=>{
  if(i!==1&&!p.friends.includes(i)&&hit(x,y-h/2)){if(i==6)p.frogUntil=t+1.85;p.friends.push(i);flock[i]={x,y,d:1,born:t};emit(x,y-h,11,'star');sfx(470,.32,920);save()}})

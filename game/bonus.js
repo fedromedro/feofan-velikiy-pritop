@@ -37,6 +37,7 @@ function crossingLane(a){return a.type>=25?clamp((b.d-a.at)/10,-2.5,2.5)*(a.type
 function awardFairy(){
  b.first=!db.fairyWon
  if(b.first){
+ if(!db.meta.flowers)notice134('flowers',true)
  db.fairyWon=db.concertFlowers=db.meta.flowers=true
  if(!db.meta.achievements.includes('fairy'))db.meta.achievements.push('fairy')
  db.balance+=melonPrize;db.lives++;save()}

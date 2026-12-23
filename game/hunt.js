@@ -253,9 +253,10 @@ function walkerIV(i,p){
  oval(x,y+1,sw+3,5,'#182c2529');oval(x,y,sw,4,'#1c1b2f6b');oval(x,y,sw*.58,2,'#19102073')
  if(actIV?.find134){
   if(!i)return hero134(x,y,d)
-  const show=actIV.find134==='acorn'&&z>1.16
-  if(show&&i===1)return bearIV(z<1.6?1:2,x,y,76,x<iv.x?1:-1)
-  if(show&&i===2)return walkFrame92(z<1.7?'depth1':'depth5',x,y-2,55,406,x<iv.x?1:-1)
+  const ac=actIV.find134==='acorn',n=actIV.beat,look=ac&&n===3&&actIV.elapsed>.6
+  const side=(look?partyIV()[i===1?2:1][0]:iv.x)<x?-1:1
+  if(i===1)return bearIV(look?2:ac&&n===0||!ac&&n===2?1:0,x,y,74,side)
+  if(i===2)return walkFrame92(look||ac&&n===0?'depth5':'depth1',x,y,55,406,side)
  }
  if(!i){if(actIV&&z<.86)tile(z<.22?4:6,x,y,68,d)
  else if(moving)run(x,y,fr%8,d,70);else talk93(x,y,64,d)}
@@ -582,9 +583,9 @@ function riderIV(z){
   release07();lane07=plate07(lanePaint07);roots07=plate07(rootsPaint07);cover07=plate07(coverPaint07)
  }
  c.drawImage(lane07,0,0,640,360)
- mount07(z)
  c.drawImage(roots07,0,0,640,360)
  laneWind07(wind07(z))
+ mount07(z)
  const huddle=z>4.5&&z<15.9
  shadow(521,251,45)
  cropIV('rider',huddle?[822,765,637,257]:[89,761,626,263],521,252,89,37)
@@ -685,6 +686,7 @@ function puzzleDrawIV(){
  box(35,68,570,241);label(Q[0],320,105,16,gold)
  for(let i=0;i<3;i++){
  let x=148+172*i
+ card134(Q[1][i],x,122,165,252,()=>answerIV(i),14)
  c.save();c.translate(x,164);c.scale(1.65,1.65)
  if(a[0]=='camp'){
  if(i===1)foodIV(0,6);else if(!i)poly([-20,7,8,-9,4,-3,19,-4,7,0,-18,11],'#c68641')
@@ -699,7 +701,7 @@ function puzzleDrawIV(){
  else{c.scale(1.65,1.65);pawIV(0,0,0,Q[2]===0?1-i*.34:1,Q[2]===2&&i===0)
  if(Q[2]===2&&i===2)for(let k of [-4,0,4])rect(k,-9+abs(k)*.45,1,2,'#633621')}}
  c.restore()
- button(Q[1][i],x,229,161,45,()=>answerIV(i),false,14)}
+}
  label(wrong||(touch?'Коснись варианта':'Стрелки   •   F — выбрать'),320,278,14,white)}
 function tracesIV(X,Y){
  for(let [j,path] of pathsIV.entries()){
@@ -720,6 +722,11 @@ function leafSearchIV(){
  c.drawImage(terrainIV(0,0),0,0,320,85,56,107,528,115)
  for(let j=0;j<3;j++){
  let x=154+j*166
+ card134(m.cleared[j]?(j===m.pos?'Проверить след':'Осмотрено'):'Раздвинуть',x,105,159,257,()=>{
+ if(!m.cleared[j]){
+ noise(1.7,.3,.03);m.cleared[j]=true;m.result=j===m.pos?'Свежий след! Пусть Медведь проверит запах.':j===0?'Боровичок. Поглядим рядом.':'Просто ветка. Проверим мох.'}
+ else if(j===m.pos){puzzleIV=null;focusIndex=0;buttons=[];traceIV(m.a)}
+ },13)
  c.save();c.translate(x,170);c.scale(1.8,1.8)
  if(j===m.pos){pawIV(-6,-3,1.5);pawIV(12,1,1.5)}
  else if(j===0) sprite('bolete2',0,12,31)
@@ -727,12 +734,7 @@ function leafSearchIV(){
  if(!m.cleared[j]){wildIV(2,0,22,57)
  for(let k=0;k<7;k++)sprite('leafFall'+k%6,-22+k*7,8+S(k*34)*5,19)}
  c.restore()
- button(m.cleared[j]?(j===m.pos?'Проверить след':'Осмотрено'):'Раздвинуть',x,239,153,36,()=>{
- if(!m.cleared[j]){
- noise(1.7,.3,.03);m.cleared[j]=true;m.result=j===m.pos?'Свежий след! Пусть Медведь проверит запах.':j===0?'Боровичок. Поглядим рядом.':'Просто ветка. Проверим мох.'}
- else if(j===m.pos){puzzleIV=null;focusIndex=0;buttons=[];traceIV(m.a)}
- },false,13)}
+}
  label(m.result||(touch?'Коснись зарослей':'Стрелки и F — осмотреть'),320,278,14,white)
- if(touch){
- for(let j=0;j<3;j++){let a=buttons[j];a.y=182;a.h=150}}
+
 }

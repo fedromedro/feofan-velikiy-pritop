@@ -171,6 +171,13 @@ function button(s,x,y,w,h,fn,active=false,size=14){
  rect(-4,0,9,9,gold);c.restore()
  }else label(s,x,y+1,size,active?gold:white)
  buttons.push({x,y,w,h,fn})}
+function card134(title,x,top,width,bottom,fn,size){
+ const active=focusIndex===buttons.length,h=bottom-top
+ box(x-width/2,top,width,h,active)
+ rect(x-width/2+8,bottom-41,width-16,1,active?gold:'#995032')
+ label(title,x,bottom-22,size,active?gold:white)
+ buttons.push({x,y:top+h/2,w:width,h,fn,card:true})
+}
 function mug(x,y){c.save();c.translate(x+13,y-17);c.scale(-1,1);c.drawImage(A.ceramic12,0,0,23,19);c.restore()}
 // Logical 640 x 360 coordinates. Page offsets always refer to the unmodified
 // message so speech-driven animation and narrative callbacks stay on one line.
@@ -230,9 +237,27 @@ function dialog(){
  })
  if(n<page.end&&n%2===1&&slow!==n){sfx(355+20*(n%7),.034);slow=n}
 }
-// Raise only the scene behind the panel, never the input or screen overlays.
-const framing12={intro:54,play:25,meet:26,arrival:17,leaving:17,invite:24,loadCart:30,
- ride:48,patch:52,gift:22,rider:42,den:24,reckoning:48,homeward:32,fifth:32,forbidden:32}
+// Wake frames include a second pillow. Trace the hood, cuff and cover,
+ // then lay the embroidered front edge of the actual bed over the sleeper.
+function bedLayers134(a){
+ const i=a<1.1?0:a<1.85?1:2
+ const u=ease85((a-1.6)/.48),x=109+9*u,y=245+18*u
+ if(i===2){
+  // Legs hang over the original cover. Exclude the detached blanket ends.
+  c.save();c.beginPath()
+  for(const [a,b] of [[52,20],[66,166],[76,184],[88,192],[91,231],[192,231],[190,179],[199,177],[195,20]])
+   c.lineTo(R(x)-81+a*162/256,R(y)-147+b*162/256)
+  c.closePath();c.clip();pose('wake',2,x,y,162);c.restore();return
+ }
+ const edge=i?[48,152,64,157,58,176,49,195,49,215,56,216,62,222,84,222,96,217,248,237,253,38,48,38]:
+ [15,148,32,158,52,174,52,189,63,199,95,199,112,215,119,235,253,235,253,74,15,74]
+ c.save();c.beginPath()
+ for(let j=0;j<edge.length;j+=2)c.lineTo(R(x)-81+edge[j]*162/256,R(y)-147+edge[j+1]*162/256)
+ c.closePath();c.clip();pose('wake',i,x,y,162);c.restore()
+ c.save();c.beginPath();c.moveTo(67,246);c.quadraticCurveTo(93,220+u*7,145,228);c.lineTo(224,225);c.lineTo(224,293);c.lineTo(67,293);c.clip()
+ c.drawImage(roomPlate06||A.bedroom,0,0,640,360);c.restore()
+ if(!i)label('z  z',71,142-a*9,16)
+}
 function chestLute(x,y,angle,z){
  // Isolate the same painted soundboard and headstock held in the strumming pose.
  c.save();c.translate(R(x),R(y));c.rotate(angle);c.scale(z,z);c.translate(-119,-140)
@@ -256,10 +281,8 @@ function intro(){
  mug(274,212)
  if(a<4.96){shadow(289,240,35);chestLute(270,231,.52,.52)}
  messenger(age)
- if(a<1.1){pose('wake',0,109,245+S(age*5),162);label('z  z',71,142-a*9,16)}
- else if(a<1.85)pose('wake',1,109,245,162)
- else if(a<2.58)pose('wake',2,118,263,162)
- else if(a<3.36)pose('wake',3,135,284+25*clamp((a-2.58)*5,0,1),162)
+ if(a<2.58)bedLayers134(a)
+ else if(a<3.36)pose('wake',3,118+17*ease85((a-2.58)/.28),263+50*ease85((a-2.58)/.4),162)
  else if(a<3.86)dawnLetterPose(0,135,315)
  else if(a<4.8)walkToChest(135+104*(a-3.86)/.94,315,Math.floor((a-3.86)*8/.94))
  else if(age<10.9)readMail(age-8.4)
@@ -342,7 +365,7 @@ function hud(){
  return}
  if(canMole133())button(touch?'Подбодрить Крота':'F  •  Подбодрить Крота',320,89,246,39,cheer133,true)
  let hint=p.x<625&&!hints.move?(touch?'Бег • две стрелки слева':'Бег   A / D   или стрелки'):p.x>=625&&p.x<940&&!hints.jump?(touch?'Прыжок • стрелка справа':'Прыжок   Пробел'):p.x>=940&&p.x<1350&&!hints.attack?(touch?'Нажми «Удар»':'Удар   E / У   или ЛКМ'):canLook()&&!p.duck?(touch?'Держи кнопку ↓ — осмотреться внизу':'Удерживай ↓ — осмотреться внизу'):null
- if(!p.watch133&&!canMole133()&&!p.duck&&!byFlower()&&!paused&&!panel&&!speech&&hint&&ttl<=0&&age>2.4&&!p.seek)label(hint,320,touch?82:328,15,gold)
+ if(!canMole133()&&!p.duck&&!byFlower()&&!paused&&!panel&&!speech&&hint&&ttl<=0&&age>2.4&&!p.seek)label(hint,320,touch?82:328,15,gold)
  if(p.frogUntil>t)aside71(false,p.frogUntil-t)
  if(p.y==374&&!byFlower())label(db.melonFailed?'Арбуз разбился   •   Прыжок — наверх':'К цветам — влево   •   Прыжок — наверх',320,91,14,gold)
  if(byFlower())button(touch?'F  •  Коснуться':'F / А   •   Коснуться',320,91,193,40,portal,true)
@@ -394,8 +417,6 @@ function draw(){
  buttons=[]
  if(scene=='hut')return drawHut()
  const speaking=speech&&!paused
- const lift=speaking?(framing12[scene]||0):0
- if(lift){c.save();c.translate(0,-lift)}
  if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
  else if(cuts86[scene]||scene=='promise')cutDraw()
  else if(scene=='ride'||scene=='roadEnd')drawRoad()
@@ -405,18 +426,17 @@ function draw(){
  else if(scene=='intro')intro()
  else if(workScenes.includes(scene))drawWork()
  else{if(scene==='play'&&p.mountain)drawPass132()
- else if(scene==='play'&&p.watch133&&p.watchY133!=null)forestWatch133()
  else forest()
  if(scene==='play'&&p.passFade>0)rect(0,0,640,360,'rgba(22,31,42,'+p.passFade*3+')')
  if(scene=='play'&&!speaking)hud()
  }
- if(lift)c.restore()
  if(speaking){
   buttons=[]
-  if(speech.peek){c.save();c.translate(0,-88);showPeek();c.restore()}
-  if(lift||speech.peek)rect(0,270,640,90,ink)
-  dialog()
+  c.save();c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0)
+  if(speech.peek)showPeek()
+  dialog();c.restore()
  }
+ if(!paused&&!panel&&!speech)drawNotice134()
  if(paused||panel)overlay()
  if(inMenu()&&buttons.length){
  focusIndex=clamp(focusIndex,0,buttons.length-1)
@@ -427,7 +447,7 @@ function draw(){
  if(volatile)label('Сохранение недоступно • только этот сеанс',320,scene=='play'?102:348,12,gold)}
 function tick(dt){
  if(paused||sleeping)return
- if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
+ if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();noticeTick134(dt);t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
  if(chapterVScenes.includes(scene))return tickV93(dt)
  if(ivScenes.includes(scene))return ivTick(dt)
@@ -467,7 +487,12 @@ function unlock(){
  }catch{}
  if(retry)audio()}
 function inMenu(){return paused||!!panel||!speech&&(scene=='search'&&!!puzzleIV||['endV','interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
+let cardUntil134=0
 function activate(b){
+ if(b?.card){
+  if(performance.now()<cardUntil134||!buttons.includes(b))return
+  cardUntil134=performance.now()+235;buttons=[]
+ }
  let prior=panel,oldScene=scene
  sfx(615,.08,930);b.fn()
  if(oldScene=='hut')return
@@ -601,7 +626,7 @@ for(let event of ['touchcancel','touchend'])window.addEventListener(event,e=>{
  endPointer86({pointerId:id,type:event})
 },{capture:true,passive:true})
 for(let event of ['pageshow','focus'])window.addEventListener(event,clearInput86)
-canvas.onpointermove=e=>{if(scene=='hut'&&roomPointer(e))return;if(e.pointerType=='mouse')canvas.style.cursor=hitButton(e)?'pointer':'default'}
+canvas.onpointermove=e=>{if(scene=='hut'&&roomPointer(e))return;if(e.pointerType=='mouse'){const b=hitButton(e);canvas.style.cursor=b?'pointer':'default';if(b?.card)focusIndex=buttons.indexOf(b)}}
 canvas.oncontextmenu=e=>e.preventDefault()
 window.addEventListener('pagehide',()=>{clearInput86();save();hush();forestSound?.pause();music.pause()});window.onblur=()=>{arrows93="";hush();clearInput86();acc=last=0;if(!paused)pause()}
 window.addEventListener("pageshow",()=>{if(!document.hidden){sleeping=false;audio()}})

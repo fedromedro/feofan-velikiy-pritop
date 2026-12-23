@@ -14,7 +14,51 @@ function owns133(id){return !!db.meta.relics?.includes(id)}
 function take133(id){
  if(owns133(id))return
  if(!db.meta.relics)db.meta.relics=[]
- db.meta.relics.push(id);save();sfx(710,.16,1350)
+ db.meta.relics.push(id);save();notice134(id,id==='pair')
+}
+const notices134=[],quips134=["Эх, красота какая! На полочку тебя определю!", "Славная вещица! В избе моей ей местечко сыщется!", "Негоже такой диковинке без присмотра оставаться!", "Приберу до дому. Будет чем взор услаждать!", "Ох, чую, скоро ещё одну полочку мастерить придётся!", "Вот уж находка так находка! Заберу, пожалуй!", "Авось и не пригодится, зато душу порадует!", "Дома разгляжу тебя как следует!", "Не пройти доброму молодцу мимо эдакой красоты!", "Эх, изба-то моя скоро музеем диковинным станет!"]
+let lastQuip134=-1
+function notice134(id,story=false){
+ if(rehearsal||volatile)return
+ let quote=''
+ if(!story){
+  lastQuip134=(lastQuip134+1+Math.floor(Math.random()*(quips134.length-(lastQuip134>=0?1:0))))%quips134.length
+  quote=quips134[lastQuip134]
+ }
+ notices134.push({id,quote,age:0})
+}
+function noticeTick134(dt){
+ const a=notices134[0]
+ if(!a||scene==="search"&&puzzleIV||speech||panel||paused||!['play','ride','search','work','gift','roll'].includes(scene))return
+ if(!a.age)tune([659,988,1319],.084)
+ if((a.age+=dt)>=4)notices134.shift()
+}
+function rows134(text,width){
+ const rows=['']
+ for(const word of text.split(' ')){
+  const j=rows.length-1,next=rows[j]?rows[j]+' '+word:word
+  if(c.measureText(next).width>width)rows.push(word)
+  else rows[j]=next
+ }
+ return rows
+}
+function drawNotice134(){
+ const a=notices134[0]
+ if(!a?.age||scene==="search"&&puzzleIV||!['play','ride','search','work','gift','roll'].includes(scene))return
+ const id=a.id,name=relics133.find(r=>r[0]===id)?.[1]||({flowers:'Цветы Феи',all:'Бочонок драма'})[id]
+ c.save();c.globalAlpha*=ease85(a.age/.28)*ease85((4-a.age)/.42)
+ c.translate(0,a.id==='accordion'?22:0)
+ hutWood(505,98,253,90)
+ label('Новая находка',530,70,15,gold,'center','serif')
+ if(id==='flowers')plant(9,408,119,42)
+ else if(id==='all')keg(408,119,4,42)
+ else item133(id,408,118,44,45)
+ c.font='900 13px sans-serif'
+ const rows=rows134(name,186)
+ rows.forEach((v,i)=>label(v,530,96+(i-(rows.length-1)/2)*15,13))
+ label('Добавлено в коллекцию',530,124,12,gold)
+ if(a.quote)label(a.quote,320,251,13,white,'center','sans-serif',4)
+ c.restore()
 }
 function item133(id,x,y,w,h=w){
  if(id==='pair')return art134(2,x,y,w,h)
@@ -98,38 +142,21 @@ function canMole133(){
 function cheer133(){
  if(!canMole133())return
  quietStop();p.v=p.attack=0;p.dir=p.x>tip133?-1:1
- say([['ФЕОФАН','Что, Кротуша, высоко забрался? Али духу спуститься не хватает?']],()=>{
+ say([['ФЕОФАН','Что, Кротуша, высоко забрался?'],
+      ['КРОТ','Всю жизнь под землёй прожил, вот полетать захотелось! Да боязно…'],
+      ['ФЕОФАН','И парашют себе смастерил? Ай да молодец!']],()=>{
   say([['ФЕОФАН','Прыгай, не робей!']],()=>{
-   clearInput86();p.mole={time:0};p.watch133=true;save()
+   clearInput86();p.mole={time:.86};save()
   })
-  speech.rest133=t+.43
+  speech.nod134=t;speech.rest133=t+.86
  })
+ speech.mole134=true
 }
 function moleTick133(dt){
  const m=p.mole
  if(!m||m.time>=buried133)return
  const prev=m.time;m.time=Math.min(buried133,m.time+dt)
  if(prev<released133&&m.time>=released133||m.time===buried133)save()
-}
-function moleCamera133(dt){
- if(!p.watch133)return
- const moving=!p.on||p.v||keys.down||p.attack
- if(p.watch133!== 'return'&&(moving||p.mole.time>=buried133)){
-  p.watch133='return';p.pan133=0;p.from133=p.watchY133??cy
- }
- if(p.watch133==='return'){
-  p.pan133+=dt/(moving?.43:1.04)
-  p.watchY133=p.from133+(cy-p.from133)*ease85(p.pan133)
-  if(p.pan133>=1)p.watch133=false
-  return
- }
- const a=molePath133(p.mole.time)
- p.watchY133=(p.watchY133??cy)+(clamp(a.y-213,-505,12)-(p.watchY133??cy))*(1-Math.exp(-8*dt))
-}
-// Do not feed the temporary camera into physics, platform tracking or save data.
-function forestWatch133(){
- const old=cy
- try{cy=p.watchY133;forest()}finally{cy=old}
 }
 function pickup133(){
  if(!p.on||p.y!==272)return
@@ -164,6 +191,11 @@ function outdoors133(){
  }
  if(s>=buried133||s==null&&owns133('goggles'))return
  if(s==null){
+  if(speech?.mole134)return drawMole133(speech.lines.length===3?4:0,tip133,-233,speech.lines.length!==3)
+  if(speech?.nod134!=null){
+   const u=t-speech.nod134
+   return drawMole133(u<.16?4:u<.32?5:u<.46?4:u<.68?6:7,tip133,-233)
+  }
   const z=t%4.3,u=ease85((z-1.1)/.92)-ease85((z-2.25)/.29)
   return drawMole133(z<1.1?0:z<2.25?1:z<2.7?2:z<3.66?3:0,tip133+8*u+(z>2.65&&z<3.6?S(58*t):0),-233)
  }
@@ -215,23 +247,19 @@ const stories134=[
  ['Жёлудь сердечный','Сколько лет по лесам хожу, а такого чуда ещё не видывал! Сердечком уродился, бока лоснятся, шапочка ладная — загляденье, да и только! Будто сама природа-матушка любовью своей делится. Эх, попался бы кабану лесному — схрумкал бы и не заметил! Хотел на полочку поставить, да всё набок валился. Благо колечко то неприметное пригодилось. Теперь любуюсь да нарадоваться не могу!']
 ]
 function pairCard134(){
- const j=hut.story134||0,[title,text]=stories134[j]
- hutWood(320,180,616,342);box(23,19,594,264)
- label(relics133.find(r=>r[0]==='pair')[1],320,43,20,gold,'center','serif')
- art134(2,118,235,153,151)
- label(title,397,73,17,gold,'center','serif')
- c.save();c.font='bold 15px sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillStyle=white
- const rows=['']
- for(const word of text.split(' ')){
-  const i=rows.length-1,line=rows[i]?rows[i]+' '+word:word
-  if(c.measureText(line).width>390)rows.push(word)
-  else rows[i]=line
- }
- const dy=Math.min(19,181/rows.length)
- rows.forEach((s,i)=>c.fillText(s,201,179+dy*(i-(rows.length-1)/2)))
- c.restore()
- plaque(j?'О колечке':'О жёлуде',211,313,173,()=>{hut.story134=1-j},34,16)
- plaque('К предметам',427,313,173,()=>openShelf('items'),34,16)
+ hutWood(320,180,626,350)
+ label(relics133.find(r=>r[0]==='pair')[1],320,27,19,gold,'center','serif')
+ art134(2,320,115,75,78)
+ stories134.forEach(([title,text],i)=>{
+  const x=19+i*304
+  box(x,118,298,187)
+  label(title,x+149,137,16,gold,'center','serif')
+  c.save();c.font='13px sans-serif';c.fillStyle=white;c.textAlign='left';c.textBaseline='middle'
+  const rows=rows134(text,274),dy=Math.min(16,144/rows.length)
+  rows.forEach((line,j)=>c.fillText(line,x+12,156+j*dy))
+  c.restore()
+ })
+ plaque('К предметам',320,325,174,()=>openShelf('items'),31,15)
 }
 function available134(key){
  return iv.seen.rider&&!owns133('pair')&&!db.meta.finds134?.[key]
@@ -239,7 +267,7 @@ function available134(key){
 function ground134(layers,visible){
  finds134.forEach(([key,x,v],i)=>{
   const y=R(v*ivY)
-  if(!visible(x,y,28)||!available134(key)||actIV?.find134===key&&actIV.z>.3)return
+  if(!visible(x,y,28)||!available134(key)||actIV?.find134===key&&actIV.z>(key==='ring'?.48:1.16))return
   layers.push({y,paint(){oval(x,y,7,2,'#24160980');art134(i,x,y,i?17:14,i?19:9)}})
  })
 }
@@ -248,28 +276,40 @@ function begin134(){
  const a=finds134.find(([key,x,y])=>available134(key)&&nearIV(x,y,23))
  if(!a)return false
  clearInput86();iv.go=false;iv.dir=iv.x>a[1]?-1:1
- actIV={a,find134:a[0],z:0,who:-1}
+ actIV={a,find134:a[0],z:0,who:-1,beat:0,elapsed:0}
  return true
 }
+const lines134=[
+ "Ох, а это что ещё за вещица?",
+ "Золотое, что ли?",
+ "Колечко как колечко. Даже узорчика никакого нет.",
+ "Надобно будет Орлушку попросить, чтоб старцу одному его доставил. Может, тот с путниками этими знаком.",
+ "Батюшки!",
+ "Ох ты ж, диво дивное! Братцы, глядите, какой жёлудь!",
+ "Сердечком уродился!",
+ "А бока-то гладенькие, а шапочка-то какая ладная! Будто сама природа-матушка любовью своей делится!",
+ "А ну как кабан лесной набредёт? Схрумкает и даже не заметит, какую красоту слопал!",
+ "Нет уж, заберу тебя с собой, чудо маленькое!",
+ "Вот это денёк! Вот это удача!"
+]
+// Reading stops the gesture clock. A beat completes only on the last page.
 function tick134(dt){
  const a=actIV,ring=a.find134==='ring'
- a.z+=dt
- if(a.away){
-  if(a.z-a.away<.64)return
-  const found=db.meta.finds134||(db.meta.finds134={})
-  found[a.find134]=true
-  if(found.ring&&found.acorn&&!owns133('pair'))db.meta.relics.push('pair')
-  actIV=null;clearInput86();save()
+ const delays=ring?[.87,1.19,3.83,1.14]:[.32,1.06,.74,1.3,1.15,.85,1.38]
+ a.z+=dt;a.elapsed+=dt
+ if(a.beat<delays.length){
+  if(a.elapsed<delays[a.beat])return
+  say([['ФЕОФАН',lines134[(ring?0:4)+a.beat]]],()=>{
+   a.beat++;a.elapsed=0;clearInput86()
+  })
   return
  }
- if(a.z<(ring?2.45:2.08))return
- const away=()=>{a.away=a.z;clearInput86()}
- if(ring)say([['ФЕОФАН','Колечко как колечко. Даже узорчика никакого нет. Надобно будет Орлушку попросить, чтоб старцу одному его доставил. Может, тот с путниками этими знаком']],away)
- else say([['ФЕОФАН','Ох ты ж, диво дивное! Братцы, глядите, какой жёлудь! Сердечком уродился! А бока-то гладенькие, а шапочка-то какая ладная! Будто сама природа-матушка любовью своей делится!']],()=>{
-  a.close=true
-  say([['ФЕОФАН','А ну как кабан лесной набредёт? Схрумкает и даже не заметит, какую красоту слопал! Нет уж, заберу тебя с собой, чудо маленькое!']],away)
-  speech.rest133=t+.48
- })
+ if(a.elapsed<(ring?.85:.55))return
+ const found=db.meta.finds134||(db.meta.finds134={})
+ found[a.find134]=true
+ actIV=null;clearInput86()
+ if(found.ring&&found.acorn)take133('pair')
+ else save()
 }
 const sheet134=[
  [66,73,297,282],[468,12,315,347],[887,12,314,356],
@@ -281,35 +321,63 @@ function art134(i,x,y,w,h,d=1){
  image132(A.pair134,f,x+shift,y,f[2]*s,f[3]*s,d)
 }
 function hero134(x,y,d){
- const a=actIV,z=a.z,ring=a.find134==='ring'
+ const {beat:n,elapsed:u,find134:key}=actIV
  const face=partyIV()[1][0]<x?-1:1
- if(a.away){
-  let q=z-a.away
-  if(q<.25)return art134(ring?4:7,x,y,56,66,d)
-  if(q<.44){
+ const poseAt=(i,dir=d)=>art134(i,x,y,56,66,dir)
+ function pocket(id){
+  if(u<.21)return poseAt(id?7:4)
+  if(u<.54){
    framePose(7,0,x,y,56,d)
-   return art134(ring?0:1,x+d*15,y-44+52*(q-.25),ring?6:11,12)
+   return art134(id,x+d*14,y-42+R((u-.21)*44),id?10:6,11)
   }
-  return talk93(x,y,64,d,0)
+  talk93(x,y,64,d,0)
  }
- if(z<.16)return framePose(7,0,x,y,53,d)
- if(z<.48){
-  if(ring)return framePose(7,1,x,y,49,d)
-  return art134(6,x,y,50,56,d)
- }
- if(ring){
-  if(z<.65||z>=1.82&&z<2.02){talk93(x,y,64,d,2);return art134(0,x+d*15,y-31,6,6)}
-  if(z<1.17)return art134(3,x,y,50,66,d)
-  if(z<1.82){
-   art134(4,x,y,50,66,d)
-   // A narrow plain band on the fingertip.
-   oval(x+2*d,y-37,1,1.5,'#efbd45')
+ if(key==='ring'){
+  if(n===0){
+   if(u<.17)return framePose(7,0,x,y,53,d)
+   if(u<.48)return framePose(7,1,x,y,49,d)
+   talk93(x,y,64,d,2);return art134(0,x+d*15,y-31,6,6)
+  }
+  if(n===1||n===3&&u>.56){
+   poseAt(3)
+   if(n===1&&u>.46&&u<.79)rect(x+17*d,y-55+Math.floor((u-.46)*9),2,1,'#fff5b9')
    return
   }
-  if(z<2.45)return art134(5,x,y,54,66,d)
-  return talk93(x,y,64,d,0)
+  if(n===2&&u>3.32)return poseAt(5)
+  if(n===2||n===3){
+   poseAt(4)
+   const f=[0,1,2,3,2,1,0][Math.min(6,Math.floor(u*2.15))]
+   fingers134(x,y,d,f,true);return
+  }
+  return pocket(0)
  }
- if(z<1.16||a.close)return art134(7,x,y,50,66,d)
- if(z<1.33)return art134(7,x,y,50,66,face)
- art134(8,x,y,55,66,face)
+ if(!n)return talk93(x,y,64,face,2)
+ if(n===1&&u<.84){
+  if(u<.21)return framePose(7,0,x,y,54,d)
+  poseAt(6)
+  for(const s of [-1,1])sprite('introGrass',x+d*11+s*(5+R(ease85((u-.22)*2)*10)),y+1,13,s)
+  return
+ }
+ if(n===2||n===3&&u<.25)return poseAt(8,face)
+ if(n<6){
+  const dir=n===4&&u>.4&&u<.94?-face:n===1?d:face
+  poseAt(7,dir)
+  if(n===3)fingers134(x,y,dir,[0,1,2,3,2,1,0][Math.min(6,Math.floor((u-.25)*6))],false)
+  return
+ }
+ if(n===6&&u<.59)return pocket(1)
+ if(n===6&&u<1.38){
+  poseAt(4);fingers134(x,y,d,[0,1,2,3,2,1][Math.floor(u*12)%6],false);return
+ }
+ talk93(x,y,64,d,0)
+}
+// Individual knuckle and fingertip silhouettes on the matching hand poses.
+function fingers134(x,y,d,f,band){
+ const [dx,dy,w]=[[0,0,4],[1,-1,4],[2,-1,3],[2,-2,2]][f]
+ c.save();c.translate(R(x),R(y));c.scale(d,1)
+ const a=band||actIV.beat===6?1:7,b=band||actIV.beat===6?-38:-43
+ rect(a-1,b,5,3,'#994424');rect(a,b+dy,w,3,'#e88d46')
+ rect(a+dx,b+dy,3,1,'#ffcf86');rect(a+dx,b+dy+2,2,1,'#703126')
+ if(band){rect(a+1,b+dy,1,3,'#dda027');rect(a+1,b+dy,1,1,'#fff2a4')}
+ c.restore()
 }
