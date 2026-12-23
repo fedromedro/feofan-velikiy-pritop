@@ -30,12 +30,13 @@ const stops135b=(()=>{
    places.sort((a,b)=>a-b)
    return [places,places.slice().reverse()]
 })()
-// Open vertical lanes, independent of the platform collision list. No spawners yet.
+// Water lanes run between collision surfaces.
 const lanes135b=terraces135b.slice(1).map(({rock},j)=>{
  const a=terraces135b[j].rock,left=a[0]+a[2]
  return {x:(left+rock[0])/2,top:-635,bottom:175,clearance:rock[0]-left}
 })
-const height135=(r,x)=>r[1]+(r[4]||0)*clamp((x-r[0])/r[2],0,1)
+let rapids135c
+const height135=(r,x)=>r[1]+lower135c(r)+(r[4]||0)*clamp((x-r[0])/r[2],0,1)
 // Narrow strips are only for the existing enemy line-of-sight test.
 const contacts135=ridge132.flatMap(r=>{
  const n=Math.max(1,Math.ceil(abs(r[4]||0)/2)),w=r[2]/n
@@ -51,6 +52,7 @@ function extend135b(x){
  return x<=1554?x:x>=2565?x+960:1554+(x-1554)*1971/1011
 }
 function restore135(){
+ rapids135c=null
  const old=p.ridge
  if(old&&old.version!==135){
   const side=+!!old.side
@@ -85,7 +87,9 @@ function restore135(){
  }
  delete e.drops
  if(!p.mountain)return
- e.beforeUntil=e.afterUntil=e.call=0
+ const rock=onRock132(p.x)
+ if(lips135c.has(rock))p.sy=p.y=height135(rock,p.x)
+ e.falling=false;e.beforeUntil=e.afterUntil=e.call=0
  for(const [j,i] of p.friends.entries())if(!e.queue[i]){
   const x=clamp(p.x-j*35,e.side?4250:0,e.side?width132:3890)
   e.queue[i]={side:e.side,x,y:walkY132(x),d:1,mode:'walk'}
@@ -110,6 +114,7 @@ function gateCheck132(old){
  loadCry135();save()
 }
 function exit132(side){
+ rapids135c=null
  shift135(gate132-(side?width132:0));p.mountain=false
  p.safe=gate132+(side?12:-12);p.sy=272;focusY=0
  const e=p.ridge
@@ -239,7 +244,7 @@ function passengers132(dt,e){
   target=a.side?clamp(target,edge+18,width132):clamp(target,0,edge-18)
   if(!waiting&&p.mountain&&abs(p.x-edge)<42+line.length*37)target=clamp(p.x-d*(38+rank*44),a.side?edge+16:0,a.side?width132:edge-16)
   // Assign distinct resting spots behind the leader, never inside a jump arc.
-  if(p.mountain&&!waiting&&p.x>1430&&p.x<3525){
+  if(p.mountain&&!waiting&&p.x>1430&&p.x<3660){
    let index=rank
    for(const spot of stops135b[p.dir>0?1:0]){
     if((p.x-spot)*p.dir>=29&&index--===0){target=spot;break}
@@ -255,7 +260,9 @@ function passengers132(dt,e){
   a.move=abs(target-a.x)>1
   if(a.move)a.d=Math.sign(target-a.x)
   else if(waiting)a.d=d
-  a.x+=clamp(target-a.x,-192*dt,192*dt);a.y=walkY132(a.x)
+  a.x+=clamp(target-a.x,-192*dt,192*dt)
+  const pawY=walkY132(a.x)
+  a.y=p.mountain&&a.x>1480&&a.x<3530?Math.min(pawY,a.y+310*dt):pawY
   a.wait=waiting&&!a.move
   if(!p.mountain&&!waiting&&abs(a.x-target)<3){
    delete e.queue[i];flock[i]={x:gate132,y:272,d:-d,born:t-2};continue
@@ -285,6 +292,8 @@ function passTick132(dt){
  if(e.call||speech){view132(false,dt);return}
 
  if(!e.before&&p.x>=40&&p.x<310&&p.dir>0){e.before=true;e.beforeUntil=t+5.5;save()}
+ if(rapids135c?.owner!==e)reset135c()
+ fracture135c(rapids135c,dt)
  const was=p.on
  p.duck=keys.down&&p.on&&!p.attack&&p.buffer<=0
  p.bend=p.duck?(p.bend||0)+dt:0
@@ -324,7 +333,7 @@ function passTick132(dt){
   if(p.on||p.vy<0)e.falling=false
   if(!p.on&&p.vy>0&&p.y>p.sy+110&&!e.falling){
    e.falling=true
-   if(p.x>1480&&p.x<4230)fallCry135()
+   if(p.x>=1554&&p.x<=3525)fallCry135()
   }
   if(p.y>p.sy+180){
    hurt135(true);view132(true);step10('ford',1.8);save();return
@@ -490,9 +499,11 @@ function brookDraw135b(){
 }
 function waterRim135b(){
  if(cam+640>4490&&cam<6040)brookDraw135b()
- for(const {rock:[l,y,w],type} of terraces135b){
+ for(const {rock,type} of terraces135b){
+  const [l,y,w]=rock
+  if(rapids135c?.breaks.has(rock))continue
   if(type==='solid'||l>cam+660||l+w<cam-20)continue
-  // Fractures belong to the lip itself. No timers or collision changes.
+  // Dormant seams match the detachable layer.
   for(let j=0;j<(type==='loose'?3:1);j++){
    const x=l+w*(type==='loose'?.2+j*.28:.58)
    c.save();c.translate(x,y);c.scale(j%2?-1:1,1)
@@ -510,7 +521,7 @@ function waterFront135b(){
   const {x,clearance}=lanes135b[i]
   if(abs(x-cam-320)>387)continue
   const r=terraces135b[i+1].rock
-  const lip=r[0]+6,y=r[1],top=R(cy)-1
+  const lip=r[0]+6,y=height135(r,lip),top=R(cy)-1
   // A fringe meets the upstream edge, breaks to either side and spills away.
   flow135b(lip-17,top,34,Math.max(0,y-top),272+i*8,.37,-top+i*32)
   flow135b(r[0]-13,y,17,Math.max(0,top+364-y),181,.66,42*i)
@@ -588,7 +599,10 @@ function bed135(r,j){
   c.fillStyle='#141428';c.fillRect(x-9,y+201,w+18,Math.max(0,cy+365-y-201))
  }
  c.save();c.imageSmoothingEnabled=canvas.width<1920
- c.drawImage(g,x-30,y-5,w+60,270);c.restore()
+ const fracture=rapids135c?.breaks.get(r)
+ if(fracture)split135c(g,r,fracture)
+ else c.drawImage(g,x-30,y-5,w+60,270)
+ c.restore()
 }
 // Recessed fracture between adjoining faces. It has no lit walkable lip.
 function fissure135(r,next){
@@ -666,17 +680,17 @@ function loadCry135(){
 }
 function fallCry135(){
  if(Math.floor(Math.random()*30)!==0||!db.fx||!ctx)return
- const world=p
+ const world=p,ridge=p.ridge
  scream135?.then(b=>{
-  if(!b||p!==world||paused||sleeping||scene!=='play'||!db.fx)return
+  if(!b||p!==world||!p.mountain||p.ridge!==ridge||!ridge.falling||p.on||paused||sleeping||scene!=='play'||!db.fx)return
   const o=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime
-  o.buffer=b;g.gain.setValueAtTime(.034*db.fx,now);g.gain.exponentialRampToValueAtTime(.01,now+b.duration)
+  o.buffer=b;g.gain.setValueAtTime(.034*db.fx,now);g.gain.exponentialRampToValueAtTime(.001,now+b.duration)
   o.connect(g);g.connect(ctx.destination);voices.add(o)
   o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};o.start()
  })
 }
-function hurt135(fall=false,dir=1){
- if(!fall&&(p.immune>0||!p.on||p.riding))return
+function hurt135(fall=false,dir=1,stream=false){
+ if(!fall&&(p.immune>0||(!p.on&&!stream)||p.riding))return
  if(!p.immune){
   p.hp--;p.immune=2;emit(p.x,p.y-47,9,'hit');sfx(195,.23,61)
  }
@@ -687,16 +701,192 @@ function hurt135(fall=false,dir=1){
   fall=true
  }
  if(fall){
+  reset135c()
+  const rock=onRock132(p.safe)
+  if(rock)p.sy=height135(rock,p.safe)
   clearInput86();p.x=p.safe;p.y=p.sy;p.v=p.vy=p.stun=0;p.on=true;p.riding=false;p.grace=.106
   p.ridge.falling=false;p.immune=2;view132(true)
  }else{p.stun=.16;p.v=0;p.attack=0}
  save()
 }
-// Keep the ten save IDs while the falling-object sequence is retired.
+// Runtime only. Persistent rewards use the existing campaign foundCaps ledger.
+const lips135c=new Map(terraces135b.filter(a=>a.type!=='solid').map(a=>[a.rock,a]))
+function reset135c(){
+ rapids135c={owner:p.ridge,breaks:new Map(),objects:[],edges:new Set(),danger:2.4,bonus:.55,litter:.3,turn:0,fruit:0}
+}
+function lower135c(r){
+ return rapids135c?.breaks.get(r)?.down?32:0
+}
+function clatter135c(x,kind){
+ const pan=(x-p.x)/315,gain=clamp(1-abs(pan),0,1)
+ if(!gain)return
+ const [hz,length,amp]={
+  grit:[1950,.09,.055],crack:[680,.18,.16],split:[144,.48,.21],
+  rock:[245,.2,.17],wood:[435,.14,.12]
+ }[kind]
+ grain10(hz,1.3,length,gain*amp,0,pan,.025)
+ grain10(hz*2.7,2.4,length*.6,gain*amp*.54,.047,pan,.02)
+}
+function grit135c(s,r,side,n){
+ const x=r[0]+(side>0?r[2]:0)
+ clatter135c(x,'grit')
+ for(let j=0;j<n&&s.objects.length<30;j++){
+  s.objects.push({kind:'grit',x,y:height135(r,x)+2,vx:side*(15+9*j),vy:-21-9*j,
+   angle:j,spin:side*(4+j),size:5+j*1.6})
+ }
+}
+function fracture135c(s,dt){
+ const r=onRock132(p.x)
+ if(r&&p.on&&!p.riding&&abs(height135(r,p.x)-p.y)<1){
+  const lip=lips135c.get(r)
+  if(lip&&!s.breaks.has(r)){
+   const delay=lip.type==='loose'?.94:1.82
+   s.breaks.set(r,{age:0,delay,down:false})
+   clatter135c(p.x,'crack');grit135c(s,r,-1,3)
+  }
+  if([510,830,1185].includes(r[0])&&p.x-r[0]<38&&!s.edges.has(r)){
+   s.edges.add(r);grit135c(s,r,-1,4)
+  }
+ }
+ for(const [rock,b] of s.breaks){
+  if(b.age>b.delay+1.4)continue
+  b.age+=dt
+  if(!b.warn&&b.age>=b.delay*.62){
+   b.warn=true;grit135c(s,rock,1,3);clatter135c(rock[0],'crack')
+  }
+  if(!b.down&&b.age>=b.delay){
+   b.down=true;clatter135c(rock[0],'split')
+   if(r===rock&&p.on){p.on=false;p.grace=0}
+  }
+ }
+}
+// The lower shelf is cut from the same cached granite face. The cap has
+// its own jagged mask and rigid motion independent of the stationary base.
+function split135c(g,r,b){
+ const [x,y,w]=r,u=Math.min(1,b.age/b.delay),v=Math.max(0,b.age-b.delay)
+ if(b.down){
+  c.drawImage(g,0,111,g.width,g.height-111,x-30,y+32,w+60,233)
+  c.save();c.translate(x,y+32)
+  poly([0,0,w,0,w-6,5,w*.8,3,w*.72,9,w*.51,4,w*.3,8,7,4],'#a59183','#35213a')
+  for(let j=0;j<7;j++)rect(j*w/7,0,w/9,1+j%2,'#ffdea6')
+  c.restore()
+ }else c.drawImage(g,x-30,y-5,w+60,270)
+ if(v>1.15)return
+ c.save();c.translate(x+w/2+v*29+u*S(b.age*27),y+430*v*v)
+ c.rotate(.68*v+(b.delay<1?.049:.016)*u*S(13*b.age));c.translate(-w/2,0)
+ c.beginPath();c.moveTo(-12,-5);c.lineTo(w+12,-5)
+ for(let i=11;i>=-1;i--)c.lineTo(i*w/10,31+S(i*4.2+x)*6)
+ c.closePath();c.clip()
+ c.drawImage(g,-30,-5,w+60,270)
+ c.strokeStyle='#211730';c.lineWidth=1+3*u;c.stroke()
+ for(const f of b.delay<1?[.2,.48,.76]:[.58]){
+  c.beginPath();c.moveTo(f*w,0);c.lineTo(f*w-2,7);c.lineTo(f*w+5,14);c.lineTo(f*w,22);c.lineTo(f*w+7,36);c.stroke()
+ }
+ c.restore()
+}
+function nextCap135c(){
+ for(let n=0;n<10;n++)if(!db.foundCaps.includes('falls/'+n))return 'falls/'+n
+ return null
+}
+function stream135c(s,dt){
+ if(p.x<1554||p.x>3525||p.riding)return
+ const mid=p.x>2110&&p.x<2920
+ if(Math.min(s.danger,s.bonus,s.litter)>dt){s.danger-=dt;s.bonus-=dt;s.litter-=dt;return}
+ const lanes=lanes135b.filter(a=>a.x>cam+45&&a.x<cam+596&&abs(a.x-p.x)<275)
+ function send(kind,n){
+  const hazard=kind!=='cap'&&kind!=='leaf'
+  const choices=lanes.filter(a=>hazard
+    ?a.clearance>=34&&abs(a.x-p.x)>65&&!s.objects.some(o=>o.kind==='cap'&&abs(a.x-o.x)<54)
+    :kind!=='cap'||!s.objects.some(o=>o.hazard&&o.lane===a))
+  if(!choices.length||s.objects.length>=24)return false
+  const lane=choices[n%choices.length],x=lane.x
+  const size={leaf:10,cap:24,rock:32,branch:38,snag:47}[kind]
+  s.objects.push({kind,x,y:cy-38,vy:kind==='snag'?86:hazard?110:93,
+   vx:0,spin:n%2?1.95:-2.2,angle:n,size,lane,hazard})
+  return true
+ }
+ if((s.danger-=dt)<=0){
+  const seq=mid?['rock','branch','snag','rock','branch']:['branch','rock']
+  if(send(seq[s.turn%seq.length],s.turn*3+1)){s.turn++;s.danger=mid?2.45:4.15}
+  else s.danger=.3
+ }
+ if((s.bonus-=dt)<=0){
+  if(nextCap135c())send('cap',s.fruit++)
+  s.bonus=1.72
+ }
+ if((s.litter-=dt)<=0){send('leaf',s.turn+s.fruit);s.litter=.86}
+}
+function objects135c(s,dt){
+ for(let j=s.objects.length-1;j>=0;j--){
+  const o=s.objects[j],{kind,size}=o,old=o.y
+  o.vy+=dt*(kind==='grit'?525:kind==='snag'?63:91)
+  o.y+=dt*o.vy;o.angle+=o.spin*dt
+  if(o.lane)o.x=o.lane.x+S(o.angle)*Math.min(o.lane.clearance*.23,kind==='cap'?5:o.bounced?1:10)
+  else o.x+=dt*o.vx
+  if(o.y>cy+392||abs(o.x-cam-320)>372||kind==='cap'&&!nextCap135c()){
+   s.objects.splice(j,1);continue
+  }
+  const radius=size*(kind==='rock'?.4:.34)
+  if(o.hazard||kind==='grit'){
+   for(const sign of [-1,1]){
+    const x=o.x+sign*radius,r=onRock132(x)
+    if(!r)continue
+    const h=height135(r,x)
+    if(o.y+radius<h)continue
+    if(old+radius>h){
+     if(o.lane){
+      o.x=o.lane.x;o.spin*=-1
+      if(!o.bounced)clatter135c(o.x,kind==='rock'?'rock':'wood')
+      o.bounced=true
+     }
+     continue
+    }
+    o.y=h-radius;o.vy=-abs(o.vy)*.28;o.spin*=-1
+    if(o.lane)o.x=o.lane.x
+    else o.vx*=-.42
+    clatter135c(o.x,kind==='grit'?'grit':kind==='rock'?'rock':'wood')
+    if(o.bounced||o.lane&&o.lane.clearance<size*.87)o.dead=true
+    o.bounced=true;break
+   }
+  }
+  if(o.dead){s.objects.splice(j,1);continue}
+  const dx=Math.max(0,abs(o.x-p.x)-11),dy=Math.max(0,o.y-p.y,p.y-(p.duck?33:61)-o.y)
+  if(dx*dx+dy*dy>radius*radius)continue
+  if(kind==='cap'){
+   const id=nextCap135c()
+   if(id){collectExtra(id);emit(o.x,o.y,8,'star')}
+   s.objects.splice(j,1)
+   if(!nextCap135c()){
+    s.objects=s.objects.filter(a=>a.kind!=='cap')
+    return
+   }
+  }else if(o.hazard){
+   s.objects.splice(j,1)
+   if(!p.immune)hurt135(false,1,true)
+   if(rapids135c!==s)return
+  }
+ }
+}
+function rain135c(){
+ for(const o of rapids135c?.objects||[]){
+  const {kind,size:h}=o
+  c.save();c.translate(o.x,o.y)
+  c.rotate(kind==='cap'?.31*S(o.angle):o.angle)
+  if(kind==='cap')sprite('cap',0,h*.5,h)
+  else if(kind==='leaf'){
+   poly([-6,0,-1,-3,4,-2,6,0,1,2,-3,2],'#bdd947','#395625')
+   rect(-6,0,9,1,'#ffdd67')
+  }else sprite(kind==='branch'?'garden15':kind==='snag'?'garden14':'garden12',0,h/2,h)
+  c.restore()
+ }
+}
+// Preserve all stationary ridge pickups independently of waterfall rewards.
 // A missed drop that was already spent in an older save stays spent.
 const caps135=[207,444,743,1075,1398,1940,3559,4712,5068,5558].map(x=>[x,height135(onRock132(x),x)])
 function events135(dt,e){
  if(p.riding||e.call||speech)return
+ stream135c(rapids135c,dt)
+ objects135c(rapids135c,dt)
  caps135.forEach(([x,y],j)=>{
   if(abs(p.x-x)>20||p.y<y-25||p.y>y+8||e.spent.includes(j)||db.foundCaps.includes('ridge/'+j))return
   e.spent.push(j);collectExtra('ridge/'+j);emit(x,y-16,9,'star')
@@ -705,6 +895,7 @@ function events135(dt,e){
  for(const a of e.flies)if((abs(a.ox-p.x)<390&&p.x<3700||abs(a.ox-p.x)<275&&p.x>4590)&&(!p.on?a.phase!=="idle":true))enemyTick(a,dt)
 }
 function drawEvents135(e){
+ if(rapids135c?.owner===e)rain135c()
  caps135.forEach(([x,y],j)=>{
   if(abs(x-cam-320)<345&&!e.spent.includes(j)&&!db.foundCaps.includes('ridge/'+j))sprite('cap',x,y,23)
  })
