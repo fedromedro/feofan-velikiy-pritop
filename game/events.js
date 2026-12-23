@@ -1,6 +1,6 @@
 const abs=Math.abs
 function initEvents(){
- shots=[];hazards=[['snake',1110,272],['snake',1960,372],['bee',2320,235],['snake',4000,272],['fly',5180,300],['fly',5890,272],['bee',6640,133],['snake',7300,272],['fly',7950,272],['bee',8310,147]].map(([k,x,y])=>({k,hp:k=='snake'?2:1,x,y:y-(k=='snake'?15:64),ox:x,oy:y-(k=='snake'?15:64),phase:'idle',timer:0,d:-1}))
+ shots=[];hazards=[['snake',1110,272],['snake',1960,372],['fly',1530,275],['fly',5382,253],['fly',6020,252],['fly',8695,258],['bee',2320,235],['snake',4000,272],['fly',5180,300],['fly',5890,272],['bee',6640,133],['snake',7300,272],['fly',7950,272],['bee',8310,147]].map(([k,x,y])=>({k,hp:k=='snake'?2:1,x,y:y-(k=='snake'?15:64),ox:x,oy:y-(k=='snake'?15:64),phase:'idle',timer:0,d:-1}))
  food=[[1350,272,1],[2690,272,2],[4460,216,1],[5608,301,3],[6380,272,1],[7750,272,2],[8760,272,3]]}
 function threat(r){return hazards.some(a=>a.phase!='gone'&&abs(a.x-p.x)<r&&abs(a.y-p.y)<100)}
 function emit(x,y,n,type){
@@ -42,6 +42,7 @@ function idle(dt){
  if(p.idle>=.68&&p.idle-dt<.68)quiet.push(sfx(p.action=='chord'?330:114,.22,214))
  if(p.idle>=3.55){quietStop();p.wait=4+Math.random()*3}}}
 function damage(fall=false,dir=-1){
+ if(p.mountain)return hurt135(fall,dir)
  if(!fall&&p.immune>0)return
  quietStop();p.attack=0;p.buffer=0
  if(p.immune<=0){p.hp--;sfx(195,.23,61);p.immune=2;emit(p.x,p.y-47,9,'hit')}
@@ -129,7 +130,7 @@ function enemyTick(a,dt){
 const ranges={snake:{r:365,range:394,speed:188,warn:.8},bee:{r:354,range:385,speed:208,warn:.7},fly:{r:313,range:206,speed:347,warn:.5}}
 function inView(a){return a.x>cam+16&&a.x<cam+624&&a.y>cy+51&&a.y<cy+352}
 function blocked(x,y,u,v){
- for(let [l,b,w,k] of platforms){
+ for(let [l,b,w,k] of (p.mountain?contacts135:platforms)){
  if(l>Math.max(x,x+u)||l+w<Math.min(x,x+u)||b>Math.max(y,y+v))continue
  let h=k=='log'||k=='bridge'||k=='lily'?16:520
  if(b+h<Math.min(y,y+v))continue
@@ -154,7 +155,7 @@ function foe(a){
  else{framePose(6,Math.floor(t*(phase=='warn'?23:14))%2,x,y+17,47,d)
  if(phase=='warn'){let z=x+d*12;c.beginPath();c.moveTo(z,y);c.lineTo(z+a.ax*17,y+a.ay*17);c.strokeStyle='#942139';c.lineWidth=2;c.stroke()}}}
 function collect(dt){
- if(p.passFade>0)p.passFade-=dt
+ 
  for(let k of ['attack','cool','stun','immune'])p[k]=Math.max(0,p[k]-dt)
  if(p.attack<=.305&&p.attack+dt>.305)sfx(435,.18,111)
  moleTick133(dt)
@@ -340,7 +341,7 @@ function details(){
  c.restore();if(x===5520)rect(x,y,w,3,'#59e6fb')
  for(let j=0;j<44;j++)rect(x+(j*57+t*14)%(w-10),y+S(t*3+j)*2+(j%15)*5,10,2,j%2?'#bcffff':'#237cd6')}}
  if(cam>3100&&cam<3990)for(let i=0;i<28;i++)rect(3740+i*9+S(i+t)*20,(i*38+t*24)%470-230,6,3,i%2?'#ffb934':'#ed7222')}
-function objects(){
+function objects(skipParty=false){
  for(let a of shots){let x=a.x,y=a.y
  if(a.snake){oval(x,y,8,7,ink);oval(x,y,6,5,'#8ced18');rect(x-3,y-3,3,2,white)}
  else{c.save();c.translate(x,y);c.rotate(Math.atan2(a.u,a.v));poly([-29,0,-4,-4,-4,4],'#ff3718',null);poly([13,0,-6,-6,-10,0,-6,6],'#482137',ink,2);poly([11,0,-6,-4,-3,-1],'#ffbc53',null)
@@ -363,6 +364,9 @@ function objects(){
  let patrol=i==0||i==2||i==3||i==7,offset=patrol?S(t*1.6+i)*19:0
  if(i!=1&&i!=5)shadow(x+offset,y,15)
  animal(i,x+offset,y,patrol&&Math.cos(t*1.6+i)<0?-1:1,patrol&&abs(Math.cos(t*1.6+i))>.43)})
+ if(!skipParty)forestParty135()
+}
+function forestParty135(){
  for(let j=p.friends.length-1;j>=0;j--){
  let i=p.friends[j],q=flock[i]
  if(p.ridge?.queue[i])continue

@@ -148,7 +148,7 @@ function start(resume=false){if(!resume)db.forestTime=0;
  reset(slot?slot.x:232,slot?slot.y:272)
  p.metHare=!!slot?.metHare;p.seek=slot?.seek;p.elapsed=slot?.elapsed||0;p.hp=db.camp?.hp||maxHP()
  if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;p.mountain=!!slot.mountain;p.ridge=slot.ridge;p.mole=slot.mole
- if(p.mountain){if(!p.ridge.awake)p.ridge.call=0;view132(true)}
+ restore135()
  seedTrail();go('play')}
  else go('dawn')}
 function pause(){arrows93="";if(scene=='hut')return;if(![...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
@@ -349,7 +349,7 @@ function hud(){
  label('×'+db.lives,125,28,15,gold)
  box(153,8,90,38);sprite('cap',173,37,22);label(p.got.length+'/'+caps.length,211,28,14)
  box(244,8,77,38);sprite('rabbit',262,42,30);label(p.friends.length+'/'+chapter.pets.length,296,28,14)
- box(322,8,209,38);label(p.mountain?(p.x<635?'Скальный подъём':p.x<1080?'Водопад':p.x<2074?'Орлиное ущелье':'Сосновый спуск'):(chapter.areas.filter(a=>p.x>=a[0]).pop()||chapter.areas[0])[1],426,25,13)
+ box(322,8,209,38);label(p.mountain?(p.x<1490?'Скальный подъём':p.x<2580?'Водопад':p.x<3625?'Орлиное ущелье':'Сосновый спуск'):(chapter.areas.filter(a=>p.x>=a[0]).pop()||chapter.areas[0])[1],426,25,13)
  rect(333,36,184,2,'#633440');rect(333,36,184*(p.mountain?gate132+p.x:p.x>=gate132?p.x+width132:Math.max(0,p.x))/(chapter.end+width132),2,gold)
  if(p.seek&&missing().length&&ttl<=0){
  let i=missing().sort((i,j)=>abs(p.x-target132(i))-abs(p.x-target132(j)))[0],x=target132(i)
@@ -361,6 +361,8 @@ function hud(){
  button('◀',42,320,65,58,'left',false,24);button('▶',114,320,65,58,'right',false,24)
  button('↓',185,320,61,58,'down',false,25);button('F',431,320,46,51,'use');button('Удар',497,320,72,56,'attack',false,16);button('▲',592,319,76,64,'jump',true,26)}
  if(p.mountain){
+ if(p.ridge.beforeUntil>t)aside71(false,p.ridge.beforeUntil-t,'Эх, братцы! Покуда окольной дорогой доберёмся, Никодимушка там совсем замается. Айда напрямик, через горы!')
+ else if(p.ridge.afterUntil>t)aside71(false,p.ridge.afterUntil-t,'Короткая-то дорога короткая, да приключений на ней на целый день!')
  if(callReady132())button(touch?'Позвать Орла':'F  •  Позвать Орла',320,89,208,38,summon132,true)
  return}
  if(canMole133())button(touch?'Подбодрить Крота':'F  •  Подбодрить Крота',320,89,246,39,cheer133,true)
@@ -427,7 +429,7 @@ function draw(){
  else if(workScenes.includes(scene))drawWork()
  else{if(scene==='play'&&p.mountain)drawPass132()
  else forest()
- if(scene==='play'&&p.passFade>0)rect(0,0,640,360,'rgba(22,31,42,'+p.passFade*3+')')
+
  if(scene=='play'&&!speaking)hud()
  }
  if(speaking){
@@ -534,7 +536,7 @@ function action(k){
  if(k==='use'&&canMole133())return cheer133()
  if(k==='use'&&callReady132())return summon132()
  quietStop();hints[k]=true;if(k=='left'||k=='right')hints.move=true
- if(k=='attack')strike();if(k=='jump'&&!keys.jump)p.buffer=.15;if(k=='use'){if(byFlower()){portal();return}knock()};keys[k]=true}}
+ if(k=='attack')strike();if(k=='jump'&&!keys.jump)p.buffer=.15;if(k=='use'&&!p.mountain){if(byFlower()){portal();return}knock()};keys[k]=true}}
 const map={KeyQ:'castL',KeyF:'use',ArrowDown:'down',KeyS:'down',KeyX:'attack',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ArrowUp:'jump',Space:'space',Escape:'pause',KeyE:'attack',Enter:'enter'}
 const pausePad=[158,220].map((y,i)=>({x:175,y,w:60,h:54,up:i===0}))
 let lastPauseStep=0

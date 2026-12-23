@@ -461,8 +461,8 @@ function ground(x,y,w,k){
  if(k=='leaves')for(let j=0;j<81;j++)rect(x+(j*73)%w,y-4-S(j)*8,6,4,['#ffaf10','#af3816','#ffdb26','#df5112'][j%4])
 }
 function front(camera){}
-function woods(){
- forestLayers34()
+function woods(backgroundReady=false){
+ if(!backgroundReady)forestLayers34()
  if(scene=='meet'&&!missing().length){
  c.save();c.globalAlpha=clamp(age/1.75,0,1);sprite('tree',35,283,380);sprite('tree',622,283,370,-1);c.restore()}
  c.save();c.translate(-R(cam),-R(cy)+R(kick*15*S(t*100)))
@@ -504,7 +504,10 @@ function hero(x,y){if(speech)return talk93(x,y,85,p.dir)
  else pose('strum',1,x,y,85,p.dir)
  c.globalAlpha=1}
 function forest(){
- woods();objects()
+ if(joining135()){
+  terrain132();c.translate((p.x>=gate132?width132:0)-gate132,0)
+  forestParty135()
+ }else{woods();objects()}
  if(scene==='play')outdoors133()
  let below=platforms.find(([x,y,w])=>x<=p.x&&x+w>=p.x&&y>=p.y)
  if(below)shadow(p.x,below[1],clamp(23-(below[1]-p.y)*.08,6,23))

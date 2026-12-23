@@ -442,8 +442,15 @@ function roadHud(){
  b.lift=(b.lift||0)+((avoid?27:0)-(b.lift||0))*f;py-=R(b.lift)
  poly([px-14,py+9,tx,ty,px+11,py+9],'#ffecb5')
  rect(px-56,py-13,112,27,ink);rect(px-54,py-11,108,23,'#ffecb5');label(line,px,py+1,14,ink,'center','sans-serif',.1)}}
-function aside71(tanya,life){
+function aside71(tanya,life,line){
  c.save();c.globalAlpha=clamp(life*6,0,1)
+ if(line){
+  c.font='900 14px sans-serif'
+  const lines=rows134(line,467),h=22+18*lines.length,y=55
+  box(44,y,552,h);stamp('seat',11,78,y+h-5,Math.min(h-8,53))
+  lines.forEach((v,i)=>label(v,110,y+20+i*18,14,gold,'left'))
+  c.restore();return
+ }
  let y=touch&&!tanya?250:321
  box(209,y-33,222,66)
  stamp(tanya?'riders':'seat',tanya?2:11,243,y+28,57)
