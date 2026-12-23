@@ -475,21 +475,68 @@ function flow135b(x,y,w,h,rate,alpha,phase){
  }
  c.restore()
 }
+// Trace the fractures once at native resolution. No per-frame path masks.
+let spur137
+function fracture137(b,profile,seed){
+ let [x,y]=profile[0]
+ b.lineTo(x,y)
+ for(const [u,v] of profile.slice(1)){
+  const steps=Math.ceil(Math.hypot(u-x,v-y)/3)
+  for(let i=1;i<steps;i++){
+   const k=i/steps,z=seed+i
+   b.lineTo(x+(u-x)*k+5*S(z*3.47)+2*S(z*.57),y+(v-y)*k+2*S(z*1.83))
+  }
+  b.lineTo(u,v);seed+=steps;x=u;y=v
+ }
+}
+function bakeSpur137(){
+ const g=document.createElement('canvas')
+ g.width=592;g.height=640
+ const b=g.getContext('2d')
+ b.beginPath()
+ fracture137(b,[[47,0],[61,64],[49,129],[93,154],[82,184],[35,206],
+  [21,325],[43,351],[32,468],[77,495],[66,553],[16,640]],53)
+ fracture137(b,[[576,640],[554,568],[561,533],[514,507],[487,433],[494,380],
+  [467,365],[512,338],[526,269],[501,253],[509,218],[443,189],[428,127],
+  [446,91],[431,84],[479,54],[497,0]],213)
+ b.closePath();b.clip()
+ b.drawImage(A.granite135,1420,81,592,640,0,0,592,640)
+ // Blue skylight on damp rock, then spray rising from below the ledge.
+ const mist=b.createLinearGradient(0,0,0,640)
+ mist.addColorStop(0,'#36638736');mist.addColorStop(.7,'#45779540');mist.addColorStop(1,'#b4eaf3a1')
+ b.fillStyle=mist;b.fillRect(0,0,592,640)
+ return g
+}
+function escarpment137(){
+ const x=R(2980+(cam-3080)*.18),y=R(cy-clamp(64+(cy+410)*.39,15,113))
+ if(x>cam+642||x+444<cam-2)return
+ if(!spur137)spur137=bakeSpur137()
+ c.drawImage(spur137,x,y,444,480)
+ for(const [dx,w,rate] of [[85,16,146],[101,6,197],[254,9,178]]){
+  flow135b(x+dx,y,w,480,rate,.39,dx)
+ }
+}
 function falls132(){
- if(cam>3660||cam+640<1310)return
+ if(cam>3770||cam<240)return
  if(!fallsPlate132){
   const g=fallsPlate132=document.createElement('canvas')
   g.width=2172;g.height=724
   const b=g.getContext('2d')
+  b.beginPath();b.moveTo(0,0)
+  fracture137(b,[[2091,0],[2055,93],[1996,120],[1991,143],[1937,161],[1918,232],
+   [1962,250],[1968,275],[2051,294],[2031,397],[2117,427],[2098,493],
+   [2144,518],[2093,558],[2066,633],[2096,724]],918)
+  b.lineTo(0,724);b.closePath();b.clip()
   b.drawImage(A.wall135b,0,0)
   b.globalCompositeOperation='destination-in'
   const fade=b.createLinearGradient(0,0,g.width,0)
-  for(const [x,a] of [[0,0],[.12,1],[.87,1],[1,0]])fade.addColorStop(x,'rgba(0,0,0,'+a+')')
+  for(const [x,a] of [[0,0],[.12,1]])fade.addColorStop(x,'rgba(0,0,0,'+a+')')
   b.fillStyle=fade;b.fillRect(0,0,g.width,g.height)
  }
  c.save();c.imageSmoothingEnabled=true
- const left=R(1300+(cam-1120)*.46)
- c.drawImage(fallsPlate132,left,R(cy-57-(cy+425)*.23),1380,460)
+ const left=R(1300+(cam-1120)*.46-Math.max(0,cam-2430)*.11)
+ c.drawImage(fallsPlate132,left,R(cy-clamp(57+(cy+425)*.23,8,96)),1380,460)
+ escarpment137()
  c.restore()
  const top=R(cy)-1
  for(const [i,lane] of lanes135b.entries()){
@@ -753,6 +800,54 @@ function eyrie136(front){
   c.drawImage(a,725,418,806,52,4223,-103,201.5,13)
  }else c.drawImage(a,725,0,806,596,4223,-207.5,201.5,149)
 }
+// Plane coordinates, as in stands34. The central break exposes the falls
+// and the eagle crossing. At altitude only the tops of the valley trees show.
+const woods137=[
+ [[-65,1,263],[24,0,295],[93,2,228],[145,1,245],[207,1,194],
+ [346,2,228],[398,1,263],[489,0,295],[522,1,194],[566,2,228],
+ [676,1,245],[734,0,295],[823,1,194],[855,1,228],
+ [1735,1,194],[1788,2,228],[1859,0,295],[1917,1,263],[1961,1,194],
+ [2071,2,228],[2139,1,263],[2230,0,295],[2281,1,228],[2332,2,194],
+ [2483,1,263],[2569,0,295],[2642,1,228]],
+ [[-34,2,288],[43,1,354],[132,0,323],[206,1,256],
+ [403,1,323],[468,2,288],[580,0,382],[642,1,256],
+ [788,2,323],[851,1,382],[935,0,354],[1010,1,256],[1144,1,288],
+ [3362,1,256],[3445,0,354],[3536,2,288],[3610,1,323],
+ [3763,2,354],[3843,1,382],[3909,1,256],[4033,0,354],
+ [4138,1,288],[4210,2,323],[4262,1,256],[4449,0,382],[4547,1,323],[4609,2,288]]
+]
+function treeline137(local,blend){
+ for(let i=0;i<2;i++){
+  const speed=stands34[i][0],base=R(390-cy*speed)
+  c.globalAlpha=blend*(i?.95:.76)
+  for(const [pos,n,h] of woods137[i]){
+   const x=pos-local*speed,key='north'+n,w=R(h*A[key].width/887)
+   if(x+w/2<-1||x-w/2>641||base-h>360)continue
+   at34(key,x,base,w,h,pos%3?1:-1)
+  }
+ }
+}
+// Small companions on soil pockets. Tree, litter and fern share the same
+// rock equation and camera transform. The terrain masks the root tips.
+const pockets137=[
+ [103,154,1,-17,32],[365,202,1,23,27],[462,119,0,-12,38],
+ [545,126,1,15,29],[710,172,2,-19,36],[882,128,1,21,24],
+ [1083,92,1,-14,31],[1219,76,0,20,19],
+ [3848,82,1,-18,23],[4514,104,1,18,31],[4648,128,1,19,24],
+ [4800,103,0,-13,28],[5017,154,0,-18,26],[5124,173,2,-15,43],
+ [5332,136,1,-16,26],[5407,177,2,18,33],[5519,201,1,-19,46],
+ [5607,132,0,-17,29],[5705,190,2,24,32],[5800,139,1,-22,35],[5858,222,1,16,30]
+]
+function thickets137(){
+ for(const [x,h,n,d,size] of pockets137){
+  if(abs(x-cam-320)>450)continue
+  const r=onRock132(x)
+  if(!r)continue
+  pine135(x,h,n)
+  crag132(3,x,height135(r,x)+5,size*1.52,size*.53,d<0?-1:1)
+  crag132(6,x+d,height135(r,x+d)+5,size*396/321,size,d<0?1:-1)
+ }
+}
 function terrain132(){
  const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
  const local=p.mountain?cam:cam-gate132+origin
@@ -767,12 +862,7 @@ function terrain132(){
   c.drawImage(A.karelia132,R(201*k),0,1573,885,0,0,640,360)
   const haze=c.createLinearGradient(0,109,0,360)
   haze.addColorStop(0,'#badff000');haze.addColorStop(1,'#badff081');c.fillStyle=haze;c.fillRect(0,109,640,251)
-  for(let j=0;j<24;j++){
-   const x=j*110+34*S(j*34)-local*.42,h=163+72*S(j*5),n=j%4
-   if(x< -100||x>740)continue
-   c.globalAlpha=blend*.66
-   at34('north'+n,x,402-cy*.16,h*A['north'+n].width/887,h,j%2?-1:1)
-  }
+  treeline137(local,blend)
   c.restore()
  }
  if(offset<0&&offset+640>0){
@@ -783,6 +873,7 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
+ thickets137()
  trail136()
  if(cam<4430&&cam+640>4220)eyrie136(false)
  for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
