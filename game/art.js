@@ -8,27 +8,72 @@ function url(k){
  const path='art/'+k+(k in sheets?'.png':'.mp3'),v=window.pagesVersions?.[path]
  return path.split('/').map(encodeURIComponent).join('/')+(v&&location.protocol.startsWith('http')?'?v='+v[0]:'')
 }
+async function fetchSheet(src,name,attempt){
+ const ctrl=new AbortController()
+ let idle,reason='',received=0
+ function stop(message){
+  if(ctrl.signal.aborted)return
+  reason=message+' · получено '+received+' байт'
+  ctrl.abort()
+ }
+ function progress(){
+  clearTimeout(idle)
+  idle=setTimeout(()=>stop('45 с без данных'),45000)
+ }
+ const limit=setTimeout(()=>stop('превышен предел 240 с'),240000)
+ try{
+  progress()
+  const retry=attempt?(src.includes('?')?'&':'?')+'retry='+Date.now():''
+  const response=await fetch(src+retry,{signal:ctrl.signal,cache:attempt?'no-store':'default'})
+  if(!response.ok){
+   const error=Error('HTTP '+response.status)
+   error.permanent=[400,401,403,404,410].includes(response.status)
+   throw error
+  }
+  clearTimeout(idle)
+  let blob
+  if(response.body?.getReader){
+   const reader=response.body.getReader(),chunks=[]
+   progress()
+   for(;;){
+    const {value,done}=await reader.read()
+    if(done)break
+    if(value.length){chunks.push(value);received+=value.length;progress()}
+   }
+   blob=new Blob(chunks,{type:'image/png'})
+  }else blob=await response.blob()
+  const length=window.pagesVersions?.[name]?.[1]
+  if(length&&blob.size!==length)throw Error(blob.size+' / '+length+' байт')
+  return blob
+ }catch(e){
+  if(reason)throw Error(reason)
+  throw e
+ }finally{clearTimeout(idle);clearTimeout(limit)}
+}
 async function sheetImage(path){
  const src=url(path),name='art/'+path+'.png',online=!window.pack&&location.protocol.startsWith('http')
  for(let i=0;;i++){
+  const img=new Image()
   let object,timer
   try{
-   if(online){
-    const ctrl=new AbortController()
-    timer=setTimeout(()=>ctrl.abort(),45000)
-    const response=await fetch(src+(i?(src.includes('?')?'&':'?')+'retry='+Date.now():''),{signal:ctrl.signal,cache:i?'no-store':'default'})
-    if(!response.ok)throw Error('HTTP '+response.status)
-    const blob=await response.blob(),length=window.pagesVersions?.[name]?.[1]
-    if(length&&blob.size!==length)throw Error(blob.size+' / '+length+' байт')
-    object=URL.createObjectURL(blob)
-   }
-   const img=new Image()
-   await new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error('ошибка декодирования PNG'));img.src=object||src})
+   if(online)object=URL.createObjectURL(await fetchSheet(src,name,i))
+   await new Promise((ok,fail)=>{
+    timer=setTimeout(()=>fail(Error('изображение не готово за 30 с')),30000)
+    img.onload=ok
+    img.onerror=()=>fail(Error('ошибка загрузки или декодирования PNG'))
+    img.src=object||src
+   })
    return img
   }catch(e){
-   if(!online||i===2)throw Error(name+' · '+e.message)
-   await new Promise(ok=>setTimeout(ok,350*(i+1)))
-  }finally{clearTimeout(timer);if(object)URL.revokeObjectURL(object)}
+   const message=name+' · попытка '+(i+1)+' · '+e.message
+   if(!online||e.permanent||i===2)throw Error(message)
+   console.warn(message)
+  }finally{
+   clearTimeout(timer)
+   img.onload=img.onerror=null
+   if(object)URL.revokeObjectURL(object)
+  }
+  await new Promise(ok=>setTimeout(ok,350*(i+1)))
  }
 }
 async function loadSheet(path){
@@ -45,7 +90,14 @@ async function loadSheet(path){
 }
 async function loadArt(){
  const paths=Object.keys(sheets)
- for(let n=0;n<paths.length;n+=6)await Promise.all(paths.slice(n,n+6).map(loadSheet))
+ let next=0,failed=false
+ async function worker(){
+  while(!failed&&next<paths.length){
+   try{await loadSheet(paths[next++])}
+   catch(e){failed=true;throw e}
+  }
+ }
+ await Promise.all([worker(),worker(),worker()])
  // Keep both panoramas in source pixels. Gameplay coordinates remain unchanged.
  const landscape=document.createElement('canvas')
  landscape.width=A.citadel.width;landscape.height=A.citadel.height
