@@ -152,9 +152,15 @@ function cup81(){
  for(let i=0;i<9;i++){let v=(t*.42+i/9)%1;rect(340+3*S(v*9+t*2),213-v*18,2,2,'rgba(255,244,206,'+(.39-v*.37)+')')}}
 function vinyl81(){
  let a=hut
- owned().forEach((r,j)=>{
- c.save();c.translate(495+j*(owned().length>5?9:11),93);c.transform(1,0,[.18,.06,0,-.08,-.12,-.16][j],1,0,0)
- let w=j==owned().length-1?28:20
+ const records=owned()
+ // The lower rack fits between the legs beneath the turntable.
+ rect(497,267,65,33,'#28141cc9')
+ hutWood(530,299,74,7)
+ for(let i=0;i<6;i++)rect(501+10*i,271,1,25,'#79431e')
+ records.slice(6).forEach((r,i)=>spine8(r,502+i*10,270,8,25))
+ records.slice(0,6).forEach((r,j)=>{
+ c.save();c.translate(495+j*(records.length>5?9:11),93);c.transform(1,0,[.18,.06,0,-.08,-.12,-.16][j],1,0,0)
+ let w=j==Math.min(records.length,6)-1?28:20
  oval(w-1,-15,10,13,ink);oval(w,-15,7,9,'#292033');rect(w+6,-21,1,6,'#83758a')
  rect(-2,-30,w+3,31,'#28141c');rect(-1,-29,w+1,29,r[3]);rect(0,-29,2,29,'#ffe7c0');rect(3,-29,1,29,'#401627')
  for(let y of [-27,-5])rect(0,y,w,1,r[4]==20?'#abc9ec':gold)

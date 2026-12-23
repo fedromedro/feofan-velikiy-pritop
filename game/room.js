@@ -65,6 +65,7 @@ function drawHut(){
  hitArea(75,79,111,25,()=>openShelf('items'))
  hitArea(532,79,88,41,()=>openShelf('music'))
  hitArea(531,243,107,55,()=>openShelf('music'))
+ hitArea(532,286,70,32,()=>openShelf('music'))
  hitArea(211,113,134,136,graceMode)
  }
  if(a.clean)buttons=[{x:211,y:113,w:134,h:136,fn:graceMode}]
@@ -161,7 +162,12 @@ function drawWriter(){
  if(!sip)cup81();candles81()}
 const records8=[
  ['chapter_01','Под драм легко',166.269,'#518455'],['Remeslo','Ремесло',182.753,'#e19436'],
- ['propadom','Пропадом',146.129,'#932339',15],['ne otpuskai menya','Не отпускай меня',182.57,'#407eae',20],['nebo','Небо',169.326,'#182958',25]]
+ ['propadom','Пропадом',146.129,'#932339',15],['ne otpuskai menya','Не отпускай меня',182.57,'#407eae',20],['nebo','Небо',236.933,'#182958',25]]
+// Only registered records can be played. Reserve the chapter V master outside records8.
+const yardDisc15=['na_dvore_16_bit','На дворе',180.149,'#346754',null,
+ 'С виду — избушка неприметная, а за её оградой диво дивное творится! Отсюда и разлетается ядреный драм по лесам, полям да дальним землям. Видать, не зря тебя сюда тропинка завела!']
+const futureDisc15=['a_teper_poet_medved_16_bit','А теперь поёт Медведь',186.965,null,null,
+ 'Долго Косолапый помалкивал, да пришёл и его черёд голос подать. Уж коли запоёт — вся чаща услышит!']
 function inherit8(){
  let m=db.meta
  if(!m)return
@@ -220,10 +226,10 @@ function songs8(){
  hutWood(448,160,360,293);label('Музыка',449,36,19,white)
  if(!rows.length){label('На полке пока пусто',448,109,17);label('Заверши главу или загляни в лавку',448,139,14)}
  rows.forEach((r,j)=>{
- let compact=rows.length>5,y=compact?62+j*23:66+j*28
- rect(283,y-11,330,compact?22:25,r==a.disc?'#422128':'#34131894');spine8(r,290,y-10,9,21)
+ let compact=rows.length>5,step=compact?Math.min(23,Math.floor(140/rows.length)):28,y=compact?62+j*step:66+j*28
+ rect(283,y-11,330,compact?step-1:25,r==a.disc?'#422128':'#34131894');spine8(r,290,y-10,9,Math.min(21,step-1))
  label(r[1],309,y,15,white,'left')
- label(clock8(r[2]),603,y,14,white,'right');hitArea(448,y,330,compact?22:27,()=>chooseDisc(r))})
+ label(clock8(r[2]),603,y,14,white,'right');hitArea(448,y,330,compact?step-1:27,()=>chooseDisc(r))})
  if(rows.length){
  if(a.disc){rect(285,196,326,3,ink);rect(285,196,326*music.currentTime/a.disc[2],3,'#ecb07e');label(clock8(music.currentTime),598,207,11)}
  let opts=[['Пред.',()=>discMove(-1)],[a.playing?'Пауза':'Играть',discPause],['Стоп',()=>{closeDisc();a.all=!!(a.shuffle||a.repeat)}],['След.',()=>discMove(1)]]

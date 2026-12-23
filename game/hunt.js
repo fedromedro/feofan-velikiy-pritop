@@ -3,6 +3,25 @@ const ivScenes=['sweet','search','rider','den','reckoning','homeward','ivEnd']
 const ivOpen=()=>db.cleared&&db.complete2&&db.complete3
 const ivTrack='fox_chapter',riderTrack='rider_theme'
 records8.push([ivTrack,'Разборки с лисой',189.231,'#8e4725'])
+records8.push(yardDisc15)
+const sleeve15=['sleeve',2052,422,'Осмотреть листья',null,'leaves',1]
+function hidden15(){return !db.meta.discs?.includes(yardDisc15[0])&&!rehearsal}
+function leaves15(layers,visible,cover){
+ const x=sleeve15[1],y=R(sleeve15[2]*ivY)
+ if(!visible(x,y,54))return
+ cover.push([x,y-8])
+ layers.push({y,paint(){
+  const u=actIV?.a===sleeve15?ease85(actIV.z/.8):0
+  shadow(x,y,25)
+  if(hidden15()){
+   c.save();c.translate(x-4,y-6);c.rotate(-.29);c.scale(1,.68)
+   rect(-13,-12,26,26,'#efd7a1');rect(-12,-11,24,24,yardDisc15[3])
+   oval(0,1,8,8,ink);oval(0,1,3,3,gold);c.restore()
+  }
+  for(let i=-3;i<=3;i++)sprite('leafFall'+(i+3)%6,x+4+i*(5+u*7),y+3+2*S(i*6.7),19+i%3,1,i*.76)
+  sprite('introFern',x+16+u*14,y+3,33,-1)
+ }})
+}
 const ivY=.67
 const pathsIV=[
  [[180,1700],[560,1700],[820,1530],[1050,1600]],
@@ -158,6 +177,7 @@ const cluesIV=[
  ['root',5190,1185,'Заглянуть под корни','Вижу железное кольцо за папоротником! Отодвиньте ветки.','root',1]]
 const nearIV=(x,y,r)=>Math.hypot(iv.x-x,iv.y-y)<r
 function findIV(){
+ if(hidden15()&&nearIV(sleeve15[1],sleeve15[2],49))return sleeve15
  if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
  if(!db.meta.lights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
  return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&nearIV(x,y,k==='root'?100:71))}
@@ -183,6 +203,14 @@ function investigateIV(){
 function traceIV(a){iv.dir=a[1]<iv.x?-1:1
  actIV={a,z:0,who:a[0]=='root'?3:1};noise(1.6,.24,.033)}
 function finishClueIV(){
+ if(actIV.a===sleeve15){
+  actIV=null
+  if(hidden15()){
+   db.meta.discs.push(yardDisc15[0]);save();tune([659,988,1319],.084)
+   notify('Новая пластинка «На дворе»')
+  }
+  return
+ }
  let [k,x,y,name,msg]=actIV.a
  iv.seen[k]=true;actIV=null;adviceIV=iv.time;save()
  let speaker=['fur','hoof','root','rush','burrow'].includes(k)?'ЗАЯЦ':['bank','meal','briar','deer'].includes(k)?'НИКОДИМ':'МЕДВЕДЬ'
@@ -315,7 +343,7 @@ let shadeIV
 function buildLayersIV(X,Y,actors,warm=false){
  const visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
  const layers=actors.map((p,i)=>warm?{y:p[1]*ivY}:walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
- if(!warm){tracesIV(X,Y);ground134(layers,visible)}
+ if(!warm){tracesIV(X,Y);ground134(layers,visible);leaves15(layers,visible,cover)}
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
  let x=m.x,y=R(m.y*ivY);cover.push([x,y-12])
  layers.push({y,paint(){shadow(x,y,13);prop(0,x,y,27)}})}

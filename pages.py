@@ -6,7 +6,7 @@ game = Path(__file__).resolve().parent / 'game'
 files = {p.relative_to(game).as_posix():p for p in game.rglob('*') if p.is_file()}
 sheets = json.loads(files['library.js'].read_text(encoding='utf8').split('=',1)[1])
 scripts = re.findall(r'<script src="([^"]+\.js)"',files['index.html'].read_text(encoding='utf8'))
-audio = ['Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream']
+audio = ['Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
 versions = {}
 for path in scripts+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
