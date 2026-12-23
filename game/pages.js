@@ -36,8 +36,8 @@ window.pagesVersions={
   34498
  ],
  "room.js": [
-  "9809e9bd1d61b341e1ef",
-  23378
+  "294bdf974918f661e170",
+  25042
  ],
  "hearth.js": [
   "9adca22feddb78b115c7",
@@ -60,8 +60,8 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "21753b10c2598d7d0ac4",
-  41270
+  "d12ef9756fb91e781655",
+  41744
  ],
  "update.js": [
   "db052d761d38ee4082e8",
@@ -84,8 +84,8 @@ window.pagesVersions={
   20398
  ],
  "game.js": [
-  "3539189205f2aa089e0b",
-  40657
+  "36f7d8e4ad9d0c953a6a",
+  40689
  ],
  "art/pass132/cascade.png": [
   "3f6b85a1013eaf1363cd",

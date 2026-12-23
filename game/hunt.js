@@ -2,7 +2,7 @@
 const ivScenes=['sweet','search','rider','den','reckoning','homeward','ivEnd']
 const ivOpen=()=>db.cleared&&db.complete2&&db.complete3
 const ivTrack='fox_chapter',riderTrack='rider_theme'
-records8.push(record152([ivTrack,'Разборки с лисой',189.231,'#8e4725'],'За прохождение главы IV','Великий притоп · OST'))
+records8.push(record152([ivTrack,'Разборки с лисой',189.231,'#8e4725',null,'Началось всё с пропажи сыра да колбасы, а обернулось целым приключением! Косой тайну поведал, Косолапый лапы размял, Никодимушка драму поддал. А уж сколько всего мы в лесу разведали, пока до Рыжей добрались! Кто бы мог подумать, что с пропавшей колбаски такая история начнётся?'],'За прохождение главы IV'))
 records8.push(yardDisc15)
 const sleeve15=['sleeve',2052,422,'Осмотреть листья',null,'leaves',1]
 function hidden15(){return !db.meta.discs?.includes(yardDisc15[0])&&!rehearsal}

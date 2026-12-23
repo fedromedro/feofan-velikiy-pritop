@@ -77,7 +77,7 @@ function audio(){
  if(!music.paused&&level>.006&&target!="Neon")return
  cue(target)
  if(track=='chapter_01'&&db.forestTime){music.currentTime=db.forestTime;db.forestTime=0}}
- if(track=='Neon'&&music.paused){
+ if(scene==='ride'&&track=='Neon'&&music.paused){
  if(abs(music.currentTime-trip.q)>.12)music.currentTime=Math.min(161,trip.q)
  if(!level)setLevel(musicVol()*.36)}
  if(track=='menu'&&!level)setLevel(musicVol()*.2)
@@ -91,7 +91,7 @@ function fade(dt){
  if(paused||sleeping||!unlocked)return
  let vol=track==target?musicVol()*clamp((music.duration-music.currentTime||3)/2,0,1):0
  if(scene=='hut'&&hut?.disc&&!hut.playing)vol=0
- if(track=='Neon'&&target=='Neon'&&db.volume){
+ if(scene==='ride'&&track=='Neon'&&target=='Neon'&&db.volume){
  vol=musicVol()*clamp(Math.min(.36+trip.q*2.7,(travel-trip.q)/3),0,1)
  if(music.readyState>=2&&abs(music.currentTime-trip.q)>.68&&!music.seeking)music.currentTime=trip.q}
  if(scene==='forbidden')vol*=.43*(1-ease85((age-3.46)/1.16))
