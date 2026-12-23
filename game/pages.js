@@ -16,8 +16,8 @@ window.pagesVersions={
   27670
  ],
  "events.js": [
-  "97d654e7efcfbbfcbc3a",
-  25489
+  "b8e6cb48ec94d07e0b67",
+  25533
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -76,8 +76,8 @@ window.pagesVersions={
   12279
  ],
  "pass.js": [
-  "2cde5b622117e7230c2c",
-  43765
+  "768ee9cb7562e4601320",
+  48431
  ],
  "keeps133.js": [
   "9db5528c6436f86e8f72",

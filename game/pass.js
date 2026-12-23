@@ -36,14 +36,15 @@ const lanes135b=terraces135b.slice(1).map(({rock},j)=>{
  return {x:(left+rock[0])/2,top:-635,bottom:175,clearance:rock[0]-left}
 })
 let rapids135c
-const height135=(r,x)=>r[1]+lower135c(r)+(r[4]||0)*clamp((x-r[0])/r[2],0,1)
+const height135=(r,x)=>r[1]+(r[4]||0)*clamp((x-r[0])/r[2],0,1)
 // Narrow strips are only for the existing enemy line-of-sight test.
 const contacts135=ridge132.flatMap(r=>{
  const n=Math.max(1,Math.ceil(abs(r[4]||0)/2)),w=r[2]/n
- return Array.from({length:n},(_,i)=>[r[0]+w*i,height135(r,r[0]+w*(i+.5)),w,r[3]])
+ return Array.from({length:n},(_,i)=>[r[0]+w*i,height135(r,r[0]+w*(i+.5)),w,r[3],r])
 })
 const winged132=i=>i===1||i===5
-const onRock132=(x,pad=0)=>ridge132.find(([l,,w])=>x>=l-pad&&x<l+w+pad)
+const gone136=r=>!!rapids135c?.breaks.get(r)?.down
+const onRock132=(x,pad=0)=>ridge132.find(r=>x>=r[0]-pad&&x<r[0]+r[2]+pad&&!gone136(r))
 function state132(side=0){
  return {version:135,relief:2,side,awake:!!side,said:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
 }
@@ -137,11 +138,25 @@ function exit132(side){
  }
  save()
 }
+const lookouts136=terraces135b.map(({rock:[x,y,w,,dy=0]},i)=>{
+ const low=Math.max(y,terraces135b[i-1]?.rock[1]??y,terraces135b[i+1]?.rock[1]??y)
+ return [x+w/2,y+dy/2-279+Math.max(0,low-y-38)]
+})
 function view132(snap=false,dt=0){
  const weight=ease85((505-abs(p.x-4070))/309)
  const left=p.x-228+(3750-p.x+228)*weight
  cam+=(left-cam)*(snap?1:1-Math.exp(-7*dt))
- const dest=(p.on?p.y:p.sy)-272+37*ease85(Math.min(p.x,width132-p.x)/410)
+ // Follow the take-off plane through the jump. Reserve room below for the
+ // largest downward step (52), and release the offset before the eagle.
+ const falls=ease85((p.x-1230)/340)*ease85((3690-p.x)/300)
+ let dest=(p.on?p.y:p.sy)-272+37*ease85(Math.min(p.x,width132-p.x)/410)
+ if(falls){
+  // Ease between shelf centres instead of jumping to a new height on impact.
+  let i=1
+  while(i<lookouts136.length-1&&p.x>lookouts136[i][0])i++
+  const [x,y]=lookouts136[i-1],[u,v]=lookouts136[i]
+  dest+=(y+(v-y)*ease85((p.x-x)/(u-x))-dest)*falls
+ }
  cy+=(dest-cy)*(snap?1:1-Math.exp(-6*dt))
  cy=Math.min(cy,p.y-106)
 }
@@ -253,9 +268,13 @@ function follow135d(i,a,e){
 function walkY132(x){
  // Animals take off before a riser and clear the landing edge in either direction.
  for(let i=1;i<ridge132.length;i++){
-  const left=ridge132[i-1],right=ridge132[i],end=left[0]+left[2]
+  const left=ridge132[i-1]
+  if(gone136(left))continue
+  let j=i
+  while(j<ridge132.length&&gone136(ridge132[j]))j++
+  const right=ridge132[j],end=left[0]+left[2]
   const lead=Math.min(34,left[2]*.34),tail=Math.min(34,right[2]*.34)
-  if(right[0]-end>90||x<end-lead||x>right[0]+tail)continue
+  if((j===i&&right[0]-end>90)||x<end-lead||x>right[0]+tail)continue
   const u=(x-end+lead)/(right[0]-end+lead+tail)
   const low=height135(left,end-lead),high=height135(right,right[0]+tail)
   return low+(high-low)*u-(32+abs(high-low)*.68)*S(Math.PI*u)
@@ -290,11 +309,11 @@ function passengers132(dt,e){
   if(p.mountain&&p.x>1430&&p.x<3660){
    let index=rank
    for(const spot of stops135b[p.dir>0?1:0]){
-    if((p.x-spot)*p.dir>=29&&index--===0){target=spot;break}
+    if((p.x-spot)*p.dir>=29&&onRock132(spot)&&index--===0){target=spot;break}
    }
   }
   if(p.mountain&&!onRock132(target)){
-   const next=ridge132.find(r=>r[0]>target)
+   const next=ridge132.find(r=>r[0]>target&&!gone136(r))
    if(next)target=next[0]+8
   }
   const rock=onRock132(target)
@@ -304,7 +323,7 @@ function passengers132(dt,e){
   if(a.move)a.d=Math.sign(target-a.x)
   a.x+=clamp(target-a.x,-192*dt,192*dt)
   const pawY=walkY132(a.x)
-  a.y=p.mountain&&a.x>1480&&a.x<3530?Math.min(pawY,a.y+310*dt):pawY
+  a.y=p.mountain&&a.x>1480&&a.x<3530?a.y+clamp(pawY-a.y,-430*dt,310*dt):pawY
   if(!p.mountain&&abs(a.x-target)<3){
    delete e.queue[i];flock[i]={x:gate132,y:272,d:-d,born:t-2};continue
   }
@@ -535,34 +554,46 @@ function brookDraw135b(){
 }
 function waterRim135b(){
  brookDraw135b()
- for(const {rock,type} of terraces135b){
-  const [l,y,w]=rock
-  if(rapids135c?.breaks.has(rock))continue
-  if(type==='solid'||l>cam+660||l+w<cam-20)continue
-  // Dormant seams match the detachable layer.
-  for(let j=0;j<(type==='loose'?3:1);j++){
-   const x=l+w*(type==='loose'?.2+j*.28:.58)
-   c.save();c.translate(x,y);c.scale(j%2?-1:1,1)
-   poly([-3,0,1,1,-2,7,6,14,1,22,6,32,0,40,2,31,-4,22,2,15,-5,9],'#201832',null)
-   poly([2,16,10,12,15,6,12,13,4,19],'#291e35',null)
-   poly([-5,1,-3,1,-5,8,0,14,-7,9],'#ffda88',null)
-   c.restore()
+ for(const {rock:r} of terraces135b){
+  const [x,y,w,k]=r
+  if(k!==3||x>cam+670||x+w<cam-30)continue
+  const state=rapids135c?.breaks.get(r)
+  if(state?.down){
+   if(state.age-state.delay<.46)froth135b(x+w*.5,y+18+(state.age-state.delay)*94,w,.94)
+   continue
   }
-  if(type==='loose')for(let j=0;j<4;j++)crag132(3,l+8+j*12,y+4,15,6)
+  const {h}=stones136.get(r)
+  // Spray on the lower face, underneath the actors and falling objects.
+  c.save();c.translate(x,y)
+  const wash=c.createRadialGradient(w*.5,h,1,w*.5,h,w*.55)
+  wash.addColorStop(0,'#defaff92');wash.addColorStop(1,'#c8edff00')
+  c.save();c.translate(0,h);c.scale(1,.31);c.translate(0,-h)
+  c.fillStyle=wash;c.fillRect(-w*.1,h-w*.6,w*1.2,w*1.2);c.restore()
+  c.restore()
+  for(const d of [-1,1]){
+   const lip=x+(d>0?w:0),spread=9+3*S(lip),tail=h+40
+   c.save();c.translate(lip,y);c.scale(d,1)
+   c.beginPath();c.moveTo(-5,-1)
+   c.bezierCurveTo(10,4,spread,h*.47,-w*.22,tail)
+   c.lineTo(13,tail);c.quadraticCurveTo(spread+9,1,1,-2);c.closePath();c.clip()
+   c.translate(-lip,-y)
+   flow135b(lip-27,y-2,56,tail+2,159+12*d,.83,lip)
+   c.restore()
+   froth135b(lip+d*2,y+2,13,.44)
+   const z=t*3+lip
+   for(let n=0;n<7;n++){
+    const a=z+.58*n,radius=5+n*.58+S(a*2)
+    rect(lip+d*(4+radius*Math.cos(a)),y+h*.63+radius*.38*S(a),n%3+1,1,n<4?'#e1fcffbd':'#90e4ff8c')
+   }
+  }
  }
 }
 function waterFront135b(){
  if(cam>3530||cam+640<1490)return
- for(let i=0;i<lanes135b.length;i++){
-  const {x,clearance}=lanes135b[i]
-  if(abs(x-cam-320)>387)continue
-  const r=terraces135b[i+1].rock
-  const lip=r[0]+6,y=height135(r,lip),top=R(cy)-1
-  // A fringe meets the upstream edge, breaks to either side and spills away.
-  flow135b(lip-17,top,34,Math.max(0,y-top),272+i*8,.37,-top+i*32)
-  flow135b(r[0]-13,y,17,Math.max(0,top+364-y),181,.66,42*i)
-  flow135b(x-clearance*.42,top,clearance*.84,364,315+i*6,.42,-top+i*81)
-  froth135b(lip,y,26,.84)
+ for(const {x,clearance} of lanes135b){
+  if(abs(x-cam-320)>358)continue
+  const w=Math.min(25,clearance*.54)
+  flow135b(x-w/2,R(cy)-1,w,364,288,.26,x)
  }
 }
 function joining135(){
@@ -576,7 +607,7 @@ const groves135=[
 ]
 function pine135(x,h,n){
  const r=onRock132(x),y=height135(r,x)
- if(n===4)crag132(4,x,y+h*.09,h*410/391,h,x%3?-1:1)
+ if(n===4)crag132(4,x,y+h*.09+(x===1392?23:0),h*410/391,h,x%3?-1:1)
  else at34('north'+n,x,y+h*.062+1,h*A['north'+n].width/887,h,x%3?1:-1)
 }
 function nesting135(){
@@ -666,9 +697,7 @@ function bed135(r,j){
   c.fillStyle='#141428';c.fillRect(x-3,y+238,w+6,cy+365-y-238)
  }
  c.save();c.imageSmoothingEnabled=canvas.width<1920
- const fracture=rapids135c?.breaks.get(r)
- if(fracture)split135c(g,r,fracture)
- else c.drawImage(g,x-30,y-head,w+60,265+head)
+ c.drawImage(g,x-30,y-head,w+60,265+head)
  c.restore()
 }
 // Recessed fracture between adjoining faces. It has no lit walkable lip.
@@ -691,6 +720,24 @@ function fissure135(r,next){
  c.fillStyle=g;c.fillRect(l-21,y-20,gap+42,185);c.restore()
 }
 // Shared native atlas. The winding lane disappears behind the rise.
+// Short local depth planes from the demonstration forest. Clamp their travel
+// so roots remain within the trail, even near the edge of the viewport.
+function trail136(){
+ if(cam>459||cam+640<52)return
+ const dx=clamp(cam+130,-160,320)
+ c.save()
+ for(const [x,y,n,h,depth] of trailTrees136){
+  const shift=dx*(depth===0?.19:.075)
+  c.globalAlpha=depth===0?.67:.91
+  at34('north'+n,x+shift,y+clamp(cy*.08,-5,4),h*A['north'+n].width/887,h,n===2?-1:1)
+ }
+ c.restore()
+}
+const trailTrees136=[
+ [147,251,1,108,0],[185,247,2,94,0],[214,240,1,87,0],[241,236,0,66,0],
+ [267,235,1,58,0],[299,238,1,71,0],[327,238,2,87,0],[351,234,1,109,0],
+ [129,269,2,183,1],[202,258,1,148,1],[235,251,2,122,1],[324,242,1,134,1],[367,227,0,155,1]
+]
 function fork135e(){
  if(cam>239||cam+640<105)return
  const shade=c.createRadialGradient(157,272,0,157,272,48)
@@ -736,6 +783,7 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
+ trail136()
  if(cam<4430&&cam+640>4220)eyrie136(false)
  for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
  if(cam<376&&cam+640>98)c.drawImage(A.fork136,0,596,1536,428,102,197,276,77)
@@ -754,7 +802,8 @@ function terrain132(){
   if(!kind){
    const delta=gate132-(x===0?0:width132)
    c.save();c.translate(-delta,0);cam+=delta;soil34(x+delta,y,w);cam-=delta;c.restore()
-  }else bed135(r,j)
+  }else if(kind===3)drawStone136(r,j)
+  else bed135(r,j)
  }
  // Groups of low exposed granite at the boundary with the forest floor.
  for(const [x,w] of [[289,32],[5976,61],[6017,38],[6104,31]]){
@@ -801,6 +850,9 @@ function hurt135(fall=false,dir=1,stream=false){
     a.mode='walk';a.side=e.side;a.x=p.safe;a.y=p.sy
    }
   }
+  // Prefer the last secure landing if the last saved support just collapsed.
+  const last=rapids135c?.lastFirm
+  if(last&&[...lips135c.keys()].some(r=>p.safe>=r[0]&&p.safe<r[0]+r[2]))p.safe=last
   reset135c()
   const rock=onRock132(p.safe)
   if(rock)p.sy=height135(rock,p.safe)
@@ -813,9 +865,6 @@ function hurt135(fall=false,dir=1,stream=false){
 const lips135c=new Map(terraces135b.filter(a=>a.type!=='solid').map(a=>[a.rock,a]))
 function reset135c(){
  rapids135c={owner:p.ridge,breaks:new Map(),objects:[],edges:new Set(),danger:2.4,bonus:.55,litter:.3,turn:0,fruit:0}
-}
-function lower135c(r){
- return rapids135c?.breaks.get(r)?.down?32:0
 }
 function clatter135c(x,kind){
  const pan=(x-p.x)/315,gain=clamp(1-abs(pan),0,1)
@@ -839,8 +888,9 @@ function fracture135c(s,dt){
  const r=onRock132(p.x)
  if(r&&p.on&&!p.riding&&abs(height135(r,p.x)-p.y)<1){
   const lip=lips135c.get(r)
+  if(!lip)s.lastFirm=clamp(p.x,r[0]+14,r[0]+r[2]-14)
   if(lip&&!s.breaks.has(r)){
-   const delay=lip.type==='loose'?.94:1.82
+   const delay=lip.type==='loose'?1.45:1.95
    s.breaks.set(r,{age:0,delay,down:false})
    clatter135c(p.x,'crack');grit135c(s,r,-1,3)
   }
@@ -849,38 +899,112 @@ function fracture135c(s,dt){
   }
  }
  for(const [rock,b] of s.breaks){
-  if(b.age>b.delay+1.4)continue
+  if(b.down&&b.age>=b.delay+3){
+   // A return journey must remain possible. Never reform under a falling player.
+   if(p.on&&!p.riding&&r!==rock)s.breaks.delete(rock)
+   continue
+  }
   b.age+=dt
   if(!b.warn&&b.age>=b.delay*.62){
    b.warn=true;grit135c(s,rock,1,3);clatter135c(rock[0],'crack')
   }
   if(!b.down&&b.age>=b.delay){
    b.down=true;clatter135c(rock[0],'split')
-   if(r===rock&&p.on){p.on=false;p.grace=0}
+   grit135c(s,rock,1,4);grit135c(s,rock,-1,3)
+   if(r===rock&&p.on){p.on=false;p.grace=0;p.vy=0;p.buffer=0}
   }
  }
 }
-// The lower shelf is cut from the same cached granite face. The cap has
-// its own jagged mask and rigid motion independent of the stationary base.
-function split135c(g,r,b){
- const [x,y,w]=r,u=Math.min(1,b.age/b.delay),v=Math.max(0,b.age-b.delay)
- if(b.down){
-  c.drawImage(g,0,111,g.width,g.height-111,x-30,y+32,w+60,233)
-  c.save();c.translate(x,y+32)
-  poly([0,0,w,0,w-6,5,w*.8,3,w*.72,9,w*.51,4,w*.3,8,7,4],'#a59183','#35213a')
-  for(let j=0;j<7;j++)rect(j*w/7,0,w/9,1+j%2,'#ffdea6')
-  c.restore()
- }else c.drawImage(g,x-30,y-5,w+60,270)
- if(v>1.15)return
- c.save();c.translate(x+w/2+v*29+u*S(b.age*27),y+430*v*v)
- c.rotate(.68*v+(b.delay<1?.049:.016)*u*S(13*b.age));c.translate(-w/2,0)
- c.beginPath();c.moveTo(-12,-5);c.lineTo(w+12,-5)
- for(let i=11;i>=-1;i--)c.lineTo(i*w/10,31+S(i*4.2+x)*6)
- c.closePath();c.clip()
- c.drawImage(g,-30,-5,w+60,270)
- c.strokeStyle='#211730';c.lineWidth=1+3*u;c.stroke()
- for(const f of b.delay<1?[.2,.48,.76]:[.58]){
-  c.beginPath();c.moveTo(f*w,0);c.lineTo(f*w-2,7);c.lineTo(f*w+5,14);c.lineTo(f*w,22);c.lineTo(f*w+7,36);c.stroke()
+// One small native-grain relief per ford. Its horizontal rim is the collision
+// interval. The rock tapers into the curtain below, without a column or plinth.
+const stones136=new Map()
+function stone136(r,j){
+ if(stones136.has(r))return stones136.get(r)
+ const [x,,w]=r,h=R(18+w*.29+5*S(j*13)),span=w+24
+ const g=document.createElement('canvas'),b=g.getContext('2d')
+ g.width=span*3;g.height=(h+12)*3
+ const rand=rngIV(176+x),lip=lips135c.has(r)
+ b.scale(3,3);b.translate(12,5);b.save()
+ b.beginPath();b.moveTo(0,0);b.lineTo(w,0)
+ const heel=.37+.26*rand()
+ // Unequal shoulders, weathered cheeks and an off-centre submerged toe.
+ for(let k=1;k<=64;k++){
+  const a=k*Math.PI/64,u=(1-Math.cos(a))/2,v=S(a)
+  const dx=(heel-.5)*w*v*v+S(2*a)*(3+2*S(j*23))
+  const dy=1+.092*S(5*a+j)+.046*S(14*a+x)+.045*(rand()-.5)+.19*S(j*5)*Math.cos(a)
+  b.lineTo(w*(1-u)+dx+v*(rand()-.5)*3,v*h*dy)
+ }
+ b.closePath();b.clip()
+ const sx=R(rand()*(2172-g.width))
+ b.save()
+ if(j%2){b.translate(w,0);b.scale(-1,1)}
+ b.drawImage(A.granite135,sx,lip?46:32,g.width,g.height,-12,-5,span,h+12)
+ b.restore()
+ const shade=b.createLinearGradient(w*.49,0,w*.51,h)
+ shade.addColorStop(0,lip?'#784a311e':'#09557015')
+ shade.addColorStop(.38,'#0b345c4a');shade.addColorStop(.74,'#09223f9a');shade.addColorStop(1,'#306389c9')
+ b.fillStyle=shade;b.fillRect(-12,0,span,h+8)
+ b.restore()
+ // Dissolve the submerged part into the moving water, without fading the rim.
+ b.save();b.globalCompositeOperation='destination-in'
+ const mist=b.createLinearGradient(0,h*.46,0,h+4)
+ mist.addColorStop(0,'#fff');mist.addColorStop(.61,'#ffffffa8');mist.addColorStop(1,'transparent')
+ b.fillStyle=mist;b.fillRect(-12,-5,span,h+12);b.restore()
+ moss136(b,w,0,j,true)
+ const cracks=[]
+ if(lip)for(const f of [.28,.66]){
+  const points=[[w*f,0]]
+  for(let i=1;i<=16;i++)points.push([f*w+S(i*.71+j)*w*.065+rand()*5-2.5,i*(h+9)/16])
+  cracks.push(points)
+ }
+ const asset={g,h,span,cracks}
+ stones136.set(r,asset)
+ return asset
+}
+function seam136(points,u){
+ const n=Math.min(16,Math.ceil(16*u))
+ c.beginPath();c.moveTo(...points[0])
+ for(let i=1;i<=n;i++)c.lineTo(...points[i])
+}
+function drawStone136(r,j){
+ const [x,y,w]=r,b=rapids135c?.breaks.get(r)
+ if(b?.down&&b.age-b.delay>.85)return
+ const {g,h,span,cracks}=stone136(r,j)
+ c.save();c.translate(x,y)
+ if(b?.down){
+  const v=b.age-b.delay
+  c.globalAlpha*=clamp(1.35-1.6*v,0,1)
+  for(let i=0;i<3;i++){
+   const pivot=w*(i+.5)/3
+   c.save();c.translate(pivot+(i-1)*v*37,(458+i*54)*v*v+v*(i===1?52:10))
+   c.rotate(v*(i-1.23)*1.25);c.translate(-pivot,0)
+   c.beginPath()
+   if(i===0)c.moveTo(-12,-6)
+   else{
+    c.moveTo(cracks[i-1][0][0],-6)
+    for(const a of cracks[i-1])c.lineTo(...a)
+   }
+   if(!i)c.lineTo(-12,h+10)
+   if(i===2){c.lineTo(w+12,h+10);c.lineTo(w+12,-6)}
+   else{
+    for(let k=16;k>=0;k--)c.lineTo(...cracks[i][k])
+    c.lineTo(cracks[i][0][0],-6)
+   }
+   c.closePath();c.clip();c.drawImage(g,-12,-5,span,h+12);c.restore()
+  }
+ }else{
+  const u=b?b.age/b.delay:0
+  if(b)c.translate(1.55*u*S(49*b.age),.9*u*S(33*b.age))
+  c.drawImage(g,-12,-5,span,h+12)
+  if(cracks.length){
+   // Cut the veins only inside the stone. No outline along the perimeter.
+   c.beginPath();c.rect(0,0,w,h*.64);c.clip()
+   for(const a of cracks){
+    c.save();c.translate(1,0);c.lineWidth=1.6+u;c.strokeStyle='#e2ca9094'
+    seam136(a,.19+.54*u);c.stroke();c.restore()
+    seam136(a,.19+.54*u);c.strokeStyle='#392533';c.lineWidth=1.2+1.25*u;c.stroke()
+   }
+  }
  }
  c.restore()
 }

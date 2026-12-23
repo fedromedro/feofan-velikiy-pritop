@@ -130,7 +130,8 @@ function enemyTick(a,dt){
 const ranges={snake:{r:365,range:394,speed:188,warn:.8},bee:{r:354,range:385,speed:208,warn:.7},fly:{r:313,range:206,speed:347,warn:.5}}
 function inView(a){return a.x>cam+16&&a.x<cam+624&&a.y>cy+51&&a.y<cy+352}
 function blocked(x,y,u,v){
- for(let [l,b,w,k] of (p.mountain?contacts135:platforms)){
+ for(let [l,b,w,k,rock] of (p.mountain?contacts135:platforms)){
+ if(p.mountain&&gone136(rock))continue
  if(l>Math.max(x,x+u)||l+w<Math.min(x,x+u)||b>Math.max(y,y+v))continue
  let h=k=='log'||k=='bridge'||k=='lily'?16:520
  if(b+h<Math.min(y,y+v))continue
