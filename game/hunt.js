@@ -455,7 +455,7 @@ function backdropIV(){
  for(let x of [18,85,553,640])wildIV(2,x,384,100)}
 // Chapter IV, encounter. z stops for dialogue, t continues for incidental motion.
 let lane07,roots07,cover07,fade07
-function release07(){lane07=roots07=cover07=fade07=null}
+function release07(){watch135e.clear();lane07=roots07=cover07=fade07=null}
 function plate07(paint){
  const layer=document.createElement('canvas'),out=c
  layer.width=canvas.width;layer.height=canvas.height
@@ -535,9 +535,6 @@ function laneWind07(w){
  for(const [x,y,h] of [[62,155,32],[114,192,21],[296,157,24],[323,193,21],[432,151,30],[609,168,39]]){
   sprite('introGrass',x,y,h,1,-force*(.21+.08*S(5*t+x)))
  }
- // The overhanging bough pivots at the trunk. No transform touches the trunk.
- c.save();c.translate(485,4);c.rotate(-force*(.038+.026*S(t*3.1)))
- c.drawImage(A.introBranch,-143,-46,158,103);c.restore()
  if(!w)return
  const rand=rngIV(701)
  for(let i=0;i<29;i++){
@@ -606,17 +603,68 @@ function party07(z){
  }
  pose('hop',moving?Math.floor(z*8)%4:0,175+a,y-24,44,d)
 }
+// The two original poses share one baseline. Cut along the cloak seams,
+// then bake independent eye and shoulder frames at atlas resolution.
+const watch135e=new Map()
+const eyes135e=[
+ [[253,72,275,68],[346,95,374,94],[443,59,469,57],[564,76,595,75]],
+ [[914,83,936,85],[1040,104,1066,105],[1140,73,1165,75],[1274,90,1300,91]]
+]
+function look135e(i,side,lid,breath,gaze){
+ const key=[i,side,lid,breath,gaze].join('/')
+ if(watch135e.has(key))return watch135e.get(key)
+ const cuts=[[[80,80,80],[293,289,305],[369,401,410],[503,518,524],[725,725,725]],
+             [[80,80,80],[285,275,289],[382,388,401],[519,510,506],[725,725,725]]][side]
+ const [a,b,d]=cuts[i],[e,f,g]=cuts[i+1],x=Math.min(a,b,d)-1
+ const frame=document.createElement('canvas'),q=frame.getContext('2d')
+ frame.width=Math.max(e,f,g)-x+1;frame.height=255
+ q.translate(-x,0);q.beginPath();q.moveTo(a,0);q.lineTo(e,0);q.lineTo(f,94)
+ q.lineTo(g,190);q.lineTo(g,255);q.lineTo(d,255);q.lineTo(d,190);q.lineTo(b,94);q.closePath();q.clip()
+ const off=side?730:0,src=A.iv_rider
+ // A short lift of the shoulders, with the feet planted.
+ q.drawImage(src,x+off,759,frame.width,166+breath,x,-breath,frame.width,166+breath)
+ q.drawImage(src,x+off,925,frame.width,89,x,166,frame.width,89)
+ const eyes=eyes135e[side][i]
+ for(let j=0;j<4;j+=2){
+  const u=eyes[j]-off,v=eyes[j+1]-breath
+  if(gaze&&!lid){
+   q.fillStyle='#ffede1';q.beginPath();q.ellipse(u,v,6,5,0,0,7);q.fill()
+   q.fillStyle='#28182b';q.fillRect(u-3+gaze*3,v-5,6,10)
+   q.fillStyle='#fff9dc';q.fillRect(u-2+gaze*3,v-4,2,2)
+  }
+  if(lid){
+   q.fillStyle='#d78f69';q.beginPath();q.ellipse(u,v-1,8,7,0,Math.PI,2*Math.PI);q.fill()
+   const h=lid===2?6:1
+   q.fillRect(u-8,v-1,16,h+1)
+   q.fillStyle='#39202b';q.fillRect(u-7,v+h-3,14,3);q.fillRect(u-4,v+h,9,1)
+  }
+ }
+ const part={frame,x};watch135e.set(key,part);return part
+}
+function shelter135e(z){
+ shadow(521,251,45)
+ c.save();c.translate(476,215);c.scale(89/626,37/263)
+ for(let i=0;i<4;i++){
+  const clock=t+i*1.27,period=4.7+i*.69,u=clock%period
+  const glance=u<1.12,side=Number((z>4.5&&z<15.9)!==glance)
+  const blink=(clock+.31)%(3.07+.45*i)
+  const lid=blink<.052||blink>.16&&blink<.214?1:blink<.16?2:0
+  const breath=R(1.6+1.6*S(clock*(2.3-.18*i)))
+  const gaze=u>period-.28||u>.88&&u<1.12?(side?1:-1):0
+  const {frame,x}=look135e(i,side,lid,breath,gaze)
+  c.drawImage(frame,x-89,0)
+ }
+ c.restore()
+}
 function riderIV(z){
  if(!lane07||lane07.width!==canvas.width||lane07.height!==canvas.height){
   release07();lane07=plate07(lanePaint07);roots07=plate07(rootsPaint07);cover07=plate07(coverPaint07)
  }
  c.drawImage(lane07,0,0,640,360)
- c.drawImage(roots07,0,0,640,360)
- laneWind07(wind07(z))
  mount07(z)
- const huddle=z>4.5&&z<15.9
- shadow(521,251,45)
- cropIV('rider',huddle?[822,765,637,257]:[89,761,626,263],521,252,89,37)
+ laneWind07(wind07(z))
+ c.drawImage(roots07,0,0,640,360)
+ shelter135e(z)
  sprite('introGrass',479,266,25);sprite('introGrass',562,265,23,-1)
  party07(z)
  c.drawImage(cover07,0,0,640,360)

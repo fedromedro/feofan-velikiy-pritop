@@ -1,6 +1,6 @@
 const abs=Math.abs
 function initEvents(){
- shots=[];hazards=[['snake',1110,272],['snake',1960,372],['fly',1530,275],['fly',5382,253],['fly',6020,252],['fly',8695,258],['bee',2320,235],['snake',4000,272],['fly',5180,300],['fly',5890,272],['bee',6640,133],['snake',7300,272],['fly',7950,272],['bee',8310,147]].map(([k,x,y])=>({k,hp:k=='snake'?2:1,x,y:y-(k=='snake'?15:64),ox:x,oy:y-(k=='snake'?15:64),phase:'idle',timer:0,d:-1}))
+ shots=[];hazards=[['snake',1110,272],['snake',1960,372],['fly',1530,275],['fly',1880,369],['fly',5382,253],['fly',6020,252],['fly',6322,265],['fly',8695,258],['bee',2320,235],['snake',4000,272],['fly',5180,300],['fly',5890,272],['bee',6640,133],['snake',7300,272],['fly',7950,272],['bee',8310,147]].map(([k,x,y])=>({k,hp:k=='snake'?2:1,x,y:y-(k=='snake'?15:64),ox:x,oy:y-(k=='snake'?15:64),phase:'idle',timer:0,d:-1}))
  food=[[1350,272,1],[2690,272,2],[4460,216,1],[5608,301,3],[6380,272,1],[7750,272,2],[8760,272,3]]}
 function threat(r){return hazards.some(a=>a.phase!='gone'&&abs(a.x-p.x)<r&&abs(a.y-p.y)<100)}
 function emit(x,y,n,type){

@@ -100,7 +100,7 @@ function restore135(){
  if(!p.mountain)return
  const rock=onRock132(p.x)
  if(lips135c.has(rock))p.sy=p.y=height135(rock,p.x)
- e.falling=false;e.beforeUntil=e.afterUntil=e.call=0
+ e.falling=false;delete e.beforeUntil;e.afterUntil=e.call=0
  for(const [j,i] of p.friends.entries())if(!e.queue[i]){
   const x=clamp(p.x-(1-2*e.side)*(j+1)*35,e.side?4250:0,e.side?width132:3890)
   e.queue[i]={side:e.side,x,y:walkY132(x),d:1,mode:'walk'}
@@ -323,7 +323,11 @@ function passTick132(dt){
  ferry132(dt)
  if(e.call||speech){view132(false,dt);return}
 
- if(!e.before&&p.x>=40&&p.x<310&&p.dir>0){e.before=true;e.beforeUntil=t+5.5;save()}
+ if(!e.before&&p.x>=68&&p.x<310&&p.dir>0&&p.on){
+  e.before=true;quietStop();p.v=p.attack=p.buffer=0;p.dir=1
+  say([['ФЕОФАН','Обычно я к Никодимушке лесной тропкой хожу. Да коли помощь ему надобна, срежем через гору. Айда, братцы!']],()=>{})
+  save();return
+ }
  if(rapids135c?.owner!==e)reset135c()
  fracture135c(rapids135c,dt)
  const was=p.on
@@ -653,6 +657,64 @@ function fissure135(r,next){
  g.addColorStop(0,'#1d224397');g.addColorStop(.58,'#151430be');g.addColorStop(1,'#171329')
  c.fillStyle=g;c.fillRect(l-21,y-20,gap+42,185);c.restore()
 }
+// Bake the fork once at 3x, using the existing direction board and bridge timber.
+let forkArt135e
+function fork135e(){
+ if(cam>356||cam+640<92)return
+ if(!forkArt135e){
+  const g=document.createElement('canvas'),b=g.getContext('2d'),rand=rngIV(1355)
+  g.width=810;g.height=387;b.scale(3,3)
+  // Narrow the old trail behind the sign, into the trees.
+  for(let k=0;k<60;k++){
+   const v=k/60,x=214-130*v+15*S(7*v),w=6+96*v*v,y=69+k
+   b.fillStyle='rgba(155,103,54,'+(.35+.61*v)+')'
+   b.fillRect(x-w*.5,y,w,1.3)
+   for(let j=0;j<10;j++){
+    b.fillStyle=['#ffd37696','#8b532285','#6a4523b0','#f0b55998'][j%4]
+    b.fillRect(x+(rand()-.5)*w,y,1+rand()*3,.8)
+   }
+   for(const d of [-1,1]){
+    b.fillStyle=['#728522','#38572a','#c7cb44'][k%3]
+    b.fillRect(x+d*(w*.5+rand()*3),y-rand()*3,1+rand()*2,3)
+   }
+  }
+  for(const [x,y,h] of [[214,72,8],[182,81,12],[200,90,16],[154,96,19],[91,108,23],[152,121,29]]){
+   const a=A.introGrass,w=h*a.width/a.height
+   b.drawImage(a,x-w/2,y-h,w,h)
+  }
+  b.fillStyle='#24152799';b.beginPath();b.ellipse(70,126,21,2.7,0,0,Math.PI*2);b.fill()
+  b.drawImage(A.bridge,4,7,23,85,63,29,13,98)
+  function plank(title,w,y,angle){
+   b.save();b.translate(69,y);b.rotate(angle);b.translate(-w*.39,-13)
+   b.drawImage(A.sign,0,0,w,26)
+   b.fillStyle='#cd833a';b.fillRect(w*.054,5,w*.713,16)
+   const wood=b.createLinearGradient(0,4,0,22)
+   wood.addColorStop(0,'#ffde87');wood.addColorStop(.55,'#eead51');wood.addColorStop(1,'#b86329')
+   b.fillStyle=wood;b.fillRect(w*.056,4,w*.71,18)
+   for(let j=0;j<64;j++){
+    b.fillStyle=j%3?'#793a182b':'#ffed9d62'
+    b.fillRect(w*(.06+.57*rand()),4+17*rand(),1+rand()*w*.125,.36)
+   }
+   b.font='900 12.5px DejaVu Sans, sans-serif';b.textAlign='center'
+   b.fillStyle='#ffe9a7';b.fillText(title,w*.41,18.3,w*.69)
+   b.fillStyle='#321822';b.fillText(title,w*.41,17.4,w*.69)
+   for(const k of [3,20]){
+    b.fillStyle='#512d1b';b.fillRect(w*.39-1.6,k,3,2.3)
+    b.fillStyle='#ffe298';b.fillRect(w*.39-1,k,1.6,.7)
+   }
+   b.restore()
+  }
+  plank('Через водопад',152,39,-.355)
+  plank('К Никодиму',119,85,0)
+  for(let k=0;k<44;k++){
+   b.fillStyle=['#2f491d','#617329','#ada72d','#a0cb47'][k%4]
+   b.fillRect(61+rand()*16,119+rand()*8,1+rand()*2,1.5)
+  }
+  forkArt135e=g
+ }
+ c.drawImage(forkArt135e,94,145,270,129)
+ sprite('introGrass',152,274,14);sprite('introGrass',176,273,10,-1)
+}
 function terrain132(){
  const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
  const local=p.mountain?cam:cam-gate132+origin
@@ -703,6 +765,7 @@ function terrain132(){
   if(abs(x-cam-320)<370)crag132(3,x,276,w,w*134/385,x%2?-1:1)
  }
  waterRim135b()
+ fork135e()
  if(abs(4320-cam-320)<420)crag132(5,4320,-73,142,78)
  cam=old
 }
@@ -932,8 +995,22 @@ function events135(dt,e){
   if(abs(p.x-x)>20||p.y<y-25||p.y>y+8||e.spent.includes(j)||db.foundCaps.includes('ridge/'+j))return
   e.spent.push(j);collectExtra('ridge/'+j);emit(x,y-16,9,'star')
  })
- if(!e.flies)e.flies=[[1261,-236],[2401,-313],[4750,-128]].map(([x,y])=>({k:'fly',x,y,ox:x,oy:y,hp:1,timer:0,d:1,phase:'idle'}))
- for(const a of e.flies)if((abs(a.ox-p.x)<390&&p.x<3700||abs(a.ox-p.x)<275&&p.x>4590)&&(!p.on?a.phase!=="idle":true))enemyTick(a,dt)
+ if(!e.flies||e.wet135e!==1){
+  const previous=e.flies||[]
+  e.flies=[[1261,-236],[2401,-313],[3190,-264],[4750,-128],[5620,49]].map(([x,y])=>
+   previous.find(a=>a.ox===x)||{k:'fly',x,y,ox:x,oy:y,hp:1,timer:0,d:1,phase:'idle'})
+  e.wet135e=1
+ }
+ for(const a of e.flies){
+  // Break pursuit before the rest terraces, including a dash already aimed.
+  const inside=a.ox===2401?p.x>2216&&p.x<2743:a.ox===3190?p.x>2920&&p.x<3490:
+   a.ox===1261?p.x<1554:p.x>4590
+  if(!inside){
+   if(a.phase!=='gone'&&a.phase!=='idle')Object.assign(a,{phase:'idle',timer:0,x:a.ox,y:a.oy})
+   continue
+  }
+  if(abs(a.ox-p.x)<(a.ox<1554?390:275)&&(!p.on||a.phase!=='idle'))enemyTick(a,dt)
+ }
 }
 function drawEvents135(e){
  if(rapids135c?.owner===e)rain135c()

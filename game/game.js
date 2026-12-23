@@ -366,8 +366,7 @@ function hud(){
  button('◀',42,320,65,58,'left',false,24);button('▶',114,320,65,58,'right',false,24)
  button('↓',185,320,61,58,'down',false,25);button('F',431,320,46,51,'use');button('Удар',497,320,72,56,'attack',false,16);button('▲',592,319,76,64,'jump',true,26)}
  if(p.mountain){
- if(p.ridge.beforeUntil>t)aside71(false,p.ridge.beforeUntil-t,'Эх, братцы! Покуда окольной дорогой доберёмся, Никодимушка там совсем замается. Айда напрямик, через горы!')
- else if(p.ridge.afterUntil>t)aside71(false,p.ridge.afterUntil-t,'Короткая-то дорога короткая, да приключений на ней на целый день!')
+ if(p.ridge.afterUntil>t)aside71(false,p.ridge.afterUntil-t,'Короткая-то дорога короткая, да приключений на ней на целый день!')
  if(callReady132())button(touch?'Позвать Орла':'F  •  Позвать Орла',320,89,208,38,summon132,true)
  return}
  if(canMole133())button(touch?'Подбодрить Крота':'F  •  Подбодрить Крота',320,89,246,39,cheer133,true)
