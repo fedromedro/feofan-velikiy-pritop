@@ -2,21 +2,27 @@
 // Forest save keys on either side of the insertion stay unchanged.
 const gate132=2668,width132=5210,bird132=2678,nestY132=-143,
  bank132=[2950,3270],dock132=[3004,3216]
+// [left, elevation at left, run, surface, change in y]. The two flat
+// forest seams and both ferry docks stay in their original coordinate space.
 const ridge132=[
- [0,272,310,0],[310,223,171,2],[510,154,103,1],[651,113,179,0],
- [830,47,94,2],[971,9,180,1],[1185,-56,116,2],[1301,-102,214,0],
- [1554,-69,96,3],[1707,-119,79,3],[1824,-178,135,1],
- [2008,-139,79,3],[2137,-195,107,3],[2275,-121,105,2],
- [2436,-165,91,3],[2565,-84,385,1],
- [3270,-84,355,2],[3659,-23,154,1],[3863,-47,112,0],[4012,28,185,2],
- [4197,97,125,1],[4340,51,112,0],[4491,117,185,2],
- [4710,186,107,0],[4869,226,121,2],[4990,272,220,1]]
-const ledges135=[[704,24,76,3],[1356,-192,100,3],[4067,-61,89,3],[4557,30,82,3]]
-const contacts135=[...ledges135,...ridge132]
+ [0,272,310,0],[310,236,200,1,-22],[510,154,141,1],[651,94,179,1,-15],
+ [830,16,141,1],[971,-47,180,1,-19],[1185,-135,116,1],[1301,-202,253,1,-22],
+ [1554,-287,109,3],[1707,-309,117,3],[1824,-267,135,3,12],
+ [2008,-208,88,3],[2137,-242,138,3],[2275,-181,113,3],
+ [2436,-122,129,3],[2565,-84,385,1],
+ [3270,-84,355,1],[3659,-23,204,1,14],[3863,-47,117,1],[4012,23,185,1,15],
+ [4197,97,125,1],[4340,51,151,1],[4491,117,185,1,13],
+ [4710,186,159,1],[4869,226,121,1,10],[4990,272,220,0]]
+const height135=(r,x)=>r[1]+(r[4]||0)*clamp((x-r[0])/r[2],0,1)
+// Narrow strips are only for the existing enemy line-of-sight test.
+const contacts135=ridge132.flatMap(r=>{
+ const n=Math.max(1,Math.ceil(abs(r[4]||0)/2)),w=r[2]/n
+ return Array.from({length:n},(_,i)=>[r[0]+w*i,height135(r,r[0]+w*(i+.5)),w,r[3]])
+})
 const winged132=i=>i===1||i===5
-const onRock132=(x,pad=0)=>ridge132.find(([l,,w])=>x>=l-pad&&x<=l+w+pad)
+const onRock132=(x,pad=0)=>ridge132.find(([l,,w])=>x>=l-pad&&x<l+w+pad)
 function state132(side=0){
- return {version:135,side,awake:!!side,said:false,asked:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
+ return {version:135,relief:1,side,awake:!!side,said:false,asked:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
 }
 function restore135(){
  const old=p.ridge
@@ -29,10 +35,27 @@ function restore135(){
    p.x=p.safe=clamp(x,r[0]+14,r[0]+r[2]-14);p.y=p.sy=r[1]
   }
  }
+ if(!p.mountain&&!p.ridge)return
+ const e=p.ridge||(p.ridge=state132(+(p.x>=3270)))
+ if(!e.relief||!old||old.version!==135){
+  // Keep the ferry queue, story flags and already collected IDs.
+  e.relief=1;delete e.flies
+  for(const a of Object.values(e.queue))if(a.mode==='walk')a.y=walkY132(a.x)
+  if(p.mountain){
+   const bank=ridge132.filter(r=>+(r[0]>=3270)===+!!e.side)
+   const gap=r=>abs(p.x-clamp(p.x,r[0]+5,r[0]+r[2]-5))
+   const r=bank.sort((a,b)=>gap(a)-gap(b))[0]
+   p.x=p.safe=clamp(p.x,r[0]+5,r[0]+r[2]-5)
+   p.y=p.sy=height135(r,p.x)
+  }
+ }
+ delete e.drops
  if(!p.mountain)return
- const e=p.ridge
  e.beforeUntil=e.afterUntil=e.call=0
- for(const [j,i] of p.friends.entries())if(!e.queue[i])e.queue[i]={side:e.side,x:p.x-j*35,y:p.y,d:1,mode:'walk'}
+ for(const [j,i] of p.friends.entries())if(!e.queue[i]){
+  const x=clamp(p.x-j*35,e.side?3290:0,e.side?width132:2930)
+  e.queue[i]={side:e.side,x,y:walkY132(x),d:1,mode:'walk'}
+ }
  loadCry135();view132(true)
 }
 function shift135(dx){
@@ -134,19 +157,16 @@ function ferry132(dt){
  passengers132(dt,e)
 }
 function walkY132(x){
- const r=onRock132(x)
- if(r){
-  const j=ridge132.indexOf(r),next=ridge132[j+1]
-  if(next&&next[0]===r[0]+r[2]&&x>next[0]-38){
-   let u=(x-next[0]+38)/38
-   return r[1]+(next[1]-r[1])*u-33*S(Math.PI*u)
-  }
-  return r[1]
+ // Animals take off before a riser and clear the landing edge in either direction.
+ for(let i=1;i<ridge132.length;i++){
+  const left=ridge132[i-1],right=ridge132[i],end=left[0]+left[2]
+  if(right[0]-end>90||x<end-34||x>right[0]+34)continue
+  const u=(x-end+34)/(right[0]-end+68)
+  const low=height135(left,end-34),high=height135(right,right[0]+34)
+  return low+(high-low)*u-(32+abs(high-low)*.68)*S(Math.PI*u)
  }
- const j=ridge132.findIndex(a=>a[0]>x)
- if(j<=0)return 272
- const [l,h,w]=ridge132[j-1],u=clamp((x-l-w)/(ridge132[j][0]-l-w),0,1)
- return h+(ridge132[j][1]-h)*u-42*S(Math.PI*u)
+ const r=onRock132(x)
+ return r?height135(r,x):272
 }
 function passengers132(dt,e){
  let ground=p.friends.filter(i=>!winged132(i)&&e.queue[i])
@@ -188,11 +208,12 @@ function passengers132(dt,e){
    if(next)target=next[0]+8
   }
   const rock=onRock132(target)
-  if(rock&&rock[0]+rock[2]-target<38&&ridge132[ridge132.indexOf(rock)+1]?.[0]===rock[0]+rock[2])target=rock[0]+rock[2]-39
+  if(rock&&p.mountain&&!waiting)
+   target=clamp(target,rock[0]+(rock[0]===3270?16:35),rock[0]+rock[2]-(rock[0]+rock[2]===2950?16:35))
   a.move=abs(target-a.x)>1
   if(a.move)a.d=Math.sign(target-a.x)
   else if(waiting)a.d=d
-  a.x+=clamp(target-a.x,-192*dt,192*dt);a.y+=clamp(walkY132(a.x)-a.y,-400*dt,400*dt)
+  a.x+=clamp(target-a.x,-192*dt,192*dt);a.y=walkY132(a.x)
   a.wait=waiting&&!a.move
   if(!p.mountain&&!waiting&&abs(a.x-target)<3){
    delete e.queue[i];flock[i]={x:gate132,y:272,d:-d,born:t-2};continue
@@ -202,8 +223,8 @@ function passengers132(dt,e){
 function land132(r){
  const e=p.ridge,old=e.side
  e.side=+(r[0]>=3270)
- p.y=r[1];p.on=true;p.vy=0;p.surface=r[3]===3?'ford':'land'
- p.safe=clamp(p.x,r[0]+14,r[0]+r[2]-14);p.sy=p.y
+ p.y=height135(r,p.x);p.on=true;p.vy=0;p.surface=r[3]===3?'ford':'land'
+ p.safe=clamp(p.x,r[0]+14,r[0]+r[2]-14);p.sy=height135(r,p.safe)
  if(old!==e.side){
   const done=()=>{if(!e.after&&e.side){e.after=true;e.afterUntil=t+4;save()}}
   if(!e.asked&&Object.entries(e.queue).some(([i,a])=>!winged132(+i)&&a.side!==e.side)){
@@ -237,16 +258,22 @@ function passTick132(dt){
  }
  p.buffer-=dt
  if(!p.riding){
-  let x=p.x+p.v*dt,old=p.y
-  const wall=onRock132(x)
-  if(wall&&old>wall[1]+3&&p.vy>=0&&old<=wall[1]+80)p.v=0
+  const old=p.y,prev=onRock132(p.x),x=p.x+p.v*dt,wall=onRock132(x)
+  // Stop at a solid riser, including during ascent. Sliding up its face
+  // is possible only once the player's feet have cleared the lip.
+  if(wall&&wall!==prev&&old>height135(wall,x)+.01)p.v=0
   else p.x=x
+  // Keep the adjoining forest floor through the tick that changes coordinates.
+  const support=onRock132(clamp(p.x,0,width132-.001))
+  const h=support?height135(support,p.x):Infinity
   p.vy+=1070*dt;p.y+=p.vy*dt;p.on=false
   if(p.vy>=0){
-   const r=contacts135.find(([l,h,w])=>p.x>=l-4&&p.x<=l+w+4&&old<=h&&p.y>=h)
-   if(r){
-    if(!was){land132(r);step10(p.surface,1.3)}
-    else{p.on=true;p.y=r[1];p.vy=0;p.safe=clamp(p.x,r[0]+14,r[0]+r[2]-14)}
+   if(support&&((was&&support===prev)||(old<=h+.01&&p.y>=h))){
+    if(!was){land132(support);step10(p.surface,1.3)}
+    else{
+     p.on=true;p.y=h;p.vy=0
+     p.safe=clamp(p.x,support[0]+14,support[0]+support[2]-14);p.sy=height135(support,p.safe)
+    }
    }else if(e.awake&&!Object.values(e.queue).some(a=>a.mode==="ride"||a.mode==="on")&&abs(p.x-e.x)<=48&&old<=oldY&&p.y>=e.y){
     p.riding=p.on=true;p.vy=p.v=0;p.surface='feather';p.y=e.y
     p.seatOffset=clamp(p.x-e.x,-48,48);step10('leaves',.7)
@@ -305,61 +332,131 @@ function crag132(n,x,y,w,h,d=1){
  image132(A.crags132,granite132[n],x,y,w,h,d)
 }
 let fallsPlate132
-// One transparent edge mask at source density. No resampling through logical pixels.
 function falls132(){
- if(cam>2610||cam+640<1410)return
+ if(cam>2770||cam+640<1180)return
  if(!fallsPlate132){
-  const g=fallsPlate132=document.createElement('canvas'),src=A.cascade135
+  const g=fallsPlate132=document.createElement('canvas'),src=A.river135
   g.width=src.width;g.height=src.height
-  const b=g.getContext('2d'),mask=b.createLinearGradient(0,0,g.width,0)
-  for(const [x,a] of [[0,0],[.099,1],[.89,1],[1,0]])mask.addColorStop(x,'rgba(0,0,0,'+a+')')
-  b.drawImage(src,0,0);b.globalCompositeOperation='destination-in';b.fillStyle=mask;b.fillRect(0,0,g.width,g.height)
- }
- const left=R(1440+(cam-1660)*.09),top=R(cy-93-(cy+385)*.24)
- c.drawImage(fallsPlate132,left,top,1110,555)
- c.save();c.translate(left,top);c.scale(1110/550,1110/550)
- // Individual races and plunge pools keyed to the painted lips of the cascades.
- for(const [x,y,w,h,dx] of [[126,0,25,29,-7],[101,32,31,86,-41],[244,0,15,76,-16],[184,44,12,54,18],[205,91,23,37,-12],[370,0,40,87,-35],[335,93,37,85,-45],[394,102,19,59,-11],[501,0,14,47,-10],[111,135,39,57,-31],[71,188,42,87,-29],[282,186,45,91,-60],[456,191,42,85,-31],[182,166,21,52,-9]]){
-  if(left+2*x<cam-85||left+2*(x+dx)>cam+730)continue
-  for(let j=0;j<21;j++){
-   const u=(t*(.68+j%5*.17)+j*.618+x)%1
-   const a=x+dx*u+w*((j*.371)%1-.5)+1.2*S(u*9+j)
-   c.strokeStyle=j%3?'#efffff6b':'#64c8f784';c.lineWidth=.5+j%3*.34
-   c.beginPath();c.moveTo(a,y+u*h);c.lineTo(a+dx*.078,y+u*h+h*.078);c.stroke()
+  const b=g.getContext('2d')
+  b.drawImage(src,0,0)
+  b.fillStyle='#92c6e126';b.fillRect(0,0,g.width,g.height)
+  b.globalCompositeOperation='destination-in'
+  for(const [w,h,lo,hi] of [[g.width,0,.17,.82],[0,g.height,.09,.91]]){
+   const fade=b.createLinearGradient(0,0,w,h)
+   for(const [x,a] of [[0,0],[lo,1],[hi,1],[1,0]])fade.addColorStop(x,'rgba(0,0,0,'+a+')')
+   b.fillStyle=fade;b.fillRect(0,0,g.width,g.height)
   }
-  for(let j=0;j<9;j++){
-   const u=(t*1.83+j*.319)%1
-   oval(x+dx+(j-4)*w*.15+u*3,y+h-5*u*(1-u)*(j%4+3),1,1,'#e5ffffae')
-  }
-  c.save();c.translate(x+dx,y+h);c.scale(1,.34)
-  const g=c.createRadialGradient(0,0,0,0,0,w)
-  g.addColorStop(0,'#e6ffffa0');g.addColorStop(1,'#d7faff00');rect(-w,-w,w*2,w*2,g);c.restore()
  }
- c.restore()
+ // The river lip and plunge are in world space, independent of the camera.
+ c.save();c.imageSmoothingEnabled=true
+ c.drawImage(fallsPlate132,1180,-640,1590,1590*809/1942);c.restore()
 }
 function joining135(){
  return scene==='play'&&(p.mountain||cam<gate132&&cam+640>gate132)
+}
+const groves135=[
+ [62,302,1],[191,217,0],[412,162,2],[576,203,0],[778,120,0],[1030,143,2],
+ [1392,109,4],[2835,126,0],[3498,131,0],[3570,90,3],
+ [3710,183,2],[3915,137,4],[4091,230,1],[4262,151,1],[4404,212,0],
+ [4608,258,2],[4790,291,1],[4926,194,0],[5060,315,3],[5169,245,2]
+]
+function pine135(x,h,n){
+ const r=onRock132(x),y=height135(r,x)
+ if(n===4)crag132(4,x,y+h*.09,h*410/391,h,x%3?-1:1)
+ else at34('north'+n,x,y+h*.035,h*A['north'+n].width/887,h,x%3?1:-1)
+}
+function nesting135(){
+ // Native pine fork (280,176) carries the nest, the roots cross the soil line.
+ const h=159,w=h*410/391,x=bird132-(280-205)*h/391,y=nestY132+(391-176)*h/391
+ crag132(4,x,y,w,h)
+ nest(bird132,nestY132)
+ if(!p.friends.includes(1))nestVisit05(1,bird132,nestY132,27,1)
+}
+function contactShade135(x,y,w){
+ const r=onRock132(x)
+ if(!r||abs(height135(r,x)-y)>2)return
+ const l=Math.max(r[0],x-w),end=Math.min(r[0]+r[2],x+w)
+ c.save();c.translate(x,y);c.rotate(Math.atan2(r[4]||0,r[2]))
+ c.fillStyle='#22122685';c.fillRect(l-x,-1,end-l,3);c.restore()
+}
+// Precompute a native-density cut for each outcrop only on first approach.
+// The cap is the same straight plane used by height135, including its pitch.
+const faces135=new Map()
+function bed135(r,j){
+ const [x,y,w,kind,rise=0]=r
+ let g=faces135.get(j)
+ if(g){faces135.delete(j);faces135.set(j,g)}
+ if(!g){
+  g=document.createElement('canvas');g.width=(w+60)*3;g.height=810
+  const b=g.getContext('2d'),src=A.granite135
+  b.scale(3,3);b.translate(30,5)
+  const left=j>0&&ridge132[j-1][0]+ridge132[j-1][2]===x
+  const right=ridge132[j+1]?.[0]===x+w
+  b.beginPath()
+  b.moveTo(0,0);b.lineTo(w,rise)
+  function edge(d,k,joined){
+   const rim=joined?Math.min(21,k*1.75):clamp(k-8,-6,14)
+   return (d===1?w:0)+d*(k===0?0:rim+3*S(k*3.71+j+d)+2*S(k*1.35+d))
+  }
+  for(let k=1;k<=33;k++)b.lineTo(edge(1,k,right),8*k+rise)
+  for(let k=33;k>=1;k--)b.lineTo(edge(-1,k,left),8*k)
+  b.closePath();b.clip()
+  b.fillStyle='#201a32';b.fillRect(-30,-6,w+60,280)
+  const span=724,off=45+(j*293)%(span-w-98)
+  b.save();b.rotate(Math.atan2(rise,w))
+  if(j%2){b.translate(Math.hypot(w,rise),0);b.scale(-1,1)}
+  b.drawImage(src,-off,-11,span,span/3)
+  b.restore()
+  const tone=b.createLinearGradient(0,0,0,222)
+  tone.addColorStop(0,kind===3?'#165d8340':'#28172c00')
+  tone.addColorStop(.28,kind===3?'#132c5355':'#22123022')
+  tone.addColorStop(.73,'#15162a99');tone.addColorStop(1,'#141428')
+  b.fillStyle=tone;b.fillRect(-30,-5,w+60,270)
+  b.strokeStyle='#1f14388c';b.lineWidth=2;b.stroke()
+  if(faces135.size>=8)faces135.delete(faces135.keys().next().value)
+  faces135.set(j,g)
+ }
+ // Continue the dark foot below the camera even when looking up two tiers.
+ if(cy+360>y+201){
+  c.fillStyle='#141428';c.fillRect(x-9,y+201,w+18,Math.max(0,cy+365-y-201))
+ }
+ c.save();c.imageSmoothingEnabled=canvas.width<1920
+ c.drawImage(g,x-30,y-5,w+60,270);c.restore()
+}
+// Recessed fracture between adjoining faces. It has no lit walkable lip.
+function fissure135(r,next){
+ const l=r[0]+r[2],end=next[0],gap=end-l
+ if(gap<=0||gap>90||l>cam+653||end<cam-12)return
+ const y=Math.max(height135(r,l),next[1])+47
+ c.save();c.beginPath()
+ c.moveTo(l-21,y-12);c.lineTo(l+6,y+9);c.lineTo(l+gap*.45,y+36)
+ c.lineTo(end-6,y+14);c.lineTo(end+21,y-9)
+ c.lineTo(end+21,y+420);c.lineTo(l-21,y+420);c.closePath();c.clip()
+ c.fillStyle='#171329';c.fillRect(l-21,y-20,gap+43,440)
+ c.drawImage(A.granite135,200+l%1200,155,(gap+42)*3,546,l-21,y-20,gap+42,182)
+ const g=c.createLinearGradient(0,y-18,0,y+147)
+ g.addColorStop(0,'#1d224397');g.addColorStop(.58,'#151430be');g.addColorStop(1,'#171329')
+ c.fillStyle=g;c.fillRect(l-21,y-20,gap+42,185);c.restore()
 }
 function terrain132(){
  const east=p.mountain?p.x>3110:p.x>=gate132,origin=east?width132:0
  const local=p.mountain?cam:cam-gate132+origin
  const offset=local-origin,old=cam
  const distance=Math.min(local+320,width132-local-320)
- const blend=ease85((distance+90)/610)
+ const blend=ease85((distance+72)/875)
  if(!A.north0)splitTrees34()
- if(blend<1){
-  cam=gate132+offset;forestLayers34();cam=old
- }
+ if(blend<1){cam=gate132+offset;forestLayers34();cam=old}
  if(blend>0){
-  c.save();c.globalAlpha=blend;c.imageSmoothingQuality='low'
+  c.save();c.globalAlpha=blend;c.imageSmoothingEnabled=true
   const k=clamp(local/(width132-640),0,1)
   c.drawImage(A.karelia132,R(201*k),0,1573,885,0,0,640,360)
-  const haze=c.createLinearGradient(0,168,0,350)
-  haze.addColorStop(0,'#badff000');haze.addColorStop(1,'#badff04a');c.fillStyle=haze;c.fillRect(0,168,640,192)
-  for(let j=0;j<25;j++){
-   const x=j*110+34*S(j*34)-local*.42,h=190+75*S(j*5)
-   if(x< -140||x>780)continue
-   at34('north'+j%4,x,385-cy*.16,h*.53,h,j%2?-1:1)
+  const haze=c.createLinearGradient(0,109,0,360)
+  haze.addColorStop(0,'#badff000');haze.addColorStop(1,'#badff081');c.fillStyle=haze;c.fillRect(0,109,640,251)
+  for(let j=0;j<24;j++){
+   const x=j*110+34*S(j*34)-local*.42,h=163+72*S(j*5),n=j%4
+   if(x< -100||x>740)continue
+   c.globalAlpha=blend*.66
+   at34('north'+n,x,402-cy*.16,h*A['north'+n].width/887,h,j%2?-1:1)
   }
   c.restore()
  }
@@ -371,45 +468,29 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
- for(const [x,y,h,n] of [[27,290,324,2],[96,271,251,1],[224,277,309,0],[453,234,244,3],[728,123,246,0],[950,83,164,1],[1064,34,197,2],[1315,-82,159,3],[1492,-86,211,0],[2514,-104,171,2],[2820,-63,204,0],[3399,-69,187,1],[3601,-73,197,2],[3790,-11,230,3],[4078,48,210,1],[4141,51,271,0],[4419,75,279,3],[4580,130,229,1],[4813,216,301,2],[4953,248,329,0],[5078,281,341,1],[5197,284,275,3]]){
-  if(abs(x-cam-320)<495)at34('north'+n,x,y,h*.52,h,x%2?-1:1)
+ for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
+ if(abs(bird132-cam-320)<440)nesting135()
+ for(const [x,h] of [[252,45],[339,29],[627,27],[697,39],[1124,23],[1316,27],[2810,29],[3410,41],[3952,26],[4035,37],[4660,31],[4750,40],[5099,44]]){
+  if(abs(x-cam-320)<370)crag132(6,x,height135(onRock132(x),x)+4,h*396/321,h,x%2?-1:1)
  }
- for(let [x,y,h,d] of [[374,237,157,-1],[798,132,167,1],[1194,-42,138,-1],[2609,-62,158,1],[3529,-65,188,1],[3961,-39,149,-1],[4653,137,184,1],[5050,281,192,-1]]){
-  if(abs(x-cam-320)<455)crag132(4,x,y,h*.95,h,d)
+ for(let j=1;j<ridge132.length;j++)fissure135(ridge132[j-1],ridge132[j])
+ // Render lower faces first so the fractured lip of a step overlaps its foot.
+ for(const j of depth135){
+  const r=ridge132[j],[x,y,w,kind]=r
+  if(x>cam+674||x+w<cam-34)continue
+  if(!kind){
+   const delta=gate132-(x===0?0:width132)
+   c.save();c.translate(-delta,0);cam+=delta;soil34(x+delta,y,w);cam-=delta;c.restore()
+  }else bed135(r,j)
  }
- for(let [l,y,w,n] of contacts135){
-  if(l>cam+686||l+w<cam-46)continue
-  const x=l+w/2,d=l%3?-1:1
-  if(n===3){
-   if(l>=1554&&l<=2436){
-    crag132(8,x,y+38,w+38,51,d)
-    for(let j=0;j<16;j++){
-     const u=(t*1.72+j*.618)%1,dir=j%2?1:-1
-     rect(x+dir*(w*.36+u*24),y+9-S(u*Math.PI)*(8+j%6*3)+9*u,2,2,'#eeffffcc')
-    }
-    for(let i=0;i<3;i++){
-     c.beginPath();c.strokeStyle='#cdffffad';c.lineWidth=1.5
-     c.ellipse(x+w*.6,y+19,13+i*5,3+i*2,t*.03,t*2+i,t*2+i+4);c.stroke()
-    }
-   }else crag132(6,x+w*.24,y+4,30,25,d)
-   crag132(3,x,y+24,w+7,31,d)
-  }else{
-   const count=Math.ceil(w/196),span=w/count
-   for(let j=0;j<count;j++){
-    const mid=l+span*(j+.5)
-    crag132((n+j)%3,mid,y+263,span+22,298,j?-d:d)
-    if((n+j)%2===0)crag132(6,mid+span*.24,y+4,42,30,d)
-    if(w>115)crag132(3,mid-span*.22,y+7,47+11*(n+j),18+4*n,-d)
-   }
-  }
+ // Groups of low exposed granite at the boundary with the forest floor.
+ for(const [x,w] of [[121,36],[241,65],[280,47],[5016,61],[5057,38],[5144,31]]){
+  if(abs(x-cam-320)<370)crag132(3,x,276,w,w*134/385,x%2?-1:1)
  }
- if(abs(3360-cam-320)<420)crag132(5,3360,-73,155,66)
- if(abs(bird132-cam-320)<372){
-  nest(bird132,nestY132)
-  if(!p.friends.includes(1))nestVisit05(1,bird132,nestY132,27,1)
- }
+ if(abs(3360-cam-320)<420)crag132(5,3360,-73,142,78)
  cam=old
 }
+const depth135=ridge132.map((_,j)=>j).sort((a,b)=>ridge132[b][1]-ridge132[a][1])
 let scream135
 function loadCry135(){
  if(!ctx||scream135)return
@@ -443,81 +524,23 @@ function hurt135(fall=false,dir=1){
  }else{p.stun=.16;p.v=0;p.attack=0}
  save()
 }
-// One opportunity per origin. Reserve before spawning, including missed drops.
-const caps135=[[207,272],[444,223],[743,24],[1075,9],[1398,-192],[1903,-178],[2599,-84],[3752,-23],[4108,-61],[4598,30]]
-const risks135=[[383,223,1],[1038,9,0],[1444,-102,0],[1876,-178,0],[3553,-84,1],[4126,28,0],[4634,117,1]]
+// Keep the ten save IDs while the falling-object sequence is retired.
+// A missed drop that was already spent in an older save stays spent.
+const caps135=[207,444,743,1075,1398,1903,2599,3752,4108,4598].map(x=>[x,height135(onRock132(x),x)])
 function events135(dt,e){
  if(p.riding||e.call||speech)return
- const active=e.drops||(e.drops=[])
- if(active.length<3)caps135.forEach(([x,y],j)=>{
-  if(abs(x-p.x)>144||e.spent.includes(j)||db.foundCaps.includes('ridge/'+j))return
-  e.spent.push(j);active.push({x,y:y-136,base:y,id:j,time:-.56,v:0});save()
+ caps135.forEach(([x,y],j)=>{
+  if(abs(p.x-x)>20||p.y<y-25||p.y>y+8||e.spent.includes(j)||db.foundCaps.includes('ridge/'+j))return
+  e.spent.push(j);collectExtra('ridge/'+j);emit(x,y-16,9,'star')
  })
- e.cooldown=(e.cooldown||0)-dt
- if(e.cooldown<=0&&!active.some(a=>a.id==null)){
-  const src=risks135.find(([x,y])=>abs(p.x-x)<112&&p.on&&abs(p.y-y)<80)
-  if(src){
-   const [x,y,branch]=src
-   active.push({x,y:y-151,base:y,branch,time:-1.04,v:0})
-   e.cooldown=4.8+Math.random()*2.2
-  }
- }
- e.drops=active.filter(a=>{
-  const cap=a.id!=null
-  a.time+=dt
-  if(a.time<0)return true
-  if(!a.landed){
-   a.v+=dt*623;a.y+=a.v*dt
-   if(cap&&a.id===5)a.x+=104*dt
-  }
-  if(cap&&a.y>=a.base&&onRock132(a.x)){
-   a.landed=true;a.y=a.base-1
-  }
-  if(abs(a.x-p.x)<(cap?23:15)&&a.y>=p.y-(p.duck?38:68)&&a.y<p.y+9){
-   if(cap){collectExtra('ridge/'+a.id);emit(a.x,a.y,9,'star');return false}
-   if(p.on&&!p.immune){hurt135(false,Math.sign(p.x-a.x)||1);return false}
-  }
-  if(!cap&&a.y>=a.base){emit(a.x,a.base,5,'dust');return false}
-  return a.y<a.base+150&&(!a.landed||a.time<18)
- })
- if(!e.flies)e.flies=[[1261,-156],[2401,-264],[3790,-128]].map(([x,y])=>({k:'fly',x,y,ox:x,oy:y,hp:1,timer:0,d:1,phase:'idle'}))
+ if(!e.flies)e.flies=[[1261,-236],[2401,-313],[3790,-128]].map(([x,y])=>({k:'fly',x,y,ox:x,oy:y,hp:1,timer:0,d:1,phase:'idle'}))
  for(const a of e.flies)if((abs(a.ox-p.x)<390&&p.x<2740||abs(a.ox-p.x)<275&&p.x>3630)&&(!p.on?a.phase!=="idle":true))enemyTick(a,dt)
 }
 function drawEvents135(e){
- for(const [x,h,b] of risks135){
-  if(abs(x-cam-320)>413)continue
-  if(b)crag132(4,x-26,h+13,199,211)
-  else{
-   crag132(x%3,x+51,h+33,126,207,-1)
-   crag132(3,x+13,h-146,81,27,-1)
-   crag132(6,x+43,h-159,29,25)
-  }
- }
  caps135.forEach(([x,y],j)=>{
-  if(abs(x-cam-320)>383)return
-  if(y<-155||j===2||j===8||j===9)crag132(4,x+28,y+1,158,174,-1)
-  else crag132(4,x-31,y+16,164,179)
-  crag132(3,x+14,y-126,48,16)
-  if(!e.spent.includes(j)&&!db.foundCaps.includes('ridge/'+j))sprite('cap',x,y-134,22)
+  if(abs(x-cam-320)<345&&!e.spent.includes(j)&&!db.foundCaps.includes('ridge/'+j))sprite('cap',x,y,23)
  })
- for(const a of e.drops||[]){
-  if(abs(a.x-cam-320)>372)continue
-  const x=a.x+(a.time<0?S(t*36)*2:0),y=a.y
-  if(a.id!=null)sprite('cap',x,y,23)
-  else{
-   if(a.time<0)for(let k=0;k<6;k++){
-    const u=(k*.23+t*1.7)%1
-    rect(x+S(k*24)*9,y+u*54,2+k%3,3,'#ecce8e')
-   }
-   if(a.branch){c.save();c.translate(x,y);c.rotate(1.9*Math.max(0,a.time));prop(3,0,0,13,1,48);c.restore()}
-   else crag132(3,x,y,27,20)
-  }
- }
  for(const a of e.flies||[])if(abs(a.x-cam-320)<370)foe(a)
- for(let j=0;j<18;j++){
-  const x=(j*173+R(cam*.78)+t*8)%760-48+cam*.22
-  sprite('leafFall'+j%6,x,cy+(t*(27+j%7)+j*127)%385,5+j%4,1,t+j)
- }
 }
 function pose132(n,x,y,d=1){
  let frame=callFrames132[n],s=n<4?.212:.161
@@ -567,7 +590,7 @@ function drawPass132(){
    bird(a.x,a.y,chapter.pets[i][3],a.d,i===5,true)
    if(t-a.born<.6)heart(a.x,a.y-23,true,.7)
   }else if(a.mode==='walk'){
-   shadow(a.x,a.y,14)
+   contactShade135(a.x,a.y,11)
    if(i===0&&a.wait)pose132(e.clock%2.1<.32?1:0,a.x,a.y,a.d)
    else animal(i,a.x,a.y,a.d,a.move)
   }
@@ -578,7 +601,7 @@ function drawPass132(){
   if(!a||winged132(i)||a.mode==='walk'||abs(a.x-cam-320)>413)continue
   if(a.mode==='ride'){
    c.save();c.translate(a.x,a.y);const fit=e.load>4?.55:e.load>3?.72:.81;c.scale(fit,fit);c.translate(-a.x,-a.y)
-   shadow(a.x,a.y,15)
+
    if(i===0)pose132(e.clock%1.6<.27?3:2,a.x,a.y,a.d)
    else if(i===6)framePose(3,0,a.x,a.y,46,a.d)
    else animal(i,a.x,a.y,a.d,false)
@@ -586,7 +609,7 @@ function drawPass132(){
   }else if(i===0)pose('hop',a.u<.33?1:a.u<.72?2:3,a.x,a.y,51,a.d)
   else animal(i,a.x,a.y,a.d,true)
  }
- if(p.on)shadow(p.x,p.y,25)
+ if(p.on&&!p.riding)contactShade135(p.x,p.y,19)
  if(e.call){
   const f=clamp(Math.floor(Math.min(e.call,4.4-e.call)*5),0,3)
   pose132(4+f,p.x,p.y);callButterfly132(e)

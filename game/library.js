@@ -1,4 +1,6 @@
 const sheets={
+"pass132/granite":[2172,724,1,["granite135"]],
+"pass132/river":[1942,809,1,["river135"]],
 "pass132/cascade":[1774,887,1,["cascade135"]],
 "relics133/pair":[1254,1254,1,["pair134"]],
 "relics133/mole":[1254,1254,1,["mole133"]],

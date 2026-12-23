@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "154fde92e021a8ec7992",
-  12632
+  "b3f971d2468ebd9ba067",
+  12722
  ],
  "art.js": [
   "eea03a344b68960a5726",
@@ -76,8 +76,8 @@ window.pagesVersions={
   12279
  ],
  "pass.js": [
-  "74207ab15e4ac94c806d",
-  24018
+  "59bbf94122758c1a0db7",
+  25747
  ],
  "keeps133.js": [
   "9db5528c6436f86e8f72",
@@ -118,6 +118,14 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/pass132/granite.png": [
+  "bdc3c22fb94f29a9f1e5",
+  3781027
+ ],
+ "art/pass132/river.png": [
+  "8e00a3beef1402fe688c",
+  3439328
  ],
  "art/pass132/cascade.png": [
   "3f6b85a1013eaf1363cd",
