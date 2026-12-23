@@ -23,7 +23,9 @@ function enterHut(){
  hut={mix:1,start:performance.now(),view:'',fade:1,clean:false,cursor:false,card:0,gesture:'',pet:0,wind:0,disc:null,spin:0,arm:0,playing:false,
  next:6+Math.random()*5,lastInk:0,log:0,breath:0,rumble:0,act:0,pt:-12,nextWind:1,lick:0,exhale:0,fur:[],
  visit:8+Math.random()*9,visitor:'',elapsed:0,turn:0,hop:0,facing:1}
- period81(0);inherit8()}
+ period81(0);inherit8()
+ for(const r of owned()){image152(r.coverPath);image152(r.labelPath)}
+}
 function leaveHut(){closeDisc();hut=null;go('menu')}
 function openShelf(k){hut.which=-1;hut.view=k;hut.cursor=false;focusIndex=0;buttons=[]}
 function hutKey(k){
@@ -228,7 +230,8 @@ function spine8(r,x,y,w,h){
 function clock8(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
 // Keep the existing tuple indices and ownership checks. Artwork paths are relative to game/.
 function record152(row,source,artist='Нейромонах Феофан'){
- return Object.assign(row,{artist,source:source||('У Торговца · '+row[4]+' мухоморов'),audioPath:url(row[0]),coverPath:'',labelPath:''})
+ const sleeve=['chapter_01','Remeslo','Neon','fox_chapter'].includes(row[0])?'art/vinyl/'+row[0]:''
+ return Object.assign(row,{artist,source:source||('У Торговца · '+row[4]+' мухоморов'),audioPath:url(row[0]),coverPath:sleeve&&sleeve+'.png',labelPath:sleeve&&sleeve+'_label.png'})
 }
 const recordImages152=new Map()
 function image152(path){
@@ -244,7 +247,10 @@ function image152(path){
 }
 function cover152(r,x,y,size){
  const art=image152(r.coverPath)
- if(art){c.drawImage(art,x,y,size,size);return}
+ if(art){
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+  c.drawImage(art,x,y,size,size);c.restore();return
+ }
  // Enlarge the sleeve already used on the rack.
  c.save();c.translate(x,y);c.scale(size/128,size/128)
  rect(0,0,128,128,r[3]);rect(0,0,8,128,'#190e2855')

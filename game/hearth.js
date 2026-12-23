@@ -185,7 +185,7 @@ function vinyl81(){
  c.save();c.translate(526,232+wobble);c.scale(1,.24);c.rotate(a.spin)
  for(let j=34;j>10;j-=2)oval(0,0,j,j,j%4?'#151121':'#302139')
  oval(0,0,10,10,a.disc?.[3]||'#b53528');const decal=image152(a.disc?.labelPath)
- if(decal){c.save();c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();c.drawImage(decal,-10,-10,20,20);c.restore()}
+ if(decal){c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();c.drawImage(decal,-10,-10,20,20);c.restore()}
  else rect(3,-3,6,5,'#fff0bd')
  oval(0,0,2,2,'#efe5d3')
  c.restore()

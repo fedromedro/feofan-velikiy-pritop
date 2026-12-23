@@ -36,12 +36,12 @@ window.pagesVersions={
   34498
  ],
  "room.js": [
-  "294bdf974918f661e170",
-  25042
+  "4e92ea5b0a36a2b642a5",
+  25345
  ],
  "hearth.js": [
-  "9adca22feddb78b115c7",
-  13534
+  "0de6ed688b3e2e10e8c4",
+  13594
  ],
  "nature10.js": [
   "6417a9da7cdf786faecd",
@@ -86,6 +86,38 @@ window.pagesVersions={
  "game.js": [
   "36f7d8e4ad9d0c953a6a",
   40689
+ ],
+ "art/vinyl/chapter_01.png": [
+  "f11ce7f836b94db4ecbc",
+  910478
+ ],
+ "art/vinyl/chapter_01_label.png": [
+  "fe02177e5ee0cad98f3f",
+  566017
+ ],
+ "art/vinyl/Remeslo.png": [
+  "fc13d6882716bd0a75f3",
+  875223
+ ],
+ "art/vinyl/Remeslo_label.png": [
+  "9dfa3122bdd7f379aacd",
+  753076
+ ],
+ "art/vinyl/Neon.png": [
+  "558c0ab85031fce8817b",
+  954503
+ ],
+ "art/vinyl/Neon_label.png": [
+  "46e134269b1951719360",
+  607445
+ ],
+ "art/vinyl/fox_chapter.png": [
+  "b5327215103f8fd8c197",
+  933163
+ ],
+ "art/vinyl/fox_chapter_label.png": [
+  "c396f2e348e706951262",
+  510423
  ],
  "art/pass132/cascade.png": [
   "3f6b85a1013eaf1363cd",
