@@ -45,7 +45,7 @@ const contacts135=ridge132.flatMap(r=>{
 const winged132=i=>i===1||i===5
 const onRock132=(x,pad=0)=>ridge132.find(([l,,w])=>x>=l-pad&&x<l+w+pad)
 function state132(side=0){
- return {version:135,relief:2,side,awake:!!side,said:false,asked:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
+ return {version:135,relief:2,side,awake:!!side,said:false,from:side,phase:0,x:dock132[side],y:-79,queue:{},clock:0,spent:[]}
 }
 // Keep the forest save coordinate system; remap only the inserted pass.
 function extend135b(x){
@@ -56,7 +56,7 @@ function restore135(){
  const old=p.ridge
  if(old&&old.version!==135){
   const side=+!!old.side
-  p.ridge=Object.assign(state132(side),{awake:old.awake||!!side,said:old.said,asked:old.asked})
+  p.ridge=Object.assign(state132(side),{awake:old.awake||!!side,said:old.said})
   if(p.mountain){
    const x=extend135b(p.x+(p.x<236?0:p.x<2074?1520:2460))
    const r=ridge132.filter(a=>+(a[0]>=4230)===side).sort((a,b)=>abs(x-a[0]-a[2]/2)-abs(x-b[0]-b[2]/2))[0]
@@ -86,12 +86,23 @@ function restore135(){
   }
  }
  delete e.drops
+ // Saved positions are checkpoints on land. Retire obsolete passenger
+ // states from two-leg saves and discard any interrupted jump offsets.
+ const interrupted=e.trip||e.load||e.call&&e.said
+ delete e.trip;delete e.load;delete e.glance;delete e.asked
+ if(interrupted||e.said)e.awake=true
+ if(e.awake){e.from=e.side;e.phase=.65;e.x=dock132[e.side];e.y=-79}
+ for(const [key,a] of Object.entries(e.queue)){
+  if(!p.mountain||!p.friends.includes(+key)){delete e.queue[key];continue}
+  if(interrupted||a.mode!=='walk'||a.side!==e.side)delete e.queue[key]
+ }
+ p.riding=false
  if(!p.mountain)return
  const rock=onRock132(p.x)
  if(lips135c.has(rock))p.sy=p.y=height135(rock,p.x)
  e.falling=false;e.beforeUntil=e.afterUntil=e.call=0
  for(const [j,i] of p.friends.entries())if(!e.queue[i]){
-  const x=clamp(p.x-j*35,e.side?4250:0,e.side?width132:3890)
+  const x=clamp(p.x-(1-2*e.side)*(j+1)*35,e.side?4250:0,e.side?width132:3890)
   e.queue[i]={side:e.side,x,y:walkY132(x),d:1,mode:'walk'}
  }
  loadCry135();view132(true)
@@ -159,7 +170,7 @@ function cry132(short=false){
 const wait132=2.15,fly132=2.48,leg132=wait132+fly132
 function ferry132(dt){
  const e=p.ridge
- e.clock+=dt;e.glance=Math.max(0,(e.glance||0)-dt)
+ e.clock+=dt
  if(e.call){
   const was=e.call;e.call+=dt
   if(was<3.36&&e.call>=3.36){
@@ -172,28 +183,72 @@ function ferry132(dt){
    e.call=0;e.awake=true;e.from=1;e.phase=wait132;e.x=dock132[1];e.y=-79;save()
   }
  }else if(e.awake){
-  const all=Object.entries(e.queue).filter(([i])=>!winged132(+i)).map(([,a])=>a)
-  const loaded=all.filter(a=>a.mode==='ride');e.load=loaded.length
-  const waiting=all.filter(a=>a.side!==e.side&&a.mode==='walk')
-  const returnTrip=!p.riding&&waiting.length&&e.from===e.side&&!loaded.length
-  if(e.phase<wait132&&waiting.length&&!p.riding&&e.from!==e.side){
-   e.phase=Math.min(1,e.phase+dt)
-   if(e.phase>=.45&&waiting.every(a=>a.wait)){
-    const spacing=waiting.length>4?33:43
-    waiting.forEach((a,i)=>Object.assign(a,{mode:'on',u:0,start:a.x,seat:(1-2*e.from)*((waiting.length-1)/2-i)*spacing,wait:false}))
-    e.phase=1.22;e.glance=.92;cry132(true)
+  const trip=e.trip
+  if(trip){
+   trip.time+=dt
+   if(trip.time>=trip.ready&&e.phase<leg132){
+    if(e.phase===wait132)wings10(true)
+    e.phase=Math.min(leg132,e.phase+dt)
    }
-  }else if(!all.some(a=>a.mode==='on')&&! (p.riding&&loaded.length)){
-   const old=e.phase
-   e.phase+=dt*(returnTrip?(e.phase<wait132?3.7:1.75):1)
-   if(loaded.length&&old<wait132&&e.phase>=wait132)wings10(true)
+   if(e.phase>=leg132){
+    if(p.riding){
+     p.riding=p.on=false;p.vy=-409;p.v=trip.d*chapter.speed
+     p.surface='land';step10('leaves',.7)
+    }
+    trip.exit+=dt
+   }
+  }else{
+   e.phase+=dt
+   if(e.phase>=leg132){e.phase-=leg132;e.from=1-e.from}
   }
-  if(e.phase>=leg132){e.phase-=leg132;e.from=1-e.from}
-  const u=clamp((e.phase-wait132)/fly132,0,1),v=ease85(u)
+  const v=ease85((e.phase-wait132)/fly132)
   e.x=dock132[e.from]+(1-e.from*2)*212*v
-  e.y=-79-26*S(Math.PI*v)+(loaded.length?11*S(Math.PI*clamp(u*3.4,0,1)):0)
+  e.y=-79-26*S(Math.PI*v)+2.4*S(e.clock*2*Math.PI*16/14)
  }
  passengers132(dt,e)
+ if(e.trip&&e.side!==e.from&&e.trip.exit>0&&e.trip.ids.every(i=>e.queue[i].mode==='walk')){
+  e.from=e.side;e.phase=0;delete e.trip
+ }
+}
+// Signed distance along the back in direction of travel, then depth.
+// Bigger parties use a second row. Character scales never depend on the load.
+const seats135d={3:[-14,2],0:[-43,-3],2:[31,2],4:[-32,12],6:[12,12],7:[28,-8],8:[-11,-9]}
+const stroke135d=[0,1,2,3,4,5,6,7,8,6,5,4,2,1]
+function beat135d(e){
+ return e.phase>3.83&&e.phase<4.35?4:stroke135d[Math.floor(e.clock*16)%14]
+}
+function back135d(e,x){
+ const lift=[0,-1,-1,0,1,2,2,1,0][beat135d(e)]
+ return e.y+lift+4-.14*x
+}
+function board135d(e){
+ const ids=p.friends.filter(i=>!winged132(i)),d=1-2*e.side
+ e.from=e.side;e.phase=wait132
+ e.trip={ids,d,time:0,ready:ids.length ? .64+.095*(ids.length-1):.28,exit:0}
+ p.riding=p.on=true;p.vy=p.v=p.buffer=p.attack=0;p.dir=d;p.action='';p.surface='feather'
+ p.seatOffset=p.x-e.x
+ ids.forEach((i,j)=>{
+  let a=e.queue[i]
+  if(!a)a=e.queue[i]={x:bank132[e.side]-d*(25+34*j),y:-84,side:e.side}
+  Object.assign(a,{mode:'on',u:0,start:a.x,base:a.y,d,wait:false})
+ })
+ step10('leaves',.7)
+}
+function follow135d(i,a,e){
+ const trip=e.trip,j=trip.ids.indexOf(i),d=trip.d
+ const [seat,depth]=seats135d[i],x=e.x+seat*d,y=back135d(e,seat)+depth
+ const u=clamp((trip.time-.095*j)/.61,0,1)
+ if(u<1){
+  a.u=u;a.x=a.start+(x-a.start)*u
+  a.y=a.base+(y-a.base)*u-55*S(Math.PI*u)
+  return
+ }
+ const v=clamp((trip.exit-.08-.095*j)/.61,0,1)
+ if(!v){a.mode='ride';a.x=x;a.y=y;return}
+ if(a.mode==='ride'){a.mode='off';a.start=a.x;a.base=a.y}
+ const target=bank132[1-e.from]+d*(32+(trip.ids.length-1-j)*22)
+ a.u=v;a.x=a.start+(target-a.start)*v;a.y=a.base+(-84-a.base)*v-51*S(Math.PI*v)
+ if(v===1&&e.side!==e.from){a.side=1-e.from;a.mode='walk';a.move=true}
 }
 function walkY132(x){
  // Animals take off before a riser and clear the landing edge in either direction.
@@ -220,51 +275,37 @@ function passengers132(dt,e){
    continue
   }
   const d=1-2*a.side,edge=bank132[a.side]
-  if(a.mode==='ride'){
-   a.x=e.x+a.seat;a.y=e.y;a.d=d
-   if(e.from!==a.side&&e.phase<wait132){
-    a.mode='off';a.u=0;a.start=a.x;a.side=e.from
-   }
-   continue
-  }
-  if(a.mode==='on'||a.mode==='off'){
-   const boarding=a.mode==='on',to=boarding?e.x+a.seat:edge-d*(37+(ground.length-1-ground.indexOf(i))*42)
-   a.u=Math.min(1,a.u+dt/.6);a.x=a.start+(to-a.start)*a.u
-   a.y=(boarding?-84:-79)+(boarding?5:-5)*a.u-48*S(a.u*Math.PI)
-   if(a.u===1){
-    a.mode=boarding?'ride':'walk'
-    if(!boarding)a.wait=false
-   }
-   continue
-  }
-  let waiting=a.side!==e.side||p.riding&&e.side===a.side
+  if(e.trip&&a.mode!=='walk'){follow135d(i,a,e);continue}
   const line=ground.filter(n=>e.queue[n]?.side===a.side&&e.queue[n].mode==='walk')
   const rank=line.indexOf(i)
-  let target=waiting?edge-d*(26+rank*43):p.mountain?p.x-p.dir*(32+rank*36):a.side?width132:0
+  let target=p.mountain?p.x-p.dir*(32+rank*36):a.side?width132:0
   target=a.side?clamp(target,edge+18,width132):clamp(target,0,edge-18)
-  if(!waiting&&p.mountain&&abs(p.x-edge)<42+line.length*37)target=clamp(p.x-d*(38+rank*44),a.side?edge+16:0,a.side?width132:edge-16)
+  if(p.mountain&&abs(p.x-edge)<42+line.length*37){
+   // Fan out from the bank while regaining normal trailing distance.
+   const inland=d*(edge-p.x)
+   const gap=p.dir===d?inland+38+rank*40:Math.max(18+(line.length-1-rank)*36,inland-32-rank*36)
+   target=edge-d*gap
+  }
   // Assign distinct resting spots behind the leader, never inside a jump arc.
-  if(p.mountain&&!waiting&&p.x>1430&&p.x<3660){
+  if(p.mountain&&p.x>1430&&p.x<3660){
    let index=rank
    for(const spot of stops135b[p.dir>0?1:0]){
     if((p.x-spot)*p.dir>=29&&index--===0){target=spot;break}
    }
   }
-  if(!waiting&&p.mountain&&!onRock132(target)){
+  if(p.mountain&&!onRock132(target)){
    const next=ridge132.find(r=>r[0]>target)
    if(next)target=next[0]+8
   }
   const rock=onRock132(target)
-  if(rock&&p.mountain&&!waiting&&rock[2]>=70)
+  if(rock&&p.mountain&&rock[2]>=70)
    target=clamp(target,rock[0]+(rock[0]===4230?16:35),rock[0]+rock[2]-(rock[0]+rock[2]===3910?16:35))
   a.move=abs(target-a.x)>1
   if(a.move)a.d=Math.sign(target-a.x)
-  else if(waiting)a.d=d
   a.x+=clamp(target-a.x,-192*dt,192*dt)
   const pawY=walkY132(a.x)
   a.y=p.mountain&&a.x>1480&&a.x<3530?Math.min(pawY,a.y+310*dt):pawY
-  a.wait=waiting&&!a.move
-  if(!p.mountain&&!waiting&&abs(a.x-target)<3){
+  if(!p.mountain&&abs(a.x-target)<3){
    delete e.queue[i];flock[i]={x:gate132,y:272,d:-d,born:t-2};continue
   }
  }
@@ -274,16 +315,7 @@ function land132(r){
  e.side=+(r[0]>=4230)
  p.y=height135(r,p.x);p.on=true;p.vy=0;p.surface=r[3]===3?'ford':'land'
  p.safe=clamp(p.x,r[0]+14,r[0]+r[2]-14);p.sy=height135(r,p.safe)
- if(old!==e.side){
-  const done=()=>{if(!e.after&&e.side){e.after=true;e.afterUntil=t+4;save()}}
-  if(!e.asked&&Object.entries(e.queue).some(([i,a])=>!winged132(+i)&&a.side!==e.side)){
-   e.asked=true
-   say([['ФЕОФАН','Ой, погоди! Там же вся братия моя осталась!']],()=>{
-    e.glance=.84;cry132(true);wings10(true)
-    say([['ФЕОФАН','Ну уж выручи ещё разок, крылатый ты наш!']],done)
-   })
-  }else done()
- }
+ if(old!==e.side&&!e.after&&e.side){e.after=true;e.afterUntil=t+4}
  save()
 }
 function passTick132(dt){
@@ -302,9 +334,12 @@ function passTick132(dt){
  p.v+=clamp(d*chapter.speed-p.v,-980*dt,980*dt)
  if(was)p.grace=.106
  else p.grace-=dt
- if(p.riding){p.x=e.x+p.seatOffset;p.y=e.y;p.v=0}
+ if(e.trip){
+  p.dir=e.trip.d;p.duck=false;p.attack=p.buffer=0
+  if(p.riding)p.v=0
+  else if(e.from===e.side)p.v=e.trip.d*chapter.speed
+ }
  if(p.buffer>0&&p.grace>0&&p.stun<=0){
-  if(p.riding)p.v=d*chapter.speed
   p.riding=p.on=false;p.vy=-485;p.grace=p.buffer=0;sfx(270,.13,520)
  }
  p.buffer-=dt
@@ -325,9 +360,8 @@ function passTick132(dt){
      p.on=true;p.y=h;p.vy=0
      p.safe=clamp(p.x,support[0]+14,support[0]+support[2]-14);p.sy=height135(support,p.safe)
     }
-   }else if(e.awake&&!Object.values(e.queue).some(a=>a.mode==="ride"||a.mode==="on")&&abs(p.x-e.x)<=48&&old<=oldY&&p.y>=e.y){
-    p.riding=p.on=true;p.vy=p.v=0;p.surface='feather';p.y=e.y
-    p.seatOffset=clamp(p.x-e.x,-48,48);step10('leaves',.7)
+   }else if(e.awake&&!e.trip&&abs(p.x-e.x)<=48&&abs(e.x-dock132[e.side])<=12&&old<=oldY&&p.y>=e.y){
+    board135d(e)
    }
   }
   if(p.on||p.vy<0)e.falling=false
@@ -340,8 +374,8 @@ function passTick132(dt){
   }
  }
  if(p.riding){
-  p.seatOffset+=(0-p.seatOffset)*Math.min(1,dt*11)
-  p.x=e.x+p.seatOffset
+  p.seatOffset+=(e.trip.d*10-p.seatOffset)*Math.min(1,dt*13)
+  p.x=e.x+p.seatOffset;p.y=back135d(e,p.seatOffset*e.trip.d)
  }
  if(p.x<0||p.x>width132){exit132(+(p.x>width132));return}
  events135(dt,e)
@@ -701,6 +735,13 @@ function hurt135(fall=false,dir=1,stream=false){
   fall=true
  }
  if(fall){
+  if(p.ridge.trip){
+   const e=p.ridge
+   delete e.trip;e.from=e.side;e.x=dock132[e.side];e.y=-79;e.phase=.65
+   for(const a of Object.values(e.queue)){
+    a.mode='walk';a.side=e.side;a.x=p.safe;a.y=p.sy
+   }
+  }
   reset135c()
   const rock=onRock132(p.safe)
   if(rock)p.sy=height135(rock,p.safe)
@@ -906,8 +947,8 @@ function pose132(n,x,y,d=1){
  if(n>=4)x+=(frame[2]-220)*s/2
  image132(A.call132,frame,x,y,frame[2]*s,frame[3]*s,d)
 }
-function eagle132(e){
- const span=190+Math.max(0,p.friends.filter(i=>!winged132(i)).length-3)*20
+function eagle132(e,front=false){
+ const span=210
  const z=e.call||0
  if(!e.awake){
   let n=z<2.64?0:z<2.95?1:z<3.12?2:z<3.43?(Math.floor(z*15)%2?3:2):z<3.63?4:z<3.79?5:z<4.02?6:z<4.18?7:z<4.32?8:9
@@ -916,19 +957,46 @@ function eagle132(e){
   image132(A.eagle132,f,x,-100+48*u-41*S(u*Math.PI),w,w*f[3]/f[2])
   return
  }
+ // Frame-local leading edge of the near wing in a 210-unit reference span.
+ // The bottom contour covers only the feathers, leaving faces visible.
  const d=e.from?1:-1,a=e.phase
- // Turn round above the landing. The load point stays fixed in world space.
- if(a<.58||e.glance>0){
-  let n=e.glance>0?(e.glance>.72?11:e.glance>.16?14:10):a<.14?15:a<.26?12:a<.42?13:12
+ if(!e.trip&&a<.58){
+  const n=a<.14?15:a<.26?12:a<.42?13:12
   const f=birdFrames132[n],w=n===13?span*1.12:span,h=w*f[3]/f[2]
-  image132(A.eagle132,f,e.x,e.y+h*[.73,.79,.38,.26,.29,.49][n-10],w,h,a<.42&&n!==14?-d:d)
- }else{
-  const cycle=[0,1,2,3,4,5,6,7,8,6,5,4,2,1]
-  const heavy=e.load>0&&a>=wait132&&a<wait132+.8
-  const n=heavy?cycle[Math.floor((a-wait132)*14)]:a>3.83&&a<4.35?4:cycle[Math.floor(e.clock*16)%cycle.length]
-  const f=beats132[n],s=span/f[2]
-  image132(A.flight132,f,e.x,e.y+(f[3]-f[4])*s,span,f[3]*s,d)
+  image132(A.eagle132,f,e.x,e.y+h*[.73,.79,.38,.26,.29,.49][n-10],w,h,a<.42?-d:d)
+  return
  }
+ const n=beat135d(e),f=beats132[n],s=span/f[2]
+ c.save();c.translate(R(e.x),R(e.y));c.scale(d,1)
+ if(front){
+  const [base,rise,extent]=[
+   [72,16,21],[70,15,26],[63,13,32],[60,13,39],[62,8,43],
+   [65,6,44],[75,2,36],[83,1,29],[85,0,28]
+  ][n]
+  c.translate(-105,0)
+  c.beginPath()
+  c.moveTo(41,58);c.lineTo(41,-6)
+  c.lineTo(base,-3)
+  c.quadraticCurveTo(base+extent*.55,-3-rise,base+extent,-rise)
+  c.lineTo(149,5);c.lineTo(169,13);c.lineTo(169,58);c.closePath();c.clip()
+  c.translate(105,0)
+ }
+ c.drawImage(A.flight132,...f.slice(0,4),-span/2,-f[4]*s,span,f[3]*s)
+ c.restore()
+}
+function riders135d(e){
+ const party=e.trip.ids.filter(i=>e.queue[i].mode==='ride')
+ function seated(i){
+  const a=e.queue[i]
+  if(i===0)pose132(e.clock%1.6<.27?3:2,a.x,a.y,a.d)
+  else if(i===6)framePose(3,0,a.x,a.y,chapter.pets[i][3]*1.1,a.d)
+  else animal(i,a.x,a.y,a.d,false)
+ }
+ party.sort((a,b)=>seats135d[a][1]-seats135d[b][1])
+ for(const i of party)if(seats135d[i][1]<=0)seated(i)
+ if(p.riding)hero(p.x,p.y)
+ for(const i of party)if(seats135d[i][1]>0)seated(i)
+ eagle132(e,true)
 }
 function callButterfly132(e){
  let z=e.call
@@ -950,28 +1018,22 @@ function drawPass132(){
    if(t-a.born<.6)heart(a.x,a.y-23,true,.7)
   }else if(a.mode==='walk'){
    contactShade135(a.x,a.y,11)
-   if(i===0&&a.wait)pose132(e.clock%2.1<.32?1:0,a.x,a.y,a.d)
-   else animal(i,a.x,a.y,a.d,a.move)
+   animal(i,a.x,a.y,a.d,a.move)
   }
  }
  if(cam<4450&&cam+640>3840)eagle132(e)
+ if(e.trip)riders135d(e)
  for(const i of p.friends){
   let a=e.queue[i]
   if(!a||winged132(i)||a.mode==='walk'||abs(a.x-cam-320)>413)continue
-  if(a.mode==='ride'){
-   c.save();c.translate(a.x,a.y);const fit=e.load>4?.55:e.load>3?.72:.81;c.scale(fit,fit);c.translate(-a.x,-a.y)
-
-   if(i===0)pose132(e.clock%1.6<.27?3:2,a.x,a.y,a.d)
-   else if(i===6)framePose(3,0,a.x,a.y,46,a.d)
-   else animal(i,a.x,a.y,a.d,false)
-   c.restore()
-  }else if(i===0)pose('hop',a.u<.33?1:a.u<.72?2:3,a.x,a.y,51,a.d)
+  if(a.mode==='ride')continue
+  else if(i===0)pose('hop',a.u<.33?1:a.u<.72?2:3,a.x,a.y,51,a.d)
   else animal(i,a.x,a.y,a.d,true)
  }
  if(p.on&&!p.riding)contactShade135(p.x,p.y,19)
  if(e.call){
   const f=clamp(Math.floor(Math.min(e.call,4.4-e.call)*5),0,3)
   pose132(4+f,p.x,p.y);callButterfly132(e)
- }else hero(p.x,p.y)
+ }else if(!p.riding)hero(p.x,p.y)
  waterFront135b();effects();c.restore()
 }
