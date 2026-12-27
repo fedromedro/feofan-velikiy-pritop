@@ -93,7 +93,7 @@ async function workshop17(){
    if(x<gate132)line(x,y,Math.min(w,gate132-x))
    if(x+w>gate132)line(Math.max(x,gate132)+width132,y,x+w-Math.max(x,gate132))
   }
-  for(const r of ridge132)if(!gone136(r))line(gate132+r[0],r[1],r[2],r[4])
+  for(const r of [...ridge132,...spurs138])if(!gone136(r))line(gate132+r[0],r[1],r[2],r[4])
   return out
  }
  function render(left,y,hidden,now,solo,reference,shotIndex){

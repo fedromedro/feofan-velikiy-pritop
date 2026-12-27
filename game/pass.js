@@ -5,16 +5,21 @@ const gate132=2668,width132=6170,bird132=3638,nestY132=-143,
 // [left, elevation at left, run, surface, change in y]. The two flat
 // forest seams and both ferry docks stay in their original coordinate space.
 const ridge132=[
- [0,272,310,0],[310,236,200,1,-22],[510,154,141,1],[651,94,179,1,-15],
- [830,16,141,1],[971,-47,180,1,-19],[1185,-135,116,1],[1301,-202,253,1,-22],
+ [0,272,310,0],[310,236,172,1,-18.92],[510,154,131,1],[651,94,146,1,-12.235],
+ [830,16,98,1],[971,-47,180,1,-19],[1185,-135,116,1],[1301,-202,253,1,-22],
  // The three reaches of the falls. Each row ends on an assembly terrace.
  [1590,-190,134,3],[1764,-229,91,3],[1898,-177,99,3],[2040,-203,176,3],
  [2264,-235,77,3],[2395,-201,84,3],[2508,-165,54,3],[2588,-158,98,3],[2743,-199,177,3],
  [2960,-147,130,3],[3130,-174,146,3],[3316,-135,174,3],
 [3525,-84,385,1],
- [4230,-84,355,1],[4619,-23,204,1,14],[4823,-47,117,1],[4972,23,185,1,15],
- [5157,97,125,1],[5300,51,151,1],[5451,117,185,1,13],
+ [4230,-84,355,1],[4619,-23,204,1,14],[4823,-47,104,1],[4972,23,185,1,15],
+ [5157,97,96,1],[5300,51,151,1],[5451,117,185,1,13],
  [5670,186,159,1],[5829,226,121,1,10],[5950,272,220,0]]
+// Rear outcrops have a walkable lip above the through route. Keep them
+// separate from the solid ridge, ferry stops and fracture indices.
+const spurs138=[[1040,-204,104,1],[909,-264,86,1],[5164,-24,92,1]]
+const spurAt138=(x,y)=>spurs138.find(r=>x>=r[0]&&x<r[0]+r[2]&&Math.abs(y-r[1])<.01)
+let launch138=null
 const terraces135b=ridge132.slice(7,21).map((rock,i)=>{
  const type=[2,5,10].includes(i)?'cracked':i===7?'loose':'solid'
  return {rock,id:'falls-'+i,type}
@@ -99,6 +104,14 @@ function restore135(){
  }
  p.riding=false
  if(!p.mountain)return
+ launch138=null
+ // A checkpoint on a trimmed lip moves inward on that same rock.
+ for(const [i,end] of [[1,510],[2,651],[3,830],[4,971],[23,4940],[25,5282]]){
+  const r=ridge132[i],edge=r[0]+r[2]
+  if(p.safe>=edge&&p.safe<end){
+   p.x=p.safe=edge-14;p.y=p.sy=height135(r,p.x)
+  }
+ }
  const rock=onRock132(p.x)
  if(lips135c.has(rock))p.sy=p.y=height135(rock,p.x)
  e.falling=false;delete e.beforeUntil;e.afterUntil=e.call=0
@@ -149,7 +162,7 @@ function view132(snap=false,dt=0){
  // Follow the take-off plane through the jump. Reserve room below for the
  // largest downward step (52), and release the offset before the eagle.
  const falls=ease85((p.x-1230)/340)*ease85((3690-p.x)/300)
- let dest=(p.on?p.y:p.sy)-272+37*ease85(Math.min(p.x,width132-p.x)/410)
+ let dest=(p.on?p.y:(launch138??p.sy))-272+37*ease85(Math.min(p.x,width132-p.x)/410)
  if(falls){
   // Ease between shelf centres instead of jumping to a new height on impact.
   let i=1
@@ -157,7 +170,10 @@ function view132(snap=false,dt=0){
   const [x,y]=lookouts136[i-1],[u,v]=lookouts136[i]
   dest+=(y+(v-y)*ease85((p.x-x)/(u-x))-dest)*falls
  }
+ // Keep the landing in view when dropping back from the upper path.
+ if(!p.on&&launch138!==null)dest=Math.max(dest,p.y-272)
  cy+=(dest-cy)*(snap?1:1-Math.exp(-6*dt))
+ if(!p.on&&launch138!==null)cy=Math.max(cy,p.y-329)
  cy=Math.min(cy,p.y-106)
 }
 function callReady132(){
@@ -350,6 +366,7 @@ function passTick132(dt){
  if(rapids135c?.owner!==e)reset135c()
  fracture135c(rapids135c,dt)
  const was=p.on
+ if(was)launch138=spurAt138(p.x,p.y)?.[1]??null
  p.duck=keys.down&&p.on&&!p.attack&&p.buffer<=0
  p.bend=p.duck?(p.bend||0)+dt:0
  const d=p.duck||p.stun>0?0:+!!keys.right-!!keys.left
@@ -377,7 +394,13 @@ function passTick132(dt){
   const h=support?height135(support,p.x):Infinity
   p.vy+=1070*dt;p.y+=p.vy*dt;p.on=false
   if(p.vy>=0){
-   if(support&&((was&&support===prev)||(old<=h+.01&&p.y>=h))){
+   // Cross the rim only from above, even when walking above a sloped
+   // floor. The last solid checkpoint remains the respawn position.
+   const lip=spurs138.find(([l,y,w])=>p.x>=l&&p.x<l+w&&old<=y+.01&&p.y>=y)
+   if(lip){
+    p.on=true;p.y=lip[1];p.vy=0;p.surface='land'
+    if(!was)step10(p.surface,1.3)
+   }else if(support&&((was&&launch138===null&&support===prev)||(old<=h+.01&&p.y>=h))){
     if(!was){land132(support);step10(p.surface,1.3)}
     else{
      p.on=true;p.y=h;p.vy=0
@@ -664,7 +687,7 @@ function nesting135(){
  if(!p.friends.includes(1))nestVisit05(1,bird132,nestY132,27,1)
 }
 function contactShade135(x,y,w){
- const r=onRock132(x)
+ const r=spurAt138(x,y)||onRock132(x)
  if(!r||abs(height135(r,x)-y)>2)return
  const l=Math.max(r[0],x-w),end=Math.min(r[0]+r[2],x+w)
  c.save();c.translate(x,y);c.rotate(Math.atan2(r[4]||0,r[2]))
@@ -701,7 +724,7 @@ function moss136(b,w,rise,j,wet){
  b.save();b.rotate(Math.atan2(rise,w));b.drawImage(g,0,-5,run,18);b.restore()
 }
 const faces135=new Map()
-function bed135(r,j){
+function bed135(r,j,rear=false){
  const [x,y,w,kind,rise=0]=r
  // Keep the entire upslope inside the cached image, including moss.
  const head=5+Math.max(0,-rise)
@@ -711,11 +734,16 @@ function bed135(r,j){
   g=document.createElement('canvas');g.width=(w+60)*3;g.height=(265+head)*3
   const b=g.getContext('2d'),src=A.granite135
   b.scale(3,3);b.translate(30,head);b.save()
-  const left=j>0&&ridge132[j-1][0]+ridge132[j-1][2]===x
+  const left=!rear&&j>0&&ridge132[j-1][0]+ridge132[j-1][2]===x
   const right=ridge132[j+1]?.[0]===x+w
   b.beginPath()
   b.moveTo(0,0);b.lineTo(w,rise)
   function edge(d,k,joined){
+   if(rear){
+    // Widen the roots of the buttress towards the lower path.
+    const flare=Math.min(24,k*1.35)
+    return (d===1?w:0)+d*(flare+3*S(k*.78+j+d)+1.8*S(k*3.1))
+   }
    const rim=joined?Math.min(10,k*.86):Math.min(5,k*.32)
    return (d===1?w:0)+d*(k===0?0:rim+(joined?1.4:2.1)*S(k*3.71+j+d)+1.2*S(k*1.35+d))
   }
@@ -734,13 +762,22 @@ function bed135(r,j){
   tone.addColorStop(.73,'#15162a99');tone.addColorStop(1,'#141428')
   b.fillStyle=tone;b.fillRect(-30,-head,w+60,head+270)
   b.restore()
+  if(rear){
+   // Shade the recessed buttress, keeping the moss and top face in light.
+   b.globalCompositeOperation='source-atop'
+   const shade=b.createLinearGradient(0,7,0,85)
+   shade.addColorStop(0,'#26284200');shade.addColorStop(1,'#26284299')
+   b.fillStyle=shade;b.fillRect(-30,0,w+60,265)
+   b.globalCompositeOperation='source-over'
+  }
   moss136(b,w,rise,j,kind===3)
   if(faces135.size>=8)faces135.delete(faces135.keys().next().value)
   faces135.set(j,g)
  }
  // Continue the dark foot below the camera even when looking up two tiers.
  if(cy+360>y+238){
-  c.fillStyle='#141428';c.fillRect(x-3,y+238,w+6,cy+365-y-238)
+  const foot=rear?19:3
+  c.fillStyle='#141428';c.fillRect(x-foot,y+238,w+2*foot,cy+365-y-238)
  }
  c.save();c.imageSmoothingEnabled=canvas.width<1920
  c.drawImage(g,x-30,y-head,w+60,265+head)
@@ -824,6 +861,9 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
+ for(const [i,r] of spurs138.entries()){
+  if(r[0]<=cam+660&&r[0]+r[2]>=cam-20)bed135(r,40+i,true)
+ }
  paint17('pocket')
  trail136()
  if(cam<4430&&cam+640>4220)eyrie136(false)
@@ -1144,7 +1184,10 @@ function rain135c(){
 }
 // Preserve all stationary ridge pickups independently of waterfall rewards.
 // A missed drop that was already spent in an older save stays spent.
-const caps135=[207,444,743,1075,1398,1940,3559,4712,5068,5558].map(x=>[x,height135(onRock132(x),x)])
+const caps135=[207,444,743,952,1398,1940,3559,4712,5210,5558].map((x,i)=>{
+ const r=i===3?spurs138[1]:i===8?spurs138[2]:onRock132(x)
+ return [x,height135(r,x)]
+})
 function events135(dt,e){
  if(p.riding||e.call||speech)return
  stream135c(rapids135c,dt)
