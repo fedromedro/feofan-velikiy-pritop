@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская Феофана</title><link rel="stylesheet" href="/editor/style.css">
+<body><header><strong>Мастерская Феофана</strong>
+<select aria-label="Глава"><option>I · Под драм легко</option></select>
+<select id="place" aria-label="Локация"><option>Лес</option><option>Горный маршрут</option></select>
+<select id="area" aria-label="Участок"></select>
+<button id="undo" title="Ctrl+Z">↶</button><button id="redo" title="Ctrl+Y">↷</button>
+<button id="save" class="primary">Сохранить</button>
+<button id="play">Проверить в игре ↗</button><button id="pull">Получить обновления</button>
+<button id="push">Опубликовать изменения</button></header>
+<div id="status"><span id="dirty"></span><span id="sync">Проверка GitHub…</span></div>
+<main inert>
+<aside><h3>Слои</h3><div id="layers"></div><h3>Объекты</h3><input id="find" placeholder="Название или ID"><div id="list"></div></aside>
+<section><div class="row"><button id="preview">Предпросмотр</button><button id="library">Библиотека</button><span id="camera"></span></div>
+<div class="stage"><div class="screen"><iframe tabindex="-1" id="view" title="Сцена"></iframe><canvas id="mouse" width="1280" height="720"></canvas></div><input id="y" type="range" min="-650" max="200" value="0" title="Камера Y"></div>
+<input id="x" type="range" min="-206" value="0" title="Камера X">
+<div id="hint">Shift + щелчок — выбрать несколько · Стрелки — шаг 1 · Shift — шаг 10</div>
+<div id="tray" hidden><div class="row"><input id="search" placeholder="Поиск ресурса"><select id="category"><option>Все</option></select></div><div id="assets"></div></div></section>
+<aside><h3>Свойства</h3><div id="props"></div></aside></main>
+<dialog id="review"><h2>Проверка публикации</h2><pre></pre><form method="dialog"><button>Отмена</button> <button class="primary" value="yes">Подтвердить публикацию</button></form></dialog>
+<script>const key17="SESSION_KEY"</script><script src="/editor/app.js"></script></body></html>

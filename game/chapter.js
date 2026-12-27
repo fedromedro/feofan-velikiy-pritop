@@ -247,15 +247,6 @@ function splitTrees34(){
 }
 // Irregular stands and open water sightlines. Coordinates belong to each
 // plane, so the far treeline drifts independently from nearer solitary trees.
-const stands34=[
- [.36,[[33,1,167],[355,2,127],[401,1,173],[459,1,102],[672,0,182],[790,2,156],
- [1064,1,124],[1110,1,191],[1185,0,155],[1462,2,168],[1545,1,137],[1770,0,199],
- [1845,1,149],[2327,1,122],[2370,2,164],[2480,0,216],[2770,1,139],[2850,1,189],[3103,2,149]]],
- [.72,[[453,0,311],[814,2,257],[1060,1,312],[1295,0,380],[1590,3,259],[1750,2,226],
- [2030,0,342],[2410,1,285],[2910,2,267],[3110,0,326],[3548,1,241],[3680,2,221],
- [3895,0,355],[4330,2,242],[4450,1,299],[4690,3,261],[5220,0,342],[5560,1,281],
- [5845,2,279],[6090,0,350],[6590,1,228],[6960,2,240]]]
-]
 // The panorama and the atlas cuts never depend on the viewport.
 function prepareNorth34(){
  if(!A.north0)splitTrees34()
@@ -268,10 +259,8 @@ function warmNorth34(){
  for(let [x,,w] of chapter.steps)if(forks34.has(x))limbs34.set(x,bakeFork34(x,w||107))
  const items=[['sod34',724,254],['span34',214,66],['span34',318,79],['knoll34',410,158]]
  for(let n=0;n<3;n++)items.push(['rim34'+n,53,40],['rim34'+n,43,40])
- for(let [speed,stand] of stands34)for(let [,n,h] of stand){
-  let key='north'+n;h+=speed<.5?72:54
-  items.push([key,R(h*A[key].width/887),h])
- }
+ for(const o of placements17.objects)if(o.layer.startsWith('forest')&&o.asset.startsWith('north'))
+  items.push([o.asset,size17(o),o.h])
  for(let [key,w,h] of items){
   if(pixels34+w*h*canvas.width*canvas.height/230400>8700000)break
   at34(key,0,0,w,h,1,true)
@@ -290,15 +279,7 @@ function forestLayers34(){
  if(density34!==size){reset34();density34=size}
  if(!A.north0)splitTrees34()
  northVista34()
- for(let [speed,stand] of stands34){
-  let base=R(390-cy*speed)
-  for(let [pos,n,h] of stand){
-   h+=speed<.5?72:54
-   let x=pos-cam*speed,key='north'+n,w=R(h*A[key].width/887)
-   if(x+w/2<-1||x-w/2>641||base-h>360||base<0)continue
-   at34(key,x,base,w,h,pos%3?1:-1)
-  }
- }
+ paint17('forest0');paint17('forest1')
 }
 // Walkable part runs from the inner platform edge to the last patch of moss.
 // The intervening wood curves down to the trunk and is not another step.
@@ -471,7 +452,7 @@ function woods(backgroundReady=false){
  at34('tree',3275,307,503,612)
 }
  if(cam>6210&&cam<7270)at34('north3',7060,307,384,538,-1)
- details();land(cam);rootDecor();meadow();if(cam>5550&&cam<6560&&cy>10){c.save();c.globalAlpha=clamp(cy/65,0,1);wood(6220,374,310);c.restore()}}
+ details();land(cam);rootDecor();paint17('meadow');meadow();if(cam>5550&&cam<6560&&cy>10){c.save();c.globalAlpha=clamp(cy/65,0,1);wood(6220,374,310);c.restore()}}
 function flockStep(){
  if(!trail.length||Math.hypot(trail[0].x-p.x,trail[0].y-p.y)>1.8){
  trail.unshift({x:p.x,y:p.y,d:p.dir});if(trail.length>280)trail.pop()}
@@ -532,8 +513,7 @@ function rootDecor(){
  let x=2460+R(S(i*43)*67),y=316+R(S(i*24)*(6-abs(x-2460)*.05))
  rect(x,y,2+i%4,1+i%2,['#5c3221','#99572f','#3e231d','#ac6734'][i%4])}}
 
- if(cam>965&&cam<2020)for(let [x,h,n] of [[1638,17,3],[1650,26,0],[1662,14,2],[1730,22,1],[1741,16,2],[1774,13,3],[1863,18,0],[1877,28,2],[1891,15,1],[1942,20,3],[1981,25,0],[1994,16,1]])
- sprite('bolete'+n,x,373,h,x%3?1:-1)
+ paint17('floor')
  function scatter(root,seed,spread,count){
  if(abs(root-cam-320)>340+spread)return
  let rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)

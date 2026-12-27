@@ -656,17 +656,6 @@ function waterFront135b(){
 function joining135(){
  return scene==='play'&&(p.mountain||cam<gate132&&cam+640>gate132)
 }
-const groves135=[
- [62,302,1],[191,217,0],[412,162,2],[576,203,0],[778,120,0],[1030,143,2],
- [1392,109,4],[3400,94,0],[3795,126,0],[4450,131,0],[4764,91,3],
- [4695,183,2],[4875,137,4],[5051,230,1],[5222,151,1],[5364,212,0],
- [5568,258,2],[5750,291,1],[5886,194,0],[6020,315,3],[6129,245,2]
-]
-function pine135(x,h,n){
- const r=onRock132(x),y=height135(r,x)
- if(n===4)crag132(4,x,y+h*.09+(x===1392?23:11),h*410/391,h,x%3?-1:1)
- else at34('north'+n,x,y+h*.062+(x===3400?5:3),h*A['north'+n].width/887,h,x%3?1:-1)
-}
 function nesting135(){
  // Native pine fork (280,176) carries the nest, the roots cross the soil line.
  const h=159,w=h*410/391,x=bird132-(280-205)*h/391,y=nestY132+(391-176)*h/391
@@ -780,27 +769,14 @@ function fissure135(r,next){
 // Short local depth planes from the demonstration forest. Clamp their travel
 // so roots remain within the trail, even near the edge of the viewport.
 function trail136(){
- if(cam>459||cam+640<52)return
- const dx=clamp(cam+130,-160,320)
- c.save()
- for(const [x,y,n,h,depth] of trailTrees136){
-  const shift=dx*(depth===0?.19:.075)
-  c.globalAlpha=depth===0?.67:.91
-  at34('north'+n,x+shift,y+clamp(cy*.08,-5,4),h*A['north'+n].width/887,h,n===2?-1:1)
- }
- c.restore()
+ c.save();c.globalAlpha=.67;paint17('lane0')
+ c.globalAlpha=.91;paint17('lane1');c.restore()
 }
-const trailTrees136=[
- [147,251,1,108,0],[185,247,2,94,0],[214,240,1,87,0],[241,236,0,66,0],
- [267,235,1,58,0],[299,238,1,71,0],[327,238,2,87,0],[351,234,1,109,0],
- [129,269,2,183,1],[202,258,1,148,1],[235,251,2,122,1],[324,242,1,134,1],[367,227,0,155,1]
-]
 // Both trunks sit inside the rear bank of the lane atlas. Keep them
 // in the lane transform even when the more distant trail trees drift.
 function forkLane138(){
+ paint17('fork')
  if(cam>425||cam+640<98)return
- at34('north3',264,241,172*A.north3.width/887,172,-1)
- at34('north2',351,244,197*A.north2.width/887,197,1)
  c.drawImage(A.fork136,0,596,1536,428,102,197,276,77)
 }
 function fork135e(){
@@ -818,53 +794,9 @@ function eyrie136(front){
   c.drawImage(a,725,418,806,52,4223,-103,201.5,13)
  }else c.drawImage(a,725,0,806,596,4223,-207.5,201.5,149)
 }
-// Plane coordinates, as in stands34. The central break exposes the falls
-// and the eagle crossing. At altitude only the tops of the valley trees show.
-const woods137=[
- [[-65,1,263],[24,0,295],[93,2,228],[145,1,245],[207,1,194],
- [346,2,228],[398,1,263],[489,0,295],[522,1,194],[566,2,228],
- [676,1,245],[734,0,295],[823,1,194],[855,1,228],
- [1735,1,194],[1788,2,228],[1859,0,295],[1917,1,263],[1961,1,194],
- [2071,2,228],[2139,1,263],[2230,0,295],[2281,1,228],[2332,2,194],
- [2483,1,263],[2569,0,295],[2642,1,228]],
- [[-34,2,288],[43,1,354],[132,0,323],[206,1,256],
- [403,1,323],[468,2,288],[580,0,382],[642,1,256],
- [788,2,323],[851,1,382],[935,0,354],[1010,1,256],[1144,1,288],
- [3362,1,256],[3445,0,354],[3536,2,288],[3610,1,323],
- [3763,2,354],[3843,1,382],[3909,1,256],[4033,0,354],
- [4138,1,288],[4210,2,323],[4262,1,256],[4449,0,382],[4547,1,323],[4609,2,288]]
-]
 function treeline137(local,blend){
- for(let i=0;i<2;i++){
-  const speed=stands34[i][0],base=R(390-cy*speed)
-  c.globalAlpha=blend*(i?.95:.76)
-  for(const [pos,n,h] of woods137[i]){
-   const x=pos-local*speed,key='north'+n,w=R(h*A[key].width/887)
-   if(x+w/2<-1||x-w/2>641||base-h>360)continue
-   at34(key,x,base,w,h,pos%3?1:-1)
-  }
- }
-}
-// Small companions on soil pockets. Tree, litter and fern share the same
-// rock equation and camera transform. The terrain masks the root tips.
-const pockets137=[
- [103,154,1,-17,32],[365,202,1,23,27],[462,119,0,-12,38],
- [545,126,1,15,29],[710,172,2,-19,36],[882,128,1,21,24],
- [1083,92,1,-14,31],[1219,76,0,20,19],
- [3848,82,1,-18,23],[4514,104,1,18,31],[4648,128,1,19,24],
- [4800,103,0,-13,28],[5017,154,0,-18,26],[5124,173,2,-15,43],
- [5332,136,1,-16,26],[5407,177,2,18,33],[5519,201,1,-19,46],
- [5607,132,0,-17,29],[5705,190,2,24,32],[5800,139,1,-22,35],[5858,222,1,16,30]
-]
-function thickets137(){
- for(const [x,h,n,d,size] of pockets137){
-  if(abs(x-cam-320)>450)continue
-  const r=onRock132(x)
-  if(!r)continue
-  pine135(x,h,n)
-  crag132(3,x,height135(r,x)+5,size*1.52,size*.53,d<0?-1:1)
-  crag132(6,x+d,height135(r,x+d)+5,size*396/321,size,d<0?1:-1)
- }
+ c.globalAlpha=blend*.76;paint17('pass0',local)
+ c.globalAlpha=blend*.95;paint17('pass1',local)
 }
 function terrain132(){
  const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
@@ -891,15 +823,13 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
- thickets137()
+ paint17('pocket')
  trail136()
  if(cam<4430&&cam+640>4220)eyrie136(false)
- for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
+ paint17('grove')
  forkLane138()
  if(abs(bird132-cam-320)<440)nesting135()
- for(const [x,h] of [[302,25],[339,29],[627,27],[697,39],[1124,23],[1316,27],[3770,29],[4370,41],[4912,26],[4995,37],[5620,31],[5710,35],[6059,44]]){
-  if(abs(x-cam-320)<370)crag132(6,x,height135(onRock132(x),x)+4,h*396/321,h,x%2?-1:1)
- }
+ paint17('fern')
  for(let j=1;j<ridge132.length;j++)fissure135(ridge132[j-1],ridge132[j])
  for(const [x,y] of [[310,272],[5950,272]]){
   if(x>=cam-20&&x<=cam+660)c.drawImage(A.granite135,655,170,96,540,x-16,y+1,32,180)
@@ -915,9 +845,7 @@ function terrain132(){
   else bed135(r,j)
  }
  // Groups of low exposed granite at the boundary with the forest floor.
- for(const [x,w] of [[289,32],[5976,61],[6017,38],[6104,31]]){
-  if(abs(x-cam-320)<370)crag132(3,x,276,w,w*134/385,x%2?-1:1)
- }
+ paint17('edge')
  waterRim135b()
  fork135e()
 

@@ -90,7 +90,6 @@ function flutter(x,y,q,s=1){
  else oval(l,h,2,2,S(t*8+j)>0?white:gold)}}
 function meadow(){
  if(cam<5550||cam>6560)return
- for(let j=0;j<7;j++)plant([6,9,4,9,6,9,4][j],6357+27*j,273,23+7*S(j*13),j%2?-1:1)
  for(let j=0;j<4;j++)plant(22+Math.floor(t*7+j)%2,6388+20*j+S(t*2+j)*10,228+S(t*3+j)*10-j*5,25,j%2?-1:1)
 
 
