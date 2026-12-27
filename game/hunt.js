@@ -287,7 +287,9 @@ function walkerIV(i,p){
   if(i===2)return walkFrame92(look||ac&&n===0?'depth5':'depth1',x,y,55,406,side)
  }
  if(!i){if(actIV&&z<.86)tile(z<.22?4:6,x,y,68,d)
- else if(moving)run(x,y,fr%8,d,70);else talk93(x,y,64,d)}
+ else if(moving)stride162(x,y,64,d,i===actIV?.who?fr*8:iv.dist,!iv.fast94)
+ else if(actIV||speech)talk93(x,y,64,d)
+ else actor162(x,y,64,d)}
  if(i===1){if(z>.71&&z<1.8&&i===actIV?.who)bearIV(z<1.29?1:z>1.52&&actIV.a[5]=='old'?3:2,x,y,74,d)
  else if(moving)free94(x,y,68,d,iv.dist/12,p[3],iv.fast94)
  else bearIV(t%5>4.1?1:t%7>6.48?2:0,x,y,76,d)}
@@ -622,7 +624,7 @@ function party07(z){
  const a=305*(enter-1)-334*leave,d=leave>0?-1:1,moving=z<1.53||leave>0
  const y=314-14*peek
  if(moving){
-  nikWalk92(56+a,y,70,z*98,d);run(122+a,y,Math.floor(z*9)%8,d,76);free94(257+a,y,89,d,z*7)
+  nikWalk92(56+a,y,70,z*98,d);stride162(122+a,y,76,d,a*d);free94(257+a,y,89,d,z*7)
  }else{
   pose('keys',1,56,y-10*peek+2*S(t*1.1),70);talk93(122,y+2*S(t*.94),76);bearIV(0,257,y-6,91)
  }
@@ -752,7 +754,7 @@ function storyDrawIV(){
  if(j===1&&scene==='forbidden')continue
  if(j===1)v<1?free94(x,291,96,1,z*8):bearIV(scene==='fifth'&&z>.88&&z<2?5:4,x,291,93)
  if(j===2)v<1?nikWalk92(x,291,79,339*v):pose('keys',speech?.lines[0][0]==='НИКОДИМ'&&typed<24?Math.floor(typed/6)%4:1,x,291,83)
- if(j===3)v<1?run(x,291,Math.floor(z*9)%8,1,92):talk93(x,291,91,scene==='forbidden'&&age>2.41?1:-1)}
+ if(j===3)v<1?stride162(x,291,92,1,x):talk93(x,291,91,scene==='forbidden'&&age>2.41?1:-1)}
  for(let j=0;j<6;j++)foodIV(53+j*12+v*390,262-v*83-7*(j%2),j%2)
  if(scene==='ivEnd'){
  rect(0,0,640,360,'#160d2880');box(114,25,412,310)

@@ -1,15 +1,15 @@
 window.pagesVersions={
  "library.js": [
-  "0afe9a6cf1b5b21af89e",
-  12940
+  "e95b1435df5b6997dcd3",
+  13038
  ],
  "art.js": [
-  "b3daddff987b06b9aa1b",
-  8391
+  "9358110bc3644142ffe6",
+  9312
  ],
  "cells.js": [
-  "4eb567f85fb148bae90c",
-  7830
+  "134c70c39646f8dd0439",
+  7827
  ],
  "placements.js": [
   "aa44c078cac7afe0eda7",
@@ -20,8 +20,8 @@ window.pagesVersions={
   8851
  ],
  "chapter.js": [
-  "282b9922f5805722b2a4",
-  26890
+  "5ffabf2e844f76641030",
+  27701
  ],
  "events.js": [
   "c8254425ed612239a32a",
@@ -32,12 +32,12 @@ window.pagesVersions={
   9101
  ],
  "work.js": [
-  "fdd727bbc7bf1f336d0b",
-  34413
+  "ed8d4172759e6f318716",
+  34443
  ],
  "bonus.js": [
-  "6cd2df24d3c9b78054b6",
-  16308
+  "b027b8a135896d164578",
+  16312
  ],
  "road.js": [
   "8ccdc6bbca90d1f66699",
@@ -48,8 +48,8 @@ window.pagesVersions={
   25345
  ],
  "hearth.js": [
-  "0de6ed688b3e2e10e8c4",
-  13594
+  "66179259ad4f7b03f71b",
+  13754
  ],
  "nature10.js": [
   "f564944156170c84869a",
@@ -64,24 +64,24 @@ window.pagesVersions={
   13077
  ],
  "story.js": [
-  "b8b16cb057a2bdbb1c28",
-  8403
+  "cb68d49f0d6cf76487eb",
+  8397
  ],
  "hunt.js": [
-  "dbbe0379fab73d644ad8",
-  44806
+  "ae88c12ba52af84c223b",
+  44871
  ],
  "update.js": [
-  "db052d761d38ee4082e8",
-  12563
+  "40c3482d8720093a6cc4",
+  12605
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
   7796
  ],
  "stage94.js": [
-  "6b249e44871c416c1a81",
-  12279
+  "7a898593bd981706aff8",
+  12288
  ],
  "pass.js": [
   "cd76ee3cef1a1e6241e7",
@@ -92,16 +92,16 @@ window.pagesVersions={
   20589
  ],
  "chronicle-data.js": [
-  "4c4ac03d8c87c5d4a3ef",
-  9548
+  "3fe10627b58818b66541",
+  10257
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
   10171
  ],
  "game.js": [
-  "50ce9a5c933cdfdf14d2",
-  40645
+  "98e56237950701d59636",
+  40630
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -134,6 +134,14 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/feofan/2v_black.png": [
+  "a3a9f19f5a6249366bcc",
+  640553
+ ],
+ "art/feofan/2v_cream.png": [
+  "af701d6affcfa595d27f",
+  634171
  ],
  "art/chronicle/desk.png": [
   "c401ba3790b9a835fbf2",

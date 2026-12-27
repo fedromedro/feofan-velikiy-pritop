@@ -302,7 +302,7 @@ function intro(){
  else if(a<6.45)pose('strum',Math.floor(t*7)%4,245,315,149)
  else{
  let z=clamp((a-6.45)/1.78,0,1)
- if(z<1){c.save();c.globalAlpha=clamp((1-z)*6,0,1);run(245+339*z,315-30*clamp((a-7.58)*2,0,1),Math.floor((a-6.45)/.09)%8,1,151);c.restore()}}
+ if(z<1){c.save();c.globalAlpha=clamp((1-z)*6,0,1);stride162(245+339*z,315-30*clamp((a-7.58)*2,0,1),151,1,339*z);c.restore()}}
  if(!speech)button('Пропустить',544,24,142,38,()=>go('exit'))
  if(a>8.04)rect(0,0,640,360,'rgba(255,248,203,'+clamp((a-8.04)*3,0,1)+')')}
 function newGame(){panel='confirm'}

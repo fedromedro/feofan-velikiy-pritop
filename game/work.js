@@ -194,7 +194,7 @@ function journey(){
  let seated=age>=8.3
  if(age<2.6){
  let q=clamp((age-.55)/1.62,0,1),b=clamp((age-1)/1.6,0,1)
- if(q>0&&q<1)run(337-195*q,253+23*q,Math.floor(t*10)%8,-1,83)
+ if(q>0&&q<1)stride162(337-195*q,253+23*q,83,-1,195*q)
  if(q==1)talk93(142,276,89)
  if(b>0)nikWalk92(337-132*b,253+23*b,84,134*b,-1,b<.17?1:0)}
  else if(!seated){
@@ -251,7 +251,7 @@ function drawWork(){
  shadow(x,284,26)
  let cadence=Math.floor(t*7)%4
  if(speech)talk93(x,284,87,w.dir)
- else if(w.offset09>1&&(m==='pipe'&&z>.52||m==='game'&&x>491||alarm))run(x,284,Math.floor(t*13)%8,m==='game'?-1:1,87)
+ else if(w.offset09>1&&(m==='pipe'&&z>.52||m==='game'&&x>491||alarm))stride162(x,284,87,m==='game'?-1:1,m==='game'?w.offset09:-w.offset09)
  else if((m=='fox'||m=='give')&&w.club>.05){
  let k=Math.min(2,Math.floor((.47-w.club)*7)),d=w.face
  sprite('swing'+k,x+(k==1?19:5)*d,284,k==2?72:81,d)}
@@ -263,11 +263,12 @@ function drawWork(){
   else gesture09(conduct09(),x)
  }
  else if(steam){
-  if(m=='steam'&&z<1.38)run(x,284,Math.floor(t*10)%8,Math.sign(242-w.startX)||1,85)
+  if(m=='steam'&&z<1.38)stride162(x,284,85,Math.sign(242-w.startX)||1,abs(x-w.startX))
   else gesture09(valvePose09(),x)
  }
- else if(abs(w.v)>0)run(x,284,Math.floor(t*(m=="fox"?11:14))%8,w.dir,87)
- else pose('strum',gift||roll?cadence:1,x,284,87,w.dir)
+ else if(abs(w.v)>0)stride162(x,284,87,w.dir,x*w.dir)
+ else if(gift||roll)pose('strum',cadence,x,284,87,w.dir)
+ else actor162(x,284,87,w.dir)
  if(w.throw09)sticks09()
  if(thief)drawThief(m,z)
  if(alarm||boom){

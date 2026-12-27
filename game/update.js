@@ -140,7 +140,8 @@ function sweetDraw(){
  plant(8,1520+d*57,496,75,d);plant(6,1520+d*38,505,37);plant(10,1520+d*86,501,47)}
  shadow(1520,519,24);tile(a.give? (q<1?11:10):8+(t%4<1?2:0),1520,519-abs(S(a.give*7))*5,84)
  shadow(a.x,a.y,24)
- if(a.moving&&!a.give)run(a.x,a.y,Math.floor(a.walk/13)%8,a.dir,84)
+ if(a.moving&&!a.give)stride162(a.x,a.y,84,a.dir,a.walk)
+ else if(!speech&&!a.give)actor162(a.x,a.y,84,a.dir)
  else talk93(a.x,a.y,90,a.dir,a.give&&!speech?2:null)
  hamper(a,a.x+27*a.dir+(1495-a.x-27*a.dir)*q,a.y-27-14*S(q*Math.PI))
  if(q===1)for(let i=0;i<8;i++)flutter(1520+59*S(i*3+t),475-70*S(i+t),t+i,.84)

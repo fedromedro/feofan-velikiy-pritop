@@ -204,8 +204,13 @@ function gallery81(j){
  shadow(x,y,48)
  if(j==0){
  if(k==1)framePose(7,z<.2?0:1,x,y,96,1)
- else if(k==2)run(x,y,Math.floor(z*11)%8,1,119)
- else if(k==3)run(x,y-23*S(z/.84*Math.PI),z<.42?4:7,1,119)
+ else if(k==2)actor162(x,y,119,1,'run',z/.72)
+ else if(k==3){
+  const u=clamp(z/.72,0,1)
+  actor162(x,y-23*S(u*Math.PI),119,1,u<.16?'push':u<.57?'air':u<1?'fall':'land',
+   u<.16?u/.16:u<.57?(u-.16)/.41:u<1?(u-.57)/.43:(z-.72)/.12)
+ }
+ else if(!k)actor162(x,y,119,1)
  else if(k==4){let i=Math.min(2,Math.floor(z*6.25));sprite('swing'+i,x+(i==1?28:7),y,i==2?107:119)}
  else if(k==7)framePose(7,z<.5||z>3.1?2:z<1.1||z>2.6?3:4,x,y,107,1)
  else pose('strum',k==5?n:k==6?[1,2,1,2,1,0][Math.floor(z*4)%6]:1,x,y,119)}

@@ -94,7 +94,7 @@ function entering(x,y,z,nik){
  c.save();let h=nik?80:85
  if(z>.68){c.globalAlpha=clamp((1-z)*4,0,1);h-=24*(z-.68)/.32}
  if(nik)nikWalk92(x,y,h,z*58,1,z>.56?-1:0)
- else run(x,y,Math.floor(t*10)%8,1,R(h))
+ else stride162(x,y,R(h),1,z*58,true)
  c.restore()}
 
 function eyes(x,y,h,d){

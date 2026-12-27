@@ -473,16 +473,40 @@ function flockStep(){
  a.d=q.d;a.move=abs(tx-a.x)+abs(ty-a.y)>.75
  if(!a.move){a.x=tx;a.y=ty}
  })}
+// Visual state is deliberately outside player data and the save format.
+const motion162=new WeakMap()
+function base162(x,y){
+ let a=motion162.get(p)
+ if(!a||t<a.time||t-a.time>.24){
+  a={ground:p.on,time:t,landing:-1,stop:-1,moving:false}
+  motion162.set(p,a)
+ }
+ const moving=Math.abs(p.v)>1
+ if(!a.ground&&p.on)a.landing=t
+ if(a.moving&&!moving&&p.on)a.stop=t
+ a.time=t;a.ground=p.on;a.moving=moving
+ const show=(clip,u)=>actor162(x,y,85,p.dir,clip,u)
+ if(!p.on){
+  if(p.vy< -325)return show('push',(485+p.vy)/160)
+  if(p.vy<75)return show('air',(325+p.vy)/400)
+  return show('fall',(p.vy-75)/390)
+ }
+ const duration=moving?.075:.16
+ if(t-a.landing<duration)return show('land',(t-a.landing)/duration)
+ if(moving)return show('run',p.phase/8)
+ if(t-a.stop<.19&&a.stop>a.landing)return show('settle',(t-a.stop)/.19)
+ show('idle',t/2.8)
+}
 function hero(x,y){if(speech)return talk93(x,y,85,p.dir)
  if(p.immune>0&&Math.floor(p.immune*8)%2)c.globalAlpha=.52
  if(p.stun>0)run(x,y,2,p.dir)
+ else if(p.riding)pose('strum',1,x,y,85,p.dir)
  else if(p.attack>0)swing(x,y)
  else if(p.duck)framePose(7,p.bend<.09?0:1,x,y,66,p.dir)
- else if(!p.on)run(x,y,p.vy<0?4:7,p.dir)
- else if(Math.abs(p.v)>1)run(x,y,Math.floor(p.phase)%8,p.dir)
+ else if(!p.on||Math.abs(p.v)>1)base162(x,y)
  else if(p.action=='mug')framePose(7,p.idle<.5||p.idle>3.1?2:p.idle<1.1||p.idle>2.6?3:4,x,y,71,p.dir)
  else if(p.action){pose('strum',p.action=='stomp'?[1,2,1,2,1,0][Math.floor(p.idle*4)%6]:Math.floor(p.idle*8)%4,x,y,85,p.dir);notes(x,y-70)}
- else pose('strum',1,x,y,85,p.dir)
+ else base162(x,y)
  c.globalAlpha=1}
 function forest(){
  if(joining135()){

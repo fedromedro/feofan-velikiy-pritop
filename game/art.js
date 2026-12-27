@@ -173,6 +173,23 @@ function sprite(k,x,y,h,dir=1,angle=0,w=h*(A[k]?.width||1)/(A[k]?.height||1)){
  c.drawImage(A[k],-R(w/2),-R(h),R(w),R(h));c.restore()
 }
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(R(x),R(y),R(w),R(h))}
+// 2V. One grid for both outfits, root (104,180), visible rest height 484/3.
+// Preview the second palette with game/?outfit=cream. No persistent preference.
+const outfit162=new URLSearchParams(location.search).get('outfit')==='cream'?'feoCream162':'feoBlack162'
+const clips162={idle:[0,8],walk:[8,24],run:[32,24],push:[56,4],air:[60,4],fall:[64,4],land:[68,6],settle:[74,6],march:[80,16]}
+function actor162(x,y,h,dir,clip='idle',u=t/2.8){
+ const [first,n]=clips162[clip]
+ const loop=first<56||clip==='march'
+ const i=first+Math.min(n-1,Math.floor(n*(loop?u-Math.floor(u):clamp(u,0,1))))
+ const scale=h*3/484
+ c.save();c.translate(x,y);c.scale(dir<0?-scale:scale,scale)
+ c.imageSmoothingEnabled=true
+ c.drawImage(A[outfit162],i%8*208,Math.floor(i/8)*192,208,192,-104,-180,208,192)
+ c.restore()
+}
+function stride162(x,y,h,dir,distance,walk=false){
+ actor162(x,y,h,dir,walk?'walk':'run',distance/(h*(walk?.83:87.84/85)))
+}
 function run(x,y,i,dir=1,h=88){
  c.save();c.translate(R(x),R(y));c.scale(dir,1);c.drawImage(A['run'+i],-R(h/2),-R(h*.925),h,h);c.restore()
 }
