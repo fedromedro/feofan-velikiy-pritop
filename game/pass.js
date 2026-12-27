@@ -776,16 +776,17 @@ function trail136(){
 // in the lane transform even when the more distant trail trees drift.
 function forkLane138(){
  paint17('fork')
- if(cam>425||cam+640<98)return
- c.drawImage(A.fork136,0,596,1536,428,102,197,276,77)
+ anchor17('lane',(x,y)=>c.drawImage(A.fork136,0,596,1536,428,x-138,y-77,276,77))
 }
 function fork135e(){
- if(cam>239||cam+640<105)return
+ anchor17('pointer',(_,__,dx,dy)=>{
+ c.save();c.translate(dx,dy)
  const shade=c.createRadialGradient(157,272,0,157,272,48)
  shade.addColorStop(0,'#1c1309ba');shade.addColorStop(1,'#29170c00')
  c.save();c.translate(0,272);c.scale(1,.12);c.translate(0,-272)
  c.fillStyle=shade;c.fillRect(109,224,96,96);c.restore()
  c.drawImage(A.fork136,66,2,599,594,105,144,133.1,132)
+ c.restore()})
 }
 // The socket is aligned to the sleeping eagle's feet at (4320,-100).
 function eyrie136(front){

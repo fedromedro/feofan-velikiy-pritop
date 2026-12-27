@@ -224,16 +224,16 @@ function dawnShot(i,s,opacity=1){
   let frame=j===0?0:[1,2,3,4][Math.floor(4*j)]
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
   woodlandSprite06('crew2_'+frame,sx,sy,45,s<5.64?-1:1)
-  dawnLayer('introGrass',22-motion*19,373,174,120,wind*.025*S(s*1.73+.8),1,.98)
-  dawnLayer('introFern',642-motion*14,370,125,116,wind*.035*S(s*1.19+2),-1,.98)
+  anchor17('dawn0',(x,y)=>dawnLayer('introGrass',x-motion*19,y,174,120,wind*.025*S(s*1.73+.8),1,.98))
+  anchor17('dawn1',(x,y)=>dawnLayer('introFern',x-motion*14,y,125,116,wind*.035*S(s*1.19+2),-1,.98))
  }else if(i===0){
-  dawnLayer('introFern',-16-motion*11,372,116,107,wind*.027*S(s*1.25),1,.98)
-  dawnLayer('introGrass',656-motion*15,372,158,109,wind*.018*S(s*1.63+1.3),-1,.98)
+  anchor17('dawn2',(x,y)=>dawnLayer('introFern',x-motion*11,y,116,107,wind*.027*S(s*1.25),1,.98))
+  anchor17('dawn3',(x,y)=>dawnLayer('introGrass',x-motion*15,y,158,109,wind*.018*S(s*1.63+1.3),-1,.98))
  }else if(i===2){
-  dawnLayer('introFern',-65+motion*126,391,169,123,wind*.033*S(s*2.4),1)
+  anchor17('dawn4',(x,y)=>dawnLayer('introFern',x+motion*126,y,169,123,wind*.033*S(s*2.4),1))
  }else{
-  dawnLayer('introGrass',34-motion*11,377,159,109,wind*.019*S(s*1.5+2),1,.98)
-  dawnLayer('introFern',644-motion*14,372,124,115,wind*.026*S(s*1.24+.4),-1,.98)
+  anchor17('dawn5',(x,y)=>dawnLayer('introGrass',x-motion*11,y,159,109,wind*.019*S(s*1.5+2),1,.98))
+  anchor17('dawn6',(x,y)=>dawnLayer('introFern',x-motion*14,y,124,115,wind*.026*S(s*1.24+.4),-1,.98))
  }
  c.restore()
 }

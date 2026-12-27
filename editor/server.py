@@ -28,10 +28,15 @@ def digest(names=FILES):
     return hashlib.sha256(json.dumps([read(n) for n in names]).encode()).hexdigest()
 
 def validate(d):
-    require(set(d)=={'objects','planes'} and isinstance(d['objects'],list) and len(d['objects'])<=5000,'Неверный формат сцены')
+    require(set(d) in ({'objects','planes'},{'objects','planes','anchors'}) and isinstance(d['objects'],list) and len(d['objects'])<=5000,'Неверный формат сцены')
     require(set(d['planes'])=={'forest0','forest1','pass0','pass1'},'Ошибка планов')
     def number(x,a,b):
         return type(x) in (float,int) and math.isfinite(x) and a<=x<=b
+    limits=json.loads(read('game/decor.js').split('const linked17=',1)[1].splitlines()[0])
+    anchors=d.get('anchors',{})
+    require(isinstance(anchors,dict),'Неверные смещения')
+    for key,v in anchors.items():
+        require(key in limits and isinstance(v,list) and len(v)==2 and all(number(x,-m,m) for x,m in zip(v,limits[key][6:8])),'Смещение вне допустимого диапазона')
     for v in d['planes'].values():
         require(isinstance(v,list) and len(v)==2 and all(number(x,.05,1.5) for x in v),'Недопустимый параллакс')
     sheets=json.loads(read('game/library.js').split('=',1)[1])
@@ -53,7 +58,8 @@ def parse(text):
 def encode(d):
     validate(d)
     dump=lambda v:json.dumps(v,separators=(',',':'),ensure_ascii=False)
-    return PREFIX+'{"planes":'+dump(d['planes'])+',"objects":[\n'+',\n'.join(map(dump,d['objects']))+'\n]}\n'
+    extra='"anchors":'+dump(d['anchors'])+',' if d.get('anchors') else ''
+    return PREFIX+'{'+extra+'"planes":'+dump(d['planes'])+',"objects":[\n'+',\n'.join(map(dump,d['objects']))+'\n]}\n'
 
 def atomic(p,data):
     p.parent.mkdir(parents=True,exist_ok=True)
@@ -70,6 +76,8 @@ def git(*args):
     r=subprocess.run(['git',*args],cwd=ROOT,capture_output=True,encoding='utf8',errors='replace',timeout=120,env=dict(os.environ,GIT_TERMINAL_PROMPT='0'))
     if r.returncode:
         e=r.stderr.lower()
+        if 'certificate' in e or 'ssl' in e:
+            raise ValueError('Git не смог проверить сертификат GitHub. Проверьте сеть и системные сертификаты. Правки остались локально.')
         if any(s in e for s in ['authentication','permission','credentials','username','403','repository not found']):
             raise ValueError('Требуется авторизация или доступ на запись. Войдите в GitHub через Git Credential Manager.')
         if any(s in e for s in ['resolve host','timed out','connect to','unable to access']):
@@ -90,8 +98,11 @@ def remote():
     branch=git('branch','--show-current')
     require(branch and not branch.startswith('-'),'Выберите рабочую ветку.')
     ref='refs/heads/'+branch
-    git('fetch','--no-tags','origin',ref)
-    return branch,git('rev-parse','HEAD'),git('rev-parse','FETCH_HEAD')
+    # Do not rely on FETCH_HEAD, which can be replaced by another Git client.
+    target='refs/remotes/origin/'+branch
+    git('fetch','--no-tags','origin',ref+':'+target)
+    require(git('branch','--show-current')==branch,'Ветка изменилась во время синхронизации.')
+    return branch,git('rev-parse','HEAD'),git('rev-parse',target)
 
 def dirty():
     return git('status','--porcelain','--untracked-files=normal')
@@ -104,6 +115,7 @@ def sync():
     if git('merge-base',head,new)==new:
         return {'message':'Есть неопубликованные коммиты · '+branch}
     require(not changed and git('merge-base',head,new)==head,'Обнаружен конфликт. Доступно обновление игры. Локальные изменения сохранены, сравните версии в GitHub Desktop.')
+    require(not dirty() and git('rev-parse','HEAD')==head and git('branch','--show-current')==branch,'Изменения во время синхронизации. Обновление остановлено.')
     git('merge','--ff-only',new)
     return {'message':'Получено обновление · '+branch,'reload':True}
 
@@ -135,6 +147,11 @@ def save(d):
     prior=state()
     if repo() and git('ls-files','--',DATA):
         changes=git('status','--porcelain','--',*FILES)
+        # A patch can update pages.js before its first commit. Only accept that
+        # file if the project's generator independently verifies the manifest.
+        if changes and prior.get('digest')!=digest() and not git('status','--porcelain','--',DATA,LOG) and not git('diff','--cached','--name-only','--',PAGES):
+            subprocess.run([sys.executable,'-X','utf8','pages.py','--check'],cwd=ROOT,check=True,timeout=90)
+            changes=''
         require(not changes or prior.get('digest')==digest(),'В данных есть сторонние изменения. Сначала проверьте их в GitHub Desktop.')
         require(not prior.get('commit') or not changes and git('rev-parse','HEAD')!=prior['commit'],'Сначала повторите отправку сохранённого коммита.')
     folder=backup()
@@ -150,6 +167,9 @@ def save(d):
 
 def journal(old,new):
     lines=[]
+    for key in sorted(set(old.get('anchors',{}))|set(new.get('anchors',{}))):
+        a,b=[d.get('anchors',{}).get(key,[0,0]) for d in (old,new)]
+        if a!=b:lines.append(f'{key} · смещение {a} → {b}')
     for k,v in new['planes'].items():
         if old['planes'][k]!=v:
             lines.append(f"Параллакс {k} {old['planes'][k]} → {v}")
@@ -251,7 +271,8 @@ class Local(BaseHTTPRequestHandler):
             return self.send((html+''.join('<script src="'+('view.js' if k=='game.js' else k)+'"></script>' for k in scripts)+'<script src="/editor/runtime.js"></script>').encode())
         if name=='game/view.js':
             # Run the game's own scene functions without entering its main loop.
-            code=read('game/game.js').split("label('Загружаем лес…'")[0].replace('localStorage.', 'sessionStorage.')
+            code=read('game/game.js').split("label('Загружаем лес…'")[0].replace('localStorage.', 'previewStorage17.')
+            code='const previewStorage17={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};\n'+code
             return self.send(code.encode(),'text/javascript')
         if name=='game/':name+='index.html'
         p=(ROOT/name).resolve()

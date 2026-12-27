@@ -90,7 +90,7 @@ function flutter(x,y,q,s=1){
  else oval(l,h,2,2,S(t*8+j)>0?white:gold)}}
 function meadow(){
  if(cam<5550||cam>6560)return
- for(let j=0;j<4;j++)plant(22+Math.floor(t*7+j)%2,6388+20*j+S(t*2+j)*10,228+S(t*3+j)*10-j*5,25,j%2?-1:1)
+ for(let j=0;j<4;j++)anchor17('wing'+j,(x,y)=>plant(22+Math.floor(t*7+j)%2,x+S(t*2+j)*10,y+S(t*3+j)*10,25,j%2?-1:1))
 
 
  c.save();c.beginPath();c.moveTo(6210,377)
@@ -100,7 +100,7 @@ function meadow(){
  c.closePath();c.clip()
  c.drawImage(A.world,420,150,500,165,6210,300,330,113)
  rect(6210,300,330,113,'#10252570')
- for(let j=0;j<17;j++){plant(7,6214+j*20,323+12*S(j),54);plant([4,6,9,7][j%4],6214+j*20,375,37+14*S(j*14))}
+ for(let j=0;j<17;j++){anchor17('hedge'+j,(x,y)=>plant(7,x,y,54));anchor17('plant'+j,(x,y)=>plant([4,6,9,7][j%4],x,y,37+14*S(j*14)))}
  plant(8,6299,374,76);flutter(6300,329,scene=='portal'?76+Math.max(0,age-.55)*320:45)
  c.restore()
  c.save();c.globalAlpha=clamp(1-cy/65,0,1);c.beginPath();c.rect(6210,300,330,100);c.ellipse(6300,348,57,45,0,0,2*Math.PI);c.clip("evenodd")

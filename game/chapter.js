@@ -330,7 +330,7 @@ const limbs34=new Map()
 function wood(x,y,w){
  if(x===4340){
   // The ledge of the hill itself replaces the old floating platform.
-  at34('knoll34',4495,278,410,158);return
+  anchor17('lair',(x,y)=>at34('knoll34',x,y,410,158));return
  }
  if(!forks34.has(x)){prop(7,x+w/2,y+34,46,1,w+6);return}
  if(!limbs34.has(x))limbs34.set(x,bakeFork34(x,w))
@@ -494,16 +494,18 @@ function forest(){
  if(below)shadow(p.x,below[1],clamp(23-(below[1]-p.y)*.08,6,23))
  if(scene=='enterCabin'){
  let a=clamp(age/1.26,0,1),b=clamp((age-.52)/1.6,0,1)
- entering(9397+51*a,272-22*a,a,true)
- if(b)entering(p.x+(9448-p.x)*b,272-22*b,b,false);else hero(p.x,p.y)
- }else if(scene=='meet')porchPose(false,p.x,p.y);else hero(p.x,p.y);effects();c.restore();front(cam)}
+ const [dx,dy]=anchorOffset17('studio')
+ entering(9397+51*a+dx,272-22*a+dy,a,true)
+ if(b)entering(p.x+(9448+dx-p.x)*b,272-(22-dy)*b,b,false);else hero(p.x,p.y)
+ }else if(scene=='meet')porchPose(false,p.x,p.y);else if(scene==='exit'){const [dx,dy]=anchorOffset17('hut'),k=1-clamp(age/.97,0,1);hero(p.x+dx*k,p.y+dy*k)}else hero(p.x,p.y);effects();c.restore();front(cam)}
 
 // Fixed groups on walkable soil. Keep distant parallax crowns independent of the floor.
 const oakRoots=[3275,3460,7060]
 const grove=[1,2,3,6,7,8,11,12].map(j=>R((378+j*487-320)/.72+320))
 function underOak(x){return oakRoots.some(r=>abs(x-r)<128)||grove.some(r=>abs(x-r)<89)}
 function rootDecor(){
- if(abs(cam+320-2460)<450){
+ anchor17('mud',(_,__,dx,dy)=>{
+ c.save();c.translate(dx,dy)
  c.drawImage(A.garden17,2374,291,169,36)
  shadow(2458,318,64)
  for(let [x,y,w,h] of [[2420,317,57,9],[2498,317,61,10],[2459,315,99,15],[2394,317,15,4],[2527,314,9,4]]){
@@ -511,7 +513,7 @@ function rootDecor(){
  rect(x-w*.26,y-2,w*.23,1,'#c28041')}
  for(let i=0;i<60;i++){
  let x=2460+R(S(i*43)*67),y=316+R(S(i*24)*(6-abs(x-2460)*.05))
- rect(x,y,2+i%4,1+i%2,['#5c3221','#99572f','#3e231d','#ac6734'][i%4])}}
+ rect(x,y,2+i%4,1+i%2,['#5c3221','#99572f','#3e231d','#ac6734'][i%4])}c.restore()})
 
  paint17('floor')
  function scatter(root,seed,spread,count){

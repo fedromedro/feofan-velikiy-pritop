@@ -41,3 +41,11 @@ input[type=range]{padding:0;accent-color:var(--accent)}
 dialog{border:1px solid #465267;border-radius:12px;width:min(640px,85vw)}
 dialog::backdrop{background:#0009}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:54vh;overflow:auto}
+
+.screen{outline:1px solid #90abbb;box-shadow:0 0 0 3px #0e1319}
+#layers div{grid-template-columns:1fr 27px 27px 27px;align-items:center}
+#layers small{grid-column:1/-1}
+#list{max-height:36vh;overflow:auto}#find{margin-top:7px}
+aside:first-child{display:flex;flex-direction:column}
+#layers{overflow:auto;min-height:110px;max-height:46vh;flex-shrink:0}
+#list button{overflow-wrap:anywhere}

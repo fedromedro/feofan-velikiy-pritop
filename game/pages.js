@@ -16,16 +16,16 @@ window.pagesVersions={
   30381
  ],
  "decor.js": [
-  "341d327846883139cb8d",
-  1894
+  "747a7c4d32c0e8534f70",
+  8851
  ],
  "chapter.js": [
-  "3e5a992daa347611ff11",
-  26665
+  "282b9922f5805722b2a4",
+  26890
  ],
  "events.js": [
-  "b8e6cb48ec94d07e0b67",
-  25533
+  "c8254425ed612239a32a",
+  25867
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -36,8 +36,8 @@ window.pagesVersions={
   34413
  ],
  "bonus.js": [
-  "e33f5746f4f1b732974c",
-  16270
+  "6cd2df24d3c9b78054b6",
+  16308
  ],
  "road.js": [
   "8ccdc6bbca90d1f66699",
@@ -60,8 +60,8 @@ window.pagesVersions={
   1037
  ],
  "prologue.js": [
-  "f4512a9da6fa06409ea6",
-  12928
+  "a7db142a22dca42900ce",
+  13077
  ],
  "story.js": [
   "b8b16cb057a2bdbb1c28",
@@ -84,16 +84,16 @@ window.pagesVersions={
   12279
  ],
  "pass.js": [
-  "9231171c51cb4e6c78bf",
-  49588
+  "3292381a38f46dd00113",
+  49632
  ],
  "keeps133.js": [
   "9befa1e61363b1140fad",
   20589
  ],
  "chronicle-data.js": [
-  "9d2ce73c159dd893e830",
-  8380
+  "e22c6809fdb858e81ac5",
+  8976
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
