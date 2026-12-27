@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "77345915b0d464aa3f4c",
-  12806
+  "0afe9a6cf1b5b21af89e",
+  12940
  ],
  "art.js": [
   "b3daddff987b06b9aa1b",
@@ -32,8 +32,8 @@ window.pagesVersions={
   16353
  ],
  "road.js": [
-  "f981cfc7369d5143bd3b",
-  35760
+  "8ccdc6bbca90d1f66699",
+  34677
  ],
  "room.js": [
   "4e92ea5b0a36a2b642a5",
@@ -84,16 +84,16 @@ window.pagesVersions={
   20589
  ],
  "chronicle-data.js": [
-  "b06d2b023f70dc027bab",
-  7336
+  "bedc1ab1d1551256697e",
+  8003
  ],
  "chronicle.js": [
-  "bbc4fcd83582fc1a0425",
-  9508
+  "eb6a398afe467e8eb2e8",
+  10171
  ],
  "game.js": [
-  "6f1c6cdf0e66a5ef07e7",
-  40585
+  "50ce9a5c933cdfdf14d2",
+  40645
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -126,6 +126,18 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/chronicle/desk.png": [
+  "c401ba3790b9a835fbf2",
+  1100725
+ ],
+ "art/chronicle/scroll.png": [
+  "0a671b2e2d15f437e9da",
+  856048
+ ],
+ "art/chronicle/hazel.png": [
+  "a7d8172fe3162950aaa9",
+  40579
  ],
  "art/pass132/fork.png": [
   "342904e6fcd672514d17",

@@ -2,7 +2,7 @@
 let diary18=null
 function closeChronicle18(){
  if(!diary18)return
- diary18.remove();diary18=null;clearInput86();buttons=[];silence10()
+ diary18.paperObserver?.disconnect();diary18.remove();diary18=null;clearInput86();buttons=[];silence10()
  canvas.removeAttribute('aria-hidden')
 }
 function openChronicle18(){
@@ -18,19 +18,17 @@ function openChronicle18(){
  add(root,'style','',`
  #chronicle{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#472311;color:#3b2013;font:17px/1.42 Georgia,serif;display:flex;flex-direction:column;isolation:isolate}
  #chronicle *{touch-action:pan-y}
- #chronicle .desk{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:-3}
+ #chronicle .desk{position:absolute;top:58px;left:0;right:0;bottom:0;width:100%;height:calc(100% - 58px);object-fit:cover;object-position:left top;z-index:-3}
  #chronicle:before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 2% 72%,#ffb63162,transparent 58%),linear-gradient(90deg,#250e0655,transparent 40%,#21090455);animation:embers18 2.7s ease-in-out infinite alternate}
  @keyframes embers18{from{opacity:.63}to{opacity:1}}
  @media(prefers-reduced-motion:reduce){#chronicle:before{animation:none}}
- #chronicle .cup{position:absolute;left:1%;top:24%;width:10%;height:auto;filter:drop-shadow(5px 8px 4px #210c05aa);z-index:-1}
  #chronicle header{background:linear-gradient(#39170aec,#210e08f0);color:#ffe0a0;padding:8px max(3%,env(safe-area-inset-right)) 8px max(3%,env(safe-area-inset-left));border-bottom:3px double #c0823f;display:flex;align-items:center;justify-content:space-between;gap:8px}
  #chronicle h1{font-size:clamp(18px,2.4vw,31px);line-height:1.04;margin:0;text-shadow:1px 2px #160806}
  #chronicle button{border:2px solid #d69a4f;box-shadow:inset 0 0 0 2px #47210c;background:#733514;color:#fff0c1;font:bold 16px Georgia,serif;min-height:42px;padding:6px 15px;cursor:pointer;white-space:nowrap}
- #chronicle .pages{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:22px max(4%,env(safe-area-inset-right)) 55px max(13%,env(safe-area-inset-left));scrollbar-color:#c78d4d #40220d}
+ #chronicle .pages{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:22px max(4%,env(safe-area-inset-right)) 55px max(22%,38vh,env(safe-area-inset-left));scrollbar-color:#c78d4d #40220d}
  #chronicle .spread{display:grid;grid-template-columns:1.18fr 1fr;gap:26px;align-items:start;max-width:1180px;margin:auto}
- #chronicle .roll{position:relative;min-width:0;padding:28px clamp(19px,2.35vw,38px);background:linear-gradient(90deg,#9c54194d,transparent 7%,#fff5b738 57%,transparent 93%,#97460955),radial-gradient(ellipse at 20% 5%,#fff0c4,#f6d395 70%,#dfb26b);box-shadow:inset 0 0 18px #80400c88,4px 8px 12px #200902a8;overflow-wrap:anywhere}
- #chronicle .roll:before,#chronicle .roll:after{content:'';position:absolute;left:0;right:0;top:-6px;height:17px;border-radius:4px;border:1px solid #7d4117;background:linear-gradient(#b77228,#ffe3a1 24%,#ffecb6 38%,#e0a258 78%,#8d4617);box-shadow:0 3px 4px #56241177}
- #chronicle .roll:after{top:auto;bottom:-6px}
+ #chronicle .roll{position:relative;isolation:isolate;min-width:0;padding:25% 10% 22%;overflow-wrap:anywhere;filter:drop-shadow(5px 10px 6px #200902af)}
+ #chronicle .paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
  #chronicle h2,#chronicle h3{line-height:1.14;margin:0;color:#752911}
  #chronicle h2{text-align:center;font-size:clamp(23px,2vw,31px)}
  #chronicle h2:after{display:block;content:'❧';font-size:22px;line-height:1.1;margin:6px auto;color:#90541e}
@@ -58,29 +56,52 @@ function openChronicle18(){
  #chronicle .change{display:grid;grid-template-columns:120px 1fr;gap:6px;margin-top:8px}
  #chronicle .change ul{margin:0}
  #chronicle .change li:first-child{margin-top:0}
- @media(max-width:880px){#chronicle .spread{grid-template-columns:100%}#chronicle .pages{padding-left:12%;padding-right:5%}}
- @media(max-width:560px){#chronicle{font-size:16px}#chronicle .pages{padding:18px 17px 45px}#chronicle .change{display:block}#chronicle .cup{position:static;width:38px;flex-shrink:0;z-index:0}#chronicle header{padding:6px 10px}#chronicle button{padding:6px 10px}}
+ @media(max-width:960px),(max-aspect-ratio:6/5){#chronicle .spread{grid-template-columns:100%}}
+ @media(max-aspect-ratio:4/5){
+  #chronicle .desk{object-position:55% top}
+  #chronicle .pages{padding:0 2% 40px}
+  #chronicle .spread{padding-top:46vw}
+  #chronicle .still{display:block;position:absolute;left:0;top:100%;width:100%;height:auto;z-index:-1;mask-image:linear-gradient(black 82%,transparent)}
+  #chronicle header{position:relative}
+ }
+ @media(aspect-ratio > 4/5){#chronicle .still{display:none}}
+ @media(max-width:560px){#chronicle{font-size:16px}#chronicle .change{display:block}#chronicle header{padding:6px 10px}#chronicle button{padding:6px 10px}}
  `)
  const bg=add(root,'canvas','desk')
- bg.width=1280;bg.height=720
- const pen=bg.getContext('2d')
- pen.drawImage(A.hut,0,0,1280,720)
- for(let y=0;y<720;y+=72){
-  pen.save();pen.translate(0,y);if(y%144){pen.translate(1280,0);pen.scale(-1,1)}
-  pen.drawImage(A.part10,224,91,251,19,0,0,1280,72)
-  pen.restore()
- }
- pen.drawImage(A.part10,0,0,204,117,0,0,204,117)
+ bg.width=A.desk18b.width;bg.height=A.desk18b.height
+ bg.getContext('2d').drawImage(A.desk18b,0,0)
  const bar=add(root,'header')
- const cup=add(bar,'canvas','cup')
- cup.width=474;cup.height=444;cup.getContext('2d').drawImage(A.ceramic12,0,0)
+ const still=add(bar,'canvas','still')
+ still.width=bg.width;still.height=bg.height;still.getContext('2d').drawImage(bg,0,0)
  add(bar,'h1','','Дневники разработчика')
  const back=add(bar,'button','','В меню')
  back.onclick=closeChronicle18
  const pages=add(root,'div','pages');pages.tabIndex=0
  const spread=add(pages,'div','spread')
+ // Preserve both curls at native aspect. Mirror the paper interior at
+ // matching scan lines so longer histories never stretch the ornament.
+ root.paperObserver=new ResizeObserver(entries=>{
+  const sheet=A.scroll18b
+  for(const {target} of entries){
+   const paper=target.querySelector('.paper'),w=target.offsetWidth,h=target.offsetHeight
+   if(!w||!h)continue
+   const scale=Math.min(1.5,900/w,7000/h)
+   const W=paper.width=Math.round(w*scale),H=paper.height=Math.round(h*scale)
+   const ctx=paper.getContext('2d'),cap=Math.round(W*.32),mid=H-2*cap
+   const count=2*Math.max(0,Math.round((mid/(W*.86)-1)/2))+1
+   ctx.drawImage(sheet,0,0,900,288,0,0,W,cap)
+   for(let i=0;i<count;i++){
+    const a=cap+Math.round(mid*i/count),b=cap+Math.round(mid*(i+1)/count)
+    ctx.save()
+    if(i%2){ctx.translate(0,a+b);ctx.scale(1,-1)}
+    ctx.drawImage(sheet,0,288,900,774,0,a,W,b-a)
+    ctx.restore()
+   }
+   ctx.drawImage(sheet,0,1062,900,288,0,H-cap,W,cap)
+  }
+ })
  const roll=(cls,title)=>{
-  const area=add(spread,'section','roll '+cls);add(area,'h2','',title);return area
+  const area=add(spread,'section','roll '+cls);add(area,'canvas','paper');root.paperObserver.observe(area);add(area,'h2','',title);return area
  }
  const list=(area,items)=>{const ul=add(area,'ul');for(const line of items)add(ul,'li','',line)}
  const map=roll('roadmap','Дорожная карта')

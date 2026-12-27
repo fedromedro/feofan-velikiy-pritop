@@ -131,46 +131,18 @@ function stamp(name,n,x,y,h,d=1){
  c.save();c.translate(R(x),R(y));c.scale(d,1);c.drawImage(g,-R(g.width/2),-h);c.restore()}
 // Decorations retain their old scroll rate. Map the scenery to the camera,
  // without changing the saved positions or delivery clock.
-// One hiding place seen first from the wagon and then from the camp.
-// The clock belongs to the scenery and never enters a campaign save.
-let watch138,leaves138
-function glance138(site,now){
- if(!watch138||watch138.trip!==trip||now<watch138.last){
-  const random=rngIV(Math.floor(performance.now()*1000))
-  watch138={trip,random,next:now+5+random()*5,until:-1}
+// The same hiding place from the wagon and the camp. Keep the original blink windows.
+function hazel138(x,y,h,site,awake,z){
+ sprite('hazel18b',x,y,h*.8)
+ if(!awake)return
+ const p=site?(z+.14)%7.04:(t-trip.eyeStart)%7.30
+ if(!(site?p>.62&&p<2.66&&abs(p-1.6)>.08:p>.23&&p<2.55&&abs(p-1.56)>.084))return
+ c.save();c.translate(site?101:x,site?166:y-29);c.scale(.5,.5)
+ for(let u of [-9,9]){
+  oval(u,0,9,6,ink);oval(u,0,7,4,'#ffb32b')
+  rect(u+(site?R(2*S(z*5)):-2+R(2*S(p*3))),-4,3,8,ink)
+  rect(u+(site?1:-2),-2,2,2,white)
  }
- const a=watch138
- a.last=now
- if(now>=a.next){
-  a.owner=site;a.until=now+.44+a.random()*.32
-  a.next=a.until+13+a.random()*15
- }
- return site===a.owner&&now<a.until?a.until-now:0
-}
-function hazel138(x,y,h,site,awake){
- // Use only leafy lobes of the oak canopy. Smaller mirrored shoots
- // overlap the cut ends and the fern screens the lower opening.
- if(!leaves138){
-  const g=leaves138=document.createElement('canvas'),b=g.getContext('2d')
-  g.width=192;g.height=128
-  for(const [u,v,w,d] of [[75,0,120,1],[128,23,99,-1],[51,29,101,1],
-   [95,31,96,-1],[32,58,67,-1],[148,51,86,1],[72,60,87,1],[114,66,79,-1]]){
-   b.save();b.translate(u,v);b.scale(d*w/125,w/125)
-   b.beginPath();b.moveTo(0,0);b.lineTo(125,0);b.lineTo(125,82)
-   b.lineTo(99,78);b.lineTo(84,58);b.lineTo(59,64);b.lineTo(30,77);b.lineTo(0,70)
-   b.closePath();b.clip();b.drawImage(A.garden0,-64,0);b.restore()
-  }
- }
- c.save();c.translate(R(x),R(y));c.scale(h/128,h/128)
- c.drawImage(leaves138,-96,-125)
- const left=awake?glance138(site,t):0
- if(left>0)for(const d of [-1,1]){
-  const u=-14+d*7,v=-46+d*.5
-  oval(u,v,6.1,4.7,'#162012')
-  oval(u,v,4.7,3.4,'#e8c378')
-  rect(u+(left>.27?-2:0),v-3,2.4,6,ink);rect(u-2,v-2,1.3,1.3,white)
- }
- plant(4,-9,2,71,-1);plant(4,43,1,54)
  c.restore()
 }
 function village(queue){
@@ -613,7 +585,7 @@ function camp85(z){
  if(am)duskForest(day);else c.drawImage(campBackdrop,0,0,640,360)
  let f=.87+.034*S(t*5)+.028*S(t*8.4),b=campHeat10(z,am)
  supplyWagon(481,213)
- hazel138(102,211,95,1,!am)
+ hazel138(102,211,95,1,!am,z)
  restParty(z)
  for(let x of [12,47,105,154,527,582,628])plant(x%2?4:5,x,381,74+x%32)
  c.save();c.globalCompositeOperation='multiply'
