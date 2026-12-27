@@ -216,6 +216,6 @@ async function bake(color){
  for(const [j,color] of names.entries()){
   const strip=raw.subarray(j*size,(j+1)*size)
   if(strip[0]!==0)throw Error('Unexpected filter')
-  fs.writeFileSync('game/art/feofan/2v_'+color+'.png',Buffer.concat([...header,chunk('IDAT',z.deflateSync(strip,{level:9})),chunk('IEND',Buffer.alloc(0))]))
+  fs.writeFileSync(require('node:path').join(__dirname,'2v_')+color+'.png',Buffer.concat([...header,chunk('IDAT',z.deflateSync(strip,{level:9})),chunk('IEND',Buffer.alloc(0))]))
  }
 })()

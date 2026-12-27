@@ -228,9 +228,9 @@ function drawBonus(){
  woods();objects()
  if(scene=='portal'){
  let u=clamp(age*2,0,1)
- if(u<1)stride162(p.x+(6266-p.x)*u,374,85,p.x>6266?-1:1,abs(6266-p.x)*u,true)
+ if(u<1)run(p.x+(6266-p.x)*u,374,Math.floor(t*10)%8,p.x>6266?-1:1,82)
  else talk93(6269,374,89,1,age<.82?2:3)}
- else actor162(6266,374,85,1)
+ else pose('strum',1,6266,374,85)
  c.restore()
  let q=scene=='return'?1-age/1.35:(age-.8)/1.3
  if(q>0)glow(q);return}

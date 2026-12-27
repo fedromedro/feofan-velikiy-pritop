@@ -53,7 +53,7 @@ function restParty(z){
  let v=ease85((wake-.035)/.96),dx=x+([371,577,229,465][row]-x)*v,dy=y+([241,248,237,253][row]-y)*v+(row===0?67*S(Math.PI*v):row===2?-24*S(Math.PI*v):0),j=Math.floor(v*16),walking=v<.998
  if(row===3)return
  shadow(dx,dy,w*.3)
- if(row==0){if(walking)stride162(dx,dy,115,1,abs(dx-x),true);else talk93(dx,dy,119)}
+ if(row==0){if(walking)walkFrame92('mailWalk'+j%8,dx,dy,115,431,1);else talk93(dx,dy,119)}
  if(row==1){if(walking)nikWalk92(dx,dy,118,v*118,1,v<.27?-1:0);else pose('keys',1,dx,dy,126,-1)}
  if(row==2){if(walking)free94(dx,dy,117,-1,v*6);else bearIV(speech?.lines[0]?.[0]==='МЕДВЕДЬ'?3:1,dx,dy,137)}
  return}

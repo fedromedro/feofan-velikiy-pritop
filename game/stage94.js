@@ -204,13 +204,12 @@ function procession94(){
   if(i===1){
    const f=Math.floor(phase*12)+(front?12:0),s=h/380,contact=front?[390,385,376,380,387,392][f%6]:391
    c.drawImage(A.bear08,f%6*320,Math.floor(f/6)*400,320,400,x-160*s,y-contact*s,320*s,400*s)
-  }else if(i===2){
-   actor162(x,y,h,1,front?'march':'walk',phase)
   }else if(front){
    const [u,v,w,a]=human08[k+(i===0?8:0)],s=h/300
    c.drawImage(A.duo08,u,v,w,a,x-w*s/2,y-a*s,w*s,a*s)
   }else{
-   const a=A['walk'+k],s=h/364
+   const spriteKey=i===0?'walk':'mailWalk'
+   const a=A[spriteKey+k],s=h/(i===0?364:431)
    c.drawImage(a,x-160*s,y-448*s,320*s,448*s)
   }
  }
