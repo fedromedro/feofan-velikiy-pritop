@@ -61,7 +61,7 @@ function startIV(resume){
  iv=db.caseIV=resume&&db.caseIV||{x:380,y:1700,dir:1,dist:0,time:0,seen:{},trail:[],hint:false}
  trailIV=iv.trail
  if(!trailIV.length)for(let x=iv.x;x>=iv.x-148;x-=3)trailIV.push([x,iv.y,1])
- camIV=[iv.x,iv.y*ivY];fadeIV=new Map();actIV=null;adviceIV=iv.time;popIV=0
+ camIV=[iv.x,iv.y*ivY];fadeIV=new Map();actIV=null;adviceIV=iv.time;popIV=0;frogCue18=false
  if(!decorIV.length)seedIV()
  go('search');save()
  if(!iv.seen.camp)say([['НИКОДИМ','Тут, у колеи, листва примята. Приглядишься — дай Медведю взять след.'],['ЗАЯЦ',touch?'Веди пальцем по джойстику. У следа коснись кнопки с названием находки.':'Стрелки или WASD — идти. У находки нажми F.']],()=>{})}
@@ -228,7 +228,7 @@ function searchTick(dt){
  walkIV(dt);gather94()
  if(begin134())return
  if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
- if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;song10(5,.12,.038);save()}
+ if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;frogCue18=true;save()}
 
  if(iv.time-adviceIV>46&&!iv.hint){iv.hint=true;notify(noteIV());ttl=5}
 }
@@ -404,13 +404,38 @@ function* prepareSearchIV(){
  for(const row of byDepth.values()){paintLayers94(row,true);yield}
  }
 }
+// Single sample clock for four pairs of bass and muted attacks.
+let frogCue18=false,frogBuffer18
+function frogBass18(){
+ if(!ctx||!db.fx||sleeping||paused)return
+ if(!frogBuffer18){
+  const rate=24000,beat=4800
+  frogBuffer18=ctx.createBuffer(1,4*beat,rate)
+  const data=frogBuffer18.getChannelData(0)
+  for(let i=0;i<beat;i++){
+   const off=i>=beat/2,s=(i%(beat/2))/rate
+   const phase=2*Math.PI*((off?146:78)*s+1.9*(1-Math.exp(-65*s)))
+   const env=Math.min(1,s*450,(.1-s)*180)*Math.exp(-(off?43:23)*s)
+   const v=env*(.7*S(phase+.98*S(phase*2)*env)+.2*S(phase*3)+.09*S(phase*7))
+   for(let j=0;j<4;j++)data[i+beat*j]=v
+  }
+ }
+ const source=ctx.createBufferSource(),gain=ctx.createGain()
+ gain.gain.value=.105*db.fx;source.buffer=frogBuffer18
+ source.connect(gain);gain.connect(ctx.destination);voices.add(source)
+ source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect()}
+ source.start(ctx.currentTime)
+}
 function huntHud(){
  if(speech||paused)return
  box(8,7,191,33);label(iv.x<720&&iv.y<1150?'Мшистый овраг':iv.x<650?'Старая стоянка':iv.x<1930?'Развилка':iv.x<2570?'Звонкий ручей':iv.x<4250?'Глухая чаща':'Бурелом',103,24,15,gold)
  box(207,7,90,33);prop(0,227,35,23);label(db.balance,265,24,14,gold)
  button('II',607,25,46,39,pause)
  let a=findIV()
- if(popIV>0)aside71(false,popIV)
+ if(popIV>0){
+  aside71(false,popIV)
+  if(frogCue18){frogCue18=false;frogBass18()}
+ }
  else if(ttl>0)label(toast,320,67,13,white)
  if(puzzleIV){buttons=[];puzzleDrawIV();button('II',607,25,46,39,pause);return}
  if(actIV)return
@@ -532,7 +557,7 @@ function breeze94(dt){
 }
 function laneWind07(w){
  const force=w*(.78+.22*S(t*3))
- for(const [x,y,h] of [[62,155,32],[114,192,21],[296,157,24],[323,193,21],[432,151,30],[609,168,39]]){
+ for(const [x,y,h] of [[62,155,32],[114,192,21],[323,193,21],[609,168,39]]){
   sprite('introGrass',x,y,h,1,-force*(.21+.08*S(5*t+x)))
  }
  if(!w)return

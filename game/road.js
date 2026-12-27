@@ -131,6 +131,48 @@ function stamp(name,n,x,y,h,d=1){
  c.save();c.translate(R(x),R(y));c.scale(d,1);c.drawImage(g,-R(g.width/2),-h);c.restore()}
 // Decorations retain their old scroll rate. Map the scenery to the camera,
  // without changing the saved positions or delivery clock.
+// One hiding place seen first from the wagon and then from the camp.
+// The clock belongs to the scenery and never enters a campaign save.
+let watch138,leaves138
+function glance138(site,now){
+ if(!watch138||watch138.trip!==trip||now<watch138.last){
+  const random=rngIV(Math.floor(performance.now()*1000))
+  watch138={trip,random,next:now+5+random()*5,until:-1}
+ }
+ const a=watch138
+ a.last=now
+ if(now>=a.next){
+  a.owner=site;a.until=now+.44+a.random()*.32
+  a.next=a.until+13+a.random()*15
+ }
+ return site===a.owner&&now<a.until?a.until-now:0
+}
+function hazel138(x,y,h,site,awake){
+ // Use only leafy lobes of the oak canopy. Smaller mirrored shoots
+ // overlap the cut ends and the fern screens the lower opening.
+ if(!leaves138){
+  const g=leaves138=document.createElement('canvas'),b=g.getContext('2d')
+  g.width=192;g.height=128
+  for(const [u,v,w,d] of [[75,0,120,1],[128,23,99,-1],[51,29,101,1],
+   [95,31,96,-1],[32,58,67,-1],[148,51,86,1],[72,60,87,1],[114,66,79,-1]]){
+   b.save();b.translate(u,v);b.scale(d*w/125,w/125)
+   b.beginPath();b.moveTo(0,0);b.lineTo(125,0);b.lineTo(125,82)
+   b.lineTo(99,78);b.lineTo(84,58);b.lineTo(59,64);b.lineTo(30,77);b.lineTo(0,70)
+   b.closePath();b.clip();b.drawImage(A.garden0,-64,0);b.restore()
+  }
+ }
+ c.save();c.translate(R(x),R(y));c.scale(h/128,h/128)
+ c.drawImage(leaves138,-96,-125)
+ const left=awake?glance138(site,t):0
+ if(left>0)for(const d of [-1,1]){
+  const u=-14+d*7,v=-46+d*.5
+  oval(u,v,6.1,4.7,'#162012')
+  oval(u,v,4.7,3.4,'#e8c378')
+  rect(u+(left>.27?-2:0),v-3,2.4,6,ink);rect(u-2,v-2,1.3,1.3,white)
+ }
+ plant(4,-9,2,71,-1);plant(4,43,1,54)
+ c.restore()
+}
 function village(queue){
  let s=trip.s/drive82,delta=trip.s-s,metre=mapDistance,roadLength=metre(travel)
  let brooks=[metre(44),metre(116)],put=(n,u,fn)=>queue(n+delta,u,fn)
@@ -163,7 +205,7 @@ function village(queue){
  for(let i=Math.floor(s/38)-12;i<Math.floor(s/38)+45;i++){
  let n=i*38,j=Math.abs(i*47+d*211),u=106+j%12
  if(brooks.some(b=>abs(n-b)<43))continue
- if(i%3&&!yards.some(a=>abs(a.s-n)<53))put(n,d*u,(x,y)=>plant([4,6,9,10,5,11,8][j%7],x,y,13+j%13,d))
+ if(i%3&&!yards.some(a=>abs(a.s-n)<53))put(n,d*u,(x,y)=>plant(d<0&&abs(n-roadLength-135)<61&&j%7===6?4:[4,6,9,10,5,11,8][j%7],x,y,13+j%13,d))
  if(i%2&&roadWoods(n)&&(d>0||abs(n-roadLength-110)>115))put(n,d*159,(x,y)=>plant(2+(j%3==0?1:0),x,y,93+j%16))
  if(i%4==0){
  let q=roadWoods(n)?0:fair(n)?3:n<metre(37)||n>metre(126)?1:2
@@ -184,7 +226,7 @@ function village(queue){
  let m=[5,4,1,0,7,12,3,13,2][a.type]
  put(a.s+(a.d<0?-45:152),a.d*(a.d<0?192:253),(x,y)=>{yardArt94(m,x,y,m==13?70:126,-a.d)})
  put(a.s+(a.d<0?86:-65),166*a.d,(x,y)=>yardArt94(a.type%2?14:11,x,y,44,-a.d))}
- put(roadLength+135,-110,(x,y)=>{plant(7,x,y,76);let phase=(t-trip.eyeStart)%3.65;if(trip.finished&&!trip.lost&&phase>.23&&phase<2.55&&abs(phase-1.56)>.084)for(let k of [-1,1]){oval(x+9*k,y-29,9,6,ink);oval(x+9*k,y-29,7,4,'#ffb32b');rect(x+9*k-2+R(2*S(phase*3)),y-33,3,8,ink);rect(x+9*k-2,y-31,2,2,white)}})}
+ put(roadLength+135,-110,(x,y)=>hazel138(x,y,76,0,trip.finished&&!trip.lost))}
 function convoy(){
  let a=trip,[x,y]=project(a.s,a.u),f=(Math.floor(a.s/9)%4+4)%4,moving=!speech&&!a.finished
  let bounce=moving?R(.94*S(a.s/7)):0,bx=x+67+R(a.v/24),by=y-34+R(a.v/48)
@@ -454,7 +496,7 @@ function aside71(tanya,life,line){
  let y=touch&&!tanya?250:321
  box(209,y-33,222,66)
  stamp(tanya?'riders':'seat',tanya?2:11,243,y+28,57)
- label(tanya?'Татьяна!':'О, лягущка!',349,y+1,20,gold);c.restore()}
+ label(tanya?'Татьяна!':scene==='play'?'Лягущка':'О, лягущка!',349,y+1,20,gold);c.restore()}
 function statistics(){
  let a=trip
  box(103,21,434,318);label(a.short94?(a.lost?'Меньше 20 • нет жизней':'Меньше 20 • минус жизнь'):a.lost?'Дорога подвела!':'Драм для Ивана',320,56,23,gold,'center','serif')
@@ -571,12 +613,7 @@ function camp85(z){
  if(am)duskForest(day);else c.drawImage(campBackdrop,0,0,640,360)
  let f=.87+.034*S(t*5)+.028*S(t*8.4),b=campHeat10(z,am)
  supplyWagon(481,213)
- plant(7,102,211,95)
- let peek=(z+.14)%3.52
- if(!am&&peek>.62&&peek<2.66&&abs(peek-1.6)>.08)for(let k of [-1,1]){
- let x=101+9*k,y=166
- oval(x,y,9,6,ink);oval(x,y,7,4,'#ffb32b')
- rect(x+R(2*S(z*5)),y-4,3,8,ink);rect(x+1,y-2,2,2,white)}
+ hazel138(102,211,95,1,!am)
  restParty(z)
  for(let x of [12,47,105,154,527,582,628])plant(x%2?4:5,x,381,74+x%32)
  c.save();c.globalCompositeOperation='multiply'

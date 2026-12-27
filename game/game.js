@@ -342,11 +342,15 @@ function menu(){
  label('ВЕЛИКИЙ ПРИТОП',320,88,49,'#ac3420','center','serif',10)
  label('ВЕЛИКИЙ ПРИТОП',320,83,49,gold,'center','serif',4)
  if(gate)return
- button(db.slot||db.camp?'Продолжить':'Начать игру',125,155,183,43,continueRun,true,17)
- if(db.slot||db.camp)button('Новая игра',125,198,183,37,newGame)
- button('Дом Феофана',125,db.slot||db.camp?238:198,183,37,enterHut)
- button('Настройки',125,db.slot||db.camp?278:238,183,37,()=>panel='settings')
- button('Выбор главы',125,db.slot||db.camp?318:278,183,37,()=>panel='chapters')
+ const saved=db.slot||db.camp
+ let row=saved?138:151
+ const entry=(name,fn,size=15)=>{button(name,125,row,211,34,fn,buttons.length===focusIndex,size);row+=37}
+ entry(saved?'Продолжить':'Начать игру',continueRun,17)
+ if(saved)entry('Новая игра',newGame)
+ entry('Дом Феофана',enterHut)
+ entry('Настройки',()=>panel='settings')
+ entry('Выбор главы',()=>panel='chapters')
+ entry('Дневники разработчика',openChronicle18,14)
  }
 function hud(){
  box(4,5,148,45);c.drawImage(A.strum0,52,2,127,122,12,10,37,35)
@@ -417,6 +421,7 @@ function overlay(){
  if(scene=='sweet')button('Выйти из бонуса',320,225,222,40,leaveSweet);else if(bonusScenes.includes(scene))button('Вернуться в лес',320,225,218,40,exitRun);else button('Заново',320,225,218,40,()=>panel='restart')}
  button(panel?'Назад':'В меню',320,274,218,38,()=>{if(panel)panel='';else go('menu')})}
 function draw(){
+ if(diary18)return
  if(displayDpr!==(window.devicePixelRatio||1))syncPixels()
  c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0)
  c.globalAlpha=1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';rect(0,0,640,360,ink)
@@ -557,6 +562,7 @@ function pauseDirection(e){
  return 0
 }
 window.onkeydown=e=>{
+ if(diary18){if(e.code==="Escape"){e.preventDefault();closeChronicle18()}return}
  if(paused&&!panel){
  const dir=pauseDirection(e)
  if(dir){

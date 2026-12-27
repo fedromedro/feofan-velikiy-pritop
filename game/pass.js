@@ -618,14 +618,24 @@ function waterRim135b(){
   c.fillStyle=wash;c.fillRect(-w*.1,h-w*.6,w*1.2,w*1.2);c.restore()
   c.restore()
   for(const d of [-1,1]){
-   const lip=x+(d>0?w:0),spread=9+3*S(lip),tail=h+40
+   const lip=x+(d>0?w:0),spread=9+3*S(lip),tail=h+36+6*S(lip*.4)
    c.save();c.translate(lip,y);c.scale(d,1)
    c.beginPath();c.moveTo(-5,-1)
-   c.bezierCurveTo(10,4,spread,h*.47,-w*.22,tail)
-   c.lineTo(13,tail);c.quadraticCurveTo(spread+9,1,1,-2);c.closePath();c.clip()
+   // Break the runoff into uneven filaments below the shoulder. The
+   // previous horizontal closing segment sheared every jet at one height.
+   const toe=Math.min(19,w*.15)
+   c.bezierCurveTo(10,4,spread,h*.47,-toe,tail-23)
+   c.quadraticCurveTo(-toe*.65,tail-22,-toe*.66,tail-9)
+   c.lineTo(-toe*.22,tail-19);c.lineTo(-toe*.34,tail+3)
+   c.lineTo(3,tail-12);c.lineTo(6,tail-4);c.lineTo(11,tail-19)
+   c.quadraticCurveTo(spread+9,1,1,-2);c.closePath();c.clip()
    c.translate(-lip,-y)
-   flow135b(lip-27,y-2,56,tail+2,159+12*d,.83,lip)
+   flow135b(lip-27,y-2,56,tail+9,159+12*d,.83,lip)
    c.restore()
+   for(let j=0;j<5;j++){
+    const u=(t*2.7+j*.39+lip*.07)%1
+    rect(lip+d*(3+S(lip+7*j)*9),y+tail-13+u*23,1,1+(j%3),'#d0fbffa6')
+   }
    froth135b(lip+d*2,y+2,13,.44)
    const z=t*3+lip
    for(let n=0;n<7;n++){
@@ -654,8 +664,8 @@ const groves135=[
 ]
 function pine135(x,h,n){
  const r=onRock132(x),y=height135(r,x)
- if(n===4)crag132(4,x,y+h*.09+(x===1392?23:0),h*410/391,h,x%3?-1:1)
- else at34('north'+n,x,y+h*.062+1,h*A['north'+n].width/887,h,x%3?1:-1)
+ if(n===4)crag132(4,x,y+h*.09+(x===1392?23:11),h*410/391,h,x%3?-1:1)
+ else at34('north'+n,x,y+h*.062+(x===3400?5:3),h*A['north'+n].width/887,h,x%3?1:-1)
 }
 function nesting135(){
  // Native pine fork (280,176) carries the nest, the roots cross the soil line.
@@ -785,6 +795,14 @@ const trailTrees136=[
  [267,235,1,58,0],[299,238,1,71,0],[327,238,2,87,0],[351,234,1,109,0],
  [129,269,2,183,1],[202,258,1,148,1],[235,251,2,122,1],[324,242,1,134,1],[367,227,0,155,1]
 ]
+// Both trunks sit inside the rear bank of the lane atlas. Keep them
+// in the lane transform even when the more distant trail trees drift.
+function forkLane138(){
+ if(cam>425||cam+640<98)return
+ at34('north3',264,241,172*A.north3.width/887,172,-1)
+ at34('north2',351,244,197*A.north2.width/887,197,1)
+ c.drawImage(A.fork136,0,596,1536,428,102,197,276,77)
+}
 function fork135e(){
  if(cam>239||cam+640<105)return
  const shade=c.createRadialGradient(157,272,0,157,272,48)
@@ -877,7 +895,7 @@ function terrain132(){
  trail136()
  if(cam<4430&&cam+640>4220)eyrie136(false)
  for(const [x,h,n] of groves135)if(abs(x-cam-320)<456)pine135(x,h,n)
- if(cam<376&&cam+640>98)c.drawImage(A.fork136,0,596,1536,428,102,197,276,77)
+ forkLane138()
  if(abs(bird132-cam-320)<440)nesting135()
  for(const [x,h] of [[302,25],[339,29],[627,27],[697,39],[1124,23],[1316,27],[3770,29],[4370,41],[4912,26],[4995,37],[5620,31],[5710,35],[6059,44]]){
   if(abs(x-cam-320)<370)crag132(6,x,height135(onRock132(x),x)+4,h*396/321,h,x%2?-1:1)

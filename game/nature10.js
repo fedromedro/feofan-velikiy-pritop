@@ -79,7 +79,7 @@ function campHeat10(z,am){
 function fieldTick10(){
  const room=scene==='hut',woods=scene==='play'||scene==='search'||scene==='sweet'
  const camp=scene==='night'||scene==='theft'||scene==='morning'||scene==='ride'&&trip.finished&&!speech&&trip.eyes>=.55
- if(!(woods||camp||room)||!db.fx||!unlocked||sleeping||paused){silence10();return}
+ if(!(woods||camp||room||diary18)||!db.fx||!unlocked||sleeping||paused){silence10();return}
  const a=soundscape10()
  if(!a)return
  const now=ctx.currentTime
@@ -94,7 +94,7 @@ function fieldTick10(){
   a.due[key]=now+base+rand()*span;return true
  }
  const night=room?hut.night:camp&&scene!=='morning'?1:0
- const heat=room?hut.lit:camp?campHeat10(scene==='ride'?trip.eyes-.55:scene==='night'?8.45+age:12.25+age,scene==='morning'):0
+ const heat=diary18?.69:room?hut.lit:camp?campHeat10(scene==='ride'?trip.eyes-.55:scene==='night'?8.45+age:12.25+age,scene==='morning'):0
  if(heat>.005&&due('log',.32,1.72)){
   for(let i=0;i<1+R(2*rand());i++){
    const delay=i*.087*rand(),gain=heat*(room?.7:1)
@@ -104,6 +104,7 @@ function fieldTick10(){
  }
  if(heat<=.005&&a.heat>.005)for(const s of a.nodes)if(s.kind10==='log')s.stop()
  a.heat=heat
+ if(diary18)return
  if(due('wind',1.8,1.4)){
   const pan=rand()-.5
   grain10(266+rand()*175,1.12,4.7,room?.033:.076,0,pan,.39)
