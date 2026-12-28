@@ -466,28 +466,217 @@ const cluesIV=[
  ['last',4960,1330,'Примятый мох','Вот она где! Под корнями и сыром, и лисой пахнет.','leaves',1],
  ['root',5190,1185,'Заглянуть под корни','Вижу железное кольцо за папоротником! Отодвиньте ветки.','root',1]]
 const nearIV=(x,y,r)=>Math.hypot(iv.x-x,iv.y-y)<r
+// Existing clues remain the source of truth for inspected objects. Choosing
+// a route alone never counts as examining the evidence.
+const cases136={
+ fork:['У развилки два следа. Куда теперь?',[
+  ['read','Сверить лапы','ЗАЯЦ','Глянь, вон лапки ровной строчкой! К рыжей прядке ведут.'],
+  ['chase','По крупным','МЕДВЕДЬ','Лапища-то какая! Ну-ка, кто там выше по тропе?'],
+  ['circle','Обойти ель','ФЕОФАН','А поглядим-ка за елью, братцы. Траву там кто-то пригладил.']]],
+ ford:['У воды след пропал. Как поступим?',[
+  ['read','Осмотреть осоку'],
+  ['cross','За ручей','НИКОДИМ','Вон белеет что-то на том берегу. По камушкам, други!'],
+  ['scout','Вдоль берега','ЗАЯЦ','Я по бережку вверх махну. Чур, за мной!']]],
+ rustle:['В кустах зашуршало. Кто там?',[
+  ['check','Раздвинуть','МЕДВЕДЬ','Экая хвостатая! Да с орешком, а сыром и не пахнет.'],
+  ['chase','По следочкам','ФЕОФАН','Шмыгнула вниз по тропке! Тихонько за нею, братцы.'],
+  ['pass','Пройти мимо','НИКОДИМ','Пускай шуршит. Нам бы свежую крошку сыскать.']]],
+ briar:['На сучке рыжий волос. Что проверим?',[
+  ['read','Снять шерсть'],
+  ['log','По стволу','ЗАЯЦ','На бревне кора ободрана. Пробегусь-ка по нему!'],
+  ['pass','Не задерживаться','ФЕОФАН','Рыжих в лесу много. По запаху сыра верней выйдем!']]]
+}
+const fork136=['fork',1044,1598,'Сравнить следы','','fork',1]
+const bush136=['rustle',2762,1166,'Шорох в кустах','','rustle',1]
+// A branch opens only for a particular decision. Track runs are in ground
+// coordinates. The last point is the observation site, not a teleport.
+const runs136=[
+ ['fork','read','thread',[[1044,1598],[1150,1696],[1220,1755]],'fur'],
+ ['fork','chase','dust',[[1044,1598],[1080,1520],[1100,1410]],'stale'],
+ ['fork','circle','grass',[[1044,1598],[1170,1590],[1310,1630],[1362,1591]],'grass'],
+ ['ford','scout','reeds',[[2150,900],[2110,820],[2090,728]],'reeds'],
+ ['ford','cross','shore',[[2386,900],[2430,890]],'print'],
+ ['rustle','chase','shells',[[2762,1166],[2755,1275],[2670,1340],[2652,1415]],'shells'],
+ ['briar','log','bark',[[4460,1470],[4600,1490],[4726,1517]],'bark']
+]
+const extras136={
+ grass:['Примятая трава','ЗАЯЦ','Травинки-то в одну сторону легли. По берёзе выйдем к ручью!', 'grass'],
+ reeds:['Осмотреть камыш','МЕДВЕДЬ','Перепонки! Уточка плыла. А вон на камнях сыр прилип.', 'web'],
+ shells:['Подобрать скорлупку','ФЕОФАН','Ай да Лиса! Сама с вершок, хвост с аршин. Белочка это, други!','shells'],
+ bark:['След на коре','НИКОДИМ','Четыре пальца, коготки да крошки. Гляди правее, под мох!','paw']
+}
+function inquiry136(){
+ return iv.inquiry??={decisions:{},visited:{},events:{}}
+}
+function runOpen136([key,choice,,path,target]){
+ return inquiry136().decisions[key]===choice&&!iv.seen[target]
+}
+function lead136(){
+ const q=inquiry136()
+ for(const a of [fork136,bush136]){
+  if(!q.decisions[a[0]]&&!iv.seen[a[0]]&&nearIV(a[1],a[2],65))return a
+ }
+ for(const run of runs136){
+  const [,,id,path,target]=run,e=extras136[target]
+  if(!e||!runOpen136(run))continue
+  const [x,y]=path[path.length-1]
+  if(nearIV(x,y,54))return [id,x,y,e[0],e[2],e[3],1]
+ }
+}
+function notice136(){
+ const q=inquiry136()
+ for(const run of runs136){
+  if(!runOpen136(run))continue
+  const [,,id,path]=run,[x,y]=path[path.length-1]
+  if(!q.visited[id]&&nearIV(x,y,53)){
+   q.visited[id]=true
+   if(id==='dust')notify('Крупные следы рассыпаются в пыль.')
+   if(id==='shells')notify('Под корнями хрустнула скорлупка.')
+   save()
+  }
+ }
+ if(!q.decisions.rustle&&!q.events.heard&&nearIV(bush136[1],bush136[2],115)){
+  q.events.heard=true;noise(1.65,.32,.034);save()
+ }
+}
+function choose136(menu,i){
+ if(puzzleIV!==menu)return
+ const a=menu.a,k=a[0],[choice,,who,line]=cases136[k][1][i]
+ const q=inquiry136()
+ puzzleIV=null;buttons=[];focusIndex=0;clearInput86()
+ if(q.decisions[k])return
+ q.decisions[k]=choice
+ adviceIV=iv.time
+ if(!line){traceIV(a);return}
+ if(k==='fork'&&choice==='read')iv.seen.fork=true
+ if(k==='rustle'&&choice==='check'){
+  iv.seen.rustle=true;noise(1.34,.34,.037)
+  actIV={a,z:0,squirrel:true}
+  save();return
+ }
+ save();say([[who,line]],()=>{})
+}
+function caseMenu136(){
+ const menu=puzzleIV,k=menu.a[0],[title,options]=cases136[k]
+ box(35,68,570,241);label(title,320,105,16,gold)
+ options.forEach(([choice,name],i)=>{
+  const x=148+172*i
+  card134(name,x,122,165,252,()=>choose136(menu,i),13)
+  if(choice==='pass'||choice==='cross')run(x,201,3,1,55)
+  else if(choice==='log')wildIV(1,x,194,44)
+  else if(choice==='circle'||choice==='check')sprite('hazel18b',x,195,52)
+  else if(choice==='scout'||k==='ford')sprite('introFern',x,194,49)
+  else if(k==='briar')sprite('garden15',x,198,62)
+  else{
+   oval(x,165,38,20,'#bf924f')
+   pawIV(x-13,171,1.1,.88);pawIV(x+10,159,1.1,.77,k==='fork'&&i===1)
+  }
+ })
+ label(touch?'Коснись варианта':'Стрелки   •   F — выбрать',320,278,14,white)
+}
+function trail136(layers,visible,cover){
+ const q=inquiry136()
+ function marks(points,old=false,scale=1){
+  for(let i=1;i<points.length;i++){
+   const [x,y]=points[i-1],[u,v]=points[i],angle=Math.atan2((v-y)*ivY,u-x)
+   const steps=Math.ceil(Math.hypot(u-x,v-y)/27)
+   for(let j=1;j<=steps;j++){
+    const a=x+(u-x)*j/steps,b=y+(v-y)*j/steps
+    if(!visible(a,b*ivY,15)||!safeIV(a,b))continue
+    c.save();c.translate(a,b*ivY-rise136(a,b)+(j%2?3:-3));c.scale(scale,scale)
+    pawIV(0,0,angle+Math.PI/2,old?.39:.69)
+    c.restore()
+   }
+  }
+ }
+ if(!q.decisions.fork&&visible(1044,1598*ivY)){
+  marks([[1014,1593],[1076,1625]])
+  marks([[1020,1587],[1082,1545]],true,1.42)
+ }
+ for(const run of runs136){
+  const [,,id,path,target]=run
+  if(!runOpen136(run))continue
+  marks(path,id==='dust'||id==='shells',id==='dust'?1.42:id==='shells'?.72:1)
+  if(!extras136[target])continue
+  const [x,y]=path[path.length-1],v=y*ivY-rise136(x,y)
+  if(!visible(x,v))continue
+  cover.push([x,v-4])
+  if(id==='grass'){
+   for(let j=-2;j<=2;j++)sprite('garden4',x+j*7,v+4,18,1,1.05)
+   sprite('leafFall3',x,v,11)
+  }else if(id==='reeds'){
+   sprite('introFern',x+18,v+1,36)
+   for(let j=0;j<2;j++)poly([x+j*14-6,v,x+j*14-4,v-6,x+j*14,v-2,x+j*14+4,v-7,x+j*14+5,v,x+j*14,v+3],'#573723')
+  }else if(id==='shells'){
+   for(let j=0;j<4;j++)sprite('leafFall'+j,x-12+j*8,v+4*S(j),10,1,j)
+   oval(x,v,5,4,'#613a1c');oval(x,v-2,4,2,'#dab979')
+  }else{pawIV(x,v,1.45);foodIV(x+17,v+1)}
+ }
+ // A failed lead shows the return trail only while still near its end.
+ if(iv.seen.shells&&nearIV(2652,1415,270))marks([[2652,1415],[2670,1340],[2755,1275],[2930,1270]])
+ if(iv.seen.stale&&q.decisions.fork==='chase'&&nearIV(1100,1410,245))marks([[1100,1410],[1044,1598],[1160,1710]])
+ if(iv.seen.grass&&iv.x<1930)marks([[1362,1591],[1410,1556],[1600,1516],[1700,1480],[1830,1150]])
+ if(iv.seen.reeds&&!iv.seen.frog)marks([[2090,728],[2110,815],[2150,900]])
+ if(iv.seen.briar||iv.seen.bark)marks([[4726,1517],[4770,1530],[4878,1420],[4960,1330]])
+ const x=bush136[1]-27,v=bush136[2]*ivY-8
+ if(!visible(x,v,105))return
+ cover.push([x,v-17])
+ layers.push({y:v,paint(){
+  const z=actIV?.squirrel?actIV.z:0
+  const sway=reduce||q.decisions.rustle&&!z?0:S(t*22)*Math.max(0,S(t*3))*.055
+  c.save()
+  if(abs(iv.x-x)<39&&iv.y*ivY<v&&iv.y*ivY>v-46)c.globalAlpha=.48
+  shadow(x,v,32);sprite('hazel18b',x,v,47,1,sway);c.restore()
+  if(z){
+   const f=clamp(z/1.26,0,1)
+   c.save();c.globalAlpha=clamp((1.53-z)*5,0,1)
+   sprite('crew2_'+Math.min(4,Math.floor(f*5)),x+93*f,v-12-52*S(f*Math.PI),35)
+   c.restore()
+  }
+ }})
+}
+
+function phase136(){
+ const s=iv.seen
+ if(s.root)return 'door'
+ if(!s.frog)return 'ford'
+ if(!confirmedIV())return 'proof'
+ return s.last?'roots':'moss'
+}
 function findIV(){
  if(hidden15()&&nearIV(sleeve15[1],sleeve15[2],49))return sleeve15
  if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
  if(!db.concertLights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
- return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&nearIV(x,y,k==='root'?100:71))}
-function noteIV(){let s=iv.seen
- if(iv.x>2400&&s.frog)return s.last?(s.root?'Потяни за кольцо на дверце.':'Поищи тёмный лаз у корней.'):'На востоке ищи бурелом. Примятый мох выдаст лису.'
+ const lead=lead136()
+ if(lead)return lead
+ return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&!inquiry136().decisions[k]&&nearIV(x,y,k==='root'?100:71))}
+function noteIV(){
+ const s=iv.seen,q=inquiry136(),phase=phase136()
+ if(phase==='door')return 'Потяни за кольцо на дверце.'
+ if(phase==='roots')return 'Поищи тёмный лаз под корнями у завала.'
+ if(phase==='proof'){
+  if(q.decisions.briar==='log')return 'Осмотри кору на поваленном стволе у бурелома.'
+  if(iv.x>3350)return 'У южной тропы за ручьём поищи отпечатки лап.'
+  return 'Сравни отпечатки на песке за бродом.'
+ }
+ if(phase==='moss')return 'На востоке ищи бурелом. Примятый мох выдаст лису.'
  if(!s.camp&&iv.x<800)return 'Начни у телеги. Под листьями остались крошки.'
- if(!(s.fur||s.meal||s.ford||s.print||s.nibble))return 'Свежий след пахнет сыром. Ищи рыжую шерсть у тропы.'
- if(s.frog&&!confirmedIV())return "Сравни отпечатки на песке за бродом."
- if(!s.frog)return 'У ручья ищи камни. Лягушки любят мелководье.'
- if(!s.last)return 'К востоку за ручьём две тропы сходятся у бурелома.'
- return s.root?'Потяни за кольцо на дверце.':'Пусти Косого под корни рядом с примятым мхом.'}
+ if(q.decisions.fork==='chase'&&iv.y<1510&&iv.x<1350)return 'Вернись к развилке. Свежий след уходит вправо и вниз.'
+ if(!q.decisions.fork&&iv.x<1150)return 'Сравни отпечатки у развилки за старой стоянкой.'
+ return 'У ручья ищи камни. Лягушки любят мелководье.'
+}
 function investigateIV(){
  let a=findIV();if(!a)return
  if(a[0]==='rider'){iv.go=false;go('rider');return}
  if(a[0]==='sweet')return startSweet()
  if(a[0]==='root'){
- if(iv.seen.root)return go('den')
- if(!iv.seen.last||!iv.seen.frog||!confirmedIV()){
- notify(!iv.seen.last?'Сперва проверим примятый мох перед завалом.':'Сверим следы у ручья или на ветке перед буреломом.');return}}
+ const phase=phase136()
+ if(phase==='door')return go('den')
+ if(phase!=='roots'){notify(noteIV());return}}
  clearInput86();iv.go=false
+ if(cases136[a[0]]){
+  puzzleIV={a,decision:true};buttons=[];focusIndex=0;return
+ }
  if(checkIV(a))return
  traceIV(a)}
 function traceIV(a){iv.dir=a[1]<iv.x?-1:1
@@ -502,11 +691,25 @@ function finishClueIV(){
   return
  }
  let [k,x,y,name,msg]=actIV.a
- iv.seen[k]=true;actIV=null;adviceIV=iv.time;save()
+ iv.seen[k]=true;actIV=null;adviceIV=iv.time
+ const q=inquiry136()
+ if(extras136[k])q.visited[k]=true
+ save()
  let speaker=['fur','hoof','root','rush','burrow'].includes(k)?'ЗАЯЦ':['bank','meal','briar','deer'].includes(k)?'НИКОДИМ':'МЕДВЕДЬ'
+ if(extras136[k])speaker=extras136[k][1]
+ if(k==='stale'&&q.decisions.fork==='chase')msg='Апчхи! Пыль одна. Назад к развилке, там лапки помельче.'
  say([[speaker,msg]],()=>{})}
 function searchTick(dt){
  iv.time+=dt;popIV-=dt;if(puzzleIV)return
+ if(actIV?.squirrel){
+  actIV.z+=dt
+  if(actIV.z>1.55){
+   actIV=null
+   const [,,who,line]=cases136.rustle[1][0]
+   say([[who,line]],()=>{})
+  }
+  return
+ }
  if(actIV?.find134)return tick134(dt)
  if(actIV){
  let z=actIV.z+=dt
@@ -517,6 +720,7 @@ function searchTick(dt){
  return}
  walkIV(dt)
  if(flight136)return
+ notice136()
  gather94()
  if(begin134())return
  if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
@@ -550,6 +754,8 @@ function clueIV(a){
  for(let j=0;j<6;j++)poly([x+j,y-12,x+6+j,y-19,x+9+j,y-20-j%3,x+6+j,y-12],j%2?'#ffcd70':'#ec5d13',null)
  }else if(kind==='meat'||kind==='cheese')foodIV(x,y,kind==='meat')
  else for(let j=-1;j<2;j++)pawIV(x+j*18,y+j*4+(j%2)*4,k==='stale'?-.25:1.9,kind==='old'?.53-j*.21:1,kind==='hoof')
+ if(k==='berries'||k==='last')for(let j=-1;j<=1;j++)sprite('garden4',x+j*12,y+5,18,1,.95)
+ if(k==='rush'||k==='briar')sprite('garden15',x-11,y+4,30)
  if(kind==='leaves'){
  let open=iv.seen[k]?1:ease85(z/.78)
  for(let j=-4;j<=4;j++)sprite('leafFall'+((j+6)%6),x+j*(4+open*6),y+5+7*S(j*19)-9*open,13)
@@ -805,7 +1011,7 @@ function buildLayersIV(X,Y,actors,warm=false){
  for(const [x,y,,,lift] of actors)if(lift)cover.push([x,y*ivY-lift-32])
  for(const {points} of leaps136)for(const [x,y] of points)if(visible(x,y*ivY))cover.push([x,y*ivY-5])
  for(const [,x,y,w] of spans136)if(visible(x,y*ivY,180))for(const d of [-.7,0,.7])cover.push([x+d*w,y*ivY-8])
- if(!warm){tracesIV(X,Y);ground134(layers,visible);leaves15(layers,visible,cover)
+ if(!warm){tracesIV(X,Y);trail136(layers,visible,cover);ground134(layers,visible);leaves15(layers,visible,cover)
   for(const [key,x,y] of finds134)if(visible(x,y*ivY)&&available134(key))cover.push([x,y*ivY-6])
  }
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
@@ -1243,9 +1449,13 @@ function storyDrawIV(){
  button('Дальше',229,283,159,44,fifth93,true,17);button('В меню',411,283,159,44,()=>go('menu'),false,17)}}
 // Field observations. Player compares actual prints, chooses a scent and a helper.
 let puzzleIV
-function confirmedIV(){let s=iv.seen;return s.print||s.ford||s.nibble||s.snack||s.tracks||s.briar}
+function confirmedIV(){let s=iv.seen;return s.bark||s.print||s.ford||s.nibble||s.snack||s.tracks||s.briar}
 function checkIV(a){
  let k=a[0],Q
+ const d=inquiry136().decisions
+ if(k==='fur'&&(d.fork==='read'||iv.seen.grass)||k==='stale'&&d.fork==='chase')return false
+ if(k==='print'&&(iv.seen.reeds||d.ford==='cross'))return false
+ if(k==='last'&&iv.seen.bark)return false
  if(k==='camp')Q=['Медведь ищет припасы. С чего взять запах?',['Сухая ветка','Крошки сыра','Лесной гриб'],1,'Нам нужен запах того, что утащила лиса.']
  if(k==='stale'&&!iv.seen.fur||k==='fur'&&!iv.seen.stale)Q=['Как отличить свежий след после дождя?',['Края чёткие','Внутри пыль','Края размыты'],0,'Старые отпечатки уже размыло водой.']
  if(!confirmedIV()&&['print','ford','nibble','snack','tracks','briar'].includes(k))
@@ -1261,6 +1471,7 @@ function answerIV(i){
  if(i!==Q[2]){puzzleIV.wrong=Q[3];sfx(212,.21,105);return}
  puzzleIV=null;focusIndex=0;buttons=[];traceIV(a)}
 function puzzleDrawIV(){
+ if(puzzleIV.decision)return caseMenu136()
  if(puzzleIV.brush)return leafSearchIV()
  let {Q,a,wrong}=puzzleIV
  box(35,68,570,241);label(Q[0],320,105,16,gold)
@@ -1287,6 +1498,7 @@ function tracesIV(X,Y){
  for(let [j,path] of pathsIV.entries()){
  for(let i=1;i<path.length;i++){
  let [x,y]=path[i-1],[u,v]=path[i],a=Math.atan2(v-y,u-x)
+ if(j===1&&i===1||j===3&&i===1)continue
  if(![0,1,3,5,7,8,10,11,12].includes(j)||j===5||j===7&&i>4)continue
  for(let k=0;k<4;k++){
  let l=.35+.05*k,xx=x+(u-x)*l,yy=y+(v-y)*l
