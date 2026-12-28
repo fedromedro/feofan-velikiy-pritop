@@ -37,28 +37,193 @@ const pathsIV=[
  [[3690,1760],[3940,1980],[4270,1820],[4430,1450],[4270,1230],[3970,1110]],
  [[4430,1450],[4770,1530],[4990,1300],[5260,1180]],
  [[4270,1820],[4570,2050],[4860,1910],[4770,1530]],
- [[3350,900],[3620,660],[3900,400],[4100,450],[4330,355],[4620,480]]
+ [[3350,900],[3620,660],[3900,400],[4100,450],[4330,355],[4620,480]],
+ // Keep all original segment indices, including the collectible references.
+ [[1300,1840],[1310,1630],[1410,1556],[1600,1516],[1700,1480]],
+ [[1310,1630],[1170,1590],[1050,1600]],
+ [[2770,1070],[2755,1275],[2930,1270]],
+ [[2755,1275],[2670,1340],[2650,1420]],
+ [[4100,450],[4240,631],[4360,642]],
+ [[3690,1760],[3732,1928],[3865,1953],[3940,1980]]
 ]
 const segIV=pathsIV.flatMap((a,k)=>a.slice(1).map(([X,Y],i)=>{
  let [x,y]=a[i],u=X-x,v=Y-y
- return {x,y,u,v,len:u*u+v*v,w:k===5?37:k===9?58:k===0?122:84+((i*37+k*43)%37)}
+ return {x,y,u,v,len:u*u+v*v,branch:k>=14,w:k>=14?(k===14?65:52):k===5?37:k===9?58:k===0?122:84+((i*37+k*43)%37)}
 }))
-function edgeIV(x,y){
+function edgeIV(x,y,original=false){
  let d=600
  for(let e of segIV){
+ if(original&&e.branch)continue
  let a=x-e.x,b=y-e.y,l=clamp((a*e.u+b*e.v)/e.len,0,1)
  let dx=a-l*e.u,dy=b-l*e.v
  d=Math.min(d,Math.sqrt(dx*dx+dy*dy)-e.w)}
  return d}
 function riverIV(y){return 2280+38*S((y-900)/192)}
+// Chapter IV uses ground units in both axes. Heights are visual pixels above
+// that plane. IDs describe fixed supports, never movable editor decorations.
+const leaps136=[
+ {id:'ford',speed:88,points:[[2176,892],[2245,917],[2316,930],[2386,900]]},
+ {id:'hollow',speed:128,points:[[1344,1831],[1448,1806]]},
+ {id:'cut',speed:128,points:[[2788,1051],[2890,1004]]},
+ {id:'banks',speed:128,points:[[3749,1815],[3850,1860]]}
+]
+const spans136=[
+ // centre, half length, half width, projected slope, rise
+ ['root-rise',894,1553,78,32,.20,16,'root'],
+ ['birch',1510,1535,102,33,-.14,19,'log'],
+ ['ridge',1714,1152,98,42,-.03,24,'rock'],
+ ['fir',3080,463,93,33,.28,17,'log'],
+ ['roots',3200,922,83,36,.28,21,'root'],
+ ['bridge',3800,1144,117,30,-.14,15,'log'],
+ ['windfall',4726,1517,91,36,-.18,20,'log'],
+ ['lookout',2652,1415,58,32,-.12,19,'rock'],
+ ['knoll',4554,1992,78,39,-.29,26,'rock']
+]
+const bridge136=spans136.find(o=>o[0]==='bridge')
+const blocks136=[
+ ['snag',856,1478,28,26],['pine',906,1488,32,28],
+ ['rock',1720,1218,36,26],['rock',1758,1225,24,20],
+ ['snag',3150,993,32,29],['rock',3197,1009,23,20],
+ ['pine',4719,1452,36,28],['snag',4779,1441,32,24],
+ ['rock',4610,2040,31,24]
+]
+function brook136(y){
+ if(y<=850||y>=2160)return null
+ const neck=Math.exp(-(((y-1838)/92)**2))
+ const radius=Math.min(1,(y-850)/66,(2160-y)/80)
+ return [3800+17*S((y-1145)/108)+6*S(y/44),
+  (50+7*S(y/39)+3*S(y/12)-22*neck-36*Math.exp(-(((y-1940)/38)**2)))*Math.sqrt(radius*(2-radius))]
+}
+function ravine136(i,y){
+ const v=y-(i===1?1818:1027)
+ if(abs(v)>=182)return null
+ return [(i===1?1396:2839)+6*S(v/23)+3*S(v/8),
+  (31+4*S(v/14)+2*S(v/4))*Math.sqrt(1-(v/182)**2)]
+}
+function span136(o,x,y){
+ const u=x-o[1],v=y-o[2]-u*o[5]/ivY
+ return Math.max(abs(u)/o[3],abs(v)/o[4])
+}
+function stone136(x,y){
+ for(let i=1;i<=2;i++){
+  const [u,v]=leaps136[0].points[i]
+  if(((x-u)/23)**2+((y-v)/21)**2<=1)return i
+ }
+ return 0
+}
+function rise136(x,y){
+ const i=stone136(x,y)
+ if(i)return i===1?9:14
+ for(const o of spans136){
+  const k=span136(o,x,y)
+  if(k<1)return o[6]*clamp((1-k)*3,0,1)
+ }
+ return 0
+}
 function safeIV(x,y){
- if(abs(x-riverIV(y))<89&&abs(y-890-Math.max(0,50-abs(x-2280)*.79))>34)return false
- return edgeIV(x,y)<0&&!(x<327&&y<1685)&&!(x>5220&&y<1160)}
+ if(stone136(x,y))return true
+ if(abs(x-riverIV(y))<91)return false
+ if(x>3690&&x<3910){
+  const bed=brook136(y)
+  if(bed&&abs(x-bed[0])<bed[1])return abs(y-1940)<=19||span136(bridge136,x,y)<=1
+ }
+ for(const i of [1,2]){
+  const bed=ravine136(i,y)
+  if(bed&&abs(x-bed[0])<bed[1])return false
+ }
+ for(const [,u,v,w,h] of blocks136)if(((x-u)/w)**2+((y-v)/h)**2<1)return false
+ return edgeIV(x,y)<0&&!(x<327&&y<1685)&&!(x>5220&&y<1160)
+}
+let flight136=null,tracks136=[]
+function choices136(){
+ if(flight136||actIV||puzzleIV)return []
+ for(const route of leaps136){
+  const points=route.points
+  for(let i=0;i<points.length;i++){
+   const [x,y]=points[i],mid=i>0&&i<points.length-1
+   if(mid?stone136(iv.x,iv.y)!==i:Math.hypot(x-iv.x,y-iv.y)>35)continue
+   return [1,-1].filter(sign=>points[i+sign]).map(sign=>({route,i,sign}))
+  }
+ }
+ return []
+}
+// Align a short approach on the same support. Gravity and launch speed are
+// those of chapter I. Horizontal travel is capped at the local walking speed.
+function leap136(sign){
+ const options=choices136()
+ const move=options.find(o=>o.sign===sign)||options[0]
+ if(!move)return
+ const {route,i,sign:d}=move,[x,y]=route.points[i],[u,v]=route.points[i+d]
+ const h=rise136(x,y),end=rise136(u,v)
+ const duration=(485+Math.sqrt(485**2+2140*(h-end)))/1070
+ flight136={x,y,u,v,h,duration,age:0,approach:true,d,speed:route.speed}
+ iv.dir=d
+}
+function advance136(dt){
+ const a=flight136
+ if(a.approach){
+  const dist=Math.hypot(a.x-iv.x,a.y-iv.y),f=dist<=dt*a.speed?1:dt*a.speed/dist
+  iv.x+=(a.x-iv.x)*f;iv.y+=(a.y-iv.y)*f
+  if(f===1){
+   a.approach=false
+   tracks136.unshift({...a,start:iv.dist+dist,times:[]})
+   if(tracks136.length>6)tracks136.pop()
+  }
+  return
+ }
+ a.age+=dt
+ const f=Math.min(1,a.age/a.duration)
+ iv.x=a.x+(a.u-a.x)*f;iv.y=a.y+(a.v-a.y)*f
+ if(f===1)flight136=null
+}
+function lift136(){
+ const a=flight136
+ return !a||a.approach?rise136(iv.x,iv.y):a.h+485*a.age-535*a.age*a.age
+}
+// Recover an old point on a removed piece of bank without resetting progress.
+function support136(x,y){
+ if(safeIV(x,y))return [x,y]
+ for(let r=2;r<=160;r+=2)for(let j=0;j<24;j++){
+  const u=x+r*Math.cos(j*Math.PI/12),v=y+r*S(j*Math.PI/12)
+  if(safeIV(u,v))return [u,v]
+ }
+ return [x,y]
+}
+// Companions reach take-off along the recorded trail. Once airborne they
+// complete the arc even if the player stops on the destination stone.
+function crossingParty136(){
+ const party=partyIV()
+ party[0][4]=lift136()
+ for(let i=1;i<4;i++){
+  const at=iv.dist-i*47
+  for(const a of tracks136){
+   const length=Math.hypot(a.u-a.x,a.v-a.y)
+   if(at<a.start||at>a.start+length+80)continue
+   if(a.times[i]==null)a.times[i]=iv.time
+   const age=Math.min(a.duration,iv.time-a.times[i]),f=age/a.duration
+   if(f===1&&at>=a.start+length)break
+   const offset=f===1?Math.min(14,(a.start+length-at)*.4):0
+   party[i]=[a.x+(a.u-a.x)*f-offset*a.d,a.y+(a.v-a.y)*f,a.d,0,
+    a.h+485*age-535*age*age]
+   break
+  }
+  if(party[i][4]==null){
+   const [x,y,d,depth]=party[i], [u,v]=support136(x,y)
+   party[i]=[u,v,d,depth,rise136(u,v)]
+  }
+ }
+ return party
+}
 let iv,trailIV,camIV,fadeIV,actIV,tilesIV=new Map(),decorIV=[],popIV=0,adviceIV=0
 function startIV(resume){
  if(!ivOpen())return go('menu')
  puzzleIV=null;db.stage=4
  iv=db.caseIV=resume&&db.caseIV||{x:380,y:1700,dir:1,dist:0,time:0,seen:{},trail:[],hint:false}
+ flight136=null;tracks136=[]
+ if(!safeIV(iv.x,iv.y)){
+  const [x,y]=support136(iv.x,iv.y)
+  iv.x=x;iv.y=y;iv.trail=[[x,y,iv.dir]]
+ }
  trailIV=iv.trail
  if(!trailIV.length)for(let x=iv.x;x>=iv.x-148;x-=3)trailIV.push([x,iv.y,1])
  camIV=[iv.x,iv.y*ivY];fadeIV=new Map();actIV=null;adviceIV=iv.time;popIV=0;frogCue18=false
@@ -69,7 +234,7 @@ function rngIV(n){return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296
 function seedIV(){
  let r=rngIV(915)
  for(let j=0;j<15800;j++){
- let x=R(r()*5990-300),y=R(r()*2980-350),d=edgeIV(x,y)
+ let x=R(r()*5990-300),y=R(r()*2980-350),d=edgeIV(x,y,true)
  if(abs(x-riverIV(y))<79||d<10||x<490&&y>1470&&y<1760||x>5060&&y<1230&&y>920)continue
  let big=j<2550&&d>48
  if(big&&decorIV.some(a=>a.big&&(a.x-x)**2+(a.y-y)**2<3200))continue
@@ -124,14 +289,22 @@ function compose136(){
   const {x,y,id}=a,r=rngIV(917+x*6191+y*31)
   if(r()<.64){
    const u=x+R(50+r()*50)*(r()<.5?1:-1),v=y-38-R(r()*56)
-   if(edgeIV(u,v)>65&&!(u<490&&v>1470&&v<1760||u>5060&&v>920&&v<1230)
+   if(edgeIV(u,v,true)>65&&!(u<490&&v>1470&&v<1760||u>5060&&v>920&&v<1230)
       &&!trees.some(b=>(b.x-u)**2+(b.y-v)**2<2704))
     add(id+'-sapling',u,v,r()<.6?'north1':'north2',120+12*R(r()*5),-1,'deep')
   }
   const u=x+R((r()-.5)*55),v=y+7+R(r()*12)
-  if(edgeIV(u,v)>16)add(id+'-foot',u,v,r()<.35?'garden14':'introFern',27+R(22*r()),r()<.5?-1:1)
+  if(edgeIV(u,v,true)>16)add(id+'-foot',u,v,r()<.35?'garden14':'introFern',27+R(22*r()),r()<.5?-1:1)
  }
- decorIV=out
+ decorIV=out.filter(o=>{
+  const bed=brook136(o.y)
+  if(bed&&abs(o.x-bed[0])<bed[1]+(o.big?30:12))return false
+  if(edgeIV(o.x,o.y)<(o.big?44:9))return false
+  return ![1,2].some(i=>{
+   const ravine=ravine136(i,o.y)
+   return ravine&&abs(o.x-ravine[0])<ravine[1]+14
+  })
+ })
 }
 // Evaluate the same fields on both sides of a tile. Only the cached soil is
 // painted here. Collision widths and the ford still come from the original map.
@@ -213,12 +386,7 @@ function terrainIV(X,Y){
  g=document.createElement('canvas');g.width=g.height=320
  let q=g.getContext('2d'),r=rngIV(471*X+8911*Y+930),x=X*320,y=Y*320
  floor136(q,x,y);shade136(q,x,y)
- for(let v=0;v<320;v+=2){
- let h=(v+y)/ivY,u=R(riverIV(h))-x
- if(u< -120||u>440)continue
- for(let [w,k] of [[108,'#685838'],[102,'#b29b68'],[95,'#c7eacf'],[91,'#369ca6'],[70,'#207397'],[46,'#175378']]){
- q.fillStyle=k;q.fillRect(u-w+R(3*S(h/7)),v,2*w,2)}
- for(let i=0;i<4;i++){q.fillStyle='#c9fff36e';q.fillRect(u-91+181*r(),v,3+r()*14,1)}}
+ bed136(q,x,y)
  if(tilesIV.size>=25)tilesIV.delete(tilesIV.keys().next().value)
  tilesIV.set(id,g);return g}
 function walkIV(dt){
@@ -226,19 +394,21 @@ function walkIV(dt){
  let [u,v]=axis91(),l=1
  let x=iv.x,y=iv.y,step=dt*(abs(x-riverIV(y))<110?88:128)/l
  let dx=u*step,dy=v*step
- if(safeIV(x+dx,y+dy)){iv.x+=dx;iv.y+=dy}
+ const flying=!!flight136
+ if(flying)advance136(dt)
+ else if(safeIV(x+dx,y+dy)){iv.x+=dx;iv.y+=dy}
  else if(safeIV(x+dx,y)&&dx)iv.x+=dx
  else if(safeIV(x,y+dy))iv.y+=dy
  else if(u||v)for(let s of [1,-1]){
  let a=(u-v*s)*step*.46,b=(v+u*s)*step*.46
  if(safeIV(x+a,y+b)){iv.x+=a;iv.y+=b;break}}
  let moved=Math.hypot(x-iv.x,y-iv.y)
- if(u)iv.dir=Math.sign(u)
+ if(!flying&&u)iv.dir=Math.sign(u)
  iv.go=moved>.001;iv.fast94=moved>dt*108
  if(iv.go){
  let last=trailIV[0]
  if(Math.hypot(iv.x-last[0],iv.y-last[1])>=2.6){trailIV.unshift([iv.x,iv.y,iv.dir]);if(trailIV.length>76)trailIV.pop()}
- if(Math.floor(iv.dist/29)!=Math.floor((iv.dist+moved)/29)){
+ if(!flying&&Math.floor(iv.dist/29)!=Math.floor((iv.dist+moved)/29)){
  let bank=abs(x-riverIV(y))<145
  if(bank)sfx(184,.13,52,'triangle',.012);noise(bank?.45:1.75,.095,.013);sfx(bank?98:144,.072,60,'sine',.018)}
  iv.dist+=moved}
@@ -271,7 +441,10 @@ function ivKey(k){
  if(scene!='search'){if(['use','enter','space'].includes(k))skipIV();return}
  if(actIV||puzzleIV)return
  if(['left','right','jump','down'].includes(k))keys[k]=true
- if(['use','space','enter'].includes(k))investigateIV()}
+ if(!flight136&&['use','space','enter'].includes(k)){
+  if((k==='space'||!findIV())&&choices136().length)leap136(Math.sign(axis91()[0])||iv.dir)
+  else investigateIV()
+ }}
 const cluesIV=[
  ['camp',525,1695,'Листья у колеи','Сыр наш, а след лисий. Свежий! Гляди, к развилке ведёт.','leaves',1],
  ['stale',1100,1410,'Мелкие следы','Апчхи! Пыль одна. Эти следы ещё до дождя оставлены.','old',-1],
@@ -342,7 +515,9 @@ function searchTick(dt){
  if(z>=1.52&&z-dt<1.52&&actIV.a[5]=='old'){noise(2,.27,.055);sfx(277,.24,72)}
  if(z>2.45)finishClueIV()
  return}
- walkIV(dt);gather94()
+ walkIV(dt)
+ if(flight136)return
+ gather94()
  if(begin134())return
  if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
  if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;frogCue18=true;save()}
@@ -394,8 +569,12 @@ function walkerIV(i,p){
  if(z>1.56&&z<1.82)d=a[6]}
  y*=ivY
  return {y:i===3&&actIV?.who===3&&z>.76&&z<1.78?760:y,paint(){
+ let lift=actIV?.who===i?0:p[4]||0
  let sw=[18,22,17,11][i]
- oval(x,y+1,sw+3,5,'#182c2529');oval(x,y,sw,4,'#1c1b2f6b');oval(x,y,sw*.58,2,'#19102073')
+ if(!lift)oval(x,y+1,sw+3,5,'#182c2529')
+ oval(x,y-Math.min(lift,26),sw,4,'#1c1b2f6b')
+ y-=lift
+ if(!i&&flight136&&!flight136.approach)return run(x,y,flight136.age<485/1070?4:7,d,70)
  if(actIV?.find134){
   if(!i)return hero134(x,y,d)
   const ac=actIV.find134==='acorn',n=actIV.beat,look=ac&&n===3&&actIV.elapsed>.6
@@ -469,22 +648,151 @@ function lean136(a,X,Y){
  const dy=clamp((Y+180-a.py+a.foot*.65)*(1-ky),-20,20)
  c.translate(a.x,a.py);c.transform(1,0,-dx/a.foot,1-dy/a.foot,0,0)
 }
+// Both banks and the floor use the collision profiles above, sampled in
+// world space. The tapered ends belong to the stream, not the tile.
+function bed136(q,x,y){
+ for(let j=0;j<320;j++){
+  const v=(j+y)/ivY
+  for(let i=0;i<4;i++){
+   const bed=i===0?[riverIV(v),91]:i===3?brook136(v):ravine136(i,v)
+   if(!bed)continue
+   const [u,w]=bed
+   if(abs(u-x-160)>w+185)continue
+   const water=i===0||i===3,edge=Math.min(1,w/18),grain=S(v*1.7)+S(v*.34)
+   const strip=(left,right,color)=>{
+    q.fillStyle=color;q.fillRect(R(u+left)-x,j,R(u+right)-R(u+left),1)
+   }
+   const rim=(12+grain*3)*edge
+   strip(-w-rim,w+rim,'#55622c')
+   strip(-w-rim*.75,w+rim*.75,'#879241')
+   strip(-w-rim*.51,w+rim*.51,'#805e37')
+   if(water){
+    strip(-w,w,'#a5cfb4')
+    strip(-w+edge*(3+grain),w-edge*(4-grain),'#488f91')
+    strip(-w*.8+grain*edge,w*.79+grain*edge,'#246f82')
+    strip(-w*.52+grain*edge,w*.49+grain*edge,'#1b596e')
+    if(i===3&&abs(v-1940)<20)strip(-w,w,grain>0?'#99b38b':'#86aaa0')
+   }else{
+    strip(-w,w,'#583b28')
+    strip(-w*.86,w*.69,'#382e23')
+    strip(-w*.63,w*.44,'#21281e')
+    if(grain>.45)strip(w*.69,w*.93,'#97683b')
+   }
+  }
+ }
+}
+function current136(X,Y){
+ for(const main of [true,false]){
+  if(abs(X+320-(main?2280:3800))>485)continue
+  const top=Math.floor(Y/12)*12
+  const flow=waterTile135b||(waterTile135b=makeFlow135b())
+  c.save()
+  for(let y=top;y<Y+364;y+=12){
+   const v=(y+6)/ivY,bed=main?[riverIV(v),91]:brook136(v)
+   if(!bed||bed[1]<12||!main&&(y<850*ivY||y+12>2160*ivY))continue
+   const [u,w]=bed
+   c.globalAlpha=.31
+   c.drawImage(flow,0,((y*2-t*64)%768+768)%768,512,24,u-w*.91,y,w*1.82,12)
+  }
+  c.restore()
+  for(let i=0;i<66;i++){
+   const y=Y+((i*73-Y+t*(21+i%9))%392+392)%392-14,v=y/ivY
+   const bed=main?[riverIV(v),91]:brook136(v)
+   if(!bed||bed[1]<10)continue
+   let f=S(191*i)*.84
+   if(main)for(const [x,h] of leaps136[0].points.slice(1,3)){
+    const k=1-abs(v-h)/55
+    if(k>0)f+=Math.sign(f-(x-bed[0])/91)*.19*k
+   }
+   if(abs(f)<.94)rect(bed[0]+f*bed[1]-2,y,3+2*S(t+i),1,'#c7f5de93')
+  }
+ }
+}
+function crossings136(X,Y){
+ current136(X,Y)
+ const visible=(u,v)=>abs(u-X-320)<495&&abs(v*ivY-Y-180)<320
+ for(let i=1;i<=2;i++){
+  const [x,y]=leaps136[0].points[i],v=y*ivY
+  if(!visible(x,y))continue
+  oval(x,v,30,13,'#153f4e99')
+  for(let side of [-1,1])for(let n=0;n<11;n++){
+   const f=((t*1.22+n*.097)%1)
+   rect(x+side*(21+6*S(f*3.14)+2*S(n*73)),v-13+27*f,3,1,'#c1f3dfb0')
+  }
+  crag132(3,x,v+9,60,i===1?25:32,i===1?1:-1)
+  for(let j=0;j<8;j++)rect(x-19+j*5,v+5+2*S(j+t*4),4,1,'#dafaf1b0')
+ }
+ if(visible(3810,1940)){
+  for(let i=-3;i<=3;i++){
+   const y=1940+9*S(i*4),x=brook136(y)[0]+i*10
+   crag132(3,x,y*ivY+3,16+4*S(i),8,i%2?1:-1)
+   rect(x-6,y*ivY+2+S(t*4+i),11,1,'#dafff4b8')
+  }
+ }
+ for(const [id,x,y,w,h,slope,rise,kind] of spans136){
+  if(!visible(x,y))continue
+  c.save();c.translate(x,y*ivY);c.transform(1,slope,0,1,0,0)
+  oval(0,5,w,h*ivY*.84,'#14231c70')
+  if(kind==='log'){
+   // The windfall atlas has a diagonal bole. Align the bole with the walk line.
+   const ratio=w/335
+   c.save();c.translate(0,-rise*.47);c.rotate(-.56)
+   c.drawImage(A[id==='birch'?'trunks2':'trunks3'],-299*ratio,-239*ratio,599*ratio,478*ratio)
+   c.restore()
+  }else if(kind==='root'){
+   crag132(3,0,10,w*1.75,43)
+   sprite('garden14',-w*.39,18,85,-1,-.28)
+   sprite('garden14',w*.38,19,89,1,.32)
+   sprite('garden13',-w*.74,7,48)
+  }else{
+   crag132(3,0,15,w*2.15,61)
+   crag132(3,-w*.16,3,w*1.56,44,-1)
+  }
+  for(const dir of [-1,1]){
+   sprite('introFern',dir*w*.86,17,26,dir)
+   sprite('garden12',dir*w*.95,12,20,-dir)
+  }
+  c.restore()
+ }
+ for(let i=1;i<=2;i++){
+  const y=i===1?1818:1027,x=i===1?1396:2839
+  if(!visible(x,y))continue
+  for(let j=-7;j<=7;j++){
+   const v=y+j*23,[u,w]=ravine136(i,v)
+   for(const d of [-1,1]){
+    const a=u+d*(w+6),b=v*ivY
+    if(abs(v-y)<48)continue
+    sprite(j%3?'introFern':'garden14',a,b+4,18+6*S(j*13+d),d)
+   }
+  }
+ }
+}
+function debris136(layers,visible,cover){
+ for(const [key,x,y,w,h] of blocks136){
+  const v=y*ivY
+  if(!visible(x,v))continue
+  layers.push({y:v,paint(){
+   c.save()
+   if(cover.some(([u,b])=>abs(u-x)<w+12&&b<v&&b>v-80))c.globalAlpha=.48
+   shadow(x,v,w)
+   if(key==='rock')sprite('garden12',x,v+h*.65,2*w)
+   else if(key==='snag')sprite('garden13',x,v+h*.65,2*w)
+   else wildIV(1,x,v+h*.65,1.52*w)
+   sprite('introFern',x+w*.57,v+h*.62,23)
+   c.restore()
+  }})
+ }
+}
 function renderIV(){
  let X=R(camIV[0])-320,Y=R(camIV[1])-192
  c.save();c.translate(-X,-Y)
  paintTerrainIV(X,Y)
- if(X<2450&&X>1450){
- for(let j=0;j<90;j++){let y=Y+(j*67-Y+3600+t*23)%360,x=riverIV(y/ivY)+S(j*347)*71
- rect(x,y,5+S(t*4+j)*4,1,'#93ecff')}
- if(Y<660&&Y+360>510){
- for(let j=-5;j<=5;j++){
- let x=2280+j*20,y=(890+Math.max(0,50-abs(j)*16))*ivY
- oval(x,y+3,17,11,'#194e65');oval(x,y,16,10,'#52595e');oval(x,y-3,14,9,'#929482');oval(x-3,y-6,9,5,'#c7c394')}
- animal(6,2216,ivY*868,1,false)}}
+ crossings136(X,Y)
+ if(X<2450&&X>1450&&Y<660&&Y+360>510)animal(6,2216,ivY*868,1,false)
  if(X<600&&Y<610&&Y+360>420)for(let j=-1;j<=1;j++)wildIV(2,384+j*54+2*S(t*3+j),565+11*j,94+j*13,j===1?-1:1)
  if(X>3590&&Y<355&&Y+360>85&&!db.concertLights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
  plant(8+j%3,x,y-22,31+j%3*13);candy(j%4,x+10,y+5+11*S(j*7),.68);if(j%3==0)flutter(x+14*S(t+j),y-37+6*S(t*2+j),t+j,.73)}
- paintLayers94(buildLayersIV(X,Y,partyIV()))
+ paintLayers94(buildLayersIV(X,Y,crossingParty136()))
  air136(X,Y)
  c.restore()
  prepareShadeIV()
@@ -494,6 +802,9 @@ let shadeIV
 function buildLayersIV(X,Y,actors,warm=false){
  const visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
  const layers=actors.map((p,i)=>warm?{y:p[1]*ivY}:walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
+ for(const [x,y,,,lift] of actors)if(lift)cover.push([x,y*ivY-lift-32])
+ for(const {points} of leaps136)for(const [x,y] of points)if(visible(x,y*ivY))cover.push([x,y*ivY-5])
+ for(const [,x,y,w] of spans136)if(visible(x,y*ivY,180))for(const d of [-.7,0,.7])cover.push([x+d*w,y*ivY-8])
  if(!warm){tracesIV(X,Y);ground134(layers,visible);leaves15(layers,visible,cover)
   for(const [key,x,y] of finds134)if(visible(x,y*ivY)&&available134(key))cover.push([x,y*ivY-6])
  }
@@ -507,6 +818,7 @@ function buildLayersIV(X,Y,actors,warm=false){
  let v=iv.seen.root?1:actIV?.who===3?ease85((actIV.z-1.6)/.83):0
  if(v>0){c.save();c.globalAlpha=v;wildIV(3,5230,787,87);c.restore()}
  wildIV(2,5211-56*v,802,90);wildIV(2,5251+53*v,794,96,-1)}})}
+ debris136(layers,visible,cover)
  // Quantize the guard area, not the camera. Reuse an identical list while scrolling.
  const ay=Math.floor(Y/32)*32
  for(let a of nearby94(X,Y)){
@@ -596,6 +908,17 @@ function huntHud(){
  if(puzzleIV){buttons=[];puzzleDrawIV();button('II',607,25,46,39,pause);return}
  if(actIV)return
  if(touch)drawStick()
+ if(flight136)return
+ const options=choices136()
+ if(options.length){
+  const dir=Math.sign(axis91()[0])||iv.dir
+  for(const {sign} of options){
+   const active=options.length===1||dir===sign
+   const prefix=touch||!active?'':a?'Пробел  ':'F  '
+   const text=sign===1?'Прыжок →':'← Прыжок'
+   button(prefix+text,(touch?456:320)+(options.length===1?0:sign*82),a?265:320,156,43,()=>leap136(sign),active,14)
+  }
+ }
  if(a){
  let title=a[0]==='root'&&iv.seen.root?'Открыть дверцу':a[3]
  button((touch?'':'F   ·   ')+title,touch?484:320,322,260,46,'use',true,15)}
@@ -967,6 +1290,7 @@ function tracesIV(X,Y){
  if(![0,1,3,5,7,8,10,11,12].includes(j)||j===5||j===7&&i>4)continue
  for(let k=0;k<4;k++){
  let l=.35+.05*k,xx=x+(u-x)*l,yy=y+(v-y)*l
+ if(!safeIV(xx,yy)||rise136(xx,yy)>0)continue
  if(xx<X||xx>X+640||yy*ivY<Y||yy*ivY>Y+360)continue
  let old=j===1,alpha=old?Math.max(.09,.56-i*.1-k*.035):.64
  pawIV(xx+S(a)*6*(k%2?1:-1),yy*ivY+Math.cos(a)*5*(k%2?1:-1),a+Math.PI/2,alpha)}
