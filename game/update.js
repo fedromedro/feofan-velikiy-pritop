@@ -58,11 +58,63 @@ function startSweet(){
  iv.go=false;save();basket={x:148,y:514,dir:1,items:[],count:[0,0,0,0],walk:0,give:0}
  go('sweet');say([['ФЕОФАН','Знакомая тропинка! К Феечке ведёт. Айда ещё раз её навестим, да не с пустыми руками — сладостей ей насобираем!']],()=>notify('Собери по три сладости каждого вида'))}
 function leaveSweet(){basket=null;go('search');save()}
+const atPorch143=a=>a.y>=498&&Math.hypot(a.x-1520,a.y-519)<=105
+function welcome143(a){
+ if(a.greeted||!atPorch143(a))return
+ a.greeted=true;a.moving=0;a.dir=a.x>1520?-1:1
+ clearInput86()
+ const full=a.items.length===gifts91.length
+ say([['ФЕЯ','Феофанушка! Заходи, я как раз чай заварила.'],
+      ['ФЕОФАН',full?'А я к чаю гостинцев припас. Еле донёс — уж больно душистые!':'А я за гостинцами! Только велено мне их по дороге не пробовать.'],
+      ['ФЕЯ',full?'Ставь-ка поближе, пока они тебя не уговорили!':'Тогда я чашки расставлю. Принеси по три сладости каждого вида.']],
+     ()=>notify(full?'Вручи корзинку Феечке':'Осталось собрать сладостей — '+(gifts91.length-a.items.length)))
+}
 function offerSweet(){
- let a=basket
- if(!a||a.give||Math.hypot(a.x-1520,a.y-519)>105)return
- if(a.items.length<12)return notify('Осталось собрать сладостей — '+(12-a.items.length))
- clearInput86();a.give=.01;tune([523,659,784])}
+ const a=basket
+ if(!a||a.give||speech||!atPorch143(a))return
+ if(!a.greeted)return welcome143(a)
+ if(a.items.length<gifts91.length)return notify('Осталось собрать сладостей — '+(gifts91.length-a.items.length))
+ clearInput86();a.moving=0;a.give=.001;a.carry143=a.dir
+ // Walk around the hostess if the player arrived on her right.
+ a.approach=[[1440,519]]
+ if(a.x>1520){
+  const u=Math.max(a.x,1560)
+  a.approach.unshift([u,a.y],[u,569],[1440,559])
+ }else if(a.x>1490)a.approach.unshift([1480,a.y])
+}
+function finish143(a){
+ if(basket!==a||a.rewarded)return
+ a.rewarded=true
+ const firstLights=!db.meta.lights
+ db.concertLights=db.meta.lights=true
+ if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
+ leaveSweet();notify(firstLights?'Открыта светомузыка на главном экране!':'Разноцветные огоньки для концерта!')
+ tune([392,523,659,784])
+}
+function give143(a,dt){
+ a.focus=Math.min(1,(a.focus||0)+dt*1.35)
+ if(a.approach.length){
+  const [x,y]=a.approach[0],dx=x-a.x,dy=y-a.y,r=Math.hypot(dx,dy),step=Math.min(r,dt*143)
+  if(abs(dx)>1)a.dir=Math.sign(dx)
+  a.carry143+=clamp(a.dir-a.carry143,-dt*9,dt*9)
+  if(r){a.x+=dx*step/r;a.y+=dy*step/r}
+  a.walk+=step;a.moving=step
+  if(step>=r)a.approach.shift()
+  return
+ }
+ a.dir=1;a.moving=0;a.carry143=Math.min(1,a.carry143+dt*9)
+ const prev=a.give,z=a.give+=dt
+ if(prev<.26&&z>=.26)tune([523,659,784])
+ if(prev<1.6&&z>=1.6){
+  say([['ФЕЯ','Благодарствую! Ой, и пряничек цел!'],
+       ['ФЕОФАН','Я с ним всю дорогу беседовал, чтоб не скушать.'],
+       ['ФЕОФАН','Феечка, а чем нам к выступлению поляну украсить?']],()=>{})
+ }
+ if(prev<3.87&&z>=3.87){
+  say([['ФЕЯ',db.concertFlowers?'Цветы у вас уже есть. А теперь и огоньки в такт заиграют!':'Пусть эти огоньки на вашем празднике в такт музыке пляшут!'],
+       ['ФЕОФАН','Вот так диво! Нынче и свет у нас в пляс пойдёт!']],()=>finish143(a))
+ }
+}
 // Coordinates are the existing free-roaming map. The river mask, bridge decks
 // and player foot tests share these same banks.
 const bridges142=[243,794]
@@ -80,7 +132,7 @@ const plants142=[
  [5,648,945,92],[1,184,1002,116],[3,381,976,88],[0,703,1055,175],
  [0,1007,163,168],[5,1070,141,63],[2,1424,186,133],[1,1498,190,84],
  [2,1642,226,137],[4,1005,407,74],[2,1198,391,126],[5,1244,410,76],
- [2,1630,468,120],[2,1640,642,121],[4,1368,639,69],[2,1436,758,131],
+ [2,1662,337,86],[2,1640,642,121],[4,1368,639,69],[2,1436,758,131],
  [5,1400,776,72],[2,1597,931,154],[4,1539,925,67],[2,992,1001,143],
  [1,1165,967,86],[2,1245,1047,121],[3,1482,1035,69]]
 function orchard142(b,n,x,y,h,d=1){
@@ -89,6 +141,8 @@ function orchard142(b,n,x,y,h,d=1){
  b.drawImage(A.orchard142,sx,sy,w,v,-R(dw/2),-h,dw,h);b.restore()
 }
 function free91(x,y){
+ if(x>=1413&&x<=1627&&y>=322&&y<498)return false
+ if(Math.hypot(x-1520,y-519)<24)return false
  if(x<54||y<78||x>1662||y>988)return false
  if(x>737&&x<963&&bridges142.some(v=>abs(y-v)<55))return bridges142.some(v=>abs(y-v)<=27)
  if(x>=bank142(y,-1)&&x<=bank142(y,1))return false
@@ -135,8 +189,8 @@ const paths142=[
  [[145,514],[158,355],[185,238],[302,159],[436,127],[656,243],[751,243]],
  [[700,243],[684,328],[639,411],[664,520],[692,694],[684,794],[750,794]],
  [[684,794],[587,895],[356,880],[134,830],[111,701],[145,514],[321,521],[481,557],[664,520]],
- [[946,243],[1040,243],[1264,162],[1370,220],[1590,286],[1540,400],[1520,519]],
- [[946,794],[1008,794],[1127,834],[1322,914],[1503,825],[1574,688],[1520,519]],
+ [[946,243],[1040,243],[1264,162],[1370,220],[1590,286],[1632,366],[1647,457],[1607,528],[1520,519]],
+ [[946,794],[1008,794],[1127,834],[1322,914],[1503,825],[1574,688],[1557,590],[1520,519]],
  [[1040,243],[1095,350],[1070,477],[1006,630],[1008,794]],
  [[1070,477],[1267,537],[1359,517],[1520,519]]]
 function bankPath142(b){
@@ -200,11 +254,11 @@ function floor142(){
   }
  }
  // A rose walk opens onto the meeting place. Keep the centre clear.
- for(const [x,y,r,s,flower] of [[1195,308,52,22,10],[1312,692,34,59,9],[1490,327,35,27,8],[1162,914,57,18,6],[1500,645,27,26,10],[1560,539,114,80,9]]){
-  const ring=x===1560
+ for(const [x,y,r,s,flower] of [[1195,308,52,22,10],[1312,692,34,59,9],[1490,327,35,27,8],[1162,914,57,18,6],[1500,645,27,26,10],[1520,501,103,63,9]]){
+  const ring=x===1520
   for(let j=0;j<41;j++){
    const f=j*2.4,k=ring?1:Math.sqrt((j+1)/41)
-   if(ring&&Math.cos(f)<-.62)continue
+   if(ring&&(S(f)>.56||Math.cos(f)<-.72||Math.cos(f)>.77))continue
    const l=x+r*k*Math.cos(f),h=y+s*k*S(f)
    foliage(j%3?flower:7,l,h,17+R(rand()*18))
   }
@@ -369,16 +423,7 @@ function frame142(X,Y){
 function sweetTick(dt){
  let a=basket,[dx,dy]=axis91(),l=dt*143
  if(age<=dt||Math.floor(age/3)>Math.floor((age-dt)/3)){noise(.43,3.2,.012);sfx(1410,.13,2120,'sine',.009);sfx(2010,.16,1580,'sine',.009,.16)}
- if(a.give){
- let f=Math.min(1,dt*6)
- a.x+=(1427-a.x)*f;a.y+=(519-a.y)*f;a.dir=1
- if((a.give+=dt)>2.1)say([['ФЕОФАН','Здравствуй, Феечка! Гостинцев тебе принёс. Коли выступать доведётся, поможешь мне с убранствами?'],['ФЕЯ',db.concertFlowers
- ?'Вот уж порадовал ты меня, Феофанушка! Цветами я тебя уж не обделю, а нынче ещё и огоньков разноцветных добавлю!'
- :'Вот уж порадовал ты меня, Феофанушка! Будет у тебя празднество огоньками разноцветными сиять!']],()=>{
- const firstLights=!db.meta.lights
- db.concertLights=db.meta.lights=true;if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
- leaveSweet();notify(firstLights?'Открыта светомузыка на главном экране!':'Разноцветные огоньки для концерта!');tune([392,523,659,784])})
- return}
+ if(a.give)return give143(a,dt)
  bite142(a,dt);if(a.slow)l*=.45
  let x=a.x,y=a.y
  if(free91(x+dx*l,y))a.x+=dx*l
@@ -387,7 +432,9 @@ function sweetTick(dt){
  gifts91.forEach(([u,v],i)=>{
  if(!a.items.includes(i)&&Math.hypot(u-a.x,v-a.y)<40){
  a.items.push(i);a.count[i%4]++;sfx(550+i%4*80,.23,990,'sine',.027)
- if(a.items.length==12)notify('Отнеси корзинку Фее у восточной опушки!')}})}
+ if(a.items.length==12)notify('Отнеси корзинку Фее у восточной опушки!')}})
+ welcome143(a)
+}
 function candy(i,x,y,s=1){let h=R(s*[27,21,21,20][i]);stamp('food',5+i,x,y+h*.45,h)}
 function hamper(a,x,y){
  c.save();c.translate(x,y)
@@ -396,26 +443,91 @@ function hamper(a,x,y){
  poly([-18,-7,18,-7,13,8,-13,8],'#a85026','#471f35',2)
  for(let j=0;j<3;j++)for(let i=-2;i<3;i++)rect(i*5-3+j%2*2,-4+j*4,4,2,'#ffc056')
  rect(-18,-8,36,3,'#fecd75');c.restore()}
+// The pavilion rests at the head of the path. Light centres follow its
+// two side lanterns and the lamp under the carved middle arch.
+function lantern143(x,y,r,col,power){
+ c.save();c.globalAlpha*=power
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col+'00')
+ c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
+}
+function gazebo143(a,X,Y){
+ if(X+640<1362||Y+360<322||Y>553)return
+ c.save()
+ c.translate(1520,498);c.scale(1,.21)
+ lantern143(0,0,131,'#301727',.74);c.restore()
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ c.drawImage(A.gazebo143,1405,324,230,184)
+ c.restore()
+ const magic=ease85((a.give-1.6)/1.28)
+ for(const d of [-1,1]){
+  const x=1520+d*99
+  plant(7,x,497,49,d);plant(10,x+12*d,509,40,d)
+  plant(9,x-23*d,512,31,-d)
+  sprite('introGrass',x+d*37,508,32,d)
+  for(let i=0;i<2;i++){
+   const k=t*(1.13+i*.36)+d*4+i
+   plant(22+Math.floor(t*9+i)%2,x+18*S(k),461-40*i+9*S(k*2.7),19+i*4,d)
+  }
+ }
+ c.save();c.globalCompositeOperation='screen'
+ for(const d of [-1,0,1]){
+  const x=1520+65*d,y=414+abs(d)*3
+  lantern143(x,y,29,'#ffb13e',.31+.07*S(t*3+d))
+  if(magic)lantern143(x,y,40,['#fa6584','#ffd671','#5ee8fe'][d+1],magic*(.52+.17*S(t*5+d*2)))
+ }
+ lantern143(1520,490,93,'#ffda79',.15)
+ c.restore()
+}
+function lights143(z){
+ if(z<=1.6)return
+ c.save();c.globalCompositeOperation='screen'
+ for(let i=0;i<21;i++){
+  const u=ease85((z-1.6-i*.039)/1.32),f=i/20
+  if(!u)continue
+  const x=1494+(1422+196*f-1494)*u+15*S(u*6+i)*S(Math.PI*u)
+  const y=476+(408+16*S(f*2*Math.PI)**2-476)*u-28*S(u*Math.PI)
+  const col=['#f96bb5','#feab44','#9bffce','#74cbff','#c2a2ff'][i%5]
+  const pulse=.66+.3*S(t*5-i*1.8)
+  lantern143(x,y,11+6*pulse,col,.87)
+  oval(x,y,1.3+pulse,1.7+pulse,'#fffbe7')
+ }
+ c.restore()
+}
+function hostess143(a){
+ const z=a.give,near=atPorch143(a)
+ const joy=5*Math.max(0,S(Math.PI*clamp((z-1.19)/.39,0,1)))
+ const wave=near&&(speech||t%3<.77)
+ const frame=z>.34&&z<1.36?11:z>=1.36||wave?10:8
+ shadow(1520,519,22)
+ tile(frame,1520,519-joy,105)
+}
 function sweetDraw(){
  let a=basket,X=R(clamp(a.x-320,0,1080)),Y=R(clamp(a.y-187,0,714))
- c.save();c.translate(-X,-Y)
+ const focus=ease85(a.focus||0)
+ const close=ease85((210-Math.hypot(a.x-1520,a.y-519))/100)
+ Y-=R(34*close)
+ c.save()
+ if(focus){c.translate(640,180);c.scale(1+.12*focus,1+.12*focus);c.translate(-640,-180)}
+ c.translate(-X,-Y)
  garden142(a,X,Y)
  frame142(X,Y)
+ gazebo143(a,X,Y)
  gifts91.forEach(([x,y],i)=>{if(!a.items.includes(i)){shadow(x,y,15);hutGlow(x,y-16,30,.56);candy(i%4,x,y-18+3*S(t*3+i),1.32)}})
- let q=ease85((a.give-.38)/.94)
- for(let d of [-1,1]){
- plant(8,1520+d*57,496,75,d);plant(6,1520+d*38,505,37);plant(10,1520+d*86,501,47)}
- shadow(1520,519,24);tile(a.give? (q<1?11:10):8+(t%4<1?2:0),1520,519-abs(S(a.give*7))*5,84)
+ const q=ease85((a.give-.38)/.94)
+ hostess143(a)
  shadow(a.x,a.y,24)
  c.save();if(a.slow)c.translate(0,-6*abs(S(a.slow*14)))
- if(a.moving&&!a.give)run(a.x,a.y,Math.floor(a.walk/13)%8,a.dir,84)
+ if(a.moving)run(a.x,a.y,Math.floor(a.walk/13)%8,a.dir,84)
  else talk93(a.x,a.y,90,a.dir,a.give&&!speech?2:null)
- hamper(a,a.x+27*a.dir+(1495-a.x-27*a.dir)*q,a.y-27-14*S(q*Math.PI))
+ const hand=a.x+27*(a.carry143??a.dir)
+ const rest=ease85((a.give-1.35)/.78)
+ hamper(a,hand+(1491-hand)*q+4*rest,a.y-27+(519-a.y-10)*q-11*S(q*Math.PI)+33*rest)
  c.restore()
  for(const v of bridges142)if(abs(a.x-850)<151&&abs(a.y-v)<=27){
   c.save();c.beginPath();c.rect(723,v+26,254,46);c.clip();orchard142(c,8,850,v+69,138);c.restore()
  }
- if(q===1)for(let i=0;i<8;i++)flutter(1520+59*S(i*3+t),475-70*S(i+t),t+i,.84)
+ lights143(a.give)
  c.restore()
  if(speech||paused||a.give)return
  box(10,9,385,38);hamper(a,35,32)
@@ -423,7 +535,7 @@ function sweetDraw(){
  label('Ещё '+(12-a.items.length),349,29,13,gold);button('II',607,25,46,39,pause)
  if(ttl>0)label(toast,320,69,14)
  if(touch)drawStick()
- if(Math.hypot(a.x-1520,a.y-519)<=105)button((touch?'':'F   ·   ')+'Вручить',touch?484:320,322,211,45,'use',true,15)}
+ if(atPorch143(a))button((touch?'':'F   ·   ')+'Вручить',touch?484:320,322,211,45,'use',true,15)}
 
 function rumble91(vol){
  if(!ctx||!db.fx||paused||voices.size>11)return
