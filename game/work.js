@@ -307,7 +307,7 @@ function drawWork(){
  if(j==w.parts.length)rect(a-28,25,56,16,'#a53521')
  label(['Бас','Рифф','Голос','Бит','Смесь'][v],a,34,12,j<w.parts.length?'#7fff89':j==w.parts.length?gold:white)})
  }
- box(474,4,78,43);prop(0,493,38,25);label(db.balance,528,27,15)
+ box(474,4,78,43);prop(0,493,38,25);label(levelCaps(w),528,27,15)
  button(db.volume?'♫':'×',573,26,40,41,()=>{db.volume=db.volume?0:6;audio();save()})
  button('II',615,26,40,41,pause)
  if(gift)label(w.prize?'+'+w.prize+' мух.':'Оплачено',565,193,16,gold)

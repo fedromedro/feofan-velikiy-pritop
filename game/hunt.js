@@ -220,6 +220,7 @@ function startIV(resume){
  puzzleIV=null;db.stage=4
  iv=db.caseIV=resume&&db.caseIV||{x:380,y:1700,dir:1,dist:0,time:0,seen:{},trail:[],hint:false}
  flight136=null;tracks136=[]
+ iv.gathered??=resume&&db.caseIV&&!db.complete4?db.foundCaps.filter(id=>/^(grove|trail94)\//.test(id)).length:0
  if(!safeIV(iv.x,iv.y)){
   const [x,y]=support136(iv.x,iv.y)
   iv.x=x;iv.y=y;iv.trail=[[x,y,iv.dir]]
@@ -690,7 +691,7 @@ function play136g(a,choice='inspect'){
    db.camp.hp=Math.min(maxHP(),db.camp.hp+1)
    notify('Земляника  •  Здоровье +1')
   }else if(!db.foundCaps.includes('grove/berries')){
-   collectExtra('grove/berries');notify('Под листвой нашёлся мухомор!  +1')
+   collectExtra('grove/berries',iv);notify('Под листвой нашёлся мухомор!  +1')
   }else notify('Сладка ягодка!')
   sfx(492,.19,850)
  }else if(k==='inkberry'){
@@ -719,7 +720,7 @@ function scene136g(dt){
  if(k==='meadow'){
   save()
   if(!db.foundCaps.includes('grove/glade')){
-   collectExtra('grove/glade');notify('Мухомор под папоротником  +1')
+   collectExtra('grove/glade',iv);notify('Мухомор под папоротником  +1')
   }
   return
  }
@@ -730,7 +731,7 @@ function scene136g(dt){
  }else{
   save()
   if(a.choice==='dig'&&!db.foundCaps.includes('grove/snag')){
-   collectExtra('grove/snag');notify('Мухомор из-под коряги  +1')
+   collectExtra('grove/snag',iv);notify('Мухомор из-под коряги  +1')
   }
   if(a.choice==='wait')return
   say([['КАБАН',a.choice==='dig'?'Вот это подмога! Гриб тебе, корешок мне.':iv.seen.berries?'Да мои то борозды! Я тут огород завожу.':'Поберегись! Пятачок уж взял разгон!']],()=>{})
@@ -1471,7 +1472,7 @@ function frogBass18(){
 function huntHud(){
  if(speech||paused)return
  box(8,7,191,33);label(iv.x<720&&iv.y<1150?'Мшистый овраг':iv.x<650?'Старая стоянка':iv.x<1930?'Развилка':iv.x<2570?'Звонкий ручей':iv.x<4250?'Глухая чаща':'Бурелом',103,24,15,gold)
- box(207,7,90,33);prop(0,227,35,23);label(db.balance,265,24,14,gold)
+ box(207,7,90,33);prop(0,227,35,23);label(levelCaps(iv),265,24,14,gold)
  button('II',607,25,46,39,pause)
  let a=findIV()
  if(popIV>0){
@@ -1815,7 +1816,8 @@ function storyDrawIV(){
  label('Припасы возвращены',320,109,19)
  if(!rehearsal)label('Находки   '+Object.keys(iv.seen).length+'     •     '+Math.floor(iv.time/60)+' мин '+Math.floor(iv.time%60)+' с',320,155,16)
  label(iv.seen.rider?'Тайная встреча в лесу':'Лес хранит свои тайны',320,192,15)
- label(rehearsal?'Тестовый просмотр':iv.prize?'Награда   +'+iv.prize+' мухоморов':'Награда уже получена',320,228,17,gold)
+ label(rehearsal?'Тестовый просмотр':'Мухоморы   '+levelCaps(iv),320,219,17,gold)
+ if(!rehearsal)label(iv.prize?'Включая награду   +'+iv.prize:'Награда уже получена',320,242,14)
  button('Дальше',229,283,159,44,fifth93,true,17);button('В меню',411,283,159,44,()=>go('menu'),false,17)}}
 // Field observations. Player compares actual prints, chooses a scent and a helper.
 let puzzleIV

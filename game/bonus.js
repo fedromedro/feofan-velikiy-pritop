@@ -43,7 +43,7 @@ function awardFairy(){
  const newGift=!db.meta.flowers&&!owns133('flowers')
  db.fairyWon=db.concertFlowers=db.meta.flowers=true
  if(!db.meta.achievements.includes('fairy'))db.meta.achievements.push('fairy')
- db.balance+=melonPrize;db.lives++;save()
+ creditCaps(p,melonPrize);db.lives++;save()
  if(newGift)notice134('flowers',true)}
  go('gift');tune([523,659,784,1047,1319],.14)}
 function contact(a){
@@ -319,7 +319,7 @@ function drawBonus(){
  button('II',609,27,43,38,pause)
  if(scene=='patch')label('Арбуз для Феи',320,61,23,gold,'center','serif')
  if(scene!='roll')return
- prop(0,490,34,22);label(db.foundCaps.filter(v=>v.startsWith('melon/')).length+'/10',522,24,13,gold)
+ prop(0,490,34,22);label(levelCaps(p),522,24,13,gold)
  if(!b.turned&&b.d<49)label('Меняй ряд влево и вправо',320,64,16)
  else if(b.obs.some(a=>a.type>=24&&a.at-b.d>4&&a.at-b.d<30))label('Зверя объезжай!',320,65,16,gold)
  if(touch){button('',47,319,81,66,'left');button('',137,319,81,66,'right')}}

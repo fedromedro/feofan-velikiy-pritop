@@ -122,9 +122,9 @@ function relicMenu133(){
   item133(id,x,151,step*.72,65)
   hitArea(x,124,step*.86,101,()=>openShelf('relic/'+id))
  })
- label('Мухоморы   '+db.album.length+' / '+caps.length,212,205,16)
+ label('Мухоморы   '+archiveCaps(),212,205,16)
  label('Звери   '+db.best+' / '+names.length,426,205,16)
- label('Архив 0.1    '+db.legacy+' / 66',320,237,15)
+ label('Архив 0.1    '+db.legacy,320,237,15)
  plaque('Закрыть',320,311,148,()=>openShelf(''),32,16)
 }
 function relicCard133(id){

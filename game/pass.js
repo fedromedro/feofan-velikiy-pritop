@@ -893,7 +893,7 @@ function terrain132(){
  const distance=Math.min(local+320,width132-local-320)
  const blend=ease85((distance+72)/(east?875:350))
  if(!A.north0)splitTrees34()
- if(blend<1){cam=gate132+offset;forestLayers34();cam=old}
+ if(blend<1){cam=gate132+offset;forestLayers34(!east);cam=old}
  if(blend>0){
   c.save();c.globalAlpha=east?blend:1;c.imageSmoothingEnabled=true
   // Confine the blend to a narrow strip at the forest boundary.
@@ -917,8 +917,15 @@ function terrain132(){
    q.restore();c.drawImage(passDawn137,0,0,640,360)
   }else if(passDawn137)passDawn137=null
   c.restore()
-  c.save();treeline137(local,east?blend:ease85((distance+72)/875));c.restore()
  }
+ // Blend only the two vistas. The moving panorama edge must never slice
+ // through the trees. Retire the forest as a whole beyond the fork.
+ if(!east&&local<340){
+  c.save();c.globalAlpha=1-ease85((local-40)/300)
+  paint17('forest0',gate132+offset);paint17('forest1',gate132+offset)
+  c.restore()
+ }
+ if(blend>0){c.save();treeline137(local,east?blend:ease85((distance+72)/875));c.restore()}
  if(offset<0&&offset+640>0){
   cam=gate132+offset
   c.save();c.beginPath();c.rect(east?-R(offset):0,0,east?640+R(offset):-R(offset),360);c.clip()
@@ -1008,8 +1015,9 @@ function hurt135(fall=false,dir=1,stream=false){
 }
 // Runtime only. Persistent rewards use the existing campaign foundCaps ledger.
 const lips135c=new Map(terraces135b.filter(a=>a.type!=='solid').map(a=>[a.rock,a]))
+const lead137v=1.14
 function reset135c(){
- rapids135c={owner:p.ridge,breaks:new Map(),objects:[],edges:new Set(),danger:2.4,bonus:.55,litter:.3,turn:0,fruit:0}
+ rapids135c={owner:p.ridge,breaks:new Map(),objects:[],edges:new Set(),danger:2.4-lead137v,bonus:.55,litter:.3,turn:0,fruit:0}
 }
 function clatter135c(x,kind){
  const pan=(x-p.x)/315,gain=clamp(1-abs(pan),0,1)
@@ -1171,7 +1179,7 @@ function stream135c(s,dt){
   const lane=choices[n%choices.length],x=lane.x
   const size={leaf:10,cap:24,rock:32,branch:38,snag:47}[kind]
   s.objects.push({kind,x,y:cy-38,vy:kind==='snag'?86:hazard?110:93,
-   vx:0,spin:n%2?1.95:-2.2,angle:n,size,lane,hazard})
+   vx:0,spin:n%2?1.95:-2.2,angle:n,size,lane,hazard,wait:hazard?lead137v:0})
   return true
  }
  if((s.danger-=dt)<=0){
@@ -1187,11 +1195,18 @@ function stream135c(s,dt){
 }
 function objects135c(s,dt){
  for(let j=s.objects.length-1;j>=0;j--){
-  const o=s.objects[j],{kind,size}=o,old=o.y
+  const o=s.objects[j],{kind,size}=o
+  if(o.wait>0){
+   o.wait-=dt
+   if(o.wait>0)continue
+   o.y=cy-38
+  }
+  const old=o.y
   o.vy+=dt*(kind==='grit'?525:kind==='snag'?63:91)
   o.y+=dt*o.vy;o.angle+=o.spin*dt
-  if(o.lane)o.x=o.lane.x+S(o.angle)*Math.min(o.lane.clearance*.23,kind==='cap'?5:o.bounced?1:10)
+  if(o.lane)o.x=sway137v(o,o.angle)
   else o.x+=dt*o.vx
+  if(o.hazard&&o.y+size/2>=cy)o.entered=true
   if(o.y>cy+392||abs(o.x-cam-320)>372||kind==='cap'&&!nextCap135c()){
    s.objects.splice(j,1);continue
   }
@@ -1236,8 +1251,30 @@ function objects135c(s,dt){
   }
  }
 }
+// The telegraph and the hitbox share the same world lane and sway.
+function sway137v(o,angle){
+ return o.lane.x+S(angle)*Math.min(o.lane.clearance*.23,o.kind==='cap'?5:o.bounced?1:10)
+}
+function warnings137v(banner=false){
+ if(!p.mountain||rapids135c?.owner!==p.ridge)return
+ for(const o of rapids135c?.objects||[]){
+  if(!o.hazard||o.entered)continue
+  const gap=(o.wait>0?38:cy-o.y)-o.size/2
+  if(gap<=0)continue
+  const accel=o.kind==='snag'?63:91
+  const eta=2*gap/(o.vy+Math.sqrt(o.vy*o.vy+2*accel*gap))
+  const x=R(sway137v(o,o.angle+o.spin*eta))-R(cam)
+  if(x<0||x>640)continue
+  c.save();c.translate(x,banner&&x>117&&x<523?110:63)
+  poly([-12,-11,12,-11,12,4,0,16,-12,4],'#532025','#ffe59b',2)
+  sprite(o.kind==='branch'?'garden15':o.kind==='snag'?'garden14':'garden12',0,6,18)
+  poly([-5,6,5,6,0,12],'#ffd454',null)
+  c.restore()
+ }
+}
 function rain135c(){
  for(const o of rapids135c?.objects||[]){
+  if(o.wait>0)continue
   const {kind,size:h}=o
   c.save();c.translate(o.x,o.y)
   c.rotate(kind==='cap'?.31*S(o.angle):o.angle)

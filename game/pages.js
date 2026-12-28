@@ -20,28 +20,28 @@ window.pagesVersions={
   8850
  ],
  "chapter.js": [
-  "b8ec6d96de26e2ac8695",
-  26845
+  "0adfcf70506e1793df49",
+  26876
  ],
  "events.js": [
   "505896e173d19730ae7b",
   26222
  ],
  "market.js": [
-  "94cc8b5442aac2f6ee27",
-  9101
+  "7e203b7a0cbfcdea6a09",
+  9088
  ],
  "work.js": [
-  "a27cc504ef1e5a8b7a73",
-  35693
+  "b881ca6e6fd731660e46",
+  35695
  ],
  "bonus.js": [
-  "b6f7f11800f26d66d494",
-  17729
+  "254ee4f0130dedd9c7f5",
+  17684
  ],
  "road.js": [
-  "8ccdc6bbca90d1f66699",
-  34677
+  "147913875fbb4f01cd41",
+  34638
  ],
  "room.js": [
   "c0b59035e71a53a0d312",
@@ -68,8 +68,8 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "e8035fae1880a91e583c",
-  86885
+  "4040bffc3283493e6017",
+  87071
  ],
  "update.js": [
   "309da7b67bac0ceddcce",
@@ -80,28 +80,28 @@ window.pagesVersions={
   7796
  ],
  "stage94.js": [
-  "1a7bb45a209c662339d5",
-  12865
+  "946cca7a068fd53f4c21",
+  12868
  ],
  "pass.js": [
-  "aba9cd67eefe220e9211",
-  54529
+  "fa2c2112fc04ac4d3c6e",
+  55831
  ],
  "keeps133.js": [
-  "15da4c5e910b5867d3d5",
-  21644
+  "10f32290df48f4c0d2c2",
+  21616
  ],
  "chronicle-data.js": [
-  "47271599ffce0e3034a0",
-  18163
+  "15ae8cc83eb5959d83b2",
+  18953
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
   10171
  ],
  "game.js": [
-  "3c336e9e57ea1c26dfb5",
-  42402
+  "285069441f86a8ad4450",
+  42483
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",

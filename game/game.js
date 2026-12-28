@@ -42,15 +42,28 @@ function normalizeCampaign(){
  if(!db.complete2){db.road=null;if(db.stage==3)db.stage=db.cleared?2:1}
  if(!db.cleared){db.stage=1;db.work=null;db.camp=null}
  if(db.cleared&&!db.camp)db.camp={hp:3,caps:0,time:0,secrets:0}}
-function collectExtra(id){
+// Per-attempt statistics belong to the run, never to the spendable wallet.
+// Static pickups count again on replay, but their IDs pay only once.
+// Workshop paid already includes its latest prize.
+function levelCaps(run){
+ return (run.got?.length||0)+(run.gathered||0)+(run.paid??run.prize??0)
+}
+function archiveCaps(){return db.album.length+db.foundCaps.length}
+function creditCaps(run,amount){
+ run.gathered=(run.gathered||0)+amount
+ db.balance+=amount
+ // The bonus returns through start(true), which restores the forest slot.
+ if(run===p&&db.slot)db.slot.gathered=run.gathered
+}
+function collectExtra(id,run=p){
  if(db.foundCaps.includes(id))return
- db.foundCaps.push(id);db.balance++;sfx(710,.16,1350);save()}
+ db.foundCaps.push(id);creditCaps(run,1);sfx(710,.16,1350);save()}
 function save(){if(rehearsal)return;inherit8();inherit133()
  if(db.cleared&&db.complete2&&db.complete3&&!db.chapters.includes(4))db.chapters.push(4)
  if(db.cleared&&!db.meta.achievements.includes('I'))db.meta.achievements.push('I')
  if(db.complete2&&!db.chapters.includes(3))db.chapters.push(3)
  if(db.complete2&&!db.meta.achievements.includes('II'))db.meta.achievements.push('II')
- if(scene=='play')db.slot={mole:p.mole,mountain:!!p.mountain,ridge:p.ridge,metHare:p.metHare,seek:p.seek,elapsed:p.elapsed,x:p.safe,y:p.sy,hp:p.hp,used:p.used,checkpoint:p.checkpoint,got:[...p.got],friends:[...p.friends]}
+ if(scene=='play')db.slot={mole:p.mole,mountain:!!p.mountain,ridge:p.ridge,metHare:p.metHare,seek:p.seek,elapsed:p.elapsed,x:p.safe,y:p.sy,hp:p.hp,used:p.used,checkpoint:p.checkpoint,gathered:p.gathered||0,got:[...p.got],friends:[...p.friends]}
  try{localStorage.setItem(storage,JSON.stringify(db))}catch{volatile=true}}
 function musicVol(){return (target?db.volume:0)/10}
 // Decode the menu and road track before their first playable frame.
@@ -191,7 +204,9 @@ function start(resume=false){if(!resume)db.forestTime=0;
  if(slot&&!slot.mountain&&slot.x>=5818&&slot.x<5990&&slot.y===272)slot.x=6009
  reset(slot?slot.x:232,slot?slot.y:272)
  p.metHare=!!slot?.metHare;p.seek=slot?.seek;p.elapsed=slot?.elapsed||0;p.hp=db.camp?.hp||maxHP()
- if(slot){p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;p.mountain=!!slot.mountain;p.ridge=slot.ridge;p.mole=slot.mole
+ if(slot){
+ p.gathered=slot.gathered??(db.cleared?0:db.foundCaps.filter(id=>/^(falls|ridge|melon)\//.test(id)).length+(db.fairyWon?melonPrize:0))
+ p.got=slot.got;p.friends=slot.friends;p.hp=slot.hp;p.used=slot.used;p.checkpoint=slot.checkpoint||175;p.mountain=!!slot.mountain;p.ridge=slot.ridge;p.mole=slot.mole
  restore135()
  seedTrail();go('play')}
  else go('dawn')}
@@ -281,29 +296,27 @@ function dialog(){
  })
  if(n<page.end&&n%2===1&&slow!==n){sfx(355+20*(n%7),.034);slow=n}
 }
-// Wake frames include a second pillow. Trace the hood, cuff and cover,
- // then lay the embroidered front edge of the actual bed over the sleeper.
+// The wake atlas already contains its own pillow and quilt. Replace only
+// the bedding behind it, using native bedroom coordinates throughout.
 function bedLayers134(a){
- const i=a<1.1?0:a<1.85?1:2
- const u=ease85((a-1.6)/.48),x=98+20*u,y=248+15*u
- if(i===2){
-  // Legs hang over the original cover. Exclude the detached blanket ends.
-  c.save();c.beginPath()
-  for(const [a,b] of [[52,20],[66,166],[76,184],[88,192],[91,231],[192,231],[190,179],[199,177],[195,20]])
-   c.lineTo(R(x)-81+a*162/256,R(y)-147+b*162/256)
-  c.closePath();c.clip();pose('wake',2,x,y,162);c.restore();return
+ if(a<2.98){
+  c.save();c.scale(640/1254,360/626)
+  const bed=A.strawBed
+  // Back panel of the bare bed, between the original posts.
+  c.drawImage(bed,4,65,59,30,53,359,161,78)
+  // The foot rail and the shadow below it follow the original joinery.
+  for(let x=127;x<417;x+=72){
+   const w=Math.min(72,417-x)
+   c.drawImage(A.bedroom,55,474,w,67,x,474,w,67)
+  }
+  c.drawImage(bed,0,96,316,89,52,385,365,90)
+  c.restore()
  }
- // The wake atlas includes its own bedding. Keep only the sleeper.
- const edge=i?[48,158,57,154,78,129,76,108,58,102,58,56,126,44,168,77,204,120,204,156,190,157,187,172,166,171,153,160,127,171,104,181,96,217,64,219,49,201]:
- [15,151,15,76,110,76,130,130,144,153,144,183,123,214,105,218,96,196,63,196,52,186,52,171,40,156,35,147]
- c.save();c.beginPath()
- for(let j=0;j<edge.length;j+=2)c.lineTo(R(x)-81+edge[j]*162/256,R(y)-147+edge[j+1]*162/256)
- c.closePath();c.clip();pose('wake',i,x,y,162);c.restore()
- // Follow the embroidered edge. The arm comes out as he sits up.
- c.save();c.beginPath();c.moveTo(67+22*u,256)
- c.bezierCurveTo(67+25*u,212,83+27*u,203+10*u,136,203+6*u)
- c.lineTo(211,206);c.lineTo(211,274);c.lineTo(67,274);c.clip()
- c.drawImage(roomPlate06||A.bedroom,0,0,640,360);c.restore()
+ if(a<1.1)pose('wake',0,109,245,162)
+ else if(a<2.58){
+  const u=ease85((a-1.6)/.48)
+  pose('wake',a<1.85?1:2,109+9*u,245+18*u,162)
+ }else pose('wake',3,118+17*ease85((a-2.58)/.28),263+50*ease85((a-2.58)/.4),162)
 }
 function chestLute(x,y,angle,z,opening=false){
  // Isolate the same painted soundboard and headstock held in the strumming pose.
@@ -328,8 +341,7 @@ function intro(){
  mug(260,211)
  if(a<4.96){shadow(296,221,31);chestLute(278,214,.57,.39,true)}
  messenger(age)
- if(a<2.58)bedLayers134(a)
- else if(a<3.36)pose('wake',3,118+17*ease85((a-2.58)/.28),263+50*ease85((a-2.58)/.4),162)
+ if(a<3.36)bedLayers134(a)
  else if(a<3.86)dawnLetterPose(0,135,315)
  else if(a<4.8)walkToChest(135+104*(a-3.86)/.94,315,Math.floor((a-3.86)*8/.94))
  else if(age<10.9)readMail(age-8.4)
@@ -402,7 +414,7 @@ function hud(){
  box(4,5,148,45);c.drawImage(A.strum0,52,2,127,122,12,10,37,35)
  for(let i=0;i<maxHP();i++)heart(60+i%3*18,maxHP()>3?18+Math.floor(i/3)*18:27,p.hp>i,.82)
  label('×'+db.lives,125,28,15,gold)
- box(153,8,90,38);sprite('cap',173,37,22);label(p.got.length+'/'+caps.length,211,28,14)
+ box(153,8,90,38);sprite('cap',173,37,22);label(levelCaps(p),211,28,14)
  box(244,8,77,38);sprite('rabbit',262,42,30);label(p.friends.length+'/'+chapter.pets.length,296,28,14)
  box(322,8,209,38);label(p.mountain?(p.x<1490?'Скальный подъём':p.x<3525?'Водопад':p.x<4585?'Орлиное ущелье':'Сосновый спуск'):(chapter.areas.filter(a=>p.x>=a[0]).pop()||chapter.areas[0])[1],426,25,13)
  rect(333,36,184,2,'#633440');rect(333,36,184*(p.mountain?gate132+p.x:p.x>=gate132?p.x+width132:Math.max(0,p.x))/(chapter.end+width132),2,gold)
@@ -412,6 +424,7 @@ function hud(){
  button(db.volume?'♫':'×',561,27,42,37,()=>{db.volume=db.volume?0:6;audio();save()},false,19)
  button('II',608,27,42,37,pause)
  if(ttl>0||age<2.4){box(133,56,374,39);label(ttl>0?toast:chapter.title,320,77,ttl>0?14:18,gold)}
+ warnings137v(ttl>0||age<2.4||p.seek&&missing().length)
  if(touch){
  button('◀',42,320,65,58,'left',false,24);button('▶',114,320,65,58,'right',false,24)
  button('↓',185,320,61,58,'down',false,25);button('F',431,320,46,51,'use');button('Удар',497,320,72,56,'attack',false,16);button('▲',592,319,76,64,'jump',true,26)}
@@ -452,9 +465,9 @@ function overlay(){
  for(let i of [-1,1])button(i>0?'+':'−',378+i*59,y,42,39,()=>{db[k]=clamp(db[k]+i,0,10);audio();save();sfx(550)})}
  if(document.fullscreenEnabled)button('Во весь экран',320,239,224,34,()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})})}
  else if(album||end){
- sprite('cap',203,147,29);label('Мухоморы    '+(album?db.album:p.got).length+' / '+caps.length,348,133,17)
+ sprite('cap',203,147,29);label('Мухоморы    '+(album?archiveCaps():levelCaps(p)),348,133,17)
  sprite('rabbit',203,190,38);label('Звери    '+(album?db.best:p.friends.length)+' / '+chapter.pets.length,348,175,17)
- label(album?'Баланс    '+db.balance+'   •   Архив 0.1    '+db.legacy+' / 66':'Коллекция    '+db.album.length+' / '+caps.length,320,213,15,gold)
+ label(album?'Баланс    '+db.balance+'   •   Архив 0.1    '+db.legacy:'Коллекция    '+archiveCaps(),320,213,15,gold)
  if(album)label('Награды мастерской   '+db.earned.filter(x=>x!='barrel/1').length+' / 7',320,239,14)}
  else{
  button('Продолжить',320,133,218,40,pause,true)

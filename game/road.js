@@ -85,7 +85,7 @@ function roadTick(dt){
  a.q=Math.min(travel,a.q+dt*a.pace);a.s=metre(a.q)
  roadPickup133(before,a)
  woodCaps.forEach(({s,u},i)=>{if(before<s&&a.s>=s&&abs(u-a.u)<26&&!db.foundCaps.includes('forest/'+i)){
- a.gathered=(a.gathered||0)+1;collectExtra('forest/'+i)}})
+ collectExtra('forest/'+i,a)}})
  let dir=Number(!!keys.right)-Number(!!keys.left)
  a.v+=clamp(dir*146-a.v,-dt*1240,dt*1240);a.u=clamp(a.u+a.v*dt,-60,60)
  if((before/18|0)!=(a.s/18|0)){sfx(98,.09,48,'sine',.009);noise(.52,.08,.006)}
@@ -435,7 +435,7 @@ function roadHud(){
  c.save();c.scale(.76,.82);box(4,4,145,39)
  for(let j=0;j<maxHP();j++)heart(24+j%3*19,maxHP()>3?15+15*Math.floor(j/3):24,j<a.hp,.8)
  label('×'+db.lives,108,24,16)
- box(150,4,89,39);prop(0,169,36,23);label(db.balance,209,24,16)
+ box(150,4,89,39);prop(0,169,36,23);label(levelCaps(trip),209,24,16)
  box(240,4,254,39);label('Дворы  '+a.hits+' / 20',318,23,15,a.hits>=20?'#96ef7b':gold);prop(1,420,36,24);label(a.stock,457,24,16)
  rect(7,46,484,5,ink);rect(7,46,484*a.s/roadLength,5,gold);c.restore()
  if(age<2.42&&!speech)label(touch?'Стрелки — объезд • бросай у зелёной метки':'Стрелки — объезд     Q / E — бросок у зелёной метки',320,73,15)
@@ -473,7 +473,7 @@ function statistics(){
  let a=trip
  box(103,21,434,318);label(a.short94?(a.lost?'Меньше 20 • нет жизней':'Меньше 20 • минус жизнь'):a.lost?'Дорога подвела!':'Драм для Ивана',320,56,23,gold,'center','serif')
  if(rehearsal)label('Тестовый просмотр · без наград',320,155,17,gold)
- else [['Доставлено',a.hits+' / '+a.yards.length],['Пропущено',a.yards.length-a.hits],['Точность',a.casts?R(100*a.hits/a.casts)+'%':'—'],['Получено урона',a.damage],['Мухоморы','+'+(a.prize+(a.gathered||0))]].forEach(([k,v],i)=>{label(k,153,100+i*31,17,white,'left');label(v,483,100+i*31,17,gold,'right')})
+ else [['Доставлено',a.hits+' / '+a.yards.length],['Пропущено',a.yards.length-a.hits],['Точность',a.casts?R(100*a.hits/a.casts)+'%':'—'],['Получено урона',a.damage],['Мухоморы',levelCaps(a)]].forEach(([k,v],i)=>{label(k,153,100+i*31,17,white,'left');label(v,483,100+i*31,17,gold,'right')})
  if(a.lost){
  button('Ещё раз',223,278,180,48,()=>beginRoad(),true,16)
  button('В меню',417,278,161,48,()=>go('menu'),false,16);return}

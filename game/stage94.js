@@ -19,7 +19,7 @@ const caps94=[[0,1],[0,2],[1,1],[1,3],[2,2],[3,2],[4,2],[4,6],[6,2],[7,1],[7,4],
  let [x,y]=pathsIV[k][j-1],[u,v]=pathsIV[k][j]
  return {x:R(x*.48+u*.52),y:R(y*.48+v*.52),id:'trail94/'+i}})
 function gather94(){
- for(let m of caps94)if(nearIV(m.x,m.y,32)&&!db.foundCaps.includes(m.id)){collectExtra(m.id);notify('Мухомор  +1')}}
+ for(let m of caps94)if(nearIV(m.x,m.y,32)&&!db.foundCaps.includes(m.id)){collectExtra(m.id,iv);notify('Мухомор  +1')}}
 const spatial94=new Map(),paint94=new Map()
 const crowns136=new Map()
 function partition94(){

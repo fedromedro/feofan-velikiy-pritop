@@ -6,7 +6,7 @@ const stops=['result','arrival','shop','leaving','done']
 let selected=0,lockUntil=0
 function finish(){
  db.chapters=[1,2];db.stage=1;db.best=names.length;db.slot=null;db.cleared=true
- db.camp={hp:p.hp,time:Math.floor(p.elapsed),caps:p.got.length,secrets:caps.filter(([,,id])=>['sky','mist','owl'].includes(id)&&p.got.includes('01/'+id)).length}
+ db.camp={hp:p.hp,time:Math.floor(p.elapsed),caps:levelCaps(p),secrets:caps.filter(([,,id])=>['sky','mist','owl'].includes(id)&&p.got.includes('01/'+id)).length}
  save()}
 function continueRun(){
  if(db.stage===3&&db.finished94){trip=db.finished94;go('roadEnd');return}
@@ -130,12 +130,12 @@ function marketDraw(){
  label(end?'III • Драм для Ивана':db.stage==2?'Глава II завершена':'Глава I завершена',421,81,23,gold,'center','serif')
  if(!end&&db.stage==2){
  let b=db.stats
- label('Заказы   4 / 4     Мухоморы   +'+b.paid,421,131,17)
+ label('Заказы   4 / 4     Мухоморы   '+levelCaps(b),421,131,17)
  label('Ошибки   '+b.errors+'     Взрывы   '+b.blasts,421,168,16)
  label('Время   '+Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0'),421,209,17,gold)
  button('К торговцу',421,264,237,50,()=>go('arrival'),true,18)}
  else if(!end){
- label('Звери   9 / 9      Мухоморы   '+a.caps+' / '+caps.length,421,131,17)
+ label('Звери   9 / 9      Мухоморы   '+a.caps,421,131,17)
  label('Секреты   '+a.secrets+' / 3      Время   '+Math.floor(a.time/60)+':'+String(a.time%60).padStart(2,'0'),421,168,17)
  label('В кошеле    '+db.balance,421,207,16,gold)
  button('Дальше   »',421,264,237,50,()=>go('arrival'),true,18)}

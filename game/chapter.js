@@ -268,12 +268,12 @@ function warmNorth34(){
  ctx.drawImage(landscape34,0,0)
  ctx.getImageData(0,0,1,1)
 }
-function forestLayers34(){
+function forestLayers34(vistaOnly=false){
  const size=canvas.width+'/'+canvas.height
  if(density34!==size){reset34();density34=size}
  if(!A.north0)splitTrees34()
  northVista34()
- paint17('forest0');paint17('forest1')
+ if(!vistaOnly){paint17('forest0');paint17('forest1')}
 }
 // Walkable part runs from the inner platform edge to the last patch of moss.
 // The intervening wood curves down to the trunk and is not another step.
