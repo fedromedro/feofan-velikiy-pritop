@@ -68,12 +68,12 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "8e921784537f59a93a93",
-  71618
+  "50b2119e3a04c80224c1",
+  80535
  ],
  "update.js": [
-  "db052d761d38ee4082e8",
-  12563
+  "c85d33927325ce739651",
+  12699
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -92,8 +92,8 @@ window.pagesVersions={
   20589
  ],
  "chronicle-data.js": [
-  "51f28c05aa8768f48c24",
-  12017
+  "cff35ca58ba0f2c442f1",
+  12604
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
