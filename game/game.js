@@ -78,6 +78,13 @@ function musicVol(){return (target?db.volume:0)/10}
 // Decode the menu and road track before their first playable frame.
 // One output chain. Remember the forest cursor only across the optional encounter.
 let forestCursor92=null
+const menuTheme151=dramaDisc151[0]
+// Read the actual length from the same media element in both contexts.
+music.addEventListener('durationchange',()=>{
+ if(track===dramaDisc151[0]&&Number.isFinite(music.duration)&&music.duration>0)
+  dramaDisc151[2]=music.duration
+})
+const merchantTheme151='menu'
 const melon137b='redvid_io_giant_watermelon_roll'
 let playRequest137=0,melonRetry137=false
 function melonActive137(){
@@ -101,14 +108,14 @@ function cue(key){
  if(key===riderTrack&&track===ivTrack)forestCursor92=music.currentTime
 
  music.pause();setLevel(0);music.preload='auto';music.loop=key!='Neon'&&key!==riderTrack
- track=key;music.src=key==='menu'?encodeURI('art/Kabi be ne bilo bi dramu (Version 2).mp3'):url(key);music.load()
+ track=key;music.src=url(key);music.load()
  if(key===ivTrack&&forestCursor92!=null){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
  forestAudio()
- target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):['morning','march','promise'].includes(scene)?(scene==='morning'&&age<4.25?'':'steel08'):ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?'menu':stops.includes(scene)?'menu':workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):['morning','march','promise'].includes(scene)?(scene==='morning'&&age<4.25?'':'steel08'):ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
- if(gate&&scene=='menu'){if(track!='menu')cue('menu');return}
+ if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
  if(scene=='ride'&&!trip.started&&!trip.finished){
  if(track!='Neon')cue('Neon')
  return}
@@ -129,7 +136,7 @@ function audio(){
  if(scene==='ride'&&track=='Neon'&&music.paused){
  if(abs(music.currentTime-trip.q)>.12)music.currentTime=Math.min(161,trip.q)
  if(!level)setLevel(musicVol()*.36)}
- if(track=='menu'&&!level)setLevel(musicVol()*.2)
+ if((track===menuTheme151||track===merchantTheme151)&&!level)setLevel(musicVol()*.2)
  if(track===riderTrack&&music.ended)return
  if(melonActive137()){
   if(music.error&&!melonRetry137)return retryMelon137()
@@ -150,6 +157,7 @@ function setLevel(v){
 function fade(dt){
  if(paused||sleeping||!unlocked)return
  let vol=track==target?musicVol()*clamp((music.duration-music.currentTime||3)/2,0,1):0
+ if(track===menuTheme151&&target===track)vol=musicVol()
  if(scene=='hut'&&hut?.disc&&!hut.playing)vol=0
  if(scene==='ride'&&track=='Neon'&&target=='Neon'&&db.volume){
  vol=musicVol()*clamp(Math.min(.36+trip.q*2.7,(travel-trip.q)/3),0,1)

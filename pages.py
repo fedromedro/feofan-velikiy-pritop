@@ -6,8 +6,9 @@ game = Path(__file__).resolve().parent / 'game'
 files = {p.relative_to(game).as_posix():p for p in game.rglob('*') if p.is_file()}
 sheets = json.loads(files['library.js'].read_text(encoding='utf8').split('=',1)[1])
 scripts = re.findall(r'<script src="([^"]+\.js)"',files['index.html'].read_text(encoding='utf8'))
-audio = ['Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
-vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo') for suffix in ('','_label')]
+menu_theme = 'Kabi be ne bilo bi dramu (Version 2)'
+audio = [menu_theme,'Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
+vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo','kaby_drama') for suffix in ('','_label')]
 versions = {}
 for path in scripts+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
@@ -17,7 +18,13 @@ for path in scripts+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for
         w,h,n,frames = (623,623,1,[path]) if path in vinyl else sheets[path[4:-4]]
         if not data.startswith(b'\x89PNG') or struct.unpack('>II',data[16:24])!=(w*n,h*((len(frames)+n-1)//n)): raise SystemExit(path)
     if path.endswith('.js'): data=data.replace(b'\r\n',b'\n')
-    versions[path]=[hashlib.sha256(data).hexdigest()[:20],len(data)]
+    # Use the repository blob ID for the menu theme so its version can also
+    # be obtained directly from the Git tree without copying the recording.
+    if path == 'art/'+menu_theme+'.mp3':
+        digest = hashlib.sha1(b'blob %d\0' % len(data)+data).hexdigest()
+    else:
+        digest = hashlib.sha256(data).hexdigest()
+    versions[path]=[digest[:20],len(data)]
 if set(files)-set(versions)-{'pages.js','index.html','Feofan.cmd'}:
     print('Extra files:',set(files)-set(versions)-{'pages.js','index.html','Feofan.cmd'})
 dest=game/'pages.js'

@@ -162,7 +162,10 @@ function drawWriter(){
  c.drawImage(writerFrames05[pose],x,137,118,101);c.restore()
  if(k=='page')poly([272,236,296,235,303,234-13*S(z*1.29),277,234-15*S(z*1.29)],'#ffdf95','#bb762e')
  if(!sip)cup81();candles81()}
+const dramaDisc151=record152(['Kabi be ne bilo bi dramu (Version 2)','Кабы не было бы Драма',Infinity,'#b7491c',null,
+ 'На всякую напасть смекалка найдётся! Без солнышка лучиной обойдёмся, без хлебушка — пряником, а уж без речки и квас сгодится.\n\nДа вот чем Драм заменить — ума не приложу! Кабы не он, и приключения сего не случилось бы, да и сам не ведаю, чем бы нынче занимался.\n\nДрам и жить помогает, и творить вдохновляет, и в час нелёгкий духом пасть не даёт. Сколько чудес благодаря ему на свет явилось, сколько люду доброго вместе собралось!\n\nВеликая сила в Драме сокрыта, братцы! Благо, этого добра у нас ещё гора!'],'Главная тема игры','Нейромонах Феофан','kaby_drama')
 const records8=[
+ dramaDisc151,
  record152(['chapter_01','Под драм легко',166.269,'#518455',null,'Ох, нелегко бывает спозаранку с постели подняться! Да стоит драму зазвучать — и сон как рукой снимает. Хоть через леса дремучие ступай, хоть через горы высокие скачи — ноженьки сами вперёд несут! А уж коли каши пшённой отведать, так и вовсе до следующей зари плясать можно!'],'За прохождение главы I'),
  record152(['Remeslo','Ремесло',182.753,'#e19436',null,'У всякого молодца своё ремесло. Кузнец железо куёт, Торговец мухоморы скупает, Никодимушка над драмом колдует. Ну а мне сама судьба велела струны балалаечные перебирать да народ честной веселить. Ишь, даже Косолапый без дела не сидит — притопывает!'],'За прохождение главы II'),
  record152(['Neon','Везде пляшу',161.985,'#704578',null,'Куда меня только тропинки не заводили! И в леса дремучие, и в деревеньки дальние. Одно неизменно — балалаечка за спиной. Где остановлюсь, там и пляс устрою. Бывало, хотел токмо дорогу у прохожего спросить, а опомнился — уж вся деревня со мною отплясывает!'],'За прохождение главы III'),
@@ -184,7 +187,7 @@ function inherit8(){
  if(db.complete3||m.achievements.includes('III'))m.discs.push('Neon')
  if(db.complete4||m.achievements.includes("IV"))m.discs.push(ivTrack)
  m.discs=[...new Set(m.discs)]}
-function owned(){return records8.filter(r=>db.meta.discs?.includes(r[0]))}
+function owned(){return records8.filter(r=>r===dramaDisc151||db.meta.discs?.includes(r[0]))}
 function closeDisc(){
  if(hut.disc){music.pause();music.currentTime=0;track=target='';setLevel(0)}
  hut.playing=false;hut.disc=null}
@@ -229,8 +232,8 @@ function spine8(r,x,y,w,h){
  if(r[4]==25)for(let j=7;j<h-6;j+=6){rect(x+3,y+j,3,1,white);rect(x+4,y+j-1,1,3,white)}}
 function clock8(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
 // Keep the existing tuple indices and ownership checks. Artwork paths are relative to game/.
-function record152(row,source,artist='Нейромонах Феофан'){
- const sleeve=['chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo'].includes(row[0])?'art/vinyl/'+row[0]:''
+function record152(row,source,artist='Нейромонах Феофан',artKey=''){
+ const sleeve=artKey?'art/vinyl/'+artKey:['chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo'].includes(row[0])?'art/vinyl/'+row[0]:''
  return Object.assign(row,{artist,source:source||('У Торговца · '+row[4]+' мухоморов'),audioPath:url(row[0]),coverPath:sleeve&&sleeve+'.png',labelPath:sleeve&&sleeve+'_label.png'})
 }
 const recordImages152=new Map()
@@ -274,7 +277,7 @@ function info152(r){
  }
  const story=r[5]||'',size=small?15:14
  c.font='normal '+size+'px sans-serif'
- const lines=story?rows134(story,228):[],step=size+2
+ const lines=story?story.split('\n\n').flatMap(p=>rows134(p,228)):[],step=size+2
  const capacity=lines.length>7?5:7,pages=Math.ceil(lines.length/capacity)
  const page=(hut.notePage||0)%Math.max(1,pages)
  const visible=lines.slice(page*capacity,(page+1)*capacity)
@@ -282,7 +285,7 @@ function info152(r){
  const top=story?24:35,base=top+side
  rect(139-side/2-2,top-2,side+4,side+4,ink)
  cover152(r,139-side/2,top,side)
- label(r[1],139,base+19,20,gold,'center','serif')
+ label(r[1],139,base+19,r===dramaDisc151?16:20,gold,'center','serif')
  label(r.artist,139,base+41,15,white)
  label(r.source,139,base+62,14,'#ffd397')
  c.save();c.font='normal '+size+'px sans-serif';c.textAlign='left';c.fillStyle=white
@@ -296,11 +299,11 @@ function songs8(){
  hutWood(456,106,354,192)
  if(!rows.length){label('На полке пока пусто',456,88,17);label('Заверши главу или загляни в лавку',456,118,14)}
  rows.forEach((r,j)=>{
-  const step=rows.length>7?22:25,y=30+j*step
+  const step=rows.length>8?20:rows.length>7?22:25,y=(rows.length>8?28:30)+j*step
   rect(288,y-Math.floor(step/2),336,step-1,r===a.disc?'#331821':'#34131894')
   cover152(r,292,y-10,20)
   label(r[1],323,y,15,r===a.disc?gold:white,'left')
-  label(clock8(r[2]),615,y,14,white,'right')
+  label(Number.isFinite(r[2])?clock8(r[2]):'–:––',615,y,14,white,'right')
   hitArea(456,y,336,step,()=>chooseDisc(r))
  })
  if(rows.length){

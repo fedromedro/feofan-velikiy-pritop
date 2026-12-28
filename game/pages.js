@@ -44,8 +44,8 @@ window.pagesVersions={
   34638
  ],
  "room.js": [
-  "c0b59035e71a53a0d312",
-  25383
+  "7760b25f8c51f880434c",
+  26702
  ],
  "hearth.js": [
   "deb358eb25614da8bace",
@@ -92,16 +92,16 @@ window.pagesVersions={
   21616
  ],
  "chronicle-data.js": [
-  "576e9f0f70dfad84dd98",
-  19660
+  "0306ef55b80642c97d5d",
+  20133
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "game.js": [
-  "6b632bd035577ad7b0e4",
-  43240
+  "fbdb9f9420cee5feeeed",
+  43659
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -158,6 +158,14 @@ window.pagesVersions={
  "art/vinyl/nebo_label.png": [
   "ddacd87c191115ea179a",
   631221
+ ],
+ "art/vinyl/kaby_drama.png": [
+  "bd9ebac1aab94b009c10",
+  1174849
+ ],
+ "art/vinyl/kaby_drama_label.png": [
+  "78093eaa7a98e8a2d917",
+  1014840
  ],
  "art/bonus/trail146.png": [
   "cd311016b9a2f7fe5aff",
@@ -1050,6 +1058,10 @@ window.pagesVersions={
  "art/prologue/letter_poses.png": [
   "c37d510f494e7a067380",
   1316862
+ ],
+ "art/Kabi be ne bilo bi dramu (Version 2).mp3": [
+  "a7949bb1575e94d836a7",
+  6078319
  ],
  "art/Neon.mp3": [
   "a9cee1c6484740dc81eb",
