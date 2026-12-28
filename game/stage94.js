@@ -21,44 +21,62 @@ const caps94=[[0,1],[0,2],[1,1],[1,3],[2,2],[3,2],[4,2],[4,6],[6,2],[7,1],[7,4],
 function gather94(){
  for(let m of caps94)if(nearIV(m.x,m.y,32)&&!db.foundCaps.includes(m.id)){collectExtra(m.id);notify('Мухомор  +1')}}
 const spatial94=new Map(),paint94=new Map()
+const crowns136=new Map()
 function partition94(){
  spatial94.clear();resetBands94();let serial=0
- for(let item of decorIV){
- // Bounds include mirrored art, foot offsets, shadows and one sampling pixel.
- const {n,h}=item
- const width=n===14?R(631*h/500):n===12?R(h*A.tree.width/A.tree.height):h
- const foot=n===12||n>=14?h:R(h*[122,111,118,110,110,121][n>>2]/128)
- item.py=R(item.y*ivY)
- item.rx=Math.ceil(width/2)+1
- item.top=item.py-foot-1;item.bottom=item.py+Math.max(h-foot,item.big?5:0)+1
- item.serial=++serial;let id=(item.x>>8)+128*(item.y>>8)
- if(!spatial94.has(id))spatial94.set(id,[])
- spatial94.get(id).push(item)}}
+ for(const item of decorIV){
+  const {h,asset,crop,big}=item,src=A[asset]
+  const foot=asset.startsWith('north')?.956:asset==='tree'?.97:asset==='introFern'?.965:
+   asset.startsWith('garden')?[122,111,118,110][+asset.slice(6)>>2]/128:crop?.96:1
+  item.w=R(h*item.width*(crop?crop[2]/crop[3]:src.width/src.height))
+  item.foot=R(h*foot)
+  item.py=R(item.y*ivY)
+  item.rx=Math.ceil(item.w/2)+(big?57:2)
+  item.top=item.py-item.foot-(big?24:1)
+  item.bottom=item.py+Math.max(h-item.foot,big?6:0)+1
+  item.serial=++serial;let id=(item.x>>8)+128*(item.y>>8)
+  if(!spatial94.has(id))spatial94.set(id,[])
+  spatial94.get(id).push(item)
+ }
+}
 function* nearby94(X,Y){
- for(let y=Math.floor((Y-64)/ivY/256);y<=Math.floor((Y+602)/ivY/256);y++)
+ for(let y=Math.floor((Y-64)/ivY/256);y<=Math.floor((Y+690)/ivY/256);y++)
  for(let x=(X-240)>>8;x<=(X+880)>>8;x++){
  let g=spatial94.get(x+y*128);if(g)yield* g}}
+// One reusable source per species and depth, independent of camera or wind.
+function crown136(a){
+ const key=a.asset+'/'+a.layer
+ if(crowns136.has(key))return crowns136.get(key)
+ const src=A[a.asset],g=document.createElement('canvas')
+ g.height=Math.min(424,src.height);g.width=R(g.height*src.width/src.height)
+ const q=g.getContext('2d')
+ q.drawImage(src,0,0,g.width,g.height)
+ q.globalCompositeOperation='source-atop'
+ q.fillStyle={deep:'#32596553',grove:'#234e4931',verge:'#2343210a',overhead:'#12283929'}[a.layer]
+ q.fillRect(0,0,g.width,g.height)
+ crowns136.set(key,g);return g
+}
 function foliage94(a,x,y,q94=c){
- let {h,n,dir}=a
- let key=n===14?'iv_wild':n===12?'tree':n===15?'bolete'+(a.x%4+4)%4:'garden'+(n===13?2:n)
- let src=A[key],id=key+'/'+h,g=paint94.get(id)
- const width=n===14?R(631*h/500):n===12||n===15?R(h*src.width/src.height):h
- if(dir<0){q94.translate(x,y);q94.scale(-1,1);x=y=0}
- const left=x-R(width/2),top=y-(n===12||n>=14?h:R(h*[122,111,118,110,110,121][n>>2]/128))
- const W=Math.ceil(width*canvas.width/640),H=Math.ceil(h*canvas.height/360)
+ const {h,w,asset,crop}=a
+ if(a.flip){q94.translate(x,y);q94.scale(-1,1);x=y=0}
+ const left=x-R(w/2),top=y-a.foot
+ if(a.big){q94.drawImage(crown136(a),left,top,w,h);return}
+ const src=A[asset],id=asset+'/'+(crop?.[1]??0)+'/'+h+'/'+w
+ let g=paint94.get(id)
+ const W=Math.ceil(w*canvas.width/640),H=Math.ceil(h*canvas.height/360)
  if(!g&&q94===c&&W*H<1500000&&paintBudget94>0){
  paintBudget94--
  g=document.createElement('canvas');g.width=W;g.height=H
  const q=g.getContext('2d');q.imageSmoothingQuality='medium'
- if(n===14)q.drawImage(src,0,731,631,500,0,0,W,H)
+ if(crop)q.drawImage(src,...crop,0,0,W,H)
  else q.drawImage(src,0,0,W,H)
  while(paintPixels94+W*H>4000000){
  const oldest=paint94.keys().next().value,prev=paint94.get(oldest)
  paintPixels94-=prev.width*prev.height;paint94.delete(oldest)}
  paint94.set(id,g);paintPixels94+=W*H}
- if(g)q94.drawImage(g,left,top,width,h)
- else if(n===14)q94.drawImage(src,0,731,631,500,left,top,width,h)
- else q94.drawImage(src,left,top,width,h)}
+ if(g)q94.drawImage(g,left,top,w,h)
+ else if(crop)q94.drawImage(src,...crop,left,top,w,h)
+ else q94.drawImage(src,left,top,w,h)}
 function free94(x,y,h,d,phase,depth=0,run=false){
  let i=Math.floor(phase)%4,n=depth?(depth<0?8:10)+(i>>1):i+(run?4:0)
  stamp('wildbear',n,x,y,R(h*(depth?.79:1)),d)}
@@ -221,7 +239,7 @@ function procession94(){
 const bands94=new Map()
 let usedPixels94=0,paintPixels94=0,paintBudget94=0
 function resetBands94(){
- bands94.clear();paint94.clear();paintPixels94=usedPixels94=0;terrainWindowIV=shadeIV=null
+ bands94.clear();paint94.clear();crowns136.clear();paintPixels94=usedPixels94=0;terrainWindowIV=shadeIV=null
 }
 function paintLayers94(layers,warm=false){
  paintBudget94=8

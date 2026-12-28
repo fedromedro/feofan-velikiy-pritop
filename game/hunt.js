@@ -75,27 +75,144 @@ function seedIV(){
  if(big&&decorIV.some(a=>a.big&&(a.x-x)**2+(a.y-y)**2<3200))continue
  if(!big&&d>200&&r()<.65)continue
  let n=big?[0,1,2,2,12,13][R(r()*5)]:[4,5,6,7,9,10,14,15,4,5][Math.floor(r()*10)]
- decorIV.push({x,y,n,big,h:R(big?119+r()*115:n==15?16+r()*16:22+r()*49),dir:r()<.5?1:-1})}
+ decorIV.push({id:"iv-wood-"+j,seed:j,d,x,y,n,big,h:R(big?119+r()*115:n==15?16+r()*16:22+r()*49),dir:r()<.5?1:-1})}
+ compose136()
  decorIV.sort((a,b)=>a.y-b.y);partition94()}
+// Ground coordinates stay unprojected until partition94. Plane speeds apply at
+// crown height only: sliding a whole billboard would detach its roots.
+const planes136={deep:[.89,.94],grove:[.94,.97],verge:[.984,.99],overhead:[1.065,1.04],floor:[1,1]}
+const glades136=[[555,1640],[875,1010],[1550,1780],[2010,700],[2810,1050],[3310,1750],[3940,1160],[4430,450],[4700,1570]]
+function light136(x,y){
+ let d=1
+ for(const [u,v] of glades136)d=Math.min(d,((x-u)/254)**2+((y-v)/210)**2)
+ return (1-d)**2
+}
+function compose136(){
+ const flowers=decorIV.filter(a=>a.n===9||a.n===10)
+ for(const a of flowers)a.sun=light136(a.x,a.y)+.16*S(a.x/61+a.y/49)-a.d/1100
+ const keep=new Set(flowers.sort((a,b)=>b.sun-a.sun).slice(0,R(flowers.length/4)))
+ const trees=[],out=[]
+ function add(id,x,y,asset,h,dir,layer='floor',crop=null){
+  const big=layer!=='floor'
+  if(abs(x-riverIV(y))<109+(big?15:Math.min(32,h*.3)))return
+  const o={id,x,y,asset,h,flip:dir<0,width:1,angle:0,invert:false,layer,big,crop}
+  out.push(o)
+  if(big)trees.push(o)
+ }
+ for(const a of decorIV){
+  const {x,y,n,dir,id}=a,r=rngIV(717113+a.seed*32717),d=a.d
+  if(a.big){
+   const k=r(),layer=d>245?'deep':d>130?'grove':r()<.28?'overhead':'verge'
+   const asset=n===12?'tree':k<.10?'garden1':k<.17?'garden0':k<.44?'north0':k<.68?'north1':k<.88?'north2':'north3'
+   const h=12*R((a.h+(asset.startsWith('north')?32:0))/12)
+   add(id,x,y,asset,h,dir,layer)
+   continue
+  }
+  if(keep.has(a)){add(id,x,y,'garden'+n,a.h,dir);continue}
+  if(n===15){add(id,x,y,'bolete'+(x%4+4)%4,a.h,dir);continue}
+  // A single clump from the investigation atlas, never the interactive den.
+  if(n===14){add(id,x,y,'iv_wild',a.h,dir,'floor',[0,731,631,500]);continue}
+  const k=r(),patch=S(x/77)+S(y/67+x/131)
+  if(d>87&&k<.038){add(id,x,y,'iv_wild',48+R(r()*24),dir,'floor',[650,282,604,412]);continue}
+  let key=k<.11?'garden12':k<.15?'garden13':k<.21?'garden15':k<.29?'garden14':
+   k<.44&&d>36?'hazel18b':k<.66?'introFern':patch>0?'garden4':'garden5'
+  let h=key==='garden14'?a.h*.65:key==='garden12'?a.h*.78:a.h
+  add(id,x,y,key,R(Math.min(h,22+d*.95)),dir)
+ }
+ // Fill large openings with uneven groups of younger conifers and birches.
+ for(const a of trees.slice()){
+  const {x,y,id}=a,r=rngIV(917+x*6191+y*31)
+  if(r()<.64){
+   const u=x+R(50+r()*50)*(r()<.5?1:-1),v=y-38-R(r()*56)
+   if(edgeIV(u,v)>65&&!(u<490&&v>1470&&v<1760||u>5060&&v>920&&v<1230)
+      &&!trees.some(b=>(b.x-u)**2+(b.y-v)**2<2704))
+    add(id+'-sapling',u,v,r()<.6?'north1':'north2',120+12*R(r()*5),-1,'deep')
+  }
+  const u=x+R((r()-.5)*55),v=y+7+R(r()*12)
+  if(edgeIV(u,v)>16)add(id+'-foot',u,v,r()<.35?'garden14':'introFern',27+R(22*r()),r()<.5?-1:1)
+ }
+ decorIV=out
+}
+// Evaluate the same fields on both sides of a tile. Only the cached soil is
+// painted here. Collision widths and the ford still come from the original map.
+function floor136(q,x,y){
+ const tile=q.createImageData(320,320),data=tile.data
+ const edges=new Float32Array(33*33),light=new Float32Array(edges.length)
+ const segments=segIV.filter(e=>Math.min(e.x,e.x+e.u)<x+520&&Math.max(e.x,e.x+e.u)>x-200&&
+   Math.min(e.y,e.y+e.v)<(y+320)/ivY+200&&Math.max(e.y,e.y+e.v)>y/ivY-200)
+ for(let j=0,k=0;j<=32;j++)for(let i=0;i<=32;i++,k++){
+  const u=x+i*10,v=(y+j*10)/ivY
+  let d=68
+  for(const e of segments){
+   const dx=u-e.x,dy=v-e.y,l=clamp((dx*e.u+dy*e.v)/e.len,0,1)
+   d=Math.min(d,Math.sqrt((dx-l*e.u)**2+(dy-l*e.v)**2)-e.w)
+  }
+  edges[k]=d
+  light[k]=light136(u,v)*26+S(u*.019+j*.13+y*.013)*6
+ }
+ function sample(field,k,a,b){
+  return (field[k]*(1-a)+field[k+1]*a)*(1-b)+(field[k+33]*(1-a)+field[k+34]*a)*b
+ }
+ const words=new Uint32Array(data.buffer)
+ for(let j=0;j<320;j+=2)for(let i=0;i<320;i+=2){
+  const u=x+i,v=y+j,k=((j/10)|0)*33+((i/10)|0),a=i%10*.1,b=j%10*.1
+  let seed=Math.imul(u>>1,374761393)+Math.imul(v>>1,668265263)
+  seed=Math.imul(seed^(seed>>>13),1274126177)
+  const grain=(seed>>>24)/255-.5
+  const leaf=S(u*.17+S(v*.11)*2)*S(v*.23-u*.08)
+  const patch=S(u*.043+v*.035+leaf*.4)*S(v*.052-u*.018)
+  const d=sample(edges,k,a,b)+6*patch+4*leaf+grain*5
+  const path=clamp((-d-10)/22,0,1),moss=clamp(1-abs(d+6)/48,0,1)
+  const l=grain*21+leaf*6+patch*11+sample(light,k,a,b)
+  const p=j*320+i
+  data[p*4]=41+136*path+53*moss+l
+  data[p*4+1]=79+48*path+51*moss+l
+  data[p*4+2]=48+26*path+6*moss+l*.62
+  data[p*4+3]=255
+  words[p+1]=words[p+320]=words[p+321]=words[p]
+ }
+ q.putImageData(tile,0,0)
+ // Edge cells overlap so that even a leaf crossing a cache seam is complete.
+ for(let j=-1;j<=20;j++)for(let i=-1;i<=20;i++){
+  const r=rngIV(Math.imul((x>>4)+i,734123)^Math.imul((y>>4)+j,432743))
+  const u=i*16+R(16*r()),v=j*16+R(16*r()),d=edgeIV(x+u,(y+v)/ivY)
+  if(d<-32&&r()<.52)continue
+  if(r()<.24){
+   const w=6+R(8*r())
+   q.save();q.globalAlpha=.56;q.translate(u,v);q.rotate(r()*3)
+   q.drawImage(A['leafFall'+Math.floor(6*r())],-w/2,-w/4,w,w/2);q.restore()
+  }else if(d<-21){
+   q.fillStyle='#653e2b85';q.fillRect(u,v,4,2)
+   q.fillStyle='#ffe2a8ad';q.fillRect(u,v-1,3,1)
+   q.beginPath();q.moveTo(u-6,v);q.lineTo(u-2,v+2);q.strokeStyle='#65432994';q.stroke()
+  }else{
+   q.fillStyle='#173c2980';q.fillRect(u-3,v,7,2)
+   for(let m=-2;m<=2;m++){
+    q.beginPath();q.moveTo(u+m,v);q.lineTo(u+2*m,v-2-r()*5)
+    q.strokeStyle=m<0?'#b4c85a99':'#618631bd';q.stroke()
+   }
+  }
+ }
+}
+function shade136(q,x,y){
+ // Cast onto the soil before the water, clues and walkers are painted.
+ for(const a of nearby94(x,y)){
+  if(!a.big)continue
+  const u=a.x-x-a.w*.2,v=a.py-y+6,w=a.w*.7
+  if(u+w<0||u-w>320||v-w*.35>320||v+w*.35<0)continue
+  q.save();q.translate(u,v);q.scale(w,w*.35)
+  const shade=q.createRadialGradient(0,0,.08,0,0,1)
+  shade.addColorStop(0,'#0e24286b');shade.addColorStop(1,'#0e242800')
+  q.fillStyle=shade;q.fillRect(-1,-1,2,2);q.restore()
+ }
+}
 // Lazy ground tiles. Path widths and ford match the collision network.
 function terrainIV(X,Y){
  let id=X+','+Y,g=tilesIV.get(id)
  if(g)return g
  g=document.createElement('canvas');g.width=g.height=320
  let q=g.getContext('2d'),r=rngIV(471*X+8911*Y+930),x=X*320,y=Y*320
- q.fillStyle='#42672d';q.fillRect(0,0,320,320)
- q.save();q.translate(-x,-y);q.scale(1,ivY);q.lineCap='round'
- for(let [f,col] of [[1.45,'#557b2b'],[1.16,'#719239'],[.92,'#96ae40'],[.73,'#74812e'],[.66,'#966433'],[.59,'#c38b4c'],[.48,'#dca961']]){
- q.strokeStyle=col
- for(let e of segIV){q.lineWidth=e.w*2*f;q.beginPath();q.moveTo(e.x,e.y);q.lineTo(e.x+e.u,e.y+e.v);q.stroke()}}
- q.restore()
- for(let j=0;j<14800;j++){
- let u=R(r()*320),v=R(r()*320),l=j<1200?14:j<5200?5:2
- q.fillStyle=r()<.5?'#40231924':'#fff79d36';q.fillRect(u,v,1+r()*l*1.6,1+r()*l*.55)}
- for(let j=0;j<290;j++){
- let u=R(r()*320),v=R(r()*320),d=edgeIV(x+u,(y+v)/ivY)
- if(d<-49){q.fillStyle='#935728aa';q.fillRect(u,v,5,2);q.fillStyle='#ffe2a0';q.fillRect(u,v-1,4,1)}
- else{q.fillStyle='#22462598';q.fillRect(u,v,9,3);q.fillStyle='#9aca42';for(let i=0;i<4;i++)q.fillRect(u+i*2,v,1,-1-r()*5)}}
+ floor136(q,x,y);shade136(q,x,y)
  for(let v=0;v<320;v+=2){
  let h=(v+y)/ivY,u=R(riverIV(h))-x
  if(u< -120||u>440)continue
@@ -319,6 +436,39 @@ function paintTerrainIV(X,Y,prepare=false){
  cache=terrainWindowIV={x,y,sx,sy,g}}
  if(!prepare)c.drawImage(cache.g,cache.x,cache.y,cache.g.width/sx,cache.g.height/sy)
 }
+function air136(X,Y){
+ const clock=reduce?0:t
+ for(const [x,v] of glades136){
+  const y=v*ivY
+  if(x<X-210||x>X+1000||y<Y-60||y>Y+700)continue
+  c.save();c.translate(x,y);c.transform(1,0,-.47,1,0,0)
+  const ray=c.createLinearGradient(0,-320,0,26)
+  ray.addColorStop(0,'#fff9b300');ray.addColorStop(.65,'#fff3a513');ray.addColorStop(1,'#ffec8700')
+  c.fillStyle=ray
+  for(const [u,w] of [[-94,42],[-41,10],[5,68]]){
+   const z=u+5*S(clock*.39+x)
+   c.beginPath();c.moveTo(z,-320);c.lineTo(z+w*.48,-320)
+   c.lineTo(z+w,26);c.lineTo(z-16,26);c.fill()
+  }
+  c.restore()
+  if(!reduce&&y>Y-10&&y<Y+420)flutter(x+52*S(clock*.66+v),y-23+14*S(clock*1.35+x),clock+v,.45)
+ }
+ if(reduce)return
+ for(let i=0;i<6;i++){
+  const phase=((clock*.125+i*.381-Y*1.025/395)%1+1)%1
+  const x=((i*389+phase*66-X*1.035)%800+800)%800-80
+  c.save();c.globalAlpha=.72*S(phase*Math.PI)
+  sprite('leafFall'+i,X+x+18*S(phase*13+i),Y+phase*395,5,1,phase*9+i)
+  c.restore()
+ }
+}
+function lean136(a,X,Y){
+ const [kx,ky]=planes136[a.layer]
+ const wind=reduce?0:1.55*S(t*1.23+a.x*.014+a.y*.005)
+ const dx=clamp((X+320-a.x)*(1-kx),-52,52)+wind
+ const dy=clamp((Y+180-a.py+a.foot*.65)*(1-ky),-20,20)
+ c.translate(a.x,a.py);c.transform(1,0,-dx/a.foot,1-dy/a.foot,0,0)
+}
 function renderIV(){
  let X=R(camIV[0])-320,Y=R(camIV[1])-192
  c.save();c.translate(-X,-Y)
@@ -335,6 +485,7 @@ function renderIV(){
  if(X>3590&&Y<355&&Y+360>85&&!db.concertLights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
  plant(8+j%3,x,y-22,31+j%3*13);candy(j%4,x+10,y+5+11*S(j*7),.68);if(j%3==0)flutter(x+14*S(t+j),y-37+6*S(t*2+j),t+j,.73)}
  paintLayers94(buildLayersIV(X,Y,partyIV()))
+ air136(X,Y)
  c.restore()
  prepareShadeIV()
  c.save();c.resetTransform();c.drawImage(shadeIV,0,0);c.restore()
@@ -343,7 +494,9 @@ let shadeIV
 function buildLayersIV(X,Y,actors,warm=false){
  const visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
  const layers=actors.map((p,i)=>warm?{y:p[1]*ivY}:walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
- if(!warm){tracesIV(X,Y);ground134(layers,visible);leaves15(layers,visible,cover)}
+ if(!warm){tracesIV(X,Y);ground134(layers,visible);leaves15(layers,visible,cover)
+  for(const [key,x,y] of finds134)if(visible(x,y*ivY)&&available134(key))cover.push([x,y*ivY-6])
+ }
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
  let x=m.x,y=R(m.y*ivY);cover.push([x,y-12])
  layers.push({y,paint(){shadow(x,y,13);prop(0,x,y,27)}})}
@@ -361,14 +514,17 @@ function buildLayersIV(X,Y,actors,warm=false){
  // Offset the guard bands by depth to avoid rebuilding every row together.
  const offset=((y>>7)*19)&63,ax=Math.floor((X+offset)/64)*64-offset
  if(x+a.rx<ax-8||x-a.rx>ax+712||a.bottom<ay-8||a.top>ay+400)continue
- let hide=h>39&&cover.some(([u,v])=>v<y&&v>y-h-8&&abs(u-x)<.48*h+14)
+ let hide=h>39&&cover.some(([u,v])=>v<y+6&&v>a.top-12&&abs(u-x)<a.w*.5+16+(big?abs(u-X-320)*(abs(1-planes136[a.layer][0]))+10:0))
  if(!warm&&actIV&&abs(x-actIV.a[1])<h*.48+62&&abs(y-actIV.a[2]*ivY)<h)hide=true
  let to=hide?.23:1,from=warm?to:fadeIV.get(a)??to
  let alpha=hide?Math.min(.33,from+(to-from)*.4):from+(to-from)*.18;if(!warm)fadeIV.set(a,alpha)
- layers.push({y,staticArt:alpha>.999?a:null,paint(){
+ layers.push({y,staticArt:!big&&alpha>.999?a:null,paint(){
  c.save();c.globalAlpha=alpha
- if(big)shadow(x,y,h*.28)
- foliage94(a,x,y)
+ if(big){
+  shadow(x,y,a.w*.36)
+  lean136(a,X,Y)
+  foliage94(a,0,0)
+ }else foliage94(a,x,y)
  c.restore()}})}
  return layers.sort((a,b)=>a.y-b.y)
 }
