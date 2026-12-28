@@ -1,4 +1,8 @@
 const sheets={
+"investigation/prints192":[192,192,2,["dino192","yeti192"]],
+"investigation/clues192":[192,192,3,["bolete192","twig192","leaves192","fox192","moose192","bird192","boar192","fur192","pair192","horse192","duck192","squirrel192"]],
+"investigation/oak192":[521,864,1,["oak192"]],
+"investigation/willow192":[450,864,1,["willow192"]],
 "cart/openChest151":[336,388,1,["openChest151"]],
 "obstacles/puddle19":[192,74,1,["puddle19"]],
 "cart/stride19":[256,256,2,["stride19_0","stride19_1","stride19_2","stride19_3","stride19_4","stride19_5"]],

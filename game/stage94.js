@@ -51,9 +51,11 @@ function crown136(a){
  const key=a.asset+'/'+a.layer
  if(crowns136.has(key))return crowns136.get(key)
  const src=A[a.asset],g=document.createElement('canvas')
- g.height=Math.min(424,src.height);g.width=R(g.height*src.width/src.height)
+ // Limit only the distant haze. Near crowns keep source detail up to display scale.
+ const limit=a.layer==='deep'?424:Math.max(424,Math.ceil(288*canvas.height/360))
+ g.height=Math.min(limit,src.height);g.width=R(g.height*src.width/src.height)
  const q=g.getContext('2d')
- q.drawImage(src,0,0,g.width,g.height)
+ q.imageSmoothingQuality='high';q.drawImage(src,0,0,g.width,g.height)
  q.globalCompositeOperation='source-atop'
  q.fillStyle={deep:'#32596553',grove:'#234e4931',verge:'#2343210a',overhead:'#12283929'}[a.layer]
  q.fillRect(0,0,g.width,g.height)

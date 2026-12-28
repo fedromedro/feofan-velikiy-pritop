@@ -18,7 +18,7 @@ function leaves15(layers,visible,cover){
    rect(-13,-12,26,26,'#efd7a1');rect(-12,-11,24,24,yardDisc15[3])
    oval(0,1,8,8,ink);oval(0,1,3,3,gold);c.restore()
   }
-  for(let i=-3;i<=3;i++)sprite('leafFall'+(i+3)%6,x+4+i*(5+u*7),y+3+2*S(i*6.7),19+i%3,1,i*.76)
+  for(let d of [-1,1])sprite('leaves192',x+d*(9+25*u),y+5,35,d,d*.25*u)
   sprite('introFern',x+16+u*14,y+3,33,-1)
  }})
 }
@@ -104,6 +104,8 @@ function span136(o,x,y){
  const u=x-o[1],v=y-o[2]-u*o[5]/ivY
  return Math.max(abs(u)/o[3],abs(v)/o[4])
 }
+// This stone is scenery. The normal landing on the first ford stone triggers the encounter.
+const frog192=[R(riverIV(854)),854]
 function fordStone136(x,y){
  for(let i=1;i<=2;i++){
   const [u,v]=leaps136[0].points[i]
@@ -269,18 +271,18 @@ function compose136(){
   const {x,y,n,dir,id}=a,r=rngIV(717113+a.seed*32717),d=a.d
   if(a.big){
    const k=r(),layer=d>245?'deep':d>130?'grove':r()<.28?'overhead':'verge'
-   const asset=n===12?'tree':k<.10?'garden1':k<.17?'garden0':k<.44?'north0':k<.68?'north1':k<.88?'north2':'north3'
+   const asset=n===12?'tree':k<.10?'willow192':k<.17?'oak192':k<.44?'north0':k<.68?'north1':k<.88?'north2':'north3'
    const h=12*R((a.h+(asset.startsWith('north')?32:0))/12)
    add(id,x,y,asset,h,dir,layer)
    continue
   }
   if(keep.has(a)){add(id,x,y,'garden'+n,a.h,dir);continue}
-  if(n===15){add(id,x,y,'bolete'+(x%4+4)%4,a.h,dir);continue}
+  if(n===15){add(id,x,y,x%3?'bolete192':'pair192',a.h,dir);continue}
   // A single clump from the investigation atlas, never the interactive den.
   if(n===14){add(id,x,y,'iv_wild',a.h,dir,'floor',[0,731,631,500]);continue}
   const k=r(),patch=S(x/77)+S(y/67+x/131)
   if(d>87&&k<.038){add(id,x,y,'iv_wild',48+R(r()*24),dir,'floor',[650,282,604,412]);continue}
-  let key=k<.11?'garden12':k<.15?'garden13':k<.21?'garden15':k<.29?'garden14':
+  let key=k<.11?'garden12':k<.15?'garden13':k<.21?'twig192':k<.29?'garden14':
    k<.44&&d>36?'hazel18b':k<.66?'introFern':patch>0?'garden4':'garden5'
   let h=key==='garden14'?a.h*.65:key==='garden12'?a.h*.78:a.h
   add(id,x,y,key,R(Math.min(h,22+d*.95)),dir)
@@ -456,7 +458,7 @@ const cluesIV=[
  ['meal',1680,1590,'Обрывок бечёвки','На такой бечёвке у нас колбаса висела! Запах уходит к ручью.','meat',1],
  ['bank',2110,1250,'Мокрые отпечатки','У воды запах пропал. Поищем камни выше по течению.','paw',1],
  ['mud',2125,1960,'Следы в иле','Здесь глубоко. А эти лапы с перепонками. Утки!','old',-1],
- ['ford',2150,900,'Клочок на осоке','Рыжая шерсть! Через ручей по плоским камням шла.','fur',1],
+ ['ford',2094,900,'Клочок на осоке','Рыжая шерсть! Через ручей по плоским камням шла.','fur',1],
  ['print',2430,890,'След на песке','Из воды вышла с добычей. Видишь, сыр раскрошился?','cheese',1],
  ['nibble',2700,1030,'Крошки','Свежий сыр. Дальше по тропе, за большой елью, ещё следы.','cheese',1],
  ['deer',3210,518,'Парные следы','Сохатый тут бродил. Вон как кору ободрал!','hoof',-1],
@@ -496,7 +498,7 @@ const runs136=[
  ['fork','read','thread',[[1044,1598],[1150,1696],[1220,1755]],'fur'],
  ['fork','chase','dust',[[1044,1598],[1080,1520],[1100,1410]],'stale'],
  ['fork','circle','grass',[[1044,1598],[1170,1590],[1310,1630],[1362,1591]],'grass'],
- ['ford','scout','reeds',[[2150,900],[2110,820],[2090,728]],'reeds'],
+ ['ford','scout','reeds',[[2094,900],[2110,820],[2090,728]],'reeds'],
  ['ford','cross','shore',[[2386,900],[2430,890]],'print'],
  ['rustle','chase','shells',[[2762,1166],[2755,1275],[2670,1340],[2652,1415]],'shells'],
  ['briar','log','bark',[[4460,1470],[4600,1490],[4726,1517]],'bark']
@@ -568,17 +570,17 @@ function caseMenu136(){
   else if(choice==='log')wildIV(1,x,194,44)
   else if(choice==='circle'||choice==='check')sprite('hazel18b',x,195,52)
   else if(choice==='scout'||k==='ford')sprite('introFern',x,194,49)
-  else if(k==='briar')sprite('garden15',x,198,62)
+  else if(k==='briar')sprite('fur192',x,198,62)
   else{
-   oval(x,165,38,20,'#bf924f')
-   pawIV(x-13,171,1.1,.88);pawIV(x+10,159,1.1,.77,k==='fork'&&i===1)
+   pawIV(x-15,173,1.1,.95,k==='rustle'?'squirrel192':'fox192',k==='fork'&&i===1?33:24)
+   pawIV(x+15,157,1.1,.92,k==='rustle'?'squirrel192':'fox192',28)
   }
  })
  label(touch?'Коснись варианта':'Стрелки   •   F — выбрать',320,278,14,white)
 }
 function clueTrail136(layers,visible,cover){
  const q=inquiry136()
- function marks(points,old=false,scale=1){
+ function marks(points,old=false,scale=1,key){
   for(let i=1;i<points.length;i++){
    const [x,y]=points[i-1],[u,v]=points[i],angle=Math.atan2((v-y)*ivY,u-x)
    const steps=Math.ceil(Math.hypot(u-x,v-y)/27)
@@ -586,7 +588,7 @@ function clueTrail136(layers,visible,cover){
     const a=x+(u-x)*j/steps,b=y+(v-y)*j/steps
     if(!visible(a,b*ivY,15)||!safeIV(a,b))continue
     c.save();c.translate(a,b*ivY-rise136(a,b)+(j%2?3:-3));c.scale(scale,scale)
-    pawIV(0,0,angle+Math.PI/2,old?.39:.69)
+    pawIV(0,0,angle+Math.PI/2,old?.39:.69,key)
     c.restore()
    }
   }
@@ -598,19 +600,19 @@ function clueTrail136(layers,visible,cover){
  for(const run of runs136){
   const [,,id,path,target]=run
   if(!runOpen136(run))continue
-  marks(path,id==='dust'||id==='shells',id==='dust'?1.42:id==='shells'?.72:1)
+  marks(path,id==='dust'||id==='shells',id==='dust'?1.42:id==='shells'?.72:1,id==='shells'?'squirrel192':undefined)
   if(!extras136[target])continue
   const [x,y]=path[path.length-1],v=y*ivY-rise136(x,y)
   if(!visible(x,v))continue
   cover.push([x,v-4])
   if(id==='grass'){
    for(let j=-2;j<=2;j++)sprite('garden4',x+j*7,v+4,18,1,1.05)
-   sprite('leafFall3',x,v,11)
+   sprite('leaves192',x,v,18)
   }else if(id==='reeds'){
    sprite('introFern',x+18,v+1,36)
-   for(let j=0;j<2;j++)poly([x+j*14-6,v,x+j*14-4,v-6,x+j*14,v-2,x+j*14+4,v-7,x+j*14+5,v,x+j*14,v+3],'#573723')
+   for(let j=0;j<2;j++)pawIV(x+j*15,v-6*j,.6,1,'duck192')
   }else if(id==='shells'){
-   for(let j=0;j<4;j++)sprite('leafFall'+j,x-12+j*8,v+4*S(j),10,1,j)
+   sprite('leaves192',x,v+5,23)
    oval(x,v,5,4,'#613a1c');oval(x,v-2,4,2,'#dab979')
   }else{pawIV(x,v,1.45);foodIV(x+17,v+1)}
  }
@@ -619,7 +621,7 @@ function clueTrail136(layers,visible,cover){
  if(iv.seen.stale&&q.decisions.fork==='chase'&&nearIV(1100,1410,245))marks([[1100,1410],[1044,1598],[1160,1710]])
  if(q.events.mooseTrail&&!iv.seen.snack&&iv.x>3020)marks([[3344,772],[3350,900],[3460,1010],[3570,1120]])
  if(iv.seen.grass&&iv.x<1930)marks([[1362,1591],[1410,1556],[1600,1516],[1700,1480],[1830,1150]])
- if(iv.seen.reeds&&!iv.seen.frog)marks([[2090,728],[2110,815],[2150,900]])
+ if(iv.seen.reeds&&!iv.seen.frog)marks([[2090,728],[2110,815],[2094,900]])
  if(iv.seen.briar||iv.seen.bark)marks([[4726,1517],[4770,1530],[4878,1420],[4960,1330]])
  const x=bush136[1]-27,v=bush136[2]*ivY-8
  if(!visible(x,v,105))return
@@ -652,7 +654,7 @@ const spots136g=[
 ]
 const offers136g={
  inkberry:['Уж больно блестят. Как быть?',[['taste','Отведать','garden7'],['sniff','Понюхать','garden5'],['leave','Оставить','introFern']]],
- hive:['В дупле гудит. Что там?',[['tap','Постучать','garden15'],['listen','Прислушаться','crew6_0'],['leave','Обойти','introFern']]],
+ hive:['В дупле гудит. Что там?',[['tap','Постучать','twig192'],['listen','Прислушаться','crew6_0'],['leave','Обойти','introFern']]],
  tusks:['Кабан пятачком поддел корягу…',[['dig','Помочь рыть','garden14'],['yield','Уступить путь','crew1_3'],['wait','Затаиться','hazel18b']]]
 }
 const hive136g=spots136g.find(a=>a[0]==='hive'),flock136g=spots136g.find(a=>a[0]==='flock')
@@ -813,6 +815,7 @@ function wildCast136g(layers,visible,cover){
    }
    c.restore()
   }})
+  if(k==='flock'&&e.flock)for(let j=0;j<3;j++)pawIV(x-26+j*11,v+8-j*4,.6,.81,'bird192',11)
   if(k==='flock'&&(!e.flock||now-e.flight<1.7))layers.push({y:v+1,paint(){
    for(let j=0;j<4;j++){
     const f=clamp(((now-(e.flight??now))-.1*j)/1.4,0,1)
@@ -1079,7 +1082,7 @@ function searchTick(dt){
  gather94()
  if(begin134())return
  if(Math.floor(iv.time/3)!=Math.floor((iv.time-dt)/3))save()
- if(!iv.seen.frog&&abs(iv.x-2250)<60&&abs(iv.y-914)<115){iv.seen.frog=true;popIV=1.86;frogCue18=true;save()}
+ if(!iv.seen.frog&&nearIV(...frog192,89)){iv.seen.frog=true;popIV=1.86;frogCue18=true;save()}
 
  if(iv.time-adviceIV>46&&!iv.hint){iv.hint=true;notify(noteIV());ttl=5}
 }
@@ -1094,10 +1097,10 @@ function bearIV(i,x,y,h,d=1){
  let j=i%4
  cropIV('tracker',[j*443,i<4?68:422,443,i<4?268:409],x,y,R(h*1.08),i<4?R(h*.65):h,d)}
 function foodIV(x,y,meat=false){shadow(x,y,13);stamp('food',meat?4:3,x,y,21)}
-function pawIV(x,y,angle,alpha=1,hoof=false){
+const spoor192={berries:'boar192',hoof:'horse192',deer:'moose192',mud:'duck192',burrow:'squirrel192'}
+function pawIV(x,y,angle,alpha=1,key='fox192',h=16){
  c.save();c.globalAlpha*=alpha;c.translate(R(x),R(y));c.rotate(angle)
- if(hoof){for(let i of [-1,1])oval(i*3,0,2.4,6,'#4e3025')}
- else{oval(0,1,4,3,'#61341a');for(let i of [-4,0,4])oval(i,-5+abs(i)*.45,1.6,2,'#59301d')}
+ c.drawImage(A[key],-h/2,-h/2,h,h)
  c.restore()}
 function clueIV(a){
  let [k,x,y,,,kind]=a;y=R(y*ivY)
@@ -1105,29 +1108,24 @@ function clueIV(a){
  if(k==='root')return
  c.save();if(iv.seen[k])c.globalAlpha=.46
  if(kind==='fur'){
- poly([x-18,y,x+12,y-21,x+5,y-9,x+19,y-11,x+3,y-5,x-8,y+1],'#7e4920','#422217')
- for(let j=0;j<6;j++)poly([x+j,y-12,x+6+j,y-19,x+9+j,y-20-j%3,x+6+j,y-12],j%2?'#ffcd70':'#ec5d13',null)
+  sprite('fur192',x,y+3,32)
  }else if(kind==='meat'||kind==='cheese')foodIV(x,y,kind==='meat')
- else for(let j=-1;j<2;j++)pawIV(x+j*18,y+j*4+(j%2)*4,k==='stale'?-.25:1.9,kind==='old'?.53-j*.21:1,kind==='hoof')
+ else for(let j=-1;j<2;j++)pawIV(x+j*18,y+j*4+(j%2)*4,k==='stale'?-.25:1.9,kind==='old'?.53-j*.21:1,spoor192[k])
  if(k==='berries'){
-  for(let j=-2;j<=2;j++){
-   oval(x+j*12,y+10+3*S(j*4),10,4,'#653d25')
-   sprite('leafFall'+(j+2),x+j*13,y+8+3*S(j*4),10,1,j*.7)
-  }
-  pawIV(x+34,y+10,1.9,.86,true)
+  sprite('leaves192',x-11,y+11,26)
+  pawIV(x+34,y+10,1.9,.86,'boar192')
  }
  if(k==='deer'){
-  c.save();c.translate(x+33,y+10);c.scale(1.55,1.55);pawIV(0,0,2.4,.85,true);c.restore()
+  c.save();c.translate(x+33,y+10);c.scale(1.55,1.55);pawIV(0,0,2.4,.85,'moose192');c.restore()
  }
  if(k==='berries'||k==='last')for(let j=-1;j<=1;j++)sprite('garden4',x+j*12,y+5,18,1,.95)
- if(k==='rush'||k==='briar')sprite('garden15',x-11,y+4,30)
+ if(k==='rush'||k==='briar')sprite('twig192',x-19,y+6,27)
  if(kind==='leaves'){
  let open=iv.seen[k]?1:ease85(z/.78)
- for(let j=-4;j<=4;j++)sprite('leafFall'+((j+6)%6),x+j*(4+open*6),y+5+7*S(j*19)-9*open,13)
  if(k==='camp')foodIV(x+32,y+4)
- else{
- poly([x-33,y+1,x-16,y-8,x-18,y-5,x-8,y-6,x-16,y-2,x-34,y+4],'#8b4e24','#432819')
- rect(x-34,y,3,3,'#fbd991')}}
+ else if(k!=='rush')sprite('twig192',x-22,y+6,22)
+ for(let d of [-1,1])sprite('leaves192',x+d*(9+25*open),y+9-7*open,30,d,d*.38*open)
+ }
  c.restore()}
 function walkerIV(i,p){
  if(actIV?.route)return actor136d(i,p,actIV)
@@ -1300,6 +1298,15 @@ function crossings136(X,Y){
   crag132(3,x,v+9,60,i===1?25:32,i===1?1:-1)
   for(let j=0;j<8;j++)rect(x-19+j*5,v+5+2*S(j+t*4),4,1,'#dafaf1b0')
  }
+ if(visible(...frog192)){
+  const [x,y]=frog192,v=R(y*ivY)
+  crag132(3,x,v+6,44,15)
+  for(const d of [-1,1])for(let i=0;i<6;i++){
+   const u=(t*1.14+i/6)%1
+   rect(x+d*(15+6*S(u*Math.PI))-2,v-8+16*u,4,1,'#d7f9ef99')
+  }
+  animal(6,x,v-6,1,false)
+ }
  if(visible(3810,1940)){
   for(let i=-3;i<=3;i++){
    const y=1940+9*S(i*4),x=brook136(y)[0]+i*10
@@ -1366,7 +1373,7 @@ function renderIV(){
  c.save();c.translate(-X,-Y)
  paintTerrainIV(X,Y)
  crossings136(X,Y)
- if(X<2450&&X>1450&&Y<660&&Y+360>510)animal(6,2216,ivY*868,1,false)
+
  if(X<600&&Y<610&&Y+360>420)for(let j=-1;j<=1;j++)wildIV(2,384+j*54+2*S(t*3+j),565+11*j,94+j*13,j===1?-1:1)
  if(X>3590&&Y<355&&Y+360>85&&!db.concertLights)for(let j=0;j<10;j++){let x=4200+j*46,y=(j<3?401-j*14:355+19*(j-3))*ivY
  plant(8+j%3,x,y-22,31+j%3*13);candy(j%4,x+10,y+5+11*S(j*7),.68);if(j%3==0)flutter(x+14*S(t+j),y-37+6*S(t*2+j),t+j,.73)}
@@ -1381,10 +1388,11 @@ let shadeIV
 function buildLayersIV(X,Y,actors,warm=false){
  const visible=(x,y,r=100)=>x>X-r&&x<X+640+r&&y>Y-60&&y<Y+360+r
  const layers=actors.map((p,i)=>warm?{y:p[1]*ivY}:walkerIV(i,p)),cover=actors.map(([x,y])=>[x,y*ivY-30])
+ if(visible(frog192[0],frog192[1]*ivY))cover.push([frog192[0],frog192[1]*ivY-16])
  for(const [x,y,,,lift] of actors)if(lift)cover.push([x,y*ivY-lift-32])
  for(const {points} of leaps136)for(const [x,y] of points)if(visible(x,y*ivY))cover.push([x,y*ivY-5])
  for(const [,x,y,w] of spans136)if(visible(x,y*ivY,180))for(const d of [-.7,0,.7])cover.push([x+d*w,y*ivY-8])
- if(!warm){tracesIV(X,Y);clueTrail136(layers,visible,cover);wildCast136g(layers,visible,cover);ground134(layers,visible);leaves15(layers,visible,cover)
+ if(!warm){tracesIV(X,Y,cover);clueTrail136(layers,visible,cover);wildCast136g(layers,visible,cover);ground134(layers,visible);leaves15(layers,visible,cover)
   for(const [key,x,y] of finds134)if(visible(x,y*ivY)&&available134(key))cover.push([x,y*ivY-6])
  }
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
@@ -1476,7 +1484,7 @@ function huntHud(){
  button('II',607,25,46,39,pause)
  let a=findIV()
  if(popIV>0){
-  aside71(false,popIV)
+  c.save();c.translate(0,83-(touch?250:321));aside71(false,popIV);c.restore()
   if(frogCue18){frogCue18=false;frogBass18()}
  }
  else if(ttl>0)label(toast,320,67,13,white)
@@ -1528,9 +1536,13 @@ function storyTickIV(dt){
  if(age>3.1)endIV()}}
 function backdropIV(){
  vistaPixels(310,0,640,360,0,0,640,360)
- for(let i=0;i<17;i++)plant(i%3?2:0,i*43-18,202+23*S(i*11),131+49*S(i*15))
+ for(let i=0;i<17;i++){
+  const x=i*43-18,y=202+23*S(i*11),h=131+49*S(i*15)
+  if(scene==='reckoning')sprite(i%3?'north1':'oak192',x,y,h,i%2?1:-1)
+  else plant(i%3?2:0,x,y,h)
+ }
  c.drawImage(terrainIV(1,3),0,189);c.drawImage(terrainIV(2,3),320,189)
- for(let i=0;i<20;i++)plant([4,7,10,5][i%4],i*35,208+6*S(i),34+29*S(i*4)**2)
+ for(let i=0;i<20;i++)if(scene!=='reckoning'||i<10||i>16)plant([4,7,10,5][i%4],i*35,208+6*S(i),34+29*S(i*4)**2)
  for(let [x,h] of [[-5,315],[631,276]])sprite('tree',x,254,h)
  for(let x of [18,85,553,640])wildIV(2,x,384,100)}
 // Chapter IV, encounter. z stops for dialogue, t continues for incidental motion.
@@ -1612,7 +1624,7 @@ function breeze94(dt){
 }
 function laneWind07(w){
  const force=w*(.78+.22*S(t*3))
- for(const [x,y,h] of [[62,155,32],[114,192,21],[323,193,21],[609,168,39]]){
+ for(const [x,y,h] of [[114,192,21],[323,193,21],[609,168,39]]){
   sprite('introGrass',x,y,h,1,-force*(.21+.08*S(5*t+x)))
  }
  if(!w)return
@@ -1770,6 +1782,33 @@ function denIV(z){
  c.drawImage(A['vixen'+fr],-377,-252,564,564);c.restore()}
  c.restore()
  if(z<1.38)rect(0,0,640,360,'rgba(8,4,10,'+(1-ease85(z/1.38))+')')}
+// Project the original alpha onto the ground, independent of the throw arc.
+const stockShade192=new Map()
+function stock192(key,x,y,h,lift=0){
+ const src=A[key],w=R(h*src.width/src.height)
+ let shade=stockShade192.get(key)
+ if(!shade){
+  shade=document.createElement('canvas');shade.width=w*3;shade.height=h*3
+  const q=shade.getContext('2d')
+  q.drawImage(src,0,0,w*3,h*3)
+  q.globalCompositeOperation='source-in';q.fillStyle='#271620';q.fillRect(0,0,w*3,h*3)
+  stockShade192.set(key,shade)
+ }
+ c.save();c.translate(R(x),R(y)+1);c.transform(1,0,-.12,.18,0,0)
+ c.globalAlpha*=.38/(1+lift*.08)
+ c.drawImage(shade,-R(w/2),-h,w,h);c.restore()
+ sprite(key,x,y+R(h*(key==='stores93'?.04:.02))-lift,h)
+}
+const throws192=[[398,249,195,280],[421,251,210,281],[411,254,182,285],
+ [434,256,201,289],[394,260,216,292],[420,263,192,296]]
+function provisions192(z,front){
+ for(let j=0;j<throws192.length;j++){
+  const u=ease85((z-2.36-j*.16)/.68)
+  if((u>0)!==front)continue
+  const [x,y,a,b]=throws192[j]
+  stock192(j%2?'food4':'food3',x+(a-x)*u,y+(b-y)*u,j%2?17:15,58*S(Math.PI*u))
+ }
+}
 function storyDrawIV(){
  let z=age
  if(scene==='rider'){
@@ -1783,8 +1822,9 @@ function storyDrawIV(){
  if(scene==='den'){denIV(z);return}
  backdropIV()
  if(scene==='reckoning'){
- wildIV(1,488,225,164);wildIV(3,410,238,108)
- if(A.stores93){shadow(390,227,111);sprite('stores93',390,227,139)}
+ wildIV(1,515,232,78);wildIV(3,410,238,108)
+ stock192('stores93',367,247,53)
+ provisions192(z,false)
  shadow(229,274,52);shadow(338,274,33)
  let phase=z<.46||z>2.08?0:[1,2,3,0][Math.floor((z-.46)*5)%4]
  bearIV(4+phase,248,275,139)
@@ -1794,8 +1834,7 @@ function storyDrawIV(){
  plant(7,606,222,72)
  if(z>.81&&z<2.38)for(let j=0;j<5;j++)label('★',342+33*S(z*7+j*1.257),202+7*S(z*7+j*1.257+1.57),16,gold)
  pose('keys',1,525,288,92,-1);talk93(110,291,107);pose('hop',0,423,294,56,-1)
- for(let j=0;j<6;j++){let u=ease85((z-2.36-j*.16)/.68)
- foodIV(397+13*j-u*217,263+j*7-58*S(Math.PI*u),j%2)}
+ provisions192(z,true)
  return}
  supplyWagon(481,244)
  let v=scene==='homeward'?ease85(z/2):1
@@ -1855,21 +1894,33 @@ function puzzleDrawIV(){
  card134(Q[1][i],x,122,165,252,()=>{if(menu===puzzleIV)answerIV(i)},14)
  c.save();c.translate(x,164);c.scale(1.65,1.65)
  if(a[0]=='camp'){
- if(i===1)foodIV(0,6);else if(!i)poly([-20,7,8,-9,4,-3,19,-4,7,0,-18,11],'#c68641')
- else sprite('bolete1',0,14,30)}
+ if(i===1)foodIV(0,6);else if(!i)sprite('twig192',0,17,36)
+ else sprite('bolete192',0,16,33)}
  else if(a[0]==='root'){
  if(i===0)bearIV(6,0,18,41)
  if(i===1)label('Ау-у-у!',0,0,13,gold)
  if(i===2)pose('hop',0,0,16,41)}
- else{
- oval(0,0,26,17,'#c09258')
- if(Q[2]===2&&i===1)poly([-13,-7,-5,-3,0,-12,4,-3,13,-8,2,10,-3,10],'#583522')
- else{c.scale(1.65,1.65);pawIV(0,0,0,Q[2]===0?1-i*.34:1,Q[2]===2&&i===0)
- if(Q[2]===2&&i===2)for(let k of [-4,0,4])rect(k,-9+abs(k)*.45,1,2,'#633621')}}
+ else pawIV(0,0,0,Q[2]===0?1-i*.34:1,Q[2]===2?['moose192','duck192','fox192'][i]:'fox192',39)
  c.restore()
 }
  label(wrong||(touch?'Коснись варианта':'Стрелки   •   F — выбрать'),320,278,14,white)}
-function tracesIV(X,Y){
+// Two incidental trails. No interaction ID, quest flag or collision.
+const oddTracks192=[
+ ['dino192',39,[[1746,1900,2.22],[1805,1909,2.04],[1829,1982,2.31],[1886,1996,2.13]]],
+ ['yeti192',40,[[3656,600,.88],[3707,594,1.04],[3725,522,.95],[3782,508,1.15],[3804,445,.84]]]
+]
+function tracesIV(X,Y,cover){
+ for(const [key,h,steps] of oddTracks192){
+  if(steps[0][0]>X+680||steps[steps.length-1][0]<X-40)continue
+  for(let i=0;i<steps.length;i++){
+   const [x,y,a]=steps[i],v=R(y*ivY)
+   if(v<Y-32||v>Y+392||x<X-32||x>X+672)continue
+   cover.push([x,v])
+   c.save();c.translate(x,v);c.rotate(a);if(i%2)c.scale(-1,1)
+   pawIV(0,0,0,i===steps.length-1?.65:.91,key,h)
+   c.restore()
+  }
+ }
  for(let [j,path] of pathsIV.entries()){
  for(let i=1;i<path.length;i++){
  let [x,y]=path[i-1],[u,v]=path[i],a=Math.atan2(v-y,u-x)
@@ -1896,11 +1947,11 @@ function leafSearchIV(){
  else if(j===m.pos){puzzleIV=null;focusIndex=0;buttons=[];traceIV(m.a)}
  },13)
  c.save();c.translate(x,170);c.scale(1.8,1.8)
- if(j===m.pos){pawIV(-6,-3,1.5);pawIV(12,1,1.5)}
- else if(j===0) sprite('bolete2',0,12,31)
- else poly([-21,8,7,-9,4,-3,18,-5,9,0,-13,9],'#a9632d')
- if(!m.cleared[j]){wildIV(2,0,22,57)
- for(let k=0;k<7;k++)sprite('leafFall'+k%6,-22+k*7,8+S(k*34)*5,19)}
+ if(!m.cleared[j]){
+  wildIV(2,0,22,57)
+  sprite('leaves192',0,20,46,j===1?-1:1)
+ }else if(j===m.pos){pawIV(-9,-3,1.5,1,'fox192',19);pawIV(12,1,1.5,1,'fox192',19)}
+ else sprite(j===0?'bolete192':'twig192',0,15,34)
  c.restore()
 }
  label(m.result||(touch?'Коснись зарослей':'Стрелки и F — осмотреть'),320,278,14,white)

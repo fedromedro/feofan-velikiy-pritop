@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "a042e9df638d8e5eff04",
-  13587
+  "c7710c21a42dedaff05f",
+  13916
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -68,8 +68,8 @@ window.pagesVersions={
   8590
  ],
  "hunt.js": [
-  "4040bffc3283493e6017",
-  87071
+  "69e835c5514483263503",
+  88799
  ],
  "update.js": [
   "72918f6f0dbf8178f459",
@@ -80,8 +80,8 @@ window.pagesVersions={
   7796
  ],
  "stage94.js": [
-  "65b2bfde4eee4538077e",
-  12956
+  "e8714cd996d0f192784b",
+  13155
  ],
  "pass.js": [
   "1a1961bde939dfe35827",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21620
  ],
  "chronicle-data.js": [
-  "d1384c332fafa16bdefa",
-  20961
+  "1ffa5037e1097671b467",
+  21483
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -166,6 +166,22 @@ window.pagesVersions={
  "art/vinyl/kaby_drama_label.png": [
   "78093eaa7a98e8a2d917",
   1014840
+ ],
+ "art/investigation/prints192.png": [
+  "3961b0c825326d2e41b5",
+  92836
+ ],
+ "art/investigation/clues192.png": [
+  "91d0e0c89aeb821d71b8",
+  899125
+ ],
+ "art/investigation/oak192.png": [
+  "a12464eefe9a31288a50",
+  1153867
+ ],
+ "art/investigation/willow192.png": [
+  "64d40c8818f81b17ce6c",
+  972034
  ],
  "art/cart/openChest151.png": [
   "707ea4fbb1fcaeefd998",
