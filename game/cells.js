@@ -111,11 +111,27 @@ function cone81(img,cx,cy,r,l,top,sx,sy){
  c.restore()}
 // Source coordinates below are on a 627-unit drawing grid. Match the old
 // doorway exactly so the entry animation and collision positions stay put.
+// Decode and resize once before reaching the bridge. Door animation and
+// active speaker cones still use the full source and original coordinates.
+let housePlate137=null,houseKey137=''
+function prepareHouse137(){
+ const key=canvas.width+'/'+canvas.height
+ if(houseKey137===key||typeof createImageBitmap!=='function')return
+ houseKey137=key
+ const options={resizeWidth:Math.min(1254,Math.ceil(348*canvas.width/640)),
+  resizeHeight:Math.min(1254,Math.ceil(340*canvas.height/360)),resizeQuality:'high'}
+ return createImageBitmap(A.house09,options).then(bitmap=>{
+  if(houseKey137!==key){bitmap.close();return}
+  housePlate137?.close()
+  housePlate137=bitmap
+ }).catch(()=>{}) // A closed door can always use the source directly.
+}
 function facade09(x,top,s,open=0){
  const l=x-249.5*s,dx=s*77/91,dy=s*147/178
  const left=l+222*s-272*dx,y=top+410*s-502*dy
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
- doorway(A.house09,[0,0,1254,1254],[left,y,627*dx,627*dy],[l+222*s,top+410*s,77*s,147*s],open)
+ if(!open&&housePlate137)c.drawImage(housePlate137,left,y,627*dx,627*dy)
+ else doorway(A.house09,[0,0,1254,1254],[left,y,627*dx,627*dy],[l+222*s,top+410*s,77*s,147*s],open)
  c.translate(left,y);c.scale(dx,dy)
  // Carved lintel, recessed bevel and copper fittings.
  poly([226,207,250,195,315,169,380,195,406,207,406,273,226,273],'#220e18','#27131a',5)

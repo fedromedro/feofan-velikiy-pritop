@@ -27,6 +27,10 @@ function effects(){
  if(k=='grass'||k=='dust'){oval(x,y,1+l*4,1+l*3,k=='grass'&&S(x)>.25?'#c5ed26':'#ffe2acaa');continue}
  if(k=='water'){oval(x,y,2,3,'#9bffff');continue}
  rect(x-3,y,7,2,k=='hit'?'#ff9142':'#ffdf31');rect(x,y-3,2,7,'white')}}
+// Keep the physical key and pointer states until their real release.
+function resumeFeet137(){
+ p.attack=p.bend=0;p.duck=false;p.buffer=keys.jump ? .15 : 0
+}
 function quietStop(){
  if(quiet){for(let o of quiet)try{o.stop()}catch{}quiet=null}
  if(p){p.action='';p.idle=0;p.wait=5+3*Math.random()}}
@@ -51,7 +55,7 @@ function damage(fall=false,dir=-1){
  if(p.hp<=0){p.hp=maxHP();if(db.lives>0){db.lives--;notify('Жизнь потрачена • HP полные')}else{p.safe=p.checkpoint;p.sy=groundAt(p.safe)[1];notify('Снова в путь!')}}
  p.drop=p.support=null;p.x=p.safe;p.y=p.sy;focusY=p.sy-floor;p.v=p.vy=p.stun=0;p.on=true;p.immune=2
  p.surface=platforms.find(([x,y,w])=>p.x>=x&&p.x<=x+w&&p.y==y)?.[3]||'land'
- keys={};trail=[];seedTrail();p.friends.forEach((i,j)=>{flock[i]={...trail[(j+1)*21],born:t-2}})
+ resumeFeet137();trail=[];seedTrail();p.friends.forEach((i,j)=>{flock[i]={...trail[(j+1)*21],born:t-2}})
  if(abs(cam-p.x)>540){cam=clamp(p.x-228,0,chapter.end-420);cy=focusY}}
  else{p.stun=.19;p.v=dir*111;p.vy=-152;p.on=false;p.grace=0}
  save()}
@@ -324,8 +328,9 @@ function animal(i,x,y,d,moving,born=-9){
  if(i==6&&moving)y-=Math.sin(Math.PI*phase)*12
  framePose(row,j,x,y,h*1.1,d)}
 function details(){
+ if(cam>7400&&scene==='play')prepareHouse137()
  for(const [id,studio] of [['hut',false],['studio',true]])anchor17(id,(x,y)=>{
-  if(abs(x-cam-320)<620)home(x,y,studio,studio?(scene=='meet'?clamp(Math.min((age-1)*2.1,(2.63-age)*3.5),0,1):scene=='enterCabin'?1:0):(scene=='exit'?clamp((1.05-age)*3,0,1):0),id)
+  if(abs(x-cam-320)<(studio?505:620))home(x,y,studio,studio?(scene=='meet'?clamp(Math.min((age-1)*2.1,(2.63-age)*3.5),0,1):scene=='enterCabin'?1:0):(scene=='exit'?clamp((1.05-age)*3,0,1):0),id)
  })
  for(let i=0;i<6;i++)anchor17('post'+i,(x,y)=>{
   if(abs(x-cam-320)>400)return

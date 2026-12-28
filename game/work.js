@@ -27,7 +27,9 @@ function beginWork(resume=false){
  if(old&&w.mode==='ready'&&w.nextMode==='fox'){w.mode='fox';w.clock=0;w.grace=0;w.foxX=199;w.foxD=w.x<199?1:-1;w.turnUntil=0;w.club=0}
  if(!old)w.invit=true
  go(w.invit?'invite':w.index==5&&!w.delivery?'loadCart':'work');save()}
-function state(mode){if(mode=='fox')Object.assign(w,{foxX:199,foxD:w.x<199?1:-1,turnUntil:0,club:0});w.mode=mode;w.clock=0;w.v=0;w.held=null;if(!['alarm','blast','cool'].includes(mode)){w.to=null;clearInput86()}buttons=[];save()}
+function state(mode){
+ const keepWalk=mode==='walk'&&w.mode==='cool'
+ if(mode=='fox')Object.assign(w,{foxX:199,foxD:w.x<199?1:-1,turnUntil:0,club:0});w.mode=mode;w.clock=0;w.v=0;w.held=null;if(!['alarm','blast','cool'].includes(mode)){w.to=null;if(!keepWalk)clearInput86()}buttons=[];save()}
 function award(id,value){
  if(db.earned.includes(id))return 0
  if(!db.meta.achievements.includes(id)){db.meta.achievements.push(id);if(id==='all')notice134(id,true)}db.earned.push(id);db.balance+=value;w.paid+=value;return value}
@@ -177,7 +179,19 @@ function tickWork(dt){
  w.v=dx*(w.mode=='fox'?173:144);if(dx)w.dir=dx;w.x=clamp(w.x+w.v*dt,26,614)
  if(w.to!=null&&abs(w.to-w.x)<1.21){w.x=w.to;w.to=null;if(w.mode=='walk')startStation(near())}}
  if(w.mode=="fox")chaseTick(dt)
- if(Math.floor(w.time)!=Math.floor(w.time-dt))save()}
+ if(Math.floor(w.time)!=Math.floor(w.time-dt))workAutosave137()}
+let pendingWork137=false
+function workAutosave137(){
+ if(pendingWork137)return
+ const owner=w
+ pendingWork137=true
+ const flush=()=>{
+  pendingWork137=false
+  if(scene==='work'&&w===owner&&db.work===owner)save()
+ }
+ if(window.requestIdleCallback)window.requestIdleCallback(flush,{timeout:500})
+ else setTimeout(flush,0)
+}
 function panorama(){
  c.save();if(scene!='loadCart')c.translate(0,-7)
  forestVista(chapter.end-420);sprite('tree',35,290,380);sprite('tree',622,290,370,-1);home(330,278,true,scene=='invite'?clamp((age-1.13)*2,0,1):scene=='loadCart'?clamp(Math.min((age-.15)*2,(2.75-age)*2),0,1):0);ground(0,279,660,'land');c.restore()}
@@ -409,7 +423,11 @@ function valveUI(){
  let col=abs(x-210)<31?'#adff74':gold;rect(x-10,331,20,6,col);poly([x+14*d,334,x+d,323,x+d,345],col,null)}}
 
 function outdoorPets(){
- for(let j=0;j<9;j++)animal(j,28+(j%5)*37, j==1||j==5?253:j<5?272:293,1,j==1||j==5)}
+ // panorama() places the turf at 279 - 7. The idle frames already
+ // include their own foot pivots. Keep the low animals in the front row.
+ for(const [i,x,y] of [[5,32,247],[1,156,253],[0,26,270],[3,86,269],[7,150,270],
+                        [2,52,274],[6,116,274],[4,184,272],[8,211,274]])
+  animal(i,x,y,1,i===1||i===5)}
 function porchHeroes(){
  porchPose(true,287,272);porchPose(false,233,272)}
 function cartScene(x,y,r,dist,moving,seated,loading=false){
@@ -544,7 +562,28 @@ function conduct09(){
  if(w.i===3&&w.mode==='game'&&charts[w.index][w.step]-w.clock<.23)return 4
  return [1,2,3,4,3,2,1,0][Math.floor(w.clock*8)%8]
 }
+// Cache the five engraved labels only. The directional cue still moves each frame.
+const plates137=[]
 function plaque09(j){
+ const a=sx[j],active=nextStation()===j
+ const key=[canvas.width,canvas.height,active,w.mode==='alarm'&&w.i===j,w.parts.includes(j)].join('/')
+ let plate=plates137[j]
+ if(plate?.key!==key){
+  const g=document.createElement('canvas'),out=c
+  g.width=Math.ceil(116*canvas.width/640);g.height=Math.ceil(34*canvas.height/360)
+  try{
+   c=g.getContext('2d');c.scale(g.width/116,g.height/34);c.translate(58-a,-146)
+   engrave137(j)
+  }finally{c=out}
+  plate=plates137[j]={key,g}
+ }
+ c.drawImage(plate.g,a-58,146,116,34)
+ if(active&&w.mode==='walk'&&!speech){
+  label(touch?'Коснись':'F / А',a,140,13,gold)
+  const h=186+S(t*5)*3;poly([a-7,h-5,a+7,h-5,a,h+3],gold)
+ }
+}
+function engrave137(j){
  const a=sx[j],b=j===4?54:j===3?48:41,y=166
  const active=nextStation()===j,alert=w.mode==='alarm'&&w.i===j
  const col=alert?'#ff5335':w.parts.includes(j)?'#92f38c':colors[j]
@@ -562,10 +601,6 @@ function plaque09(j){
   rect(a-14,y+d*10,28,1,active?gold:trim)
  }
  label(stations[j],a,y,13,active?gold:col)
- if(active&&w.mode==='walk'&&!speech){
-  label(touch?'Коснись':'F / А',a,140,13,gold)
-  const h=186+S(t*5)*3;poly([a-7,h-5,a+7,h-5,a,h+3],gold)
- }
 }
 function valveProgress09(){
  return w.mode==='valve'&&w.turnDir?clamp(1-(w.flash-w.clock)/.3,0,1):1

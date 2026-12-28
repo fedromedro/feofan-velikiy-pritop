@@ -46,11 +46,11 @@ function size17(o){
 function paint17(layer,camera=cam){
  if(inspect17?.hidden.has(layer))return
  const plane=placements17.planes[layer],lane=layer.startsWith('lane')
+ const [dx,dy]=offset17(layer,camera,cy)
  for(const o of placements17.objects){
   if(o.layer!==layer)continue
   const {asset:key,h}=o,w=size17(o),dir=o.flip?-1:1
   let x=o.x,y=o.y
-  const [dx,dy]=offset17(layer,camera,cy)
   if(plane){x-=dx;y-=dy}
   if(lane){x+=R(camera)-dx;y+=R(cy)-dy}
   const extent=Math.max(w,h)*1.6,left=plane?0:camera

@@ -215,7 +215,14 @@ function ferry132(dt){
   }
  }else if(e.awake){
   const trip=e.trip
-  if(trip){
+  if(trip?.approach){
+   // The rider stays on the moving back. Friends board only at their bank.
+   e.phase=Math.min(leg132,e.phase+dt)
+   if(e.phase>=leg132){
+    e.x=dock132[e.side];e.from=e.side;e.phase=wait132
+    board135d(e)
+   }
+  }else if(trip){
    trip.time+=dt
    if(trip.time>=trip.ready&&e.phase<leg132){
     if(e.phase===wait132)wings10(true)
@@ -252,12 +259,22 @@ function back135d(e,x){
  const lift=[0,-1,-1,0,1,2,2,1,0][beat135d(e)]
  return e.y+lift+4-.14*x
 }
+function crossesBack137(e,x0,y0,oldBack){
+ if(!e.awake||e.trip)return false
+ const x1=p.x-e.x,dy0=y0-oldBack,dy1=p.y-back135d(e,x1*(1-2*e.from))
+ if(dy0>.01||dy1<0)return false
+ const u=clamp(-dy0/(dy1-dy0||1),0,1)
+ // 48 units of back on each side plus the six-unit half-width of a shoe.
+ return abs(x0+(x1-x0)*u)<=54
+}
 function board135d(e){
  const ids=p.friends.filter(i=>!winged132(i)),d=1-2*e.side
- e.from=e.side;e.phase=wait132
- e.trip={ids,d,time:0,ready:ids.length ? .64+.095*(ids.length-1):.28,exit:0}
+ const approach=e.from!==e.side
+ e.phase=Math.max(wait132,e.phase)
+ e.trip={ids:approach?[]:ids,approach,d,time:0,ready:ids.length ? .64+.095*(ids.length-1):.28,exit:0}
  p.riding=p.on=true;p.vy=p.v=p.buffer=p.attack=0;p.dir=d;p.action='';p.surface='feather'
  p.seatOffset=p.x-e.x
+ if(approach)return
  ids.forEach((i,j)=>{
   let a=e.queue[i]
   if(!a)a=e.queue[i]={x:bank132[e.side]-d*(25+34*j),y:-84,side:e.side}
@@ -354,7 +371,7 @@ function land132(r){
  save()
 }
 function passTick132(dt){
- const e=p.ridge,oldY=e.y
+ const e=p.ridge,x0=p.x-e.x,oldBack=back135d(e,x0*(1-2*e.from))
  ferry132(dt)
  if(e.call||speech){view132(false,dt);return}
 
@@ -411,7 +428,7 @@ function passTick132(dt){
      p.on=true;p.y=h;p.vy=0
      p.safe=clamp(p.x,support[0]+14,support[0]+support[2]-14);p.sy=height135(support,p.safe)
     }
-   }else if(e.awake&&!e.trip&&abs(p.x-e.x)<=48&&abs(e.x-dock132[e.side])<=12&&old<=oldY&&p.y>=e.y){
+   }else if(crossesBack137(e,x0,old,oldBack)){
     board135d(e)
    }
   }
@@ -426,7 +443,7 @@ function passTick132(dt){
  }
  if(p.riding){
   p.seatOffset+=(e.trip.d*10-p.seatOffset)*Math.min(1,dt*13)
-  p.x=e.x+p.seatOffset;p.y=back135d(e,p.seatOffset*e.trip.d)
+  p.x=e.x+p.seatOffset;p.y=back135d(e,p.seatOffset*(1-2*e.from))
  }
  if(p.x<0||p.x>width132){exit132(+(p.x>width132));return}
  events135(dt,e)
@@ -543,6 +560,18 @@ function escarpment137(){
  for(const [dx,w,rate] of [[85,16,146],[101,6,197],[254,9,178]]){
   flow135b(x+dx,y,w,480,rate,.39,dx)
  }
+}
+// Single solid formation in route coordinates. Its foot is buried below
+// the path, the fluted east edge meets the first waterfall terrace.
+function bluff137b(){
+ if(cam>1560||cam+640<118)return
+ c.save()
+ c.beginPath();c.moveTo(-210,-310)
+ fracture137(c,[[1508,-310],[1516,-278],[1509,-254],[1542,-231],[1538,-202],
+  [1552,-159],[1531,-109],[1547,-44],[1508,94],[1524,215],[1470,590]],171)
+ c.lineTo(-210,590);c.closePath();c.clip()
+ c.drawImage(A.bluff137b,-210,-300,1774,887)
+ c.restore()
 }
 function falls132(){
  if(cam>3770||cam<240)return
@@ -898,6 +927,7 @@ function terrain132(){
  cam=local
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
+ bluff137b()
  for(const [i,r] of spurs138.entries()){
   if(r[0]<=cam+660&&r[0]+r[2]>=cam-20)bed135(r,40+i,true)
  }
@@ -971,7 +1001,7 @@ function hurt135(fall=false,dir=1,stream=false){
   reset135c()
   const rock=onRock132(p.safe)
   if(rock)p.sy=height135(rock,p.safe)
-  clearInput86();p.x=p.safe;p.y=p.sy;p.v=p.vy=p.stun=0;p.on=true;p.riding=false;p.grace=.106
+  resumeFeet137();p.x=p.safe;p.y=p.sy;p.v=p.vy=p.stun=0;p.on=true;p.riding=false;p.grace=.106
   p.ridge.falling=false;p.immune=2;view132(true)
  }else{p.stun=.16;p.v=0;p.attack=0}
  save()

@@ -125,7 +125,7 @@ function fairyAt(key,h){
  let id=key+'/'+h
  if(fairyCache.has(id))return fairyCache.get(id)
  let face=key=='fairyPortrait',src=A[key],v=document.createElement('canvas')
- let w=v.width=face?60:Math.max(1,R(h*528/607));v.height=h
+ let w=v.width=face?R(h*405/365):Math.max(1,R(h*528/607));v.height=h
  let g=v.getContext('2d');g.imageSmoothingQuality='high'
  if(face)g.drawImage(src,85,0,405,365,0,0,w,h)
  else g.drawImage(src,0,0,w,h)

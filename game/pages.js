@@ -1,43 +1,43 @@
 window.pagesVersions={
  "library.js": [
-  "761d2987db9d7a9d5b05",
-  13159
+  "043a79f3ed06726420a9",
+  13252
  ],
  "art.js": [
-  "b3daddff987b06b9aa1b",
-  8391
+  "85053ed7a5412adc5644",
+  8401
  ],
  "cells.js": [
-  "4eb567f85fb148bae90c",
-  7830
+  "3ad9fda6c2d0f1c4990a",
+  8639
  ],
  "placements.js": [
   "ed53d384436a9312fafc",
   46541
  ],
  "decor.js": [
-  "0f2348ab2d7d2e9a70a0",
-  8851
+  "84faf115e7894cf4ab89",
+  8850
  ],
  "chapter.js": [
   "b8ec6d96de26e2ac8695",
   26845
  ],
  "events.js": [
-  "81be608d1c0f42fba584",
-  25995
+  "505896e173d19730ae7b",
+  26222
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
   9101
  ],
  "work.js": [
-  "fdd727bbc7bf1f336d0b",
-  34413
+  "a27cc504ef1e5a8b7a73",
+  35693
  ],
  "bonus.js": [
-  "6cd2df24d3c9b78054b6",
-  16308
+  "654e9c05d1ce0728be86",
+  16394
  ],
  "road.js": [
   "8ccdc6bbca90d1f66699",
@@ -72,8 +72,8 @@ window.pagesVersions={
   86885
  ],
  "update.js": [
-  "d066140de1edae79a79c",
-  25654
+  "309da7b67bac0ceddcce",
+  25728
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -84,24 +84,24 @@ window.pagesVersions={
   12865
  ],
  "pass.js": [
-  "04806cf9cc45963bbd6f",
-  53384
+  "aba9cd67eefe220e9211",
+  54529
  ],
  "keeps133.js": [
   "15da4c5e910b5867d3d5",
   21644
  ],
  "chronicle-data.js": [
-  "d78c3b05e9ffda3024af",
-  16279
+  "a89b8df1141b3e24f745",
+  17082
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
   10171
  ],
  "game.js": [
-  "76583698ce68f8dd4df6",
-  41213
+  "3c336e9e57ea1c26dfb5",
+  42402
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -134,6 +134,14 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/pass132/bluff137b.png": [
+  "88bd112843ff836e230c",
+  3257982
+ ],
+ "art/bonus/daisy137b.png": [
+  "6f815507ab5fe45ad3b4",
+  1393793
  ],
  "art/relics133/basket.png": [
   "9b02a6c008dbce09571e",

@@ -1,6 +1,9 @@
 const bonusScenes=['portal','patch','roll','smash','gift','return']
 function tile(n,x,y,h,d=1,env=false){
  if(h<2)return
+ if(env&&n===20){
+  c.drawImage(A.daisy137b,R(x-h/2),R(y-h*.965),R(h),R(h));return
+ }
  if(!env&&n>=8&&n<12){
  let j=[0,0,1,2][n-8],H=R(h*.78),W=R(H*528/607)
  let density=canvas.width/640

@@ -56,7 +56,26 @@ function musicVol(){return (target?db.volume:0)/10}
 // Decode the menu and road track before their first playable frame.
 // One output chain. Remember the forest cursor only across the optional encounter.
 let forestCursor92=null
+const melon137b='redvid_io_giant_watermelon_roll'
+let playRequest137=0,melonRetry137=false
+function melonActive137(){
+ return (scene==='patch'||scene==='roll')&&track===melon137b&&target===track&&
+  unlocked&&!gate&&!paused&&!sleeping&&musicVol()>0
+}
+function retryMelon137(){
+ if(!melonActive137()||melonRetry137)return
+ melonRetry137=true
+ if(music.error)cue(melon137b)
+ audio()
+}
+music.addEventListener('error',()=>{
+ if(music.error&&[1,2].includes(music.error.code))retryMelon137()
+})
+music.addEventListener('canplay',()=>{
+ if(melonActive137()&&music.paused&&!muted)retryMelon137()
+})
 function cue(key){
+ playRequest137++
  if(key===riderTrack&&track===ivTrack)forestCursor92=music.currentTime
 
  music.pause();setLevel(0);music.preload='auto';music.loop=key!='Neon'&&key!==riderTrack
@@ -65,13 +84,21 @@ function cue(key){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
  forestAudio()
- target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):['morning','march','promise'].includes(scene)?(scene==='morning'&&age<4.25?'':'steel08'):ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?'redvid_io_giant_watermelon_roll':''):scene=='menu'?'menu':stops.includes(scene)?'menu':workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):['morning','march','promise'].includes(scene)?(scene==='morning'&&age<4.25?'':'steel08'):ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?'menu':stops.includes(scene)?'menu':workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!='menu')cue('menu');return}
  if(scene=='ride'&&!trip.started&&!trip.finished){
  if(track!='Neon')cue('Neon')
  return}
- if(!target||!musicVol()){if(!target&&level>.005)return;music.pause();setLevel(0);if(!target)track='';return}
+ if(!target||!musicVol()){
+  if(!target&&level>.005)return
+  music.pause();setLevel(0)
+  // Prepare the next source once the forest has faded, while the portal runs.
+  if(scene==='portal'&&unlocked&&db.volume){
+   if(track!==melon137b)cue(melon137b)
+  }else if(!target)track=''
+  return
+ }
  if(!unlocked||scene=='loading'||gate)return
  if(track!=target){
  if(!music.paused&&level>.006&&target!="Neon")return
@@ -82,7 +109,18 @@ function audio(){
  if(!level)setLevel(musicVol()*.36)}
  if(track=='menu'&&!level)setLevel(musicVol()*.2)
  if(track===riderTrack&&music.ended)return
- music.play().then(()=>muted=false).catch(e=>{if(e.name!='AbortError')muted=true})}
+ if(melonActive137()){
+  if(music.error&&!melonRetry137)return retryMelon137()
+  if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{muted=true})
+  if(!music.paused)return
+ }
+ const request=++playRequest137
+ music.play().then(()=>{if(request===playRequest137)muted=false}).catch(e=>{
+  if(request!==playRequest137)return
+  if(e.name==='AbortError'){if(music.paused)retryMelon137()}
+  else muted=true
+ })
+}
 function setLevel(v){
  level=v
  if(musicGain)musicGain.gain.value=v
@@ -102,7 +140,7 @@ function fade(dt){
  vol=musicVol()*.82*clamp((pos-.15)/.33,0,1)*clamp((music.duration-pos||1)/.48,0,1)}
 
  if(vol!=level)setLevel(clamp(level+clamp(vol-level,-dt*([riderTrack,ivTrack].includes(track)?1.8:.49),dt*(track=="Neon"?2.7:.85)),0,1))
- if(track!=target&&level<.006&&(musicVol()||!target))audio()}
+ if(track!=target&&level<.006&&(musicVol()||!target)&&!(scene==='portal'&&track===melon137b&&db.volume))audio()}
 function sfx(f,len=.1,end=f,type=f<150?'sine':'triangle',vol=f<150?.026:.012,delay=0){
  if(!ctx||!db.fx||paused||sleeping||voices.size>=14)return
  let o=ctx.createOscillator(),now=ctx.currentTime+delay
@@ -125,6 +163,7 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(k==='portal'||k==='patch')melonRetry137=false
  if(scene==='rider'&&k!=='rider')release07()
  if((scene==='march'||scene==='morning')&&k!=='march')clearMarch08()
  if(scene==='theft'&&k!=='theft')pawLayer08=null

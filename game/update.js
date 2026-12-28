@@ -30,7 +30,10 @@ function portrait91(who){
  let a=({'ФЕОФАН':['strum0',94],'НИКОДИМ':['keys1',98],'МЕДВЕДЬ':['dance3',96],'ЛИСА':['vixen3',78],'ЗАЯЦ':['hop0',78],'ПУТНИК':['folk3',106],'МИХАИЛ':['festival0',75],'ПИСЬМО ОТ НИКОДИМА':['keys1',98],'БОБЁР':['act10_1',76]})[who]
  if(!a&&who!='ФЕЯ'&&who!='ТОРГОВЕЦ')return false
  c.save();c.beginPath();c.rect(27,288,64,54);c.clip();c.imageSmoothingEnabled=true
- if(who=='ФЕЯ')c.drawImage(fairyAt("fairyPortrait",54),29,288)
+ if(who=='ФЕЯ'){
+  const portrait=fairyAt('fairyPortrait',Math.min(365,R(54*canvas.height/360)))
+  c.drawImage(portrait,29,288,60,54)
+ }
  else if(!a)c.drawImage(A.wagon,212,225,406,354,27,288,64,56)
  else sprite(a[0],59,287+a[1],a[1])
  c.restore();return true}

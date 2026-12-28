@@ -1,4 +1,6 @@
 const sheets={
+"pass132/bluff137b":[1774,887,1,["bluff137b"]],
+"bonus/daisy137b":[768,768,1,["daisy137b"]],
 "relics133/basket":[192,192,3,["basketEmpty144b","basketPart144b","basketFull144b"]],
 "bonus/gazebo":[1402,1122,1,["gazebo143"]],
 "bonus/orchard":[1254,1254,1,["orchard142"]],
