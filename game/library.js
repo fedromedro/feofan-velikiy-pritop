@@ -1,4 +1,5 @@
 const sheets={
+"relics133/basket":[192,192,3,["basketEmpty144b","basketPart144b","basketFull144b"]],
 "bonus/gazebo":[1402,1122,1,["gazebo143"]],
 "bonus/orchard":[1254,1254,1,["orchard142"]],
 "bonus/meadow":[1586,992,1,["meadow142"]],

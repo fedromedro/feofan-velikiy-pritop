@@ -5,11 +5,12 @@ const relics133=[
  ['goggles','Очки отчаянного Крота','Судьба горазда подкидывать шансы, да не всякий сулит благодать. Бывает, страшно сделать верный шаг, но страху воли давать негоже. А коли надобно прыгнуть выше собственной головы — прыгай, не робей! Даже если всю жизнь под землёй прожил, а вместо парашюта у тебя один лишь листок.'],
  ['accordion','Разорванная гармонь','Знатное, видать, было празднество в честь рождения дитятки! Разошёлся гармонист не на шутку, меха разорвал — вовек не сшить! Вот она, силушка древнерусского рейва. Эх, жаль, не довелось мне на том гулянье поприсутствовать! Лишь мельком с телеги на младенца поглядел — ой, какой пупс классный!'],
  ['pair','Жёлудь сердечный да колечко неприметное'],
- ['flowers','Цветы Феечки','Уж кто в цветах толк ведает, так это Феечка! К каждому цветочку подход знает, с любой травинкой общий язык сыщет. А уж коли за убранство празднества возьмётся — глаз не отвести! Даже самый неприметный пенёк так украсит, что вокруг него хороводы водить захочется. Вот и мне частичку красоты сей подарила']
+ ['flowers','Цветы Феечки','Уж кто в цветах толк ведает, так это Феечка! К каждому цветочку подход знает, с любой травинкой общий язык сыщет. А уж коли за убранство празднества возьмётся — глаз не отвести! Даже самый неприметный пенёк так украсит, что вокруг него хороводы водить захочется. Вот и мне частичку красоты сей подарила'],
+ ['basket','Корзинка Феечкиной радости','До чего ж Феечка до сладостей охоча! Сколько гостинцев ни принеси — всякому обрадуется. Да и цветочки в её саду, как выяснилось, сладкоежки отменные. Поговаривают, ещё и леопард у неё по саду разгуливает. Чудны дела! Цветы кусаются, леопард гуляет, а сама Феечка средь всего этого красоту наводит, будто так и надобно!']
 ]
 function inherit133(){
  const m=db.meta
- m.relics=[...new Set([...(Array.isArray(m.relics)?m.relics:[]),...(db.album.length?['cap']:[]),...(m.flowers?['flowers']:[])])]
+ m.relics=[...new Set([...(Array.isArray(m.relics)?m.relics:[]),...(db.album.length?['cap']:[]),...(m.flowers?['flowers']:[]),...(m.lights?['basket']:[])])]
 }
 function owns133(id){return !!db.meta.relics?.includes(id)}
 function take133(id){
@@ -48,7 +49,7 @@ function drawNotice134(){
  if(!a?.age||scene==="search"&&puzzleIV||!['play','ride','search','work','gift','roll'].includes(scene))return
  const id=a.id,name=relics133.find(r=>r[0]===id)?.[1]||({all:'Бочонок драма'})[id]
  c.save();c.globalAlpha*=ease85(a.age/.28)*ease85((4-a.age)/.42)
- c.translate(0,a.id==='accordion'?22:0)
+ c.translate(0,a.id==='basket'?30:a.id==='accordion'?22:0)
  hutWood(505,98,253,90)
  label('Новая находка',530,70,15,gold,'center','serif')
  if(id==='all')keg(408,119,4,42)
@@ -83,7 +84,17 @@ function bouquet144(x,y,size){
  }
  c.restore()
 }
+const basketFrames144b=['basketEmpty144b','basketPart144b','basketFull144b']
+function basket144b(x,y,w,h,stage=2){
+ const size=R(Math.min(w,h))
+ c.save()
+ c.imageSmoothingEnabled=true
+ c.imageSmoothingQuality='high'
+ c.drawImage(A[basketFrames144b[stage]],R(x-size/2),R(y)-size,size,size)
+ c.restore()
+}
 function item133(id,x,y,w,h=w){
+ if(id==='basket')return basket144b(x,y,w,h)
  if(id==='flowers')return bouquet144(x,y,Math.min(w,h))
  if(id==='pair')return art134(2,x,y,w,h)
  if(id==='cap')return prop(0,x,y,Math.min(w,h))
@@ -131,7 +142,7 @@ function relicCard133(id){
   if(i<0||c.measureText(rows[i]+' '+word).width>356)rows.push(word)
   else rows[i]+=' '+word
  }
- const spacing=id==='flowers'||id==='accordion'?Math.min(20,174/Math.max(1,rows.length-1)):20
+ const spacing=id==='flowers'||id==='accordion'||id==='basket'?Math.min(20,174/Math.max(1,rows.length-1)):20
  rows.forEach((s,j)=>c.fillText(s,224,175+(j-(rows.length-1)/2)*spacing))
  c.restore()
  plaque('К предметам',320,312,166,()=>openShelf('items'),34,16)

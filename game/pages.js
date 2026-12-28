@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "0ad1382f56bbd7d79680",
-  13073
+  "761d2987db9d7a9d5b05",
+  13159
  ],
  "art.js": [
   "b3daddff987b06b9aa1b",
@@ -72,8 +72,8 @@ window.pagesVersions={
   86885
  ],
  "update.js": [
-  "505e571ab9c81b82c24a",
-  25840
+  "d066140de1edae79a79c",
+  25654
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -88,12 +88,12 @@ window.pagesVersions={
   53384
  ],
  "keeps133.js": [
-  "9befa1e61363b1140fad",
-  20589
+  "15da4c5e910b5867d3d5",
+  21644
  ],
  "chronicle-data.js": [
-  "6bd358ff148105002240",
-  15745
+  "d78c3b05e9ffda3024af",
+  16279
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
@@ -134,6 +134,10 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/relics133/basket.png": [
+  "9b02a6c008dbce09571e",
+  216009
  ],
  "art/bonus/gazebo.png": [
   "e89fad7ce818a080edfa",

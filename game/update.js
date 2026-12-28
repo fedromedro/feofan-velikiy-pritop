@@ -85,10 +85,11 @@ function offerSweet(){
 function finish143(a){
  if(basket!==a||a.rewarded)return
  a.rewarded=true
- const firstLights=!db.meta.lights
+ const firstLights=!db.meta.lights,firstBasket=!owns133("basket")
  db.concertLights=db.meta.lights=true
  if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
  leaveSweet();notify(firstLights?'Открыта светомузыка на главном экране!':'Разноцветные огоньки для концерта!')
+ if(firstBasket&&owns133("basket"))notice134("basket",true)
  tune([392,523,659,784])
 }
 function give143(a,dt){
@@ -436,13 +437,10 @@ function sweetTick(dt){
  welcome143(a)
 }
 function candy(i,x,y,s=1){let h=R(s*[27,21,21,20][i]);stamp('food',5+i,x,y+h*.45,h)}
-function hamper(a,x,y){
- c.save();c.translate(x,y)
- c.strokeStyle='#6c3629';c.lineWidth=3;c.beginPath();c.arc(0,-6,13,Math.PI,2*Math.PI);c.stroke()
- a.items.forEach((v,i)=>candy(v%4,i%4*7-10,-7-4*Math.floor(i/4),.37))
- poly([-18,-7,18,-7,13,8,-13,8],'#a85026','#471f35',2)
- for(let j=0;j<3;j++)for(let i=-2;i<3;i++)rect(i*5-3+j%2*2,-4+j*4,4,2,'#ffc056')
- rect(-18,-8,36,3,'#fecd75');c.restore()}
+function hamper(a,x,y,size=43){
+ const n=a.items.length
+ basket144b(x,y+8,size,size,n===0?0:n<gifts91.length?1:2)
+}
 // The pavilion rests at the head of the path. Light centres follow its
 // two side lanterns and the lamp under the carved middle arch.
 function lantern143(x,y,r,col,power){
@@ -530,7 +528,7 @@ function sweetDraw(){
  lights143(a.give)
  c.restore()
  if(speech||paused||a.give)return
- box(10,9,385,38);hamper(a,35,32)
+ box(10,9,385,38);hamper(a,35,36,32)
  for(let j=0;j<4;j++){candy(j,77+j*59,29,.82);label(a.count[j]+'/3',103+j*59,29,12,white)}
  label('Ещё '+(12-a.items.length),349,29,13,gold);button('II',607,25,46,39,pause)
  if(ttl>0)label(toast,320,69,14)
