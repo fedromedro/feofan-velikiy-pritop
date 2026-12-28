@@ -144,87 +144,160 @@ function flowerFrame(){
 function glow(q){
  rect(0,0,640,360,'rgba(255,230,139,'+clamp(q,0,1)+')')
  for(let i=0;i<64;i++){let r=q*(170+8*i);oval(320+r*S(i*19),170+r*Math.cos(i*19),3+q*7,3+q*3,i%2?white:gold)}}
+// The last 128 rows repeat the head so a distant sample can straddle the join.
+let ribbon146
+function trail146(d){
+ if(!ribbon146){
+  const strip=document.createElement('canvas'),rows=[]
+  strip.width=640;strip.height=259
+  for(let i=0;i<259;i++){
+   const s=(i+.5)/151,z=(1/s-1)/.094,w=608*s
+   // Project one screen pixel back to metres on the road.
+   rows.push({z,w,h:Math.min(128,24/(151*.094*s*s))})
+  }
+  ribbon146={strip,rows,g:strip.getContext('2d')}
+ }
+ const r=ribbon146
+ if(r.d!==d){
+  r.g.clearRect(0,0,640,259)
+  for(let i=0;i<259;i++){
+   const {z,w,h}=r.rows[i],v=-(d+z)*24-h*.5
+   r.g.drawImage(A.trail146,0,v-1920*Math.floor(v/1920),724,h,320-w*.5,i,w,1)
+  }
+  r.d=d
+ }
+ c.drawImage(r.strip,0,101)
+}
+// Ground anchors in the unscaled 128px frames, independent of airborne poses.
+const feet146=[120,120,120,120,122,121,121,121,107,114,114,112,115,120,118,115]
+function runner146(n,x,y,h,dir=1){
+ if(dir<0){c.save();c.scale(-1,1);x=-x}
+ c.drawImage(A['festival'+n],R(x-h/2),R(y-h*feet146[n-12]/128),R(h),R(h))
+ if(dir<0)c.restore()
+}
 function gardenRoad(){
- let d=b.d,remain=routeLength-d,end=scene=='gift',q=d/routeLength
- let horizon=101,depth=z=>1/(1+z*.094),groundY=s=>horizon+151*s
+ const d=b.d,remain=routeLength-d,end=scene=='gift',q=d/routeLength
+ const depth=z=>1/(1+z*.094),groundY=s=>101+151*s
+ const layers=[],warnings=[],add=(y,paint)=>layers.push({y,paint})
  c.drawImage(A.world,97+R(q*220),0,838,266,0,0,640,157)
- c.drawImage(A.grass,0,horizon)
+ c.drawImage(A.grass,0,101)
+ trail146(d)
  for(let j=0;j<11;j++){
- let x=(j*67+900-q*122)%740-50
- plant(j%4,x,110+(j%4)*2,46+j*27%35)}
- // Soil is drawn in perspective in three continuous furrows.
- for(let [w,col] of [[225,'#598127'],[214,'#b17f38'],[208,'#e1ae55'],[198,'#f1c673'],[76,'#ce9144'],[66,'#edb75d']])
- poly([320-w*.075,horizon,320+w*.075,horizon,320+1.78*w,360,320-1.78*w,360],col,null)
- for(let j=0;j<39;j++){
- let z=(j*1.173+840-d)%42-4,s=depth(z),y=groundY(s),x=320+((j*71%399)-199)*s
- if(y>360)continue
- rect(x,y,11*s,2*s,j%2?'#b0642c77':'#fff3ac')
- if(j%4==0)rect(x+5,y+4,4*s,3*s,'#99533466')
- for(let sign of [-1,1]){
- let a=320+sign*(211+7*S(j*13))*s
- if(a>0&&a<640)rect(a,y,9*s,5*s,j%3?'#dce33e':'#437825')}}
- let k=.072+.68/(1+remain*.039),y=102+112*k
- oval(320,y,216*k,21*k,'#7ba729')
- shadow(320,y,109*k);plant(20,320,y,204*k)
- for(let j of [-1,1]){plant(8,320+j*112*k,y,89*k);plant(9,320+j*87*k,y+6*k,42*k)}
- if(!end){let a=clamp(1-remain/25,0,1);tile(8+(t%4<.16?1:remain<35?2:0),320+62*k+26*a,y+11*k+79*a,79*k+45*a)}
- if(k>.09)for(let side of [-1,1])for(let n=0;n<6;n++)plant([5,6,9,10,7,9][n],320+side*(144+28*n)*k,y+(16+11*S(n))*k,(48+19*S(n*13))*k,side)
- let visible=b.obs.filter(o=>o.at-d<63&&o.at-d>-4&&(b.hp||!o.done))
- let m=visible.length-1
- function obstacle(o){
- let z=o.at-d,n=o.type,s=depth(n==24&&z>0?z*1.35:z),x=320+crossingLane(o)*136*s,y=groundY(s)
- if(x<-100||x>740)return
- if(n>=24){
- let h=(n==24?82:119)*s
- shadow(x,y,39*s);tile((n==24?24:20)+Math.floor(t*9)%4,x,y,h,n==26?-1:1)
- if(z>6&&z<32)label('!',clamp(x,22,618),y-h-8,20,gold)}
- else{c.save();c.translate(R(x),R(y));let flat=n>=16; c.scale(1,flat?.49:.84);if(!flat)shadow(0,0,31*s);plant(n,0,(flat?44:9)*s,(flat?113:87)*s);c.restore()}}
- for(let j=Math.floor((d+59)/2);j>=Math.floor((d-4)/2);j--){
- let z=j*2-d
- while(m>=0&&visible[m].at-d>z)obstacle(visible[m--])
- if(z>remain+2||z< -4)continue
- let s=depth(z),y=groundY(s)
- for(let side of [-1,1]){
- let a=(j+500)*73+side*997+b.seed,rand=Math.abs(Math.floor(17737*S(a)))
- if(rand%4==0){
- let x=320+side*(355+rand%174)*s
- if(abs(x-320)<320+170*s)plant(rand%13%4,x,y,(214+rand%123)*s,side)}
- let n=[4,5,6,7,9,10,8,11,9,6,10,4][(rand+Math.floor(j/13))%12],x=320+side*(239+rand%60)*s
- if(abs(x-320)>320+56*s||z>32&&j%2)continue
- plant(n,x+S(t*2+a)*s,y,(n==8?108:44+rand%37)*s,side)
- if(rand%5==1)plant(22+Math.floor(t*9+j)%2,x+side*12*s,y-(62+S(t*3+j)*20)*s,24*s)}}
- while(m>=0)obstacle(visible[m--])
- if(!end)melonCaps.forEach(([at,l],i)=>{
- let z=at-d;if(z< -2||z>47||db.foundCaps.includes('melon/'+i))return
- let r=depth(z),x=320+l*136*r,y=groundY(r)
- shadow(x,y,15*r);prop(0,x,y,39*r)})
- if(scene=='patch'){for(let x of [77,173,462,559])plant(19,x,272+17*S(x),106)}
+  let x=(j*67+900-q*122)%740-50
+  plant(j%4,x,110+(j%4)*2,46+j*27%35)
+ }
+ const k=.072+.68/(1+remain*.039),base=102+112*k
+ add(base,()=>{
+  oval(320,base,216*k,21*k,'#7ba729')
+  shadow(320,base,109*k);plant(20,320,base,204*k)
+  for(let j of [-1,1]){plant(8,320+j*112*k,base,89*k);plant(9,320+j*87*k,base+6*k,42*k)}
+ })
+ if(!end){
+  const a=clamp(1-remain/25,0,1),y=base+11*k+79*a
+  add(y,()=>tile(8+(t%4<.16?1:remain<35?2:0),320+62*k+26*a,y,79*k+45*a))
+ }
+ if(k>.09)for(let side of [-1,1])for(let n=0;n<6;n++){
+  const y=base+(16+11*S(n))*k
+  add(y,()=>plant([5,6,9,10,7,9][n],320+side*(144+28*n)*k,y,(48+19*S(n*13))*k,side))
+ }
+ // Scatter groups in world space. Keep the inner verge clear of the outer lanes.
+ for(let j=Math.floor((d-6)/2.6);j*2.6<d+60;j++)for(let side of [-1,1]){
+  const a=73*j+997*side+b.seed,r=Math.floor(999983*abs(S(a)))
+  const z=j*2.6+(r%173)*.01-d
+  if(z>remain+1||z< -5)continue
+  const s=depth(z),y=groundY(s)
+  if(r%5<2){
+   const x=320+side*(368+r%177)*s,h=(195+(r>>3)%145)*s
+   if(abs(x-320)<320+h/2)add(y,()=>plant((r>>6)%4,x,y,h,side))
+  }
+  const x=320+side*(240+(r>>4)%78)*s
+  if(abs(x-320)>320+56*s||z>38&&j%2)continue
+  const n=4+(r>>9)%8,h=(n==8?99:41+r%39)*s
+  add(y,()=>plant(n,x+S(t*2+a)*s,y,h,side))
+  if(r%3===0)add(y+5*s,()=>plant(r%2?12:9,x-side*27*s,y+5*s,(23+r%15)*s,side))
+  if(r%7===1)add(y,()=>plant(22+(Math.floor(t*9+j)&1),x+side*12*s,y-(62+S(t*3+j)*20)*s,24*s))
+ }
+ for(const o of b.obs){
+  const n=o.type,dz=o.at-d,z=n==24?dz*1.35:dz
+  if(dz>63||z< -8.7||(!b.hp&&o.done))continue
+  const s=depth(z),x=320+crossingLane(o)*136*s,y=groundY(s)
+  if(abs(x-320)>320+60*s||y-119*s>360)continue
+  if(n>=24){
+   const h=(n==24?82:119)*s
+   add(y,()=>{
+    shadow(x,y,39*s)
+    runner146((n==24?24:20)+Math.floor(t*9)%4,x,y,h,n==26?-1:1)
+   })
+   if(dz>6&&dz<32)warnings.push([clamp(x,22,618),y-h-8])
+  }else{
+   const flat=n>=16,w=(flat?113:87)*s,h=w*(flat?.49:.84)
+   const pivot=[102,102,104,101,60,62,62][n-12]
+   const draw=()=>{
+    if(!flat)shadow(x,y,31*s)
+    c.drawImage(A['garden'+n],R(x-w/2),R(y-pivot*h/128),R(w),R(h))
+   }
+   // Ground decals stay beneath feet even as their centres pass the player.
+   if(flat)draw();else add(y,draw)
+  }
+ }
+ melonCaps.forEach(([at,l],i)=>{
+  let z=at-d;if(z< -5||z>47||db.foundCaps.includes('melon/'+i))return
+  let r=depth(z),x=320+l*136*r,y=groundY(r)
+  add(y,()=>{shadow(x,y,15*r);prop(0,x,y,39*r)})
+ })
+ if(scene=='patch')for(let x of [77,173,462,559]){
+  let y=272+17*S(x)
+  add(y,()=>plant(19,x,y,106))
+ }
  if(end){
- let u=clamp(age/1.26,0,1)
- if(age<.46){let a=age/.46;tile(2+8,393,273,105);tile(a<.5?13:4,320-73*a,316-43*a,125-20*a);ball(320-16*a,210+32*a,48-15*a,d,b.hp);return}u=clamp((age-.46)/.88,0,1)
- shadow(247,273,33);shadow(393,273,34)
- talk93(247,273,111,1,speech?null:u<.55?2:0)
- tile(8+(u<.64?2:u<1?3:t%4<.2?1:0),393,273,105)
- shadow(304+41*u,273,31);ball(304+41*u,242-10*S(Math.PI*u),33,d+u*1.4,b.hp);flutter(320,204,245)
- return}
- let x=320+b.lane*136,air=b.immune>1?16*S((1.38-b.immune)*8.26):0
- let y0=252-air,crash=!b.hp,approach=scene=='patch'?clamp((1.36-age)*.9,0,1):0
- shadow(x,252,43);shadow(x-88*approach,316-43*approach,32)
- if(!crash)ball(x,y0-42,48,d,b.hp)
- else {
- let u=clamp(age/.86,0,1)
- for(let j of [-3,-2,-1,1,2,3]){
- let X=x+j*u*39,Y=210+u*(56+abs(j)*8)-(60+abs(j)*15)*S(u*Math.PI)
- shadow(X,266+abs(j)*8,15)
- c.save();c.translate(X,Y);c.rotate(j*.68*u)
- oval(0,0,22,14,'#164920');oval(0,-3,21,12,'#cdec89');oval(0,-4,18,10,'#ed3341')
- for(let i=-1;i<=1;i++)oval(i*9,-6+i*i*4,1.5,2,ink)
- c.restore()}}
- let lean=b.to-b.lane,frame=crash?19:b.immune>1.08?19:abs(lean)>.09?lean<0?16:17:12+Math.floor(d*.8+age*approach*7)%4
- if(approach>.55)talk93(x-88*approach,316-43*approach,112,1,speech?null:2);else tile(frame,x-88*approach,316-43*approach-air,125)
- if(scene=="roll")for(let j=0;j<7;j++){let v=(d*.32+j/7)%1;rect(x+(j%2?1:-1)*(12+v*21),309+v*22,4,3,"#ffeab588")}
- if(b.mud)for(let i=0;i<11;i++)oval(x+S(i*51)*31,y0+S(i*19)*46,4,3,'#723b22')
- if(b.splash)for(let i=0;i<17;i++)oval(x+(1-b.splash)*93*S(i*61),257-S(b.splash*6.28)*(i*21%70),4,5,b.mud?'#6a3616':'#bdfbff')}
+  if(age<.46){
+   const a=age/.46,y=316-43*a
+   add(273,()=>tile(10,393,273,105))
+   add(y,()=>tile(a<.5?13:4,320-73*a,y,125-20*a))
+   add(252+21*a,()=>ball(320-16*a,205+36*a,48-15*a,d,b.hp))
+  }else{
+   const u=clamp((age-.46)/.88,0,1)
+   add(273,()=>{
+    shadow(247,273,33);shadow(393,273,34)
+    talk93(247,273,111,1,speech?null:u<.55?2:0)
+    tile(8+(u<.64?2:u<1?3:t%4<.2?1:0),393,273,105)
+    shadow(304+41*u,273,31);ball(304+41*u,241-10*S(Math.PI*u),33,d+u*1.4,b.hp)
+   })
+  }
+ }else{
+  const x=320+b.lane*136,air=b.immune>1?16*S((1.38-b.immune)*8.26):0
+  const y0=252-air,crash=!b.hp,approach=scene=='patch'?clamp((1.36-age)*.9,0,1):0
+  if(!crash)add(252,()=>{shadow(x,252,43);ball(x,y0-47,48,d,b.hp)})
+  else{
+   const u=clamp(age/.86,0,1)
+   for(let j of [-3,-2,-1,1,2,3]){
+    const foot=266+abs(j)*8,X=x+j*u*39,Y=205+u*(foot-219)-(60+abs(j)*15)*S(u*Math.PI)
+    add(foot,()=>{
+     shadow(X,foot,15)
+     c.save();c.translate(X,Y);c.rotate(j*.68*u)
+     oval(0,0,22,14,'#164920');oval(0,-3,21,12,'#cdec89');oval(0,-4,18,10,'#ed3341')
+     for(let i=-1;i<=1;i++)oval(i*9,-6+i*i*4,1.5,2,ink)
+     c.restore()
+    })
+   }
+  }
+  const lean=b.to-b.lane,frame=crash||b.immune>1.08?19:abs(lean)>.09?lean<0?16:17:12+Math.floor(d*.8+age*approach*7)%4
+  const hx=x-88*approach,hy=316-43*approach
+  add(hy,()=>{
+   shadow(hx,hy,32)
+   if(approach>.55)talk93(hx,hy,112,1,speech?null:2);else runner146(frame,hx,hy-air,125)
+   if(scene=='roll')for(let j=0;j<7;j++){let v=(d*.32+j/7)%1;rect(x+(j%2?1:-1)*(12+v*21),309+v*22,4,3,'#ffeab588')}
+  })
+  if(b.mud||b.splash)add(257,()=>{
+   if(b.mud)for(let i=0;i<11;i++)oval(x+S(i*51)*31,y0+S(i*19)*46,4,3,'#723b22')
+   if(b.splash)for(let i=0;i<17;i++)oval(x+(1-b.splash)*93*S(i*61),257-S(b.splash*6.28)*(i*21%70),4,5,b.mud?'#6a3616':'#bdfbff')
+  })
+ }
+ layers.sort((a,b)=>a.y-b.y)
+ for(const layer of layers)layer.paint()
+ for(const [x,y] of warnings)label('!',x,y,20,gold)
+ if(end&&age>=.46)flutter(320,204,245)
+}
 function drawBonus(){
  if(scene=='portal'||scene=='return'){
  if(scene=='return'){cam=6266-228;cy=374-floor}

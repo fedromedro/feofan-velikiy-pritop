@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "043a79f3ed06726420a9",
-  13252
+  "3d35811dec6692338e02",
+  13296
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -36,8 +36,8 @@ window.pagesVersions={
   35693
  ],
  "bonus.js": [
-  "654e9c05d1ce0728be86",
-  16394
+  "b6f7f11800f26d66d494",
+  17729
  ],
  "road.js": [
   "8ccdc6bbca90d1f66699",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21644
  ],
  "chronicle-data.js": [
-  "a89b8df1141b3e24f745",
-  17082
+  "a50c1c9c87cd373df9ec",
+  17659
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
@@ -134,6 +134,10 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/bonus/trail146.png": [
+  "cd311016b9a2f7fe5aff",
+  1069103
  ],
  "art/pass132/bluff137b.png": [
   "88bd112843ff836e230c",
