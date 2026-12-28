@@ -43,17 +43,64 @@ function size17(o){
  const w=o.h*(r?r[2]/r[3]:a.width/a.height)
  return (placements17.planes[o.layer]?R(w):w)*o.width
 }
+// Published placements are static. The workshop uses its live, mutable order.
+const planes19=new Map()
+for(const item of placements17.objects){
+ if(!planes19.has(item.layer))planes19.set(item.layer,[])
+ planes19.get(item.layer).push(item)
+}
+// Fixed-width strips in layer space. Bake per-tree opacity before overlap.
+// Limit total pixels independently of the size of the route.
+const strips19=new Map()
+let area19=0
+function canopy19(layer,dx,dy){
+ const list=planes19.get(layer),scale=canvas.width/640
+ if(!list||!Number.isInteger(scale)||scale>2||!list.cacheable||![1,.76,.95].includes(c.globalAlpha))return false
+ const left=Math.ceil(dx-.5),top=Math.ceil(dy-.5),height=496
+ if(top>=396||top+360<=-100)return true
+ for(let x=Math.floor(left/256)*256;x<left+640;x+=256){
+  const key=layer+'/'+scale+'/'+x+'/'+c.globalAlpha
+  let g=strips19.get(key)
+  if(g)strips19.delete(key)
+  else{
+   if(!list.some(o=>Math.abs(o.x-x-128)<=128+size17(o)/2))continue
+   const pixels=256*height*scale*scale
+   while(area19+pixels>9300000){
+    const first=strips19.keys().next().value,old=strips19.get(first)
+    area19-=old.width*old.height;strips19.delete(first)
+   }
+   g=document.createElement('canvas');g.width=256*scale;g.height=height*scale;area19+=pixels
+   const b=g.getContext('2d')
+   b.scale(scale,scale);b.globalAlpha=c.globalAlpha;b.imageSmoothingQuality='medium'
+   for(const o of list){
+    const w=size17(o)
+    if(o.x+w/2<x||o.x-w/2>x+256)continue
+    b.save();b.translate(o.x-x,o.y+100);b.scale(o.flip?-1:1,1)
+    b.drawImage(A[o.asset],-w/2,-o.h,w,o.h);b.restore()
+   }
+  }
+  strips19.set(key,g)
+  c.save();c.globalAlpha=1;c.drawImage(g,x-left,-100-top,256,height);c.restore()
+ }
+ return true
+}
+for(const list of planes19.values())list.cacheable=list.every(o=>o.asset.startsWith('north')&&!o.angle&&!o.invert&&Number.isInteger(o.x)&&Number.isInteger(o.y)&&o.y-o.h>=-100&&o.y<=396)
 function paint17(layer,camera=cam){
  if(inspect17?.hidden.has(layer))return
  const plane=placements17.planes[layer],lane=layer.startsWith('lane')
  const [dx,dy]=offset17(layer,camera,cy)
- for(const o of placements17.objects){
+ if(plane&&!inspect17&&canopy19(layer,dx,dy))return
+ for(const o of inspect17?placements17.objects:planes19.get(layer)||[]){
   if(o.layer!==layer)continue
   const {asset:key,h}=o,w=size17(o),dir=o.flip?-1:1
   let x=o.x,y=o.y
   if(plane){x-=dx;y-=dy}
   if(lane){x+=R(camera)-dx;y+=R(cy)-dy}
-  const extent=Math.max(w,h)*1.6,left=plane?0:camera
+  const extent=o.angle||inspect17?Math.max(w,h)*1.6:w*.5+3,left=plane?0:camera
+  if(!inspect17&&!o.angle&&!o.invert){
+   const top=plane?0:cy
+   if(y+h*.17<top-12||y-h>top+374)continue
+  }
   if(x+extent<left||x-extent>left+640)continue
   c.save()
   c.translate(R(x),R(y))

@@ -2,7 +2,7 @@
 const cuts86={dawn:[null,prologueLength,'intro'],night:[null,3.8,'theft'],theft:['paw91',3.65,'roadEnd'],morning:[null,6.7,'march'],march:[null,9.6,'promise']}
 function nextCut(){
  if(scene==='morning'){
- age=6.7;audio()
+ age=6.7
  say([['ФЕОФАН','Куда же сыр да колбаса подевались?'],
  ['НИКОДИМ','Вечером всё на месте было. Сам сундук укрывал!'],
  ['МЕДВЕДЬ','Ур-р-р...'],
@@ -14,7 +14,6 @@ function nextCut(){
 function cutTick(dt){
  if(scene==='promise'){if(age>2.65)startIV(true);return}
  if(scene==='theft'&&age>=.8&&age-dt<.8)noise(.83,.19,.026)
- if(scene==='morning'&&age>=4.25&&age-dt<4.25)audio()
  if(scene==='march'&&Math.floor(age*1.52)!==Math.floor((age-dt)*1.52)){noise(.65,.12,.016);sfx(107,.11,51,'sine',.018)}
  if(age>=cuts86[scene][1])nextCut()
 }
@@ -43,14 +42,21 @@ function cutDraw(){
 }
 
 // Corresponding frames have individual, hand-measured pivots on the same baseline.
-function restParty(z){
+function restParty(z,fire){
+ const wake=scene==='morning'?ease85((age-3.48)/2.77):0
+ const stride=ease85((wake-.035)/.96)
+ const foot=(row,y)=>y+([241,248,237,253][row]-y)*stride+(row===0?67*S(Math.PI*stride):row===2?-24*S(Math.PI*stride):0)
+ const layers=[[282,fire]]
+ function add(...args){
+  layers.push([wake>.035?foot(args[0],args[3]):args[3],()=>seated(...args)])
+ }
  let v=z%4.2,sip=v<1.1?0:v<1.42?1:v<2.31?2:v<2.68?1:0
  function seated(row,i,x,y,w,h,flip=false){
  let sx=[[79,458,835],[76,450,834],[81,462,848],[126,497,879]][row][i]
  let sy=[5,343,641,935][row],sw=[339,343,326,257][row],sh=[335,292,290,305][row]
- let am=scene==='morning',wake=am?ease85((age-3.48)/2.77):0,nap=am?1-ease85((age-2.5)/1.33):ease85((z-5.3-row*.23)/2.46)
+ let am=scene==='morning',nap=am?1-ease85((age-2.5)/1.33):ease85((z-5.3-row*.23)/2.46)
  if(wake>.035){
- let v=ease85((wake-.035)/.96),dx=x+([371,577,229,465][row]-x)*v,dy=y+([241,248,237,253][row]-y)*v+(row===0?67*S(Math.PI*v):row===2?-24*S(Math.PI*v):0),j=Math.floor(v*16),walking=v<.998
+ let v=stride,dx=x+([371,577,229,465][row]-x)*v,dy=foot(row,y),j=Math.floor(v*16),walking=v<.998
  if(row===3)return
  shadow(dx,dy,w*.3)
  if(row==0){if(walking)walkFrame92('mailWalk'+j%8,dx,dy,115,431,1);else talk93(dx,dy,119)}
@@ -71,11 +77,11 @@ function restParty(z){
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  c.drawImage(A.rest,sx,sy,sw,sh,-w/2,-h,w,h);c.restore()}
- seated(2,[0,1,1,2,1,0][Math.floor(z*2)%6],291,281,151,134)
- seated(0,sip,166,294,123,122)
- seated(1,[0,0,1,2,1,0][Math.floor(z*1.6)%6],451,293,136,115,true)
- seated(3,[0,1,0,1,2,0][Math.floor(z*3.1)%6],225,315,59,70)
- if(scene==="morning"&&age>3.81)return
+ add(2,[0,1,1,2,1,0][Math.floor(z*2)%6],291,281,151,134)
+ add(0,sip,166,294,123,122)
+ add(1,[0,0,1,2,1,0][Math.floor(z*1.6)%6],451,293,136,115,true)
+ add(3,[0,1,0,1,2,0][Math.floor(z*3.1)%6],225,315,59,70)
+ for(const [,paint] of layers.sort((a,b)=>a[0]-b[0]))paint()
  chestLute(93,279,-.65,.57)
  c.save();c.translate(487,292);c.rotate(-.16)
  shadow(0,12,42);rect(-43,-9,86,20,ink);rect(-41,-7,82,16,'#e1a650')
@@ -83,7 +89,7 @@ function restParty(z){
  for(let j=0;j<18;j++){rect(-37+j*4,0,1,8,'#6a392a');if(j%7!=2&&j%7!=6)rect(-37+j*4,0,3,5,ink)}
  for(let j=0;j<5;j++)rect(-35+j*6,-5,3,3,j?'#fee56a':'#d74821')
  c.restore()
- if(scene!=='theft'&&sip!=2)for(let i=0;i<6;i++){
+ if(wake<=.035&&scene!=='theft'&&sip!=2)for(let i=0;i<6;i++){
  let k=(z*1.36+i/6)%1;oval(181+S(k*7+z)*3,231-sip*13-k*21,1+k*2,2,'rgba(255,235,192,'+(.35*(1-k))+')')}
 }
 // Clean only matte adjacent to transparency and detached fragments. Keep the in-game animated strike trail.

@@ -167,7 +167,7 @@ function northVista34(){
 // excludes camera position. Do not retain a second enlarged copy of large art.
 const raster34=new Map()
 let pixels34=0,density34=''
-function reset34(){limbs34.clear();raster34.clear();pixels34=0;density34=''}
+function reset34(){strips19.clear();area19=0;limbs34.clear();raster34.clear();pixels34=0;density34=''}
 function at34(name,x,y,w,h,dir=1,warm=false){
  let a=A[name],dw=R(w*canvas.width/640),dh=R(h*canvas.height/360)
  let id=name+':'+dw+'/'+dh,g=raster34.get(id)
@@ -253,7 +253,7 @@ function warmNorth34(){
  for(let [x,,w] of chapter.steps)if(forks34.has(x))limbs34.set(x,bakeFork34(x,w||107))
  const items=[['sod34',724,254],['span34',214,66],['span34',318,79],['knoll34',410,158]]
  for(let n=0;n<3;n++)items.push(['rim34'+n,53,40],['rim34'+n,43,40])
- for(const o of placements17.objects)if(o.layer.startsWith('forest')&&o.asset.startsWith('north'))
+ if(inspect17||![640,1280].includes(canvas.width))for(const o of placements17.objects)if(o.layer.startsWith('forest')&&o.asset.startsWith('north'))
   items.push([o.asset,size17(o),o.h])
  for(let [key,w,h] of items){
   if(pixels34+w*h*canvas.width*canvas.height/230400>8700000)break
@@ -273,7 +273,13 @@ function forestLayers34(vistaOnly=false){
  if(density34!==size){reset34();density34=size}
  if(!A.north0)splitTrees34()
  northVista34()
- if(!vistaOnly){paint17('forest0');paint17('forest1')}
+ if(!vistaOnly){
+  paint17('forest0');paint17('forest1')
+  // Continue both approach planes before the gate enters the viewport.
+  if(scene==='play'&&(p.mountain?p.x<4070:p.x<gate132)&&cam>=gate132-2600){
+   c.save();treeline137(cam-gate132,1);c.restore()
+  }
+ }
 }
 // Walkable part runs from the inner platform edge to the last patch of moss.
 // The intervening wood curves down to the trunk and is not another step.

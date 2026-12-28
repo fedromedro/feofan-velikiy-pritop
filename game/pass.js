@@ -509,14 +509,33 @@ function makeFlow135b(){
  }
  b.putImageData(img,0,0);b.putImageData(img,0,h);return g
 }
+// Keep the native artwork. Filter fixed-size draws once at actual output
+// density. Animated water still samples its full vertical period every frame.
+const sampled19=new WeakMap(),streams19=new Map()
+function sample19(image,w,h,cache=sampled19){
+ const ratio=canvas.width/640
+ if(!Number.isInteger(ratio)||ratio>2||inspect17)return image
+ const width=Math.ceil(w*ratio),height=Math.ceil(h*ratio)
+ if(width>=image.width&&height>=image.height)return image
+ const key=cache===sampled19?image:width+'/'+height
+ let g=cache.get(key)
+ if(g&&g.width===width&&g.height===height)return g
+ g=document.createElement('canvas');g.width=width;g.height=height
+ const b=g.getContext('2d');b.imageSmoothingQuality='medium'
+ b.drawImage(image,0,0,width,height)
+ if(cache===streams19&&cache.size>=30)cache.delete(cache.keys().next().value)
+ cache.set(key,g)
+ return g
+}
 function flow135b(x,y,w,h,rate,alpha,phase){
  if(x+w<cam-2||x>cam+642||h<=0)return
  const g=waterTile135b||(waterTile135b=makeFlow135b())
  c.save();c.globalAlpha*=alpha;c.imageSmoothingEnabled=true
+ const field=w<=115?sample19(g,w,768,streams19):g
  const period=384,dy=((t*rate+phase)%period+period)%period
  for(let off=0;off<h;off+=period){
   const n=Math.min(period,h-off)
-  c.drawImage(g,0,(period-dy)*2,512,n*2,x,y+off,w,n)
+  c.drawImage(field,0,(period-dy)*field.height/768,field.width,n*field.height/768,x,y+off,w,n)
  }
  c.restore()
 }
@@ -563,15 +582,24 @@ function escarpment137(){
 }
 // Single solid formation in route coordinates. Its foot is buried below
 // the path, the fluted east edge meets the first waterfall terrace.
+let bluffPlate19
 function bluff137b(){
  if(cam>1560||cam+640<118)return
- c.save()
- c.beginPath();c.moveTo(-210,-310)
- fracture137(c,[[1508,-310],[1516,-278],[1509,-254],[1542,-231],[1538,-202],
+ if(!bluffPlate19){
+  const g=document.createElement('canvas')
+  g.width=1774;g.height=887
+  const b=g.getContext('2d')
+  b.translate(210,300)
+
+ b.beginPath();b.moveTo(-210,-310)
+ fracture137(b,[[1508,-310],[1516,-278],[1509,-254],[1542,-231],[1538,-202],
   [1552,-159],[1531,-109],[1547,-44],[1508,94],[1524,215],[1470,590]],171)
- c.lineTo(-210,590);c.closePath();c.clip()
- c.drawImage(A.bluff137b,-210,-300,1774,887)
- c.restore()
+ b.lineTo(-210,590);b.closePath();b.clip()
+ b.drawImage(A.bluff137b,-210,-300,1774,887)
+  bluffPlate19=g
+ }
+ c.drawImage(bluffPlate19,-210,-300)
+
 }
 function falls132(){
  if(cam>3770||cam<240)return
@@ -583,12 +611,9 @@ function falls132(){
   fracture137(b,[[2091,0],[2055,93],[1996,120],[1991,143],[1937,161],[1918,232],
    [1962,250],[1968,275],[2051,294],[2031,397],[2117,427],[2098,493],
    [2144,518],[2093,558],[2066,633],[2096,724]],918)
-  b.lineTo(0,724);b.closePath();b.clip()
+  fracture137(b,[[69,724],[32,563],[59,489],[10,355],[61,223],[22,136],[46,0]],213);b.closePath();b.clip()
   b.drawImage(A.wall135b,0,0)
-  b.globalCompositeOperation='destination-in'
-  const fade=b.createLinearGradient(0,0,g.width,0)
-  for(const [x,a] of [[0,0],[.12,1]])fade.addColorStop(x,'rgba(0,0,0,'+a+')')
-  b.fillStyle=fade;b.fillRect(0,0,g.width,g.height)
+  // The western edge sits behind the near buttress.
  }
  c.save();c.imageSmoothingEnabled=true
  const left=R(1300+(cam-1120)*.46-Math.max(0,cam-2430)*.11)
@@ -829,7 +854,7 @@ function bed135(r,j,rear=false){
   c.fillStyle='#141428';c.fillRect(x-foot,y+238,w+2*foot,cy+365-y-238)
  }
  c.save();c.imageSmoothingEnabled=canvas.width<1920
- c.drawImage(g,x-30,y-head,w+60,265+head)
+ c.drawImage(sample19(g,w+60,265+head),x-30,y-head,w+60,265+head)
  c.restore()
 }
 // Recessed fracture between adjoining faces. It has no lit walkable lip.
@@ -862,10 +887,13 @@ function trail136(){
 // in the lane transform even when the more distant trail trees drift.
 function forkLane138(){
  paint17('fork')
- anchor17('lane',(x,y)=>c.drawImage(A.fork136,0,596,1536,428,x-138,y-77,276,77))
+ anchor17('lane',(x,y)=>{
+  if(Math.abs(x-cam-320)<462)c.drawImage(A.fork136,0,596,1536,428,x-138,y-77,276,77)
+ })
 }
 function fork135e(){
  anchor17('pointer',(_,__,dx,dy)=>{
+ if(Math.abs(172+dx-cam-320)>392)return
  c.save();c.translate(dx,dy)
  const shade=c.createRadialGradient(157,272,0,157,272,48)
  shade.addColorStop(0,'#1c1309ba');shade.addColorStop(1,'#29170c00')
@@ -885,47 +913,31 @@ function treeline137(local,blend){
  c.globalAlpha=blend*.76;paint17('pass0',local)
  c.globalAlpha=blend*.95;paint17('pass1',local)
 }
-let passDawn137
+// The divide is inside the solid core of the pillar, never on a tree.
 function terrain132(){
  const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
  const local=p.mountain?cam:cam-gate132+origin
  const offset=local-origin,old=cam
- const distance=Math.min(local+320,width132-local-320)
- const blend=ease85((distance+72)/(east?875:350))
+ const edge=R(320+(870-local)*.78)
+ // The native centre 512 px is solid between rows 107 and 810.
+ const forestEnd=edge-160,panoramaStart=edge+160
+ const blend=east?ease85((width132-local-248)/875):1
  if(!A.north0)splitTrees34()
- if(blend<1){cam=gate132+offset;forestLayers34(!east);cam=old}
- if(blend>0){
-  c.save();c.globalAlpha=east?blend:1;c.imageSmoothingEnabled=true
-  // Confine the blend to a narrow strip at the forest boundary.
-  let q=c
-  if(!east&&blend<1){
-   if(!passDawn137){
-    passDawn137=document.createElement('canvas')
-    passDawn137.width=1280;passDawn137.height=720
-   }
-   q=passDawn137.getContext('2d');q.save();q.scale(2,2)
-  }
+ if(east?blend<1:forestEnd>0){
+  cam=gate132+offset
+  c.save()
+  if(!east&&forestEnd<640){c.beginPath();c.rect(0,0,forestEnd,360);c.clip()}
+  forestLayers34()
+  c.restore();cam=old
+ }
+ if(east?blend>0:panoramaStart<640){
+  c.save();c.globalAlpha=blend;c.imageSmoothingEnabled=true
+  if(!east&&panoramaStart>0){c.beginPath();c.rect(panoramaStart,0,640-panoramaStart,360);c.clip()}
   const k=clamp(local/(width132-640),0,1)
-  q.drawImage(A.karelia132,R(201*k),0,1573,885,0,0,640,360)
-  const haze=q.createLinearGradient(0,109,0,360)
-  haze.addColorStop(0,'#badff000');haze.addColorStop(1,'#badff081');q.fillStyle=haze;q.fillRect(0,109,640,360)
-  if(q!==c){
-   const edge=720-870*blend
-   const gap=q.createLinearGradient(edge,0,edge+58,16)
-   gap.addColorStop(0,'transparent');gap.addColorStop(1,'black')
-   q.globalCompositeOperation='destination-in';q.fillStyle=gap;q.fillRect(0,0,640,360)
-   q.restore();c.drawImage(passDawn137,0,0,640,360)
-  }else if(passDawn137)passDawn137=null
+  c.drawImage(A.karelia132,R(201*k),0,1573,885,0,0,640,360)
   c.restore()
  }
- // Blend only the two vistas. The moving panorama edge must never slice
- // through the trees. Retire the forest as a whole beyond the fork.
- if(!east&&local<340){
-  c.save();c.globalAlpha=1-ease85((local-40)/300)
-  paint17('forest0',gate132+offset);paint17('forest1',gate132+offset)
-  c.restore()
- }
- if(blend>0){c.save();treeline137(local,east?blend:ease85((distance+72)/875));c.restore()}
+ if(east&&blend>0){c.save();treeline137(local,blend);c.restore()}
  if(offset<0&&offset+640>0){
   cam=gate132+offset
   c.save();c.beginPath();c.rect(east?-R(offset):0,0,east?640+R(offset):-R(offset),360);c.clip()
@@ -935,6 +947,11 @@ function terrain132(){
  c.save();c.translate(-R(cam),-R(cy))
  falls132()
  bluff137b()
+ if(!east&&edge>-256&&edge<896){
+  c.save();c.imageSmoothingEnabled=true
+  c.drawImage(A.pillar19,R(cam)+edge-256,R(cy)+R(clamp(-132-cy*.12,-157,-82)),512,768)
+  c.restore()
+ }
  for(const [i,r] of spurs138.entries()){
   if(r[0]<=cam+660&&r[0]+r[2]>=cam-20)bed135(r,40+i,true)
  }
@@ -1143,12 +1160,12 @@ function drawStone136(r,j){
     for(let k=16;k>=0;k--)c.lineTo(...cracks[i][k])
     c.lineTo(cracks[i][0][0],-6)
    }
-   c.closePath();c.clip();c.drawImage(g,-12,-5,span,h+12);c.restore()
+   c.closePath();c.clip();c.drawImage(sample19(g,span,h+12),-12,-5,span,h+12);c.restore()
   }
  }else{
   const u=b?b.age/b.delay:0
   if(b)c.translate(1.55*u*S(49*b.age),.9*u*S(33*b.age))
-  c.drawImage(g,-12,-5,span,h+12)
+  c.drawImage(sample19(g,span,h+12),-12,-5,span,h+12)
   if(cracks.length){
    // Cut the veins only inside the stone. No outline along the perimeter.
    c.beginPath();c.rect(0,0,w,h*.64);c.clip()

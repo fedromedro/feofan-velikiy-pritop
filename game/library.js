@@ -1,4 +1,9 @@
 const sheets={
+"cart/openChest151":[336,388,1,["openChest151"]],
+"obstacles/puddle19":[192,74,1,["puddle19"]],
+"cart/stride19":[256,256,2,["stride19_0","stride19_1","stride19_2","stride19_3","stride19_4","stride19_5"]],
+"cart/guest19":[480,320,1,["guest19"]],
+"pass132/pillar19":[768,1152,1,["pillar19"]],
 "bonus/trail146":[724,2048,1,["trail146"]],
 "pass132/bluff137b":[1774,887,1,["bluff137b"]],
 "bonus/daisy137b":[768,768,1,["daisy137b"]],

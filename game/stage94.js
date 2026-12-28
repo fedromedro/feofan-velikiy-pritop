@@ -1,17 +1,20 @@
+const townShade19=new Map()
 // Fixed dimensions keep each projected yard on the verge outside the driving lanes.
 function yardArt94(m,x,y,h,d){
- if(m===11){
- c.save();c.translate(x,y);c.transform(1,-.35,.8,.39,0,0)
- rect(-33,-21,68,46,'#513621');rect(-33,-23,67,45,'#a96631')
- for(let j=-2;j<3;j++){rect(-32,j*9-1,65,6,'#7d4827');rect(-32,j*9,65,2,'#c18246')}
- c.restore()
- for(let j=0;j<3;j++)for(let k=-2;k<3;k++){
- let u=k*12,v=j*13-13;plant(5,x+u+v*.8,y-.35*u+.39*v,13+(k+j)%3,d)}
- return}
  if(m<8)h=R(h*.91)
  c.save();c.translate(x,y);c.transform(1,.12*d,0,1,0,0)
- oval(0,-3,h*.48,h*.105,'#3222326c')
- if(m<8){oval(-3*d,-6,h*.51,h*.13,'#28152235');rect(-h*.33,-10,h*.66,10,'#553420')}
+ // Project the transparent outline from the actual building onto the verge.
+ let shade=townShade19.get(m)
+ if(!shade){
+  shade=document.createElement('canvas');shade.width=shade.height=160
+  const b=shade.getContext('2d')
+  b.drawImage(A['town'+m],0,0,160,160)
+  b.globalCompositeOperation='source-in';b.fillStyle='#321e28';b.fillRect(0,0,160,160)
+  townShade19.set(m,shade)
+ }
+ const w=h*A['town'+m].width/A['town'+m].height
+ c.save();c.transform(d,0,-.31,.16,0,-1);c.globalAlpha*=.38
+ c.drawImage(shade,-w/2,-h,w,h);c.restore()
  stamp('town',m,0,0,h,d);c.restore()}
 
 // Fixed IDs survive new investigations and old saves. Place along path centre lines.

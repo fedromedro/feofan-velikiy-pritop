@@ -73,7 +73,7 @@ function wings10(large){
  }
 }
 function campHeat10(z,am){
- if(am)return .26*(1-ease85(age/3.5))
+ if(am)return .08+.18*(1-ease85(age/3.5))
  return clamp(z/.77,0,1)*(1-.68*ease85((z-5)/6))
 }
 function fieldTick10(){

@@ -151,8 +151,8 @@ function relicCard133(id){
 const musicBox133={s:metre(stops71[families.indexOf(8)]+.87),u:69}
 function roadItem133(put){
  const {s,u}=musicBox133
- if(!owns133('accordion')&&s>trip.s-28&&s<trip.s+1350)
-  put(s,u,(x,y)=>{shadow(x,y,23);item133('accordion',x,y,55,40)})
+ if(!owns133('accordion')&&s>trip.s-800&&s<trip.s+1350)
+  put(s,u,(x,y)=>{contact19(x,y,21);item133('accordion',x,y,55,40)})
 }
 function roadPickup133(before,a){
  const {s,u}=musicBox133

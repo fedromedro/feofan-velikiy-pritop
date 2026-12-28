@@ -24,7 +24,9 @@ let trip,groundTile
 const stops71=[7,12.6,18,23,27.5,32,36,56,61,65.5,70,74.4,79.8,85,89.5,94,98.5,103,108,128,132,136,140,144,148,152,155.7]
 function roadWoods(n){return n>metre(37)&&n<metre(54)||n>metre(110)&&n<metre(126)||n>metre(156.7)}
 function fair(n){return n>metre(86)&&n<metre(109)}
-function sight(g){return .9*g/(1+.00165*Math.max(0,g))}
+function sight(g){// Tangent continuation keeps the far end outside the projection.
+ const q=Math.min(900,Math.max(0,g))
+ return .9*g/(1+.0002*q)-Math.max(0,g-900)*.162/(1.18*1.18)}
 function scaleAt(g){return 1-clamp(sight(g)*.00077,-.09,.45)}
 
 function project(s,u){let g=s-trip.s,l=sight(g),r=scaleAt(g);return [R(179+l+.74*u*r),R(241-.355*l+.34*u*r)]}
@@ -105,7 +107,10 @@ function roadSurface(){
  if(j%83==0){dot(x,y,2,3,'#267038');dot(x+2,y-2,1,3,'#f3d731')}}
  groundTile=g}
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)c.drawImage(groundTile,-R(trip.s/drive82*.272)%768+768*i,R(trip.s/drive82*.097)%360+360*j)
- function band(u,v,color){poly([...project(trip.s-550,u),...project(trip.s+2600,u),...project(trip.s+2600,v),...project(trip.s-550,v)],color,null)}
+ function band(u,v,color){
+  const spans=[-1100,-130,0,746,1800]
+  poly([...spans.flatMap(g=>project(trip.s+g,u)),...spans.reverse().flatMap(g=>project(trip.s+g,v))],color,null)
+ }
  for(let [n,color] of [[101,'#466425'],[98,'#a29737'],[94,'#9b5b28'],[91,'#b67a37'],[86,'#da9a46'],[76,'#e7ac55'],[45,'#cd8436'],[39,'#b87432'],[36,'#e5a450'],[30,'#f2ba62']])band(-n,n,color)
  for(let k=0;k<15;k++){
  let origin=k<6?trip.s/drive82:trip.s
@@ -154,57 +159,82 @@ function village(queue){
  if(!yards)Object.defineProperty(trip,'scenicYards',{value:yards=trip.yards.map(({s,d,type})=>({s:s/drive82,d,type}))})
  // Independent distant tree band. Grounded props and yards stay in road coordinates.
  let drift=s*.51
- for(let d of [-1,1])for(let i=Math.floor(drift/86)-6;i<Math.floor(drift/86)+19;i++){
+ for(let d of [-1,1])for(let i=Math.floor(drift/86)-12;i<Math.floor(drift/86)+19;i++){
  let seed=Math.abs(i*47+d*211),n=s+(i*86-drift),u=d*(275+seed%51)
  put(n,u,(x,y)=>{c.save();c.globalAlpha=.91;plant((seed>>2)%4,x,y,107+seed%43,d);c.restore()})}
  function strip(i,j,u,v,k){poly([...project(i+delta,u),...project(j+delta,u),...project(j+delta,v),...project(i+delta,v)],k,null)}
- if(s>metre(86)-1800&&s<metre(109)+500){
- for(let i=(s/70|0)-6;i<(s/70|0)+27;i++)if(fair(i*70)){
+ if(s>metre(86)-1800&&s<metre(109)+1100){
+ for(let i=(s/70|0)-15;i<(s/70|0)+27;i++)if(fair(i*70)){
  for(let d of [-1,1]){
  strip(i*70,i*70+70,d*99,d*291,'#be894b')
  for(let j=0;j<16;j++){let v=101+(j%4)*46,n=i*70+(j>>2)*17;strip(n,n+15,d*v,d*(v+43),['#dea85d','#da9a52','#d59852'][(i+j)%3])}
  if(i%4==0&&!yards.some(a=>a.d==d&&abs(a.s-i*70)<120)){
- put(i*70,d*136,(x,y)=>{shadow(x,y,14);stamp('folk',i%8?5:4,x,y,40,-d)})
- put(i*70+39,d*124,(x,y)=>{shadow(x,y,13);stamp('folk',Math.floor(t*4)%2?8:12,x,y,32,d)})}
+ put(i*70,d*136,(x,y)=>{contact19(x,y,14);stamp('folk',i%8?5:4,x,y,40,-d)})
+ put(i*70+39,d*124,(x,y)=>{contact19(x,y,13);stamp('folk',Math.floor(t*4)%2?8:12,x,y,32,d)})}
  if(i%3==1)put(i*70,d*146,(x,y)=>{rect(x-1,y-68,3,68,'#562718')
  for(let l=0;l<7;l++){let u=x+l*9,v=y-66+R(5*S(l/2)+S(t*4+l));poly([u,v,u+9,v,u+4,v+11],[gold,'#be2232','#2b9ec3'][l%3])}})}}}
- for(let b of brooks)if(b-s<1750&&b-s>-600){
+ for(let b of brooks)if(b-s<1750&&b-s>-1100){
  for(let [w,k] of [[43,'#45682d'],[39,'#74401d'],[35,'#93e7cb'],[31,'#319cae'],[19,'#236393']])strip(b-w,b+w,-600,600,k)
  for(let i=-500;i<520;i+=14){let n=b+S(t+i)*23;strip(n,n+2,i,i+9,'#73dad4')}
  for(let n=b-44;n<b+44;n+=8){strip(n,n+8,-98,98,'#50251b');strip(n,n+6,-97,97,'#ae632b');strip(n,n+2,-97,97,'#ebaa52')}
  for(let d of [-1,1])for(let n=-44;n<=44;n+=22)put(b+n,95*d,(x,y)=>{rect(x-4,y-15,8,16,'#602a13');oval(x,y-15,5,3,'#ffb65c')})}
- for(let d of [-1,1]){
- for(let i=Math.floor(s/38)-12;i<Math.floor(s/38)+45;i++){
- let n=i*38,j=Math.abs(i*47+d*211),u=106+j%12
- if(brooks.some(b=>abs(n-b)<43))continue
- if(i%3&&!yards.some(a=>abs(a.s-n)<53))put(n,d*u,(x,y)=>plant(d<0&&abs(n-roadLength-135)<61&&j%7===6?4:[4,6,9,10,5,11,8][j%7],x,y,13+j%13,d))
- if(i%2&&roadWoods(n)&&(d>0||abs(n-roadLength-110)>115))put(n,d*159,(x,y)=>plant(2+(j%3==0?1:0),x,y,93+j%16))
- if(i%4==0){
- let q=roadWoods(n)?0:fair(n)?3:n<metre(37)||n>metre(126)?1:2
- let k=[[9,10,11,14],[1,0,2,3,1,8],[6,9,4,10,5,11,8],[12,7,13,3,12,2,0]][q]
- let m=k[(j+Math.floor(j/13))%k.length]
- let clear=yards.some(a=>a.d==d&&abs(a.s+(d<0?-53:152)-n)<172)
- if(!clear)put(n,d*(d<0?193:256),(x,y)=>{
- if(!q){plant((j>>3)%4,x,y,120,d);return}
- let h=m<8?118:m==12?86:61
- yardArt94(m,x,y,h,-d)})}
- if(i%3==0&&!fair(n)&&!roadWoods(n)&&!yards.some(a=>a.d==d&&abs(a.s-n)<76))put(n,138*d,(x,y)=>plant(j%2?7:4,x,y,36,-d))
- }}
- for(let a of yards){
- if(abs(a.s-s)<1700){
- strip(a.s-40,a.s+40,99*a.d,172*a.d,'#bd873c')
- strip(a.s-36,a.s+36,99*a.d,168*a.d,'#e7b663')
- for(let j=0;j<6;j++)strip(a.s-32+j*11,a.s-25+j*11,a.d*117,a.d*145,'#b37c39')}
- let m=[5,4,1,0,7,12,3,13,2][a.type]
- put(a.s+(a.d<0?-45:152),a.d*(a.d<0?192:253),(x,y)=>{yardArt94(m,x,y,m==13?70:126,-a.d)})
- put(a.s+(a.d<0?86:-65),166*a.d,(x,y)=>yardArt94(a.type%2?14:11,x,y,44,-a.d))}
+ // A stable plan of footprints only. Instantiate sprites inside the moving window.
+ if(!trip.plots19){
+  const plots=[]
+  for(const d of [-1,1]){
+   const side=yards.filter(a=>a.d===d)
+   for(const a of side){
+    const m=[5,4,1,0,7,12,3,13,2][a.type]
+    plots.push({n:a.s+(d<0?-45:152),d,m,h:m===13?70:126,u:d<0?192:253,gate:a.s})
+   }
+   let seed=413+d*331,rand=k=>(seed=seed*16807%2147483647)%k
+   for(let n=-840;n<roadLength+1400;n+=223+rand(129)){
+    if(roadWoods(n)||brooks.some(b=>abs(n-b)<128)||plots.some(p=>p.d===d&&abs(p.n-n)<222))continue
+    const types=fair(n)?[12,7,13,3,12,2,0]:n<metre(37)||n>metre(126)?[1,0,2,3,1,8]:[6,9,4,10,5,11,8]
+    const m=types[rand(types.length)]
+    plots.push({n,d,m,h:(m<8?110:m===12?84:57)+rand(14),u:(d<0?185:236)+rand(29),gate:n+d*19})
+   }
+  }
+  Object.defineProperty(trip,'plots19',{value:plots})
+ }
+ for(const {n,d,u,h,m,gate} of trip.plots19){
+  if(n<s-1000||n>s+1600)continue
+  const spread=m===8?11:19
+  let prev=gate
+  for(let j=1;j<=6;j++){
+   const k=j/6,l=prev,v=99+(u-99)*k,b=v-(u-99)/6
+   prev=gate+(n-gate)*k+S(k*Math.PI)*S(n)*14
+   for(const w of [spread+3,spread-2+j%3]){
+    poly([...project(delta+l-w,d*b),...project(delta+l+w,d*b),
+     ...project(delta+prev+w,d*v),...project(delta+prev-w,d*v)],w>spread?'#aa9145':'#d7ad60',null)
+   }
+  }
+  put(n,d*u,(x,y)=>yardArt94(m,x,y,h,-d))
+  const offset=n+(d<0?98:-99)
+  if(m<8){
+   put(offset,158*d,(x,y)=>yardArt94([14,11,9,10][Math.floor(abs(n))%4],x,y,42,-d))
+   put(n-83,(u+6)*d,(x,y)=>plant(7,x,y,39,d))
+  }
+ }
+ for(const d of [-1,1])for(let i=Math.floor(s/38)-25;i<Math.floor(s/38)+44;i++){
+  const j=Math.abs(Math.imul(i+d*315,2654435761)^(i*74931)),n=i*38+j%23
+  if(brooks.some(b=>abs(n-b)<55))continue
+  const wild=roadWoods(n)
+  if(wild&&j%5<3)put(n,d*(157+j%55),(x,y)=>plant((j>>5)%4,x,y,88+j%47,j&1?1:-1))
+  if(j%7<2||trip.plots19.some(p=>p.d===d&&abs(p.gate-n)<38))continue
+  const u=d*(106+j%21)
+  if(j%11===0||wild)put(n,u,(x,y)=>plant(j%11===0?9:j%3===0?5:4,x,y,12+j%14,j&4?-1:1))
+  else if(j%3===0)put(n,u,(x,y)=>plant(12,x,y,7+j%6,d))
+  else strip(n-6,n+8,u,u+4*d,'#aaa04d')
+ }
  put(roadLength+135,-110,(x,y)=>hazel138(x,y,76,0,trip.finished&&!trip.lost))}
 function convoy(){
  let a=trip,[x,y]=project(a.s,a.u),f=(Math.floor(a.s/9)%4+4)%4,moving=!speech&&!a.finished
  let bounce=moving?R(.94*S(a.s/7)):0,bx=x+67+R(a.v/24),by=y-34+R(a.v/48)
  let P=(u,v,h=0)=>[x+u+v,y+(v-u)*.5-h+bounce]
  let beam=(p,q,k,w)=>{c.beginPath();c.moveTo(...p);c.lineTo(...q);c.strokeStyle=k;c.lineWidth=w;c.stroke()}
- shadow(bx,by,22)
+ contact19(bx,by,19)
+ for(const a of [-21,21])contact19(...P(a,17,bounce),6,.46)
  if(moving)for(let i=0;i<8;i++){let l=(a.s/34+8+i/8)%1;oval(x-26-l*35+i*4,y+11+i-l*7-(a.splash?S(l*3)*34:0),2+3*l,2,a.splash?'#97e6ff':'#ffe69995')}
  let tilt=moving?a.v*.00064+(a.slip?-.13:0):0
  let pivot=(u,v)=>[bx+u*Math.cos(tilt)-v*S(tilt),by+v*Math.cos(tilt)+u*S(tilt)]
@@ -229,7 +259,7 @@ function convoy(){
  oval(...ring,3.5,3.5,ink);oval(...ring,2.6,2.6,'#edaa46');oval(...ring,1.3,1.3,'#56281c')
  c.restore()
  if(a.joy>.34)label('+1',bx+17,by-56,18,gold)
- poly([...P(-34,-17),...P(35,-17),...P(35,17),...P(-34,17)],'#35182775',null)
+ contact19(x,y,41,.39)
  for(let n=-32;n<32;n+=8)poly([...P(n,-16,16),...P(n+8,-16,16),...P(n+8,16,16),...P(n,16,16)],'#b36323')
  for(let j=0;j<Math.ceil(a.stock/4);j++)prop(1,...P(-29+(j%4)*15,-14+15*(j>>2),16+j%2*bounce),18)
  let h=a.cool,k=a.last||1
@@ -248,8 +278,9 @@ function convoy(){
  for(let n=0;n<3;n++){
  let b=10+n*4
  for(let [p,q] of [[P(-33,-17,b),P(-33,17,b)],[P(-33,17,b),P(33,17,b)]]){beam(p,q,'#4e1f19',5);beam(p,q,n==2?'#ffb942':'#ae5020',3)}}
- for(let u of [-21,21]){let [l,j]=P(u,17,11+bounce);c.save();c.translate(l,j);c.transform(1,-.38,0,1,0,0);c.rotate(a.s/11);oval(0,0,12,12,ink);oval(0,0,10,10,'#d7842c');oval(0,0,8,8,'#53251b')
- for(let j=0;j<4;j++){rect(-1,-9,2,18,'#ffbc52');c.rotate(Math.PI/4)}oval(0,0,3,3,ink);oval(0,0,2,2,'#dde0eb');c.restore()}}
+ for(let u of [-21,21]){let [l,j]=P(u,17,11+bounce);c.save();c.translate(l,j);c.transform(1,-.38,0,1,0,0);c.rotate(.9*a.s/(drive82*.87*12));oval(0,0,12,12,ink);oval(0,0,10,10,'#d7842c');oval(0,0,8,8,'#53251b')
+ // Unequal highlights break the eightfold stroboscopic reversal at speed.
+ for(let j=0;j<5;j++){rect(-1,-9,2,9,j?'#ffbc52':'#fff1a8');c.rotate(2*Math.PI/5)}oval(0,0,3,3,ink);oval(0,0,2,2,'#dde0eb');c.restore()}}
 function drawRoad(){
  if(scene=='ride'&&trip.finished&&!speech&&trip.eyes>=.55){
  camp85(trip.eyes-.55);return}
@@ -293,6 +324,10 @@ function aim(d){
  let h=range<=149&&a.yards.find(h=>h.d==d&&!h.ok&&!h.booked&&abs(h.s-at)<=tolerance)
  return {at:h?h.s:at,duration,to:a.u+reach*d,id:h?h.id:-1}}
 function eligible(h){return aim(h.d).id==h.id}
+function ready19(h){
+ const a=trip
+ return a.started&&!a.finished&&!speech&&!paused&&a.cool<=0&&a.stock>0&&a.q<=156.6&&eligible(h)
+}
 function upcoming(){return trip.yards.find(h=>!h.ok&&!h.booked&&h.s>trip.s&&h.s<metre(trip.q+4.25))}
 function pitchBarrel(d){
  let a=trip
@@ -357,11 +392,11 @@ function stopRoad(){
  say([['ФЕОФАН','Славно прокатились! Теперь вся деревня притопывает!'],['МЕДВЕДЬ','Эх, братцы, передохнуть бы чуток!'],['НИКОДИМ','Добро. Тут и заночуем. На поляне сухо, а от гор уж холодком веет.'],['ФЕОФАН','Сундук с припасами под брезентом, телега под боком. Разводи костёр!']],()=>{})}
 function drawLane(){
  let a=trip,draws=[]
- function put(s,u,fn){let [x,y]=project(s,u);if(x>-200&&x<840&&y>-50&&y<560)draws.push([y,()=>{
+ function put(s,u,fn){let [x,y]=project(s,u);if(x>-202&&x<842&&y>-80&&y<588)draws.push([y,()=>{
  let r=.87*scaleAt(s-a.s);c.save();c.translate(x,y);c.scale(r,r);c.translate(-x,-y);fn(x,y);c.restore()}])}
  village(put)
  roadItem133(put)
- woodCaps.forEach(({s,u},i)=>{if(s>a.s-28&&s<a.s+1350&&!db.foundCaps.includes('forest/'+i))put(s,u,(x,y)=>{shadow(x,y,14);prop(0,x,y,32)})})
+ woodCaps.forEach(({s,u},i)=>{if(s>a.s-800&&s<a.s+1350&&!db.foundCaps.includes('forest/'+i))put(s,u,(x,y)=>{contact19(x,y,14);prop(0,x,y,32)})})
 
  for(let o of a.traps)put(o.s+(o.kind==8?(o.s-a.s-24)*.29:0),hazardLane(o),(x,y)=>obstacleRoad(o,x,y))
  if(!a.started||a.q<3){
@@ -371,7 +406,7 @@ function drawLane(){
  draws.sort((a,b)=>a[0]-b[0]);for(let d of draws)d[1]()
  // Separate unobstructed interaction layer, above all scenery.
  for(let h of a.yards){
- let [x,y]=project(a.s+(h.s-a.s)/drive82,130*h.d);if(x<-90||x>730||y>450||y<0)continue
+ let [x,y]=project(a.s+(h.s-a.s)/drive82,130*h.d);if(x<-90||x>730||y>490||y< -28)continue
  let r=scaleAt((h.s-a.s)/drive82)*(h.type==8?1.22:.98)
  c.save();c.translate(x,y);c.scale(r,r);yard(h,0,0);c.restore()}
  for(let v of a.air){
@@ -379,13 +414,13 @@ function drawLane(){
  let origin=v.launch??a.s-13
  let [x,y]=project(a.s+(origin+(v.at-origin)*q-a.s)/drive82+r*62,v.u+(v.to-v.u)*q+v.d*(r*40+12*(1-q)))
  if(v.z<.21){[x,y]=project(a.s-14,a.u);x+=v.d*12*v.z/.21}
- shadow(x,y,10);c.save();c.translate(x,y-10-(1-q)*39-59*S(q*Math.PI)-Math.max(0,12-25*r)*abs(S(15*r)));c.rotate(v.d*(q*6.28+r*11));prop(1,0,10,21);c.restore()}
+ contact19(x,y,10);c.save();c.translate(x,y-10-(1-q)*39-59*S(q*Math.PI)-Math.max(0,12-25*r)*abs(S(15*r)));c.rotate(v.d*(q*6.28+r*11));prop(1,0,10,21);c.restore()}
 }
 function yard(h,x,y){
- let d=h.d,r=eligible(h),j=h.type
+ let d=h.d,r=ready19(h),j=h.type
  function person(n,p,o,z=44){
  let tx=x+p,ty=y+o,b=t*(h.ok?11:3+n%3)+p
- shadow(tx,ty,13);c.save();c.translate(tx,ty);c.rotate(S(b)*(h.ok?.19:n==0?.14:.045))
+ contact19(tx-4,ty,6,.45);contact19(tx+4,ty,6,.45);c.save();c.translate(tx,ty);c.rotate(S(b)*(h.ok?.19:n==0?.14:.045))
  let happy=h.ok&&(n<4||S(b)>-.3),working=!h.ok&&(n<4?S(b)>.16:n==4&&S(2*b)>0)
  let lift=h.ok?-R(abs(S(b))*(3+n%6)):0
  if(n<8&&(working||happy))stamp('revel',happy||n==4?n+4:n,0,lift,z+(n==6?6:0),-d)
@@ -395,22 +430,31 @@ function yard(h,x,y){
  if(j==8){person(6,-32,-12);person(7,28,-14)}
  else{person([0,1,2,3,4,5,3,4][j],d*27,-10)
  if(j>=4)person([8,3,2,1][j-4],-d*26,-14,j==4?33:42)}
- shadow(x,y,18);oval(x,y,17,8,'#62331b');oval(x,y-3,16,7,r?'#94ed4b':'#ffc35b')
- if(h.ok)prop(1,x,y,23);else if(!h.booked)label(touch?(d<0?'Л':'П'):d<0?'Q':'E',x,y-9,16,r?'#95ff7a':gold)}
+ if(h.ok)prop(1,x,y,23)
+ else if(r){
+  oval(x,y-3,13,10,'#442714');oval(x,y-4,12,9,'#94ed4b')
+  label(touch?(d<0?'Л':'П'):d<0?'Q':'E',x,y-5,15,ink)
+ }
+}
 function obstacleRoad(o,x,y){
  let n=o.kind,k=Math.floor(t*7)%2
  if(o.tree!=null||n==1){
  c.save();c.translate(x,y)
- if(n===1){c.transform(1,.46,-.4,.82,0,0)
- for(let [r,dy,col] of [[22,0,'#e1ac59'],[20,-1,'#9b602c'],[18,1,'#ffe099'],[17,0,'#562e21'],[15,2,'#321a1b']])oval(0,dy,r,r*.49,col)
- for(let j=0;j<9;j++)oval(19*Math.cos(j*.74),10*S(j*.74),1+j%3,1,j%2?'#9b6136':'#f6ce81')}
+ if(n===1){c.rotate(.39);c.drawImage(A.garden18,-25,-14,50,28)}
  else{let w=o.wide?76:43
- c.rotate(.43);oval(0,0,w*.51,6,'#341d1885');c.rotate(-.43)
+ c.rotate(.43);contact19(0,0,w*.45,.18);c.rotate(-.43)
  c.drawImage(A['trunks'+o.tree],-w/2,-w*.31,w,w*.57)}
  c.restore()
  if(!o.done&&o.s-trip.s<metre(trip.q+2.25)-trip.s)label('!',x,y-32,17,'#ffb355')
  return}
- shadow(x,y,n==8?29:16)
+ if(n===2){
+  c.save();c.translate(x,y);c.rotate(.38);c.imageSmoothingEnabled=true
+  c.drawImage(A.puddle19,-25,-10,50,20);c.restore()
+ }else if(n!==8&&n!==13)contact19(x,y,n===11?20:n===9?7:13)
+ if(n===2){
+  if(!o.done&&o.s-trip.s<Math.max(230*drive82,metre(trip.q+2.1)-trip.s))label('!',x,y-28,18,'#ff8159')
+  return
+ }
  if(n==10)animal(3,x,y,-o.d,true)
  else if(n==11)stamp('seat',12+Math.floor(t*7)%4,x,y,61,-o.d)
  else if(n>=12||n<4){
@@ -441,7 +485,7 @@ function roadHud(){
  if(age<2.42&&!speech)label(touch?'Стрелки — объезд • бросай у зелёной метки':'Стрелки — объезд     Q / E — бросок у зелёной метки',320,73,15)
  if(ttl>0)label(toast,320,59,16,gold)
  let h=upcoming()
- let line=a.joy?'Ловко!':a.miss?'Эх, мимо!':h?(eligible(h)?'Кидай, брат!':h.d<0?'Слева!':'Справа!'):''
+ let line=a.joy?'Ловко!':a.miss?'Эх, мимо!':h?(ready19(h)?'Кидай, брат!':h.d<0?'Слева!':'Справа!'):''
  let [x,y]=project(a.s,a.u),tx=x+15,ty=y-53
  let id=a.joy||a.miss?'cast'+a.casts:(h?h.id+':'+line:'')
  let b=a.call91||(a.call91={seen:{},x:tx,y:ty-32,until:-1})
@@ -481,36 +525,47 @@ function statistics(){
  button('Повторить III',222,307,180,37,()=>beginRoad(),false,14)
  button('К торговцу',417,307,180,37,()=>go('arrival'),false,14)}
 
-function horseCart(x,y,dist=trip.s){
- c.save();c.translate(x+9,y-6)
- c.save();c.transform(-.88,.35,0,1,0,0);prop(4,0,0,28)
- for(let l of [-14,16]){c.save();c.translate(l,-6);c.rotate(-dist/9);oval(0,0,9,9,ink);oval(0,0,8,8,'#ce853f');oval(0,0,6,6,'#503127')
- for(let j=0;j<4;j++){c.rotate(Math.PI/4);rect(-1,-7,2,14,'#dc9d45')}oval(0,0,3,3,ink);oval(0,0,2,2,gold);c.restore()}
- c.restore();stamp('folk',3,-7,-13,34)
- c.translate(-30,12)
- const phase=(Math.floor(dist/13)%8+8)%8,hide='#9e4e2f'
- shadow(0,0,21)
- function line(a,b,x,y,k,w){c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
- function leg(x,i){
- let j=(phase+i)%8,l=[-5,-3,0,3,5,4,0,-4][j],h=[0,0,0,0,0,4,7,5][j],p=x+l,q=x>0?-4:1
- for(let k of [ink,i<4?'#693320':hide]){
- line(x,q-17,x+l*.5,q-7-h,k,k==ink?6:4);line(x+l*.5,q-7-h,p,q-h,k,k==ink?4:2)}
- rect(p-3,q-h-2,5,3,ink)}
- leg(7,0);leg(-10,2)
- let v=[0,-1,-2,-1][phase%4]
- c.translate(0,v)
- line(10,-22,21,-14,ink,4)
- oval(0,-19,16,9,ink);oval(0,-20,15,7,hide);oval(6,-23,7,3,'#da8243')
- leg(11,5);leg(-5,7)
- poly([-13,-16,-20,-31,-19,-41,-15,-37,-11,-42,-10,-35,-5,-31,0,-20],hide,ink)
- poly([-11,-35,-5,-34,1,-26,4,-21,-4,-23,-7,-29],'#422330',ink)
- poly([-21,-34,-13,-32,-17,-22,-24,-23,-25,-26],hide,ink)
- rect(-20,-33,3,3,ink);rect(-20,-33,1,1,'#fff');rect(-24,-27,6,3,'#efc490')
- line(-22,-29,-14,-26,'#e1aa49',2);line(-16,-26,24,-35,ink,1)
- line(-5,-28,-1,-14,ink,4);line(-4,-27,0,-15,'#edba59',1)
- line(-3,-17,27,-22,ink,4);line(-3,-18,27,-23,'#d39247',2)
- c.restore()}
-
+// Cast to the right, with a tighter core at the weight-bearing edge.
+function contact19(x,y,w,d=.25){
+ c.save();c.translate(x,y);c.scale(w,w*d)
+ c.fillStyle='#321e2866';c.beginPath()
+ c.moveTo(-.95,0);c.bezierCurveTo(-.71,-.94,.04,-1.2,.65,-.48)
+ c.lineTo(1.34,.04);c.quadraticCurveTo(1.13,.91,.35,.72)
+ c.bezierCurveTo(-.31,1,-1.2,.47,-.95,0);c.fill();c.restore()
+}
+const hoof19=[
+ [458,[-14,4,12,0]], [453,[-9,6,12,0]], [466,[-20,0,9,-3]],
+ [461,[-14,0,13,-1]], [476,[-12,0,10,-4]], [475,[-2,0,10,-4]]
+]
+function horseCart(x,y,dist=trip.s*.29){
+ const moving=!speech&&!trip.finished,frame=moving?1+Math.floor(abs(dist)/4)%5:0
+ const [foot,legs]=hoof19[frame],lift=moving?0:S(t*2)*.44
+ c.save();c.translate(x,y);c.imageSmoothingEnabled=true
+ contact19(28,-16,28,.26)
+ for(const [a,b] of [[24,-9],[57,-19]])contact19(a,b,6,.45)
+ contact19(-29,8,19,.3)
+ for(let j=0;j<4;j+=2)contact19(-29+legs[j],10+legs[j+1],3,.55)
+ function line(ax,ay,bx,by,color,w){
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke()
+ }
+ line(6,-29,-32,-18,'#402418',3)
+ c.drawImage(A.guest19,-13,-64,81,54)
+ // Rotate the wooden centres inside the painted iron rims.
+ for(const [a,b,r] of [[23.8,-20.3,7.2],[56.6,-27.6,6.6]]){
+  c.save();c.translate(a,b);c.transform(1,-.38,0,1.14,0,0)
+  c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.clip();c.rotate(-dist/9)
+  c.drawImage(A.guest19,(a+13-r)*480/81,(b+64-r)*480/81,r*960/81,r*960/81,-r,-r,r*2,r*2)
+  c.restore()
+ }
+ c.drawImage(A['stride19_'+frame],-58,10-foot*58/512+lift,58,58)
+ line(5,-23,-32,-11,'#452215',3);line(5,-24,-32,-12,'#dc9c49',1)
+ for(const offset of [0,2]){
+  c.beginPath();c.moveTo(6+offset,-45+offset)
+  c.quadraticCurveTo(-18,-31+offset*2,-45,-23+lift+offset)
+  c.strokeStyle='#4b2615';c.lineWidth=1;c.stroke()
+ }
+ c.restore()
+}
 // Linear colour washes on the painted world only. HUD, text and overlays follow.
 function routeLight(q){
  if(q<58)return
@@ -530,21 +585,18 @@ function routeLight(q){
 
 function supplyWagon(x,y){
  c.save();c.translate(x,y)
- shadow(0,0,96)
+ contact19(0,0,77,.21)
  prop(4,0,0,82)
- for(let u of [-59,26]){shadow(u,1,18);prop(2,u,1,45)}
+ for(let u of [-59,26]){contact19(u,1,10,.45);prop(2,u,1,45)}
  keg(-67,-64,4,43);keg(50,-64,1,35)
+ if(scene==='morning'&&age>=4.25){
+  const img=A.openChest151,h=84*img.height/img.width
+  c.drawImage(img,-45,-62-h,84,h);c.restore();return
+ }
  // Preserve the actual chest's brass edging, lock and painted lower panel.
  c.save();c.translate(-45,-119);c.scale(.54,.54)
  c.beginPath();c.moveTo(2,104);for(let p of [[2,9],[18,1],[151,0],[154,96],[139,105]])c.lineTo(...p)
  c.closePath();c.clip();c.drawImage(A.bedroom,490,410,156,107,0,0,156,107);c.restore()
- if(scene==='morning'&&age>=4.25){
- rect(-45,-147,84,47,'#382034');rect(-42,-144,78,40,'#8e4625')
- for(let j=0;j<5;j++){rect(-40,-142+j*8,74,2,'#cd7c3d');rect(-39,-136+j*8,73,1,'#563023')}
- for(let u of [-36,26]){rect(u,-147,4,43,ink);rect(u,-145,2,41,gold)}
- poly([-46,-119,39,-119,39,-98,-46,-98],'#34192a','#ffbd5b',3)
- poly([-44,-102,-36,-109,29,-109,37,-102],'#76402a',null)
- c.restore();return}
  poly([-47,-96,-50,-115,-42,-122,36,-122,43,-110,44,-80,33,-84,30,-101,10,-109,-6,-107,-19,-98,-34,-102],'#345753','#251733',2)
  poly([-48,-114,-41,-121,34,-121,38,-115,15,-117,-16,-113,-27,-115],'#789579',null)
  poly([-42,-110,-24,-113,-17,-110,-25,-103,-24,-108,-38,-106],'#557b65',null)
@@ -561,8 +613,14 @@ function duskForest(day=0){
  c.fillStyle=sky;c.fillRect(0,0,640,360);c.globalCompositeOperation='screen'
  hutGlow(290,103,175,.84);c.restore()
  if(day){c.save();c.globalAlpha=day;oval(278,136-day*97,16,16,'#fffada');hutGlow(278,136-day*97,90,.63);c.restore()}
- for(let i=0;i<19;i++)plant(i%5==1?0:2,i*36,184+R(S(i)*8),i>4&&i<10?45+R(11*S(7*i)):97+R(40*S(i*78)))
  if(day<.33)for(let j=0;j<21;j++)rect(84+j*23,3+(j*71)%41,j%3?1:2,1,'#ffecbd')
+ if(!campBackdrop||campBackdrop.width!==canvas.width||campBackdrop.height!==canvas.height){
+  const old=c,g=document.createElement('canvas')
+  g.width=canvas.width;g.height=canvas.height
+  try{
+   c=g.getContext('2d');c.scale(g.width/640,g.height/360)
+   c.imageSmoothingEnabled=old.imageSmoothingEnabled
+ for(let i=0;i<19;i++)plant(i%5==1?0:2,i*36,184+R(S(i)*8),i>4&&i<10?45+R(11*S(7*i)):97+R(40*S(i*78)))
  c.drawImage(A.grass,0,34,640,226,0,165,640,195)
  for(let i=0;i<24;i++)plant(i%2?7:4,28*i,189+S(i)*8,43+S(i*39)*17)
  sprite('tree',35,224,337);sprite('tree',610,210,342,-1)
@@ -570,6 +628,10 @@ function duskForest(day=0){
  let x=(i*89)%645,y=219+(i*113)%139
  if(abs(x-320)<200&&y<319)continue
  plant(i%2?4:5,x,y,17+i%8*3,i%3?-1:1)}
+   campBackdrop=g
+  }finally{c=old}
+ }
+ c.drawImage(campBackdrop,0,0,640,360)
  c.save();c.globalAlpha=1-day;c.globalCompositeOperation='multiply';rect(0,0,640,360,'#574779');c.restore()
  c.save();c.globalCompositeOperation='screen'
  c.globalAlpha=1-day;let glow=c.createLinearGradient(0,0,0,200)
@@ -578,15 +640,16 @@ function duskForest(day=0){
 let campBackdrop
 function camp85(z){
  let am=scene==='morning',day=am?ease85(age/3.6):0,dark=am?1-day:ease85((z-4.1)/4)
- if(!campBackdrop){
- duskForest()
- campBackdrop=document.createElement('canvas');campBackdrop.width=canvas.width;campBackdrop.height=canvas.height
- campBackdrop.getContext('2d').drawImage(canvas,0,0)}
- if(am)duskForest(day);else c.drawImage(campBackdrop,0,0,640,360)
+ duskForest(day)
  let f=.87+.034*S(t*5)+.028*S(t*8.4),b=campHeat10(z,am)
  supplyWagon(481,213)
  hazel138(102,211,95,1,!am,z)
- restParty(z)
+ restParty(z,()=>{
+ for(let j=0;j<16;j++){
+ let a=j*Math.PI/8,x=320+49*S(a),y=282+13*Math.cos(a)
+ oval(x,y,12,7,'#291729');oval(x,y-2,10,5,j%2?'#725048':'#5c3b39');oval(x-2,y-5,6,2,'#d88b51')}
+ blaze10(320,279,61,b,true)
+ })
  for(let x of [12,47,105,154,527,582,628])plant(x%2?4:5,x,381,74+x%32)
  c.save();c.globalCompositeOperation='multiply'
  c.globalAlpha=1-day;let shade=c.createRadialGradient(320,270,24,320,270,270)
@@ -595,10 +658,6 @@ function camp85(z){
  c.save();c.globalCompositeOperation='screen'
  hutGlow(320,270,155,.39*b*f);hutGlow(320,273,94,.53*b*f)
  c.translate(320,280);c.scale(1,.26);hutGlow(0,0,212,b*.6*f);c.restore()
- for(let j=0;j<16;j++){
- let a=j*Math.PI/8,x=320+49*S(a),y=282+13*Math.cos(a)
- oval(x,y,12,7,'#291729');oval(x,y-2,10,5,j%2?'#725048':'#5c3b39');oval(x-2,y-5,6,2,'#d88b51')}
- blaze10(320,279,61,b,true)
  c.save();c.globalCompositeOperation='multiply';c.globalAlpha=dark;rect(0,0,640,360,'#9696d6');c.restore()
  if(am)foregroundHare08()
  if(z<.65)rect(0,0,640,360,'rgba(24,16,46,'+(1-ease85(z/.65))+')')}

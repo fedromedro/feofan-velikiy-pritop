@@ -113,7 +113,7 @@ function cue(key){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
  forestAudio()
- target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):['morning','march','promise'].includes(scene)?(scene==='morning'&&age<4.25?'':'steel08'):ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):scene==='morning'?'':['march','promise'].includes(scene)?'steel08':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
  if(scene=='ride'&&!trip.started&&!trip.finished){
@@ -198,7 +198,7 @@ function go(k){hush();
  if((scene==='march'||scene==='morning')&&k!=='march')clearMarch08()
  if(scene==='theft'&&k!=='theft')pawLayer08=null
  if(k==='exit'||k==='play'){syncPixels();warmNorth34()}
- if(k==='menu'||k==='result'){fallsPlate132=null;reset34()}
+ if(k==='menu'||k==='result'){fallsPlate132=bluffPlate19=null;streams19.clear();reset34()}
  if(scene==='intro'&&k!=='intro'){roomPlate06=null;clearDawnPlates()}
  if(scene==='dawn'&&k!=='dawn')clearDawnPlates()
  if(k==='dawn')prepareDawnPlates()

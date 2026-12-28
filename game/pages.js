@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "3d35811dec6692338e02",
-  13296
+  "a042e9df638d8e5eff04",
+  13587
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -16,12 +16,12 @@ window.pagesVersions={
   46541
  ],
  "decor.js": [
-  "84faf115e7894cf4ab89",
-  8850
+  "3afc980e5e276ffa12ea",
+  10961
  ],
  "chapter.js": [
-  "0adfcf70506e1793df49",
-  26876
+  "b5154b7651958de3464e",
+  27159
  ],
  "events.js": [
   "505896e173d19730ae7b",
@@ -40,8 +40,8 @@ window.pagesVersions={
   17713
  ],
  "road.js": [
-  "147913875fbb4f01cd41",
-  34638
+  "b68d64262da7bdaf4f90",
+  36077
  ],
  "room.js": [
   "7760b25f8c51f880434c",
@@ -52,8 +52,8 @@ window.pagesVersions={
   13637
  ],
  "nature10.js": [
-  "f564944156170c84869a",
-  13547
+  "31e84f4551f3861415cc",
+  13551
  ],
  "entry.js": [
   "68dcf938414d158c8816",
@@ -64,8 +64,8 @@ window.pagesVersions={
   13707
  ],
  "story.js": [
-  "b8b16cb057a2bdbb1c28",
-  8403
+  "e49d6c5e81d581f22c18",
+  8590
  ],
  "hunt.js": [
   "4040bffc3283493e6017",
@@ -80,28 +80,28 @@ window.pagesVersions={
   7796
  ],
  "stage94.js": [
-  "946cca7a068fd53f4c21",
-  12868
+  "65b2bfde4eee4538077e",
+  12956
  ],
  "pass.js": [
-  "fa2c2112fc04ac4d3c6e",
-  55831
+  "1a1961bde939dfe35827",
+  56458
  ],
  "keeps133.js": [
-  "10f32290df48f4c0d2c2",
-  21616
+  "e11674052b472194472d",
+  21620
  ],
  "chronicle-data.js": [
-  "0306ef55b80642c97d5d",
-  20133
+  "d1384c332fafa16bdefa",
+  20961
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "game.js": [
-  "fbdb9f9420cee5feeeed",
-  43659
+  "59f7fe56aa325d8f11c0",
+  43668
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -166,6 +166,26 @@ window.pagesVersions={
  "art/vinyl/kaby_drama_label.png": [
   "78093eaa7a98e8a2d917",
   1014840
+ ],
+ "art/cart/openChest151.png": [
+  "707ea4fbb1fcaeefd998",
+  334907
+ ],
+ "art/obstacles/puddle19.png": [
+  "2232ff210c98a64ed488",
+  30644
+ ],
+ "art/cart/stride19.png": [
+  "87913dc3c69ae9213d30",
+  571874
+ ],
+ "art/cart/guest19.png": [
+  "c55be1c90f2424d7c37c",
+  259691
+ ],
+ "art/pass132/pillar19.png": [
+  "9075efbf6fa437d66f74",
+  2052482
  ],
  "art/bonus/trail146.png": [
   "cd311016b9a2f7fe5aff",
