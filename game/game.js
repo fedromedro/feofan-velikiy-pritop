@@ -101,7 +101,7 @@ function cue(key){
  if(key===riderTrack&&track===ivTrack)forestCursor92=music.currentTime
 
  music.pause();setLevel(0);music.preload='auto';music.loop=key!='Neon'&&key!==riderTrack
- track=key;music.src=url(key);music.load()
+ track=key;music.src=key==='menu'?encodeURI('art/Kabi be ne bilo bi dramu (Version 2).mp3'):url(key);music.load()
  if(key===ivTrack&&forestCursor92!=null){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
