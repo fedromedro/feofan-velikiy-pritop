@@ -28,7 +28,16 @@ try{
  db.slot={x:Math.max(175,x),friends:old.slot.friends,got:[],used:[],hp:3}}}}
  normalizeCampaign();if(db.complete4&&db.stage===4&&!db.caseIV)db.stage=5;save()
 }catch{volatile=true}
+function fairyTrials147(){
+ const m=db.meta
+ const trials=m.fairyTrials??={melon:false,sweets:false,third:false}
+ trials.melon=!!(trials.melon||db.fairyWon||db.concertFlowers||m.flowers||m.achievements?.includes('fairy'))
+ trials.sweets=!!(trials.sweets||db.concertLights||m.lights||m.achievements?.includes('sweets'))
+ trials.third=trials.third===true
+ return trials
+}
 function normalizeCampaign(){
+ fairyTrials147()
  // Old saves only tracked lights permanently. Never infer a campaign win from meta.
  db.concertFlowers=db.concertFlowers===true||db.fairyWon===true
  db.concertLights=db.concertLights===true
@@ -620,6 +629,12 @@ function pauseDirection(e){
  if(e.key==='ArrowDown'||e.key==='Down'||e.code==='ArrowDown'||e.code==='Numpad2'||e.code==='KeyS'||e.keyCode===40)return 1
  return 0
 }
+// Keep physical aliases independent. Releasing W must not cancel ArrowUp.
+const held147=new Map()
+function input147(code){
+ if(code==='KeyW'&&(scene==='sweet'||scene==='search'))return 'jump'
+ return map[code]
+}
 window.onkeydown=e=>{
  if(diary18){if(e.code==="Escape"){e.preventDefault();closeChronicle18()}return}
  if(paused&&!panel){
@@ -630,9 +645,24 @@ window.onkeydown=e=>{
  pauseStep(dir,e.timeStamp)
  return}
  if(!e.repeat)arrows93=''}
- if(!unlocked)unlock();if(scene==='search'&&e.code==='KeyW'){e.preventDefault();if(!e.repeat)action('jump');return}if(map[e.code]&&(e.code!='KeyQ'||scene=='ride')){e.preventDefault();if(!e.repeat)action(scene=='ride'&&e.code=='KeyE'?'castR':map[e.code])}}
+ if(!unlocked)unlock()
+ const k=input147(e.code)
+ if(!k||e.code==='KeyQ'&&scene!=='ride')return
+ e.preventDefault()
+ if(e.repeat)return
+ if(scene==='sweet'&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
+ action(scene==='ride'&&e.code==='KeyE'?'castR':k)
+}
 function release(k,cancel=false){if(k=='space'&&scene=='play')keys.jump=false;keys[k]=false;if(!paused&&scene=='work')workUp(k,cancel)}
-window.onkeyup=e=>release(e.code==='KeyW'&&scene==='search'?'jump':map[e.code])
+window.onkeyup=e=>{
+ const k=input147(e.code)
+ if(!k)return
+ if(scene==='sweet'){
+  held147.delete(e.code)
+  for(const v of held147.values())if(v===k)return
+ }
+ release(k)
+}
 function hitButton(e){let b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*640/b.width,y=(e.clientY-b.top)*360/b.height
  const inside=a=>Math.abs(a.x-x)<a.w/2&&Math.abs(a.y-y)<a.h/2
  if(paused&&!panel){
@@ -659,6 +689,7 @@ canvas.onpointerdown=e=>{
  else if(scene=='play'&&e.pointerType=='mouse'&&e.button==0&&!paused&&!panel)action('attack')}
 let held86={}
 function clearInput86(){
+ held147.clear()
  resetStick()
  keys={};down={};held86={}
  if(p)p.buffer=0

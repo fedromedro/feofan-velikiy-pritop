@@ -38,6 +38,7 @@ function rollKey(k){
 const melonCaps=[[32,0],[100,1],[180,-1],[257,1],[334,0],[408,-1],[486,0],[559,1],[628,-1],[699,0]]
 function crossingLane(a){return a.type>=25?clamp((b.d-a.at)/10,-2.5,2.5)*(a.type==25?1:-1):a.lane}
 function awardFairy(){
+ fairyTrials147().melon=true
  b.first=!db.fairyWon
  if(b.first){
  const newGift=!db.meta.flowers&&!owns133('flowers')

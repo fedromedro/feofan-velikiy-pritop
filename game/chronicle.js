@@ -127,7 +127,7 @@ function openChronicle18(){
  const log=roll('log','Летопись Великого притопа')
  for(const entry of history){
   const post=add(log,'article')
-  add(post,'small','',[entry.date||'Готовится к публикации',entry.version].filter(Boolean).join(' — '))
+  add(post,'small','',[entry.date||(entry.prepared?'Подготовлено '+entry.prepared+' · до публикации':'Готовится к публикации'),entry.version].filter(Boolean).join(' — '))
   add(post,'h3','',entry.title)
   for(const [field,title] of [['added','Добавлено'],['fixed','Исправлено'],['changed','Изменено']]){
    if(!entry[field]?.length)continue

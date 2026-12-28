@@ -58,7 +58,7 @@ const islands91=[[453,330,106,82],[395,737,130,79],[1157,640,103,71],[1412,364,9
 let basket
 function startSweet(){
  if(db.concertLights)return
- iv.go=false;save();basket={x:148,y:514,dir:1,items:[],count:[0,0,0,0],walk:0,give:0}
+ iv.go=false;save();basket={flowers:patrol147(),vx:0,vy:0,x:148,y:514,dir:1,items:[],count:[0,0,0,0],walk:0,give:0}
  go('sweet');say([['ФЕОФАН','Знакомая тропинка! К Феечке ведёт. Айда ещё раз её навестим, да не с пустыми руками — сладостей ей насобираем!']],()=>notify('Собери по три сладости каждого вида'))}
 function leaveSweet(){basket=null;go('search');save()}
 const atPorch143=a=>a.y>=498&&Math.hypot(a.x-1520,a.y-519)<=105
@@ -88,6 +88,7 @@ function offerSweet(){
 function finish143(a){
  if(basket!==a||a.rewarded)return
  a.rewarded=true
+ fairyTrials147().sweets=true
  const firstLights=!db.meta.lights,firstBasket=!owns133("basket")
  db.concertLights=db.meta.lights=true
  if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
@@ -123,7 +124,6 @@ function give143(a,dt){
 // and player foot tests share these same banks.
 const bridges142=[243,794]
 const bank142=(y,d)=>850+8*S(y*.018)+4*S(y*.044)+d*(86+4*S(y*.027+d)+2*S(y*.094))
-const mouths142=[[224,375,1],[527,469,-1],[626,663,-1],[252,862,-1]]
 const atlas142=[
  [10,7,400,400],[454,16,339,396],[879,9,335,400],
  [8,438,399,373],[423,465,398,333],[834,431,412,371],
@@ -152,42 +152,205 @@ function free91(x,y){
  if(x>=bank142(y,-1)&&x<=bank142(y,1))return false
  if(islands91.some(([u,v,r,s])=>((x-u)/r)**2+((y-v)/s)**2<1))return false
  if(plants142.some(([k,u,v,h])=>((x-u)/(h*.21))**2+((y-v+h*.09)/(h*.1))**2<1))return false
- return !mouths142.some(([u,v])=>Math.hypot(u-x,v-y+6)<15)
+ return true
+}
+// Sample the actual foot collision map once. A link needs a clear midpoint
+// and space on both sides, including across the two narrow bridges.
+const rounds147=[
+ [[224,375],[155,155],[455,128],[618,365],[346,503]],
+ [[527,469],[643,615],[565,866],[164,851],[153,595]],
+ [[1068,471],[1080,221],[1290,135],[1590,260],[1320,490]],
+ [[1300,859],[1050,807],[1040,524],[1280,575],[1540,829]]
+]
+let map147
+function maze147(){
+ if(map147)return map147
+ const cols=101,rows=57,N=cols*rows,nodes=Array(N),queue=new Int16Array(N),prev=new Int16Array(N)
+ const clear=(x,y)=>Math.hypot(x-1520,y-519)>159&&free91(x,y)
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const k=j*cols+i,x=60+16*i,y=84+16*j
+  if(!clear(x,y)||!clear(x-8,y)||!clear(x+8,y)||!clear(x,y-8)||!clear(x,y+8))continue
+  const p=nodes[k]={x,y,k,links:[]}
+  for(const u of [i&&nodes[k-1],nodes[k-cols]])if(u){
+   const mx=(u.x+x)/2,my=(u.y+y)/2
+   if(!clear(mx-6,my-6)||!clear(mx+6,my-6)||!clear(mx-6,my+6)||!clear(mx+6,my+6))continue
+   p.links.push(u);u.links.push(p)
+  }
+ }
+ function closest(x,y){
+  let best,cost=Infinity
+  const i=clamp(R((x-60)/16),0,cols-1),j=clamp(R((y-84)/16),0,rows-1)
+  for(let r=0;r<cols;r++){
+   for(let v=Math.max(j-r,0);v<=Math.min(rows-1,j+r);v++)
+    for(let u=Math.max(i-r,0);u<=Math.min(cols-1,i+r);u++){
+     if(Math.max(abs(v-j),abs(u-i))!==r)continue
+     const n=nodes[v*cols+u]
+     if(!n?.links.length)continue
+     const d=(n.x-x)**2+(n.y-y)**2
+     if(d<cost){best=n;cost=d}
+    }
+   if(best&&r*16>Math.sqrt(cost)+8)break
+  }
+  return best
+ }
+ // Breadth-first paths are rebuilt only on retargeting. Finish the current
+ // edge first, so a change of destination cannot cut across a corner.
+ function path(start,goal,reverse){
+  prev.fill(-1);prev[start.k]=start.k;queue[0]=start.k
+  let head=0,end=1
+  while(head<end&&prev[goal.k]<0){
+   const n=nodes[queue[head++]]
+   for(let j=0;j<n.links.length;j++){
+    const u=n.links[reverse?n.links.length-1-j:j]
+    if(prev[u.k]>=0)continue
+    prev[u.k]=n.k;queue[end++]=u.k
+   }
+  }
+  let steps=[]
+  if(prev[goal.k]>=0)for(let k=goal.k;k!==start.k;k=prev[k])steps.push(nodes[k])
+  return steps
+ }
+ return map147={closest,path}
+}
+function patrol147(){
+ const grid=maze147()
+ return rounds147.map((route,i)=>{
+  const stops=route.map(pt=>grid.closest(...pt)),node=stops[0]
+  return {i,x:node.x,y:node.y,node,stops,stop:1,steps:[],dir:i%2?-1:1,
+   stride:i*2,think:0,rest:0,attack:0,cool:0,chase:false}
+ })
+}
+function plan147(f,a,grid){
+ const distance=Math.hypot(a.x-f.x,a.y-f.y)
+ const safe=Math.hypot(a.x-1520,a.y-519)<137
+ const chase=!safe&&distance<(f.chase?455:335)
+ if(f.chase!==chase){f.rest=0;f.chase=chase;f.goal=null}
+ let goal=f.stops[f.stop]
+ if(chase){
+  const crowd=a.flowers.some(g=>g.i<f.i&&g.chase&&Math.hypot(g.x-f.x,g.y-f.y)<105)
+  const lead=f.i%2&&distance>108?104:0
+  let x=a.x+lead*a.vx,y=a.y+lead*a.vy
+  if(crowd&&distance>75){
+   const side=f.i%2?1:-1
+   x+=side*(a.y-f.y)*100/distance;y-=side*(a.x-f.x)*100/distance
+  }
+  goal=grid.closest(x,y)
+ }
+ if(goal!==f.goal){
+  f.goal=goal;f.steps=grid.path(f.next||f.node,goal,f.i%2)
+  if(!f.steps.length&&goal!==(f.next||f.node))f.goal=null
+ }
+ f.think=chase?.22+.03*f.i:.45
 }
 function bite142(a,dt){
  a.slow=Math.max(0,(a.slow||0)-dt)
- a.jaws??=mouths142.map(()=>0)
- mouths142.forEach(([x,y,d],i)=>{
-  const dist=Math.hypot(a.x-x+24*d,a.y-y+17),old=a.jaws[i]
-  let z=old+dt
-  if(!old){
-   if(dist>82)return
-   z=.001
+ a.grace147=Math.max(0,(a.grace147||0)-dt)
+ for(const f of a.flowers){
+  f.think-=dt;f.cool=Math.max(0,f.cool-dt);f.rest=Math.max(0,f.rest-dt)
+  if(f.think<=0)plan147(f,a,maze147())
+  const near=()=>{
+   const range=Math.hypot(a.x-f.x+20*f.dir,a.y-f.y+12)
+   if(range>67)return range
+   for(let j=1;j<10;j++)if(!free91(f.x+(a.x-f.x)*j/10,f.y+(a.y-f.y)*j/10))return Infinity
+   return range
   }
-  if(old<.82&&z>=.82){
-   sfx(289,.09,84,'triangle',.023)
-   if(dist<=40){a.slow=.58;noise(1.48,.13,.024)}
+  if(!f.attack&&f.chase&&!f.cool&&!a.grace147&&near()<67){
+   f.attack=.001;f.dir=a.x<f.x?1:-1
   }
-  a.jaws[i]=z>2.65?0:z
- })
+  if(f.attack){
+   const old=f.attack;f.attack+=dt
+   if(old<.82&&f.attack>=.82){
+    sfx(289,.09,84,'triangle',.023)
+    if(!a.grace147&&near()<=40&&Math.hypot(a.x-1520,a.y-519)>137){
+     a.slow=.58;a.grace147=1.65;noise(1.48,.13,.024)
+    }
+   }
+   if(f.attack>=1.14){f.attack=0;f.cool=1.51;f.rest=.24}
+  }
+  let travel=dt*(f.chase?109+f.i*3:51+f.i*4)
+  if(f.rest||f.attack>.45)travel=0
+  f.moving=false
+  while(travel>0){
+   f.next??=f.steps.pop()
+   if(!f.next){
+    if(!f.chase){
+     f.stop=(f.stop+1)%f.stops.length;f.think=0;f.rest=.32+.06*f.i
+    }
+    break
+   }
+   const dx=f.next.x-f.x,dy=f.next.y-f.y,len=Math.hypot(dx,dy),step=Math.min(travel,len)
+   if(!f.attack&&dx)f.dir=dx<0?1:-1
+   f.moving=true;f.stride+=step*(f.chase?.165:.132)
+   travel-=step
+   if(step<len){f.x+=step*dx/len;f.y+=step*dy/len;break}
+   f.node=f.next;f.x=f.node.x;f.y=f.node.y;f.next=null
+  }
+  if(!f.moving&&f.chase&&!f.attack)f.dir=a.x<f.x?1:-1
+ }
 }
-function bloom142(a,x,y,d,i){
- const z=a.jaws?.[i]||0,open=z>.19&&z<.82
- const lean=ease85(z/.69)*ease85((1.22-z)/.36)
+// The two original buds and the serrated leaves are articulated separately.
+// Coordinates below refer to the orchard atlas, not to the world.
+function petal147(open){
+ c.save();c.scale(.21,.21)
+ c.beginPath()
  if(open){
-  c.save();c.translate(x-d*24,y-17)
-  const light=c.createRadialGradient(0,0,9,0,0,44)
+  c.moveTo(-92,-12);c.bezierCurveTo(-89,-103,59,-143,104,-39)
+  c.lineTo(130,-11);c.lineTo(100,5);c.bezierCurveTo(64,101,-28,111,-84,76)
+  c.lineTo(-93,47);c.bezierCurveTo(-149,96,-157,7,-92,-12)
+ }else{
+  c.moveTo(-88,1);c.bezierCurveTo(-78,-79,-21,-76,-8,-80)
+  c.lineTo(-27,-94);c.lineTo(20,-84);c.lineTo(19,-103)
+  c.lineTo(70,-77);c.lineTo(86,-23);c.lineTo(67,21)
+  c.bezierCurveTo(40,100,-67,82,-100,36)
+ }
+ c.closePath();c.clip()
+ c.drawImage(A.orchard142,open?423:24,open?841:857,366,open?397:383,open?-147:-139,open?-101:-98,366,open?397:383)
+ c.restore()
+}
+function leaf147(){
+ c.save();c.scale(.20,.20);c.beginPath()
+ c.moveTo(0,0);c.bezierCurveTo(-14,-78,-115,-110,-154,-22)
+ for(const [x,y] of [[-130,-35],[-134,-27],[-106,-34],[-110,-25],[-75,-30],[-82,-20],[-52,-23],[-57,-15],[-19,-10]])c.lineTo(x,y)
+ c.closePath();c.clip();c.drawImage(A.orchard142,24,1030,180,102,-160,-99,180,102);c.restore()
+}
+function shoot147(width,dark,green){
+ c.lineCap=c.lineJoin='round'
+ for(const [w,color] of [[width+3,'#30241b'],[width, dark],[width*.64,green],[width*.18,'#e1da69']]){
+  c.lineWidth=w;c.strokeStyle=color;c.stroke()
+ }
+}
+function bloom142(f){
+ const {x,y,dir:d,stride:s,attack:z}=f,open=z>.19&&z<.82
+ const run=f.chase,beat=f.moving?S(s):0,lift=f.moving?abs(beat)*(run?5:3):0
+ const lean=ease85(z/.69)*ease85((1.22-z)/.36),idle=S(t*2.7+f.i)
+ if(open){
+  c.save();c.translate(x-d*20,y-12)
+  const light=c.createRadialGradient(0,0,9,0,0,40)
   light.addColorStop(0,'#ffb73718');light.addColorStop(.79,'#ff702371');light.addColorStop(1,'#ff912000')
-  rect(-44,-44,88,88,light);c.restore()
+  rect(-40,-40,80,80,light);c.restore()
  }
- shadow(x,y,31)
- c.save();c.translate(x,y)
- c.rotate(.044*S(t*2.7+i)+d*(open?.19*lean:z>=.82?-.27*lean:0))
- orchard142(c,open?7:6,0,0,85,d);c.restore()
+ shadow(x,y,23)
+ c.save();c.translate(R(x),R(y));c.scale(d,1)
+ const hip=-15-lift,neck=-49-lift+idle*1.6+lean*23
+ const reach=-8+(run?-5:0)+beat*3-lean*10
+ // Opposite stance and swing. Knee, lifted toe and tendrils move independently.
  for(const side of [-1,1]){
-  c.save();c.translate(x+side*22,y+3);c.rotate(side*.09*S(t*3+x))
-  plant(4,0,0,27,side);c.restore()
+  const toe=side*(7+beat*(run?17:13)),up=f.moving?Math.max(0,side*Math.cos(s))*(run?12:8):0
+  c.beginPath();c.moveTo(side*3,hip);c.quadraticCurveTo(toe*.55-9-up*.4,hip*.7,toe,-up-4)
+  c.lineTo(toe-6,-up-2);shoot147(5,'#75401f',side<0?'#976528':'#c28939')
+  c.beginPath();c.moveTo(toe,-up-4);c.quadraticCurveTo(toe+3,-up-2,toe+4,-up-1)
+  c.lineWidth=2;c.strokeStyle='#bd8131';c.stroke()
  }
+ c.beginPath();c.moveTo(0,hip);c.bezierCurveTo(-5+beat*6,hip-17,39+idle*3,neck-9,reach+5,neck-5)
+ shoot147(10,'#4e6018','#8ca32b')
+ for(const side of [-1,1]){
+  c.save();c.translate(0,hip);c.scale(side,1);c.rotate(side*beat*.32+idle*.08);leaf147();c.restore()
+ }
+ c.save();c.translate(reach,neck);c.rotate(.08*idle+.1*beat-.24*lean);petal147(open);c.restore()
+ c.restore()
+}
+function flowers147(a,X,Y,front){
+ for(const f of a.flowers)if((f.y>a.y)===front&&abs(f.x-X-320)<372&&abs(f.y-Y-180)<275)bloom142(f)
 }
 const paths142=[
  [[145,514],[158,355],[185,238],[302,159],[436,127],[656,243],[751,243]],
@@ -394,9 +557,6 @@ function garden142(a,X,Y){
   orchard142(c,n,0,0,h,x%3===1?-1:1);c.restore()
   if(x%2===0)plant(22+Math.floor(t*8)%2,x+36*S(x+t*1.7),y-h*.61+11*S(t*2+x),22)
  }
- mouths142.forEach(([x,y,d],i)=>{
-  if(abs(x-X-320)<404&&abs(y-Y-180)<277)bloom142(a,x,y,d,i)
- })
  if(X+640>697&&X<1003)insects142(X,Y)
 }
 function frame142(X,Y){
@@ -424,15 +584,43 @@ function frame142(X,Y){
   if(abs(x-X-320)<424)plant([4,7,10,5][j%4],x,1098+S(t*1.4+j)*3+(714-Y)*.1,70+j%5*6)
  }
 }
+function step147(a,dx,dy,l){
+ const x=a.x,y=a.y
+ const walk=(u,v)=>{
+  if(u&&free91(a.x+l*u,a.y))a.x+=u*l
+  if(v&&free91(a.x,a.y+l*v))a.y+=v*l
+ }
+ if(dx&&dy&&stick91.id==null&&held147.size){
+  // Buffer an early turn while the previous direction is still held.
+  const key=Array.from(held147.values()).pop(),vertical=key==='jump'||key==='down'
+  walk(vertical?0:Math.sign(dx),vertical?Math.sign(dy):0)
+  if(x===a.x&&y===a.y)walk(vertical?Math.sign(dx):0,vertical?0:Math.sign(dy))
+ }else walk(dx,dy)
+ if(x===a.x&&y===a.y&&dx&&abs(dy)<.25&&abs(x-850)<136){
+  // A near miss at the bridge entrance slides along the bank.
+  for(const v of bridges142)if(abs(v-y)>27&&abs(v-y)<42){
+   const next=y+clamp(v-y,-l,l)
+   if(free91(x,next))a.y=next
+  }
+ }
+ // Turning toward the ramp from the river side can meet the end of
+ // the rail. Slide outward to the path, never across the water.
+ if(x===a.x&&y===a.y&&dy&&abs(dx)<.25&&abs(x-850)>70&&abs(x-850)<114){
+  for(const v of bridges142)if(abs(v-y)>=55&&abs(v-y)<60&&dy*(v-y)>0){
+   const next=x+Math.sign(x-850)*l
+   if(free91(next,y))a.x=next
+  }
+ }
+ a.moving=Math.hypot(a.x-x,a.y-y);a.walk+=a.moving
+ a.vx=a.moving?(a.x-x)/a.moving:0;a.vy=a.moving?(a.y-y)/a.moving:0
+ if(a.vx)a.dir=Math.sign(a.vx)
+}
 function sweetTick(dt){
  let a=basket,[dx,dy]=axis91(),l=dt*143
  if(age<=dt||Math.floor(age/3)>Math.floor((age-dt)/3)){noise(.43,3.2,.012);sfx(1410,.13,2120,'sine',.009);sfx(2010,.16,1580,'sine',.009,.16)}
  if(a.give)return give143(a,dt)
- bite142(a,dt);if(a.slow)l*=.45
- let x=a.x,y=a.y
- if(free91(x+dx*l,y))a.x+=dx*l
- if(free91(a.x,y+dy*l))a.y+=dy*l
- a.moving=Math.hypot(a.x-x,a.y-y);a.walk+=a.moving;if(dx)a.dir=Math.sign(dx)
+ bite142(a,dt);a.flowers.sort((u,v)=>u.y-v.y||u.i-v.i);if(a.slow)l*=.45
+ step147(a,dx,dy,l)
  gifts91.forEach(([u,v],i)=>{
  if(!a.items.includes(i)&&Math.hypot(u-a.x,v-a.y)<40){
  a.items.push(i);a.count[i%4]++;sfx(550+i%4*80,.23,990,'sine',.027)
@@ -517,6 +705,7 @@ function sweetDraw(){
  gifts91.forEach(([x,y],i)=>{if(!a.items.includes(i)){shadow(x,y,15);hutGlow(x,y-16,30,.56);candy(i%4,x,y-18+3*S(t*3+i),1.32)}})
  const q=ease85((a.give-.38)/.94)
  hostess143(a)
+ flowers147(a,X,Y,false)
  shadow(a.x,a.y,24)
  c.save();if(a.slow)c.translate(0,-6*abs(S(a.slow*14)))
  if(a.moving)run(a.x,a.y,Math.floor(a.walk/13)%8,a.dir,84)
@@ -525,6 +714,7 @@ function sweetDraw(){
  const rest=ease85((a.give-1.35)/.78)
  hamper(a,hand+(1491-hand)*q+4*rest,a.y-27+(519-a.y-10)*q-11*S(q*Math.PI)+33*rest)
  c.restore()
+ flowers147(a,X,Y,true)
  for(const v of bridges142)if(abs(a.x-850)<151&&abs(a.y-v)<=27){
   c.save();c.beginPath();c.rect(723,v+26,254,46);c.clip();orchard142(c,8,850,v+69,138);c.restore()
  }
