@@ -1,4 +1,6 @@
 const sheets={
+"bonus/orchard":[1254,1254,1,["orchard142"]],
+"bonus/meadow":[1586,992,1,["meadow142"]],
 "chronicle/desk":[1672,941,1,["desk18b"]],
 "chronicle/scroll":[900,1350,1,["scroll18b"]],
 "chronicle/hazel":[280,207,1,["hazel18b"]],
