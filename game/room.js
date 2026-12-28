@@ -230,7 +230,7 @@ function spine8(r,x,y,w,h){
 function clock8(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
 // Keep the existing tuple indices and ownership checks. Artwork paths are relative to game/.
 function record152(row,source,artist='Нейромонах Феофан'){
- const sleeve=['chapter_01','Remeslo','Neon','fox_chapter'].includes(row[0])?'art/vinyl/'+row[0]:''
+ const sleeve=['chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo'].includes(row[0])?'art/vinyl/'+row[0]:''
  return Object.assign(row,{artist,source:source||('У Торговца · '+row[4]+' мухоморов'),audioPath:url(row[0]),coverPath:sleeve&&sleeve+'.png',labelPath:sleeve&&sleeve+'_label.png'})
 }
 const recordImages152=new Map()

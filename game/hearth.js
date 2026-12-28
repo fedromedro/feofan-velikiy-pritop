@@ -167,6 +167,7 @@ function vinyl81(){
  for(let i=0;i<6;i++)rect(5+i*3,-8-i*2%14,1,2,white)
  oval(16,-16,8,8,ink);oval(16,-16,4,4,r[3]);rect(15,-17,2,2,gold)
  if(r.coverPath){c.save();c.beginPath();c.rect(0,-29,w,29);c.clip();cover152(r,0,-29,29);c.restore()}
+ if(r[4]&&r.coverPath)spine8(r,0,-29,7,29)
  c.restore()})
  shadow(530,262,46)
  for(let x of [496,562]){oval(x,260,5,4,'#49181a');rect(x-4,258,8,2,'#ee9235')}

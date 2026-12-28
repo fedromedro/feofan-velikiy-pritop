@@ -44,12 +44,12 @@ window.pagesVersions={
   34677
  ],
  "room.js": [
-  "4e92ea5b0a36a2b642a5",
-  25345
+  "c0b59035e71a53a0d312",
+  25383
  ],
  "hearth.js": [
-  "0de6ed688b3e2e10e8c4",
-  13594
+  "deb358eb25614da8bace",
+  13637
  ],
  "nature10.js": [
   "f564944156170c84869a",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21644
  ],
  "chronicle-data.js": [
-  "a50c1c9c87cd373df9ec",
-  17659
+  "47271599ffce0e3034a0",
+  18163
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
@@ -134,6 +134,30 @@ window.pagesVersions={
  "art/vinyl/fox_chapter_label.png": [
   "c396f2e348e706951262",
   510423
+ ],
+ "art/vinyl/propadom.png": [
+  "15fe0fe412235b7f44e4",
+  1104701
+ ],
+ "art/vinyl/propadom_label.png": [
+  "13bc3ca7f0707604c07f",
+  691330
+ ],
+ "art/vinyl/ne otpuskai menya.png": [
+  "194ca086119954e2e1d7",
+  1146592
+ ],
+ "art/vinyl/ne otpuskai menya_label.png": [
+  "be98a4bc1a1ebcd64d6a",
+  736708
+ ],
+ "art/vinyl/nebo.png": [
+  "5018f4d8e01f10f1d589",
+  1040263
+ ],
+ "art/vinyl/nebo_label.png": [
+  "ddacd87c191115ea179a",
+  631221
  ],
  "art/bonus/trail146.png": [
   "cd311016b9a2f7fe5aff",
