@@ -290,6 +290,17 @@ function bedroom06(a){
  }
  let src=roomPlate06||A.bedroom
  doorway(src,[0,0,src.width,src.height],[0,0,640,360],[533,287,75,184],(a-7.38)*2.8,true)
+ // Preserve the sash, flowerpots and curtains in the room plate.
+ c.save();c.beginPath()
+ c.rect(207,87,39,28);c.rect(255,87,34,28)
+ for(const path of [[[207,122],[246,122],[246,158],[233,141],[215,141],[207,149]],
+                    [[255,122],[289,122],[289,146],[275,142],[255,161]]]){
+  c.moveTo(...path[0]);for(const pt of path.slice(1))c.lineTo(...pt);c.closePath()
+ }
+ c.clip();c.drawImage(A.prologue_dawn,92,113,517,457,206,86,85,76)
+ const rose=c.createLinearGradient(0,86,0,161)
+ rose.addColorStop(0,'#59417d77');rose.addColorStop(.49,'#ffb26b55');rose.addColorStop(1,'#38457977')
+ rect(206,86,85,76,rose);c.restore()
  linen12(197,86,39,89,-1)
  linen12(293,86,40,89,1)
 }

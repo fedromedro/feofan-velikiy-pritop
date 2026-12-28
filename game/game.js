@@ -246,7 +246,7 @@ function dialog(){
  // then lay the embroidered front edge of the actual bed over the sleeper.
 function bedLayers134(a){
  const i=a<1.1?0:a<1.85?1:2
- const u=ease85((a-1.6)/.48),x=109+9*u,y=245+18*u
+ const u=ease85((a-1.6)/.48),x=98+20*u,y=248+15*u
  if(i===2){
   // Legs hang over the original cover. Exclude the detached blanket ends.
   c.save();c.beginPath()
@@ -254,27 +254,30 @@ function bedLayers134(a){
    c.lineTo(R(x)-81+a*162/256,R(y)-147+b*162/256)
   c.closePath();c.clip();pose('wake',2,x,y,162);c.restore();return
  }
- const edge=i?[48,152,64,157,58,176,49,195,49,215,56,216,62,222,84,222,96,217,248,237,253,38,48,38]:
- [15,148,32,158,52,174,52,189,63,199,95,199,112,215,119,235,253,235,253,74,15,74]
+ // The wake atlas includes its own bedding. Keep only the sleeper.
+ const edge=i?[48,158,57,154,78,129,76,108,58,102,58,56,126,44,168,77,204,120,204,156,190,157,187,172,166,171,153,160,127,171,104,181,96,217,64,219,49,201]:
+ [15,151,15,76,110,76,130,130,144,153,144,183,123,214,105,218,96,196,63,196,52,186,52,171,40,156,35,147]
  c.save();c.beginPath()
  for(let j=0;j<edge.length;j+=2)c.lineTo(R(x)-81+edge[j]*162/256,R(y)-147+edge[j+1]*162/256)
  c.closePath();c.clip();pose('wake',i,x,y,162);c.restore()
- c.save();c.beginPath();c.moveTo(67,246);c.quadraticCurveTo(93,220+u*7,145,228);c.lineTo(224,225);c.lineTo(224,293);c.lineTo(67,293);c.clip()
+ // Follow the embroidered edge. The arm comes out as he sits up.
+ c.save();c.beginPath();c.moveTo(67+22*u,256)
+ c.bezierCurveTo(67+25*u,212,83+27*u,203+10*u,136,203+6*u)
+ c.lineTo(211,206);c.lineTo(211,274);c.lineTo(67,274);c.clip()
  c.drawImage(roomPlate06||A.bedroom,0,0,640,360);c.restore()
- if(!i)label('z  z',71,142-a*9,16)
 }
-function chestLute(x,y,angle,z){
+function chestLute(x,y,angle,z,opening=false){
  // Isolate the same painted soundboard and headstock held in the strumming pose.
  c.save();c.translate(R(x),R(y));c.rotate(angle);c.scale(z,z);c.translate(-119,-140)
  c.save();c.beginPath();c.moveTo(94,147)
- for(let [u,v] of [[99,129],[119,116],[135,113],[145,117],[156,130],[110,183],[105,181]])c.lineTo(u,v)
+ for(let [u,v] of opening?[[98,128],[115,121],[125,113],[145,117],[153,131],[109,185],[105,184],[94,154]]:[[99,129],[119,116],[135,113],[145,117],[156,130],[110,183],[105,181]])c.lineTo(u,v)
  c.closePath();c.clip();c.drawImage(A.strum0,0,0);c.restore()
  c.save();c.translate(142,124);c.rotate(-.56)
  rect(-1,-7,68,15,ink);rect(0,-5,65,11,'#732521')
  for(let j=2;j<62;j+=8)rect(j,-5,2,11,'#dea358')
  for(let j of [-3,0,3])rect(-18,j,83,1,'#ffecb3')
  c.restore()
- c.save();c.beginPath();c.moveTo(186,79);c.lineTo(200,62);c.lineTo(232,64);c.lineTo(232,99);c.lineTo(201,103);c.closePath();c.clip()
+ c.save();c.beginPath();c.moveTo(opening?190:186,79);c.lineTo(200,62);c.lineTo(232,64);c.lineTo(232,99);c.lineTo(201,103);if(opening)c.lineTo(191,88);c.closePath();c.clip()
  c.drawImage(A.strum0,0,0);c.restore();c.restore()}
 // Empty hands and shoes belong to the same exposure. One full stride to the chest.
 function walkToChest(x,y,i){
@@ -283,8 +286,8 @@ function intro(){
  const a=wakeTime(age)
  bedroom06(a)
  rect(415,178,36,26,'rgba(255,174,10,'+(.12+.1*S(t*18))+')')
- mug(274,212)
- if(a<4.96){shadow(289,240,35);chestLute(270,231,.52,.52)}
+ mug(260,211)
+ if(a<4.96){shadow(296,221,31);chestLute(278,214,.57,.39,true)}
  messenger(age)
  if(a<2.58)bedLayers134(a)
  else if(a<3.36)pose('wake',3,118+17*ease85((a-2.58)/.28),263+50*ease85((a-2.58)/.4),162)
@@ -297,12 +300,16 @@ function intro(){
  dawnLetterPose(reach?2:0,x,315)
  if(a>=4.96){
  let pull=clamp(u*1.6,0,1)
- chestLute(270-30*pull,231+38*S(pull*1.57)-8*u,.52-.52*u,.52+.06*u)
+ chestLute(278-38*pull,214+55*S(pull*1.57)-8*u,.57-.57*u,.39+.19*u,true)
 }}
  else if(a<6.45)pose('strum',Math.floor(t*7)%4,245,315,149)
  else{
  let z=clamp((a-6.45)/1.78,0,1)
  if(z<1){c.save();c.globalAlpha=clamp((1-z)*6,0,1);run(245+339*z,315-30*clamp((a-7.58)*2,0,1),Math.floor((a-6.45)/.09)%8,1,151);c.restore()}}
+ c.save()
+ const light=c.createRadialGradient(423,216,24,423,216,365)
+ light.addColorStop(0,'#541f0a08');light.addColorStop(.58,'#3328544a');light.addColorStop(1,'#20234d85')
+ rect(0,0,640,360,light);c.restore()
  if(!speech)button('Пропустить',544,24,142,38,()=>go('exit'))
  if(a>8.04)rect(0,0,640,360,'rgba(255,248,203,'+clamp((a-8.04)*3,0,1)+')')}
 function newGame(){panel='confirm'}

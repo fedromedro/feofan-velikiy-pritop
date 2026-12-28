@@ -379,7 +379,12 @@ function passTick132(dt){
   if(p.riding)p.v=0
   else if(e.from===e.side)p.v=e.trip.d*chapter.speed
  }
- if(p.buffer>0&&p.grace>0&&p.stun<=0){
+ // Drop through the one overhang on the descent, never the main ridge.
+ if(was&&keys.down&&p.buffer>0&&p.stun<=0&&spurAt138(p.x,p.y)===spurs138[2]){
+  const lower=onRock132(spurs138[2][0])
+  p.x=Math.min(p.x,lower[0]+lower[2]-2)
+  p.on=false;p.y+=2;p.vy=80;p.v=p.buffer=p.grace=0
+ }else if(p.buffer>0&&p.grace>0&&p.stun<=0){
   p.riding=p.on=false;p.vy=-485;p.grace=p.buffer=0;sfx(270,.13,520)
  }
  p.buffer-=dt
@@ -744,6 +749,10 @@ function bed135(r,j,rear=false){
     const flare=Math.min(24,k*1.35)
     return (d===1?w:0)+d*(flare+3*S(k*.78+j+d)+1.8*S(k*3.1))
    }
+   if(j>=1&&j<=7&&!joined){
+    const shoulder=Math.min(1,k/4)
+    return (d===1?w:0)+d*shoulder*(Math.min(9,k*.55)+3*S(k*.83+j+d)+1.4*S(k*3.1))
+   }
    const rim=joined?Math.min(10,k*.86):Math.min(5,k*.32)
    return (d===1?w:0)+d*(k===0?0:rim+(joined?1.4:2.1)*S(k*3.71+j+d)+1.2*S(k*1.35+d))
   }
@@ -762,6 +771,17 @@ function bed135(r,j,rear=false){
   tone.addColorStop(.73,'#15162a99');tone.addColorStop(1,'#141428')
   b.fillStyle=tone;b.fillRect(-30,-head,w+60,head+270)
   b.restore()
+  if(j>=1&&j<=7){
+   // Cast the shadow into the fracture, below the moss lip.
+   b.save();b.globalCompositeOperation='source-atop'
+   for(const side of [-1,1]){
+    const edge=side<0?0:w
+    const shade=b.createLinearGradient(edge,0,edge-side*(19+j%3*7),0)
+    shade.addColorStop(0,side>0?'#110f29ab':'#1f16244c');shade.addColorStop(1,'#18142b00')
+    b.fillStyle=shade;b.fillRect(-30,5,w+60,260)
+   }
+   b.restore()
+  }
   if(rear){
    // Shade the recessed buttress, keeping the moss and top face in light.
    b.globalCompositeOperation='source-atop'
@@ -836,22 +856,39 @@ function treeline137(local,blend){
  c.globalAlpha=blend*.76;paint17('pass0',local)
  c.globalAlpha=blend*.95;paint17('pass1',local)
 }
+let passDawn137
 function terrain132(){
  const east=p.mountain?p.x>4070:p.x>=gate132,origin=east?width132:0
  const local=p.mountain?cam:cam-gate132+origin
  const offset=local-origin,old=cam
  const distance=Math.min(local+320,width132-local-320)
- const blend=ease85((distance+72)/875)
+ const blend=ease85((distance+72)/(east?875:350))
  if(!A.north0)splitTrees34()
  if(blend<1){cam=gate132+offset;forestLayers34();cam=old}
  if(blend>0){
-  c.save();c.globalAlpha=blend;c.imageSmoothingEnabled=true
+  c.save();c.globalAlpha=east?blend:1;c.imageSmoothingEnabled=true
+  // Confine the blend to a narrow strip at the forest boundary.
+  let q=c
+  if(!east&&blend<1){
+   if(!passDawn137){
+    passDawn137=document.createElement('canvas')
+    passDawn137.width=1280;passDawn137.height=720
+   }
+   q=passDawn137.getContext('2d');q.save();q.scale(2,2)
+  }
   const k=clamp(local/(width132-640),0,1)
-  c.drawImage(A.karelia132,R(201*k),0,1573,885,0,0,640,360)
-  const haze=c.createLinearGradient(0,109,0,360)
-  haze.addColorStop(0,'#badff000');haze.addColorStop(1,'#badff081');c.fillStyle=haze;c.fillRect(0,109,640,251)
-  treeline137(local,blend)
+  q.drawImage(A.karelia132,R(201*k),0,1573,885,0,0,640,360)
+  const haze=q.createLinearGradient(0,109,0,360)
+  haze.addColorStop(0,'#badff000');haze.addColorStop(1,'#badff081');q.fillStyle=haze;q.fillRect(0,109,640,360)
+  if(q!==c){
+   const edge=720-870*blend
+   const gap=q.createLinearGradient(edge,0,edge+58,16)
+   gap.addColorStop(0,'transparent');gap.addColorStop(1,'black')
+   q.globalCompositeOperation='destination-in';q.fillStyle=gap;q.fillRect(0,0,640,360)
+   q.restore();c.drawImage(passDawn137,0,0,640,360)
+  }else if(passDawn137)passDawn137=null
   c.restore()
+  c.save();treeline137(local,east?blend:ease85((distance+72)/875));c.restore()
  }
  if(offset<0&&offset+640>0){
   cam=gate132+offset
@@ -1277,12 +1314,15 @@ function riders135d(e){
  eagle132(e,true)
 }
 function callButterfly132(e){
- let z=e.call
- if(!z||z>3.52)return
+ const z=e.call||0
+ if(e.awake||z>3.52||(!z&&abs(cam+320-3896)>400))return
+ const flutter=3896+29*S(t*1.91)+7*S(t*4.2),height=-169+13*S(t*2.83)+6*S(t*5.7)
+ if(!z){plant(22+Math.floor(t*9)%2,flutter,height,27);return}
  let u=ease85((z-1.11)/1.48),start=ease85((z-.23)/.57),off=ease85((z-2.81)/.7)
  let x=p.x+31+(1-start)*49+(4295-p.x-31)*u+83*off
  let y=p.y-51-(1-start)*57-57*u-64*S(u*Math.PI)+u*9-132*off
- plant(22+(Math.floor(t*9)%2),x,y,27)
+ const approach=ease85(z/.78)
+ plant(22+Math.floor(t*9)%2,flutter+(x-flutter)*approach,height+(y-height)*approach,27)
 }
 function drawPass132(){
  let e=p.ridge
@@ -1312,7 +1352,8 @@ function drawPass132(){
  if(p.on&&!p.riding)contactShade135(p.x,p.y,19)
  if(e.call){
   const f=clamp(Math.floor(Math.min(e.call,4.4-e.call)*5),0,3)
-  pose132(4+f,p.x,p.y);callButterfly132(e)
+  pose132(4+f,p.x,p.y)
  }else if(!p.riding)hero(p.x,p.y)
+ callButterfly132(e)
  waterFront135b();effects();c.restore()
 }

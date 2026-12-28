@@ -12,20 +12,20 @@ window.pagesVersions={
   7830
  ],
  "placements.js": [
-  "aa44c078cac7afe0eda7",
-  30381
+  "ed53d384436a9312fafc",
+  46541
  ],
  "decor.js": [
-  "747a7c4d32c0e8534f70",
+  "0f2348ab2d7d2e9a70a0",
   8851
  ],
  "chapter.js": [
-  "282b9922f5805722b2a4",
-  26890
+  "b8ec6d96de26e2ac8695",
+  26845
  ],
  "events.js": [
-  "c8254425ed612239a32a",
-  25867
+  "81be608d1c0f42fba584",
+  25995
  ],
  "market.js": [
   "94cc8b5442aac2f6ee27",
@@ -60,8 +60,8 @@ window.pagesVersions={
   1037
  ],
  "prologue.js": [
-  "a7db142a22dca42900ce",
-  13077
+  "3939ebb802092c7c8885",
+  13707
  ],
  "story.js": [
   "b8b16cb057a2bdbb1c28",
@@ -84,24 +84,24 @@ window.pagesVersions={
   12865
  ],
  "pass.js": [
-  "cd76ee3cef1a1e6241e7",
-  51555
+  "04806cf9cc45963bbd6f",
+  53384
  ],
  "keeps133.js": [
   "9befa1e61363b1140fad",
   20589
  ],
  "chronicle-data.js": [
-  "cff35ca58ba0f2c442f1",
-  12604
+  "a2cb492f7156a2ad2d22",
+  13711
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
   10171
  ],
  "game.js": [
-  "50ce9a5c933cdfdf14d2",
-  40645
+  "76583698ce68f8dd4df6",
+  41213
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",

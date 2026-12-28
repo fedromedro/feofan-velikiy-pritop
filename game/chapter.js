@@ -1,11 +1,11 @@
 const chapter={title:'Под драм легко',end:9350,speed:122,
  areas:[[0,'Опушка'],[630,'Заячья поляна'],[1400,'Грибная низина'],[2790,'Большой дуб'],[3750,'Листопад'],[4210,'Лисья нора'],[5030,'Ручей и запруда'],[6500,'Медовый бор'],[8400,'У Никодима']],
- pets:[['rabbit',680,272,52],['bird',2668,-143,27],['hedge',1820,372,35],['boar',2460,316,47],['squirrel',3260,56,39],['owl',7085,36,45],['frog',5716,296,44],['fox',4550,216,57],['beaver',5400,272,49]],
+ pets:[['rabbit',680,272,52],['bird',2668,-143,27],['hedge',1820,372,35],['boar',2460,316,47],['squirrel',3260,56,39],['owl',7085,36,45],['frog',5716,296,44],['fox',4550,222,57],['beaver',5400,272,49]],
  pits:[[1230,55],[2030,58],[2730,54],[4080,60],[4890,54],[5520,56],[5636,36],[5760,39],[5864,38],[5954,36],[6720,58],[7410,61],[7980,55]],
  bridges:[[5280,186],[8570,290]],
  steps:[[1030,205],[1140,133],[1480,233],[1590,165],[1710,163,195],[1940,293],[2220,245],[2370,188],
  [2930,200],[3040,128],[3150,56,153],[3280,-18],[3390,-92,138],[3505,-165],[3615,-233,135],
- [3940,198],[4090,137],[4340,216,275],[4680,151],[4790,83],[5140,203],[5370,179],[5490,101],[5950,222],[6060,158],
+ [3940,198],[4090,137],[4340,222,275],[4680,151],[4790,83],[5140,203],[5370,179],[5490,101],[5950,222],[6060,158],
  [6450,201],[6560,131],[6780,184],[6890,110],[7000,36,147],[7120,-39],[7230,-105],[7740,199],[7850,128],[8110,202],[8220,137],[8390,201]]}
 const floor=272,platforms=[],caps=[
  [416,249,'porch'],[1190,110,'briar'],[1680,350,'valley'],[1870,140,'canopy'],[2420,165,'acorn'],
@@ -135,29 +135,23 @@ function meadowLights(camera){
  for(let j of [-1,1]){poly([x,y,x+j*a,y-5,x+j*(a+1),y-1,x+j*a,y+2,x,y+1],'#ff9220');rect(x+j*a,y-3,1,2,gold)}rect(x,y-2,1,5,ink)}}
 }
 // Chapter I only. Preserve the shared panorama for the road and investigation.
-// Compose at the existing panorama density. Feather the storm below the ridgeline.
+// Fit the clearing inside the existing tree line, keeping its roots opaque.
 function vista34(src){
  const out=document.createElement('canvas'),layer=document.createElement('canvas')
  out.width=src.width;out.height=src.height
  const q=out.getContext('2d'),k=out.height/360
  q.drawImage(src,0,0)
- layer.width=R(260*k);layer.height=R(146*k)
- let b=layer.getContext('2d'),w=layer.width,h=layer.height
- b.imageSmoothingQuality='high';b.drawImage(A.storm34,0,0,w,h)
+ layer.width=R(280*k);layer.height=R(166*k)
+ const b=layer.getContext('2d')
+ b.scale(layer.width/280,layer.height/166)
+ b.imageSmoothingQuality='high'
+ b.drawImage(A.sick93,0,0,280,166)
+ // Mask along the crown silhouettes, with a narrow soft fringe only.
  b.globalCompositeOperation='destination-in'
- b.save();b.scale(w,h)
- let mask=b.createRadialGradient(.5,.53,.20,.5,.53,.49)
- mask.addColorStop(0,'black');mask.addColorStop(.44,'#000d');mask.addColorStop(1,'#0000')
- b.fillStyle=mask;b.fillRect(0,0,1,1)
- let sky=b.createLinearGradient(0,.15,0,1)
- for(let [p,v] of [[0,0],[.23,1],[.8,1],[1,0]])sky.addColorStop(p,'rgba(0,0,0,'+v+')')
- b.fillStyle=sky;b.fillRect(0,0,1,1);b.restore()
- // Fade into the treeline before reaching any edge of the source plate.
- b.globalCompositeOperation='source-atop'
- let mist=b.createLinearGradient(0,0,0,h)
- mist.addColorStop(0,'#86caff99');mist.addColorStop(.63,'#609fc717');mist.addColorStop(1,'#73aa7500')
- b.fillStyle=mist;b.fillRect(0,0,w,h)
- q.drawImage(layer,out.width-w-R(12*k),R(109*k))
+ b.beginPath()
+ for(const [x,y] of [[8,114],[19,96],[28,100],[36,85],[44,94],[54,79],[64,90],[71,70],[80,82],[91,68],[98,77],[106,64],[114,75],[122,64],[129,71],[135,57],[142,66],[149,58],[157,63],[164,52],[173,65],[180,58],[188,72],[196,61],[204,77],[211,66],[218,82],[224,66],[231,81],[240,72],[246,82],[253,66],[258,78],[267,48],[274,116],[258,144],[230,150],[216,142],[206,156],[193,134],[186,154],[166,149],[159,161],[142,148],[101,157],[72,141],[54,148],[36,130]])b.lineTo(x,y)
+ b.closePath();b.shadowColor='black';b.shadowBlur=5*k;b.fill()
+ q.drawImage(layer,out.width-layer.width-R(5*k),R(88*k))
  return out
 }
 let landscape34
