@@ -104,7 +104,7 @@ function span136(o,x,y){
  const u=x-o[1],v=y-o[2]-u*o[5]/ivY
  return Math.max(abs(u)/o[3],abs(v)/o[4])
 }
-function stone136(x,y){
+function fordStone136(x,y){
  for(let i=1;i<=2;i++){
   const [u,v]=leaps136[0].points[i]
   if(((x-u)/23)**2+((y-v)/21)**2<=1)return i
@@ -112,7 +112,7 @@ function stone136(x,y){
  return 0
 }
 function rise136(x,y){
- const i=stone136(x,y)
+ const i=fordStone136(x,y)
  if(i)return i===1?9:14
  for(const o of spans136){
   const k=span136(o,x,y)
@@ -121,7 +121,7 @@ function rise136(x,y){
  return 0
 }
 function safeIV(x,y){
- if(stone136(x,y))return true
+ if(fordStone136(x,y))return true
  if(abs(x-riverIV(y))<91)return false
  if(x>3690&&x<3910){
   const bed=brook136(y)
@@ -141,7 +141,7 @@ function choices136(){
   const points=route.points
   for(let i=0;i<points.length;i++){
    const [x,y]=points[i],mid=i>0&&i<points.length-1
-   if(mid?stone136(iv.x,iv.y)!==i:Math.hypot(x-iv.x,y-iv.y)>35)continue
+   if(mid?fordStone136(iv.x,iv.y)!==i:Math.hypot(x-iv.x,y-iv.y)>35)continue
    return [1,-1].filter(sign=>points[i+sign]).map(sign=>({route,i,sign}))
   }
  }
@@ -575,7 +575,7 @@ function caseMenu136(){
  })
  label(touch?'Коснись варианта':'Стрелки   •   F — выбрать',320,278,14,white)
 }
-function trail136(layers,visible,cover){
+function clueTrail136(layers,visible,cover){
  const q=inquiry136()
  function marks(points,old=false,scale=1){
   for(let i=1;i<points.length;i++){
@@ -741,11 +741,20 @@ function tick136g(){
  if(!e.flock&&nearIV(flock136g[1],flock136g[2],94)){
   e.flock=true;e.flight=now;noise(1.8,.24,.021);save()
  }
+ if(e.denSwarm>now){
+  if(!nearIV(5190,1185,117)){
+   e.denSwarm=now;notify('Феофан: Уф! Вот тебе и мёд без спросу!')
+  }else if(!e.denStung&&e.denSwarm-now<2.1){
+   e.denStung=true
+   if(db.camp?.hp>1)db.camp.hp--
+   sting136d(e,now,'Феофан: Ай! Одну в лапте унёс!')
+   save()
+  }
+ }
  if(e.swarm>now){
   if(!nearIV(hive136g[1],hive136g[2],139)){e.swarm=now;return}
   if(!e.stung&&e.swarm-now<2.6){
-   e.stung=true;e.sting=now+1.6
-   sfx(382,.16,110);notify('Ай! Прямо в лапоть!')
+   e.stung=true;sting136d(e,now,'Ай! Прямо в лапоть!')
   }
  }
 }
@@ -813,14 +822,158 @@ function wildCast136g(layers,visible,cover){
   }})
  }
 }
+// The choice becomes permanent at the reveal. Until then only the actors
+// move, leaving the traversable trail, party history and player position intact.
+const actions136d=['push','call','scout']
+function start136d(a,i){
+ const route=actions136d[i]
+ if(!route||iv.seen.root)return
+ puzzleIV=null;buttons=[];focusIndex=0;clearInput86();iv.go=false
+ actIV={a,route,z:0,end:[4.95,4.35,5.75][i],camera:camIV.slice()}
+}
+function tick136d(dt){
+ const m=actIV,prev=m.z,z=m.z+=dt,beat=n=>prev<n&&z>=n
+ const pan=ease85(z/.93)*ease85((m.end-z)/.95)
+ camIV[0]=m.camera[0]+(5158-m.camera[0])*pan
+ camIV[1]=m.camera[1]+(782-m.camera[1])*pan
+ if(m.route==='push'){
+  if(beat(1.34)||beat(1.78)){noise(.52,.28,.036);sfx(127,.19,65)}
+  if(beat(2.15)){noise(1.7,.24,.046);sfx(410,.58,205,'sawtooth',.012)}
+  if(beat(2.55)){sfx(107,.33,394);notify('Медведь: Да я ж только постучал!')}
+  if(beat(3.82))notify('Никодим: Косолапый, беги зигзагом!')
+  if(beat(3.1)||beat(3.7)||beat(4.4))sfx(241,.44,346,'sawtooth',.009)
+ }else if(m.route==='call'){
+  if(beat(1.38)){
+   notify('Феофан: Ау-у-у!')
+   sfx(215,.35,359,'sine',.04);sfx(359,.56,211,'sine',.033,.32)
+   sfx(316,.45,186,'sine',.012,.89)
+  }
+  if(beat(1.69)){wings10(false);sfx(1080,.19,1860,'sine',.021)}
+  if(beat(2.58)){noise(.92,.26,.04);sfx(461,.14,265)}
+ }else{
+  if(beat(1.27)||beat(1.68)||beat(3.42)||beat(3.86))noise(1.52,.1,.029)
+  if(beat(2.67)){sfx(1134,.2,916);sfx(1642,.16,1273,'sine',.012,.1)}
+  if(beat(4.26))noise(.73,.38,.04)
+ }
+ if(z<m.end)return
+ const q=inquiry136(),e=q.events
+ q.decisions.root=m.route;iv.seen.root=true;adviceIV=iv.time
+ actIV=null;clearInput86()
+ if(m.route==='push'){
+  e.denSwarm=iv.time+4.4
+  notify('Осы! Отбеги от ствола!');ttl=2.2
+ }else if(m.route==='call')e.alerted=true
+ save()
+ if(m.route==='scout'){
+  say([['ЗАЯЦ','За папоротником кольцо! Я с той стороны засов отодвинул.'],['ФЕОФАН','Ай да Косой! Веди, отмычка ушастая!']],()=>go('den'))
+ }else if(m.route==='call'){
+  say([['ЛИСА','Тише вы! Всю чащу на уши поставили!'],['НИКОДИМ','Ага, за дверцей! Слышишь, засовом гремит?']],()=>{})
+ }
+}
+function actor136d(i,p,m){
+ const {z,route,end}=m,push=route==='push',call=route==='call'
+ const u=ease85((z-.06*i)/1.07)*ease85((end-z)/.87)
+ const targets=[[5143,841],[5041,812],[5079,865],[5204,832]]
+ let [tx,ty]=targets[i],d=1,lift=0,steps=0,inside=false
+ if(push&&i===1){
+  const effort=ease85((z-1.08)/.31)*(1-ease85((z-2.21)/.2))
+  const run=ease85((z-2.36)/1.07)
+  tx+=18*effort+effort*3*S(z*17)-149*run
+  ty-=19*effort-58*run
+  if(z>2.25)d=-1
+  lift=15*Math.max(0,1-((z-2.4)/.2)**2)
+  steps=z>2.37&&z<3.51?1:0
+ }else if(call&&!i){
+  const v=ease85((z-.65)/.71)*ease85((3.57-z)/.65)
+  tx+=72*v;ty-=40*v
+  steps=v>0&&v<1
+ }else if(!push&&!call&&i===3){
+  const v=ease85((z-1.12)/.98),back=ease85((z-3.13)/1.12)
+  tx+=30*v-7*back;ty-=70*v-47*back
+  inside=z>=2.1&&z<3.13
+  if(z>=3.13)d=-1
+  steps=(v>0&&v<1)||(back>0&&back<1)
+  lift=11*abs(S(Math.PI*2*(v+back)))
+ }else if(push&&z>2.37){
+  d=-1;lift=(i===3?19:7)*Math.max(0,1-((z-2.66)/.29)**2)
+ }else if(call&&z>1.75&&i===3)lift=17*Math.max(0,1-((z-1.98)/.25)**2)
+ const x=p[0]+(tx-p[0])*u,y=p[1]*ivY+(ty-p[1]*ivY)*u
+ const moving=steps||u<1
+ if(u<1)d=(tx-p[0])*(z<2?1:-1)<0?-1:1
+ return {y:Math.max(798,y),paint(){
+  if(inside)return
+  const f=Math.floor(z*11),burrow=i===3&&!push&&!call&&z>1.12&&z<4.25
+  c.save()
+  if(burrow){
+   // The upper root masks the scout as he ducks through the opening.
+   const depth=ease85((781-y)/18)
+   c.beginPath();c.rect(x-35,724+depth*42,70,160);c.clip()
+  }else shadow(x,y,[17,23,14,9][i])
+  const foot=y-lift
+  if(!i){
+   if(moving)run(x,foot,f%8,d,70)
+   else talk93(x,foot,64,d,call&&z>=1.38&&z<2.35?4:push&&z>2.5?6:0)
+  }else if(i===1){
+   if(moving)free94(x,foot,68,d,z*11,0,!!steps)
+   else if(push&&z>=1.08&&z<2.26)bearIV(z<2.16?6:3,x,foot,78,d)
+   else bearIV(push||call&&z>1.7?3:2,x,foot,74,d)
+  }else if(i===2){
+   if(moving)nikWalk92(x,foot,55,z*110,d,0)
+   else walkFrame92(push&&z>2.45?'depth1':'depth5',x,foot,55,406,d)
+  }else pose('hop',moving?f%4:0,x,foot-(moving&&!steps?abs(S(z*8))*7:0),39,d)
+  c.restore()
+ }}
+}
+function entrance136d(layers,cover){
+ const m=actIV?.route?actIV:null,z=m?.z||0,push=m?.route==='push',call=m?.route==='call'
+ const open=iv.seen.root?1:m?ease85((z-(push?2.16:call?2.46:4.08))/.73):0
+ const shove=push?ease85((z-1.29)/.95):+(iv.inquiry?.decisions?.root==='push')
+ cover.push([5232,754],[5135,763],[5180,703],[5220,650])
+ layers.push({y:786,paint(){
+  shadow(5220,787,79);wildIV(0,5220,798,215)
+  if(open){
+   c.save();c.beginPath();c.ellipse(5232,757,25,24,0,0,7);c.clip()
+   wildIV(3,5232,786,72)
+   if(call&&z>2.57&&z<3.44){
+    const peek=ease85((z-2.57)/.25)*ease85((3.44-z)/.27)
+    pose('vixen',3,5259-24*peek,777,54,-1)
+   }
+   c.restore()
+  }
+  if(!iv.seen.root&&(!call||z<2.6)){
+   const f=call?ease85((z-1.67)/.93):0
+   sprite('festival'+(f?28+Math.floor(z*18)%4:30),5191-238*f,661-120*f+8*S(f*9),26,-1)
+  }
+ }})
+ layers.push({y:795,paint(){
+  const shake=shove>0&&z<2.25?2*S(33*z):0
+  shadow(5142,789,59);wildIV(1,5144+shove*6,795+shake,91)
+  wildIV(2,5198-open*21,797,57);wildIV(2,5263+open*23,794,62,-1)
+ }})
+}
+
+function sting136d(e,now,line){
+ e.sting=now+1.6;sfx(382,.16,110);notify(line)
+}
 function buzz136g(){
- const e=inquiry136().events,left=e.swarm-iv.time
+ const e=inquiry136().events,m=actIV
+ if(m?.route==='push'&&m.z>=2.15){
+  const u=ease85((m.z-2.15)/.55),run=ease85((m.z-2.56)/1.12)
+  const turn=ease85((m.z-3.77)/1.18)
+  const x=5107-u*52-148*run,y=792+84*run
+  return swarm136d(x+(iv.x-x)*turn,y+(iv.y*ivY-y)*turn,1)
+ }
+ if(e.denSwarm>iv.time)return swarm136d(iv.x,iv.y*ivY,e.denSwarm-iv.time)
+ const left=e.swarm-iv.time
  if(!(left>0))return
  const [,x,y]=hive136g
+ swarm136d(x,y*ivY,left,true)
+}
+function swarm136d(x,y,left,chase=false){
  for(let j=0;j<5;j++){
-  const p=clamp((5-left-j*.13)*.75,0,1),u=x+(iv.x-x)*p,v=y+(iv.y-y)*p
+  const p=chase?clamp((5-left-j*.13)*.75,0,1):0,u=x+(iv.x-x)*p,v=y+(iv.y*ivY-y)*p
   c.save();c.globalAlpha=Math.min(1,left*3)
-  sprite('crew6_'+(Math.floor(t*14+j)%2),u+28*S(t*6+j*4),v*ivY-33+17*S(t*8+j),14,j%2?-1:1)
+  sprite('crew6_'+(Math.floor(t*14+j)%2),u+28*S(t*6+j*4),v-33+17*S(t*8+j),14,j%2?-1:1)
   c.restore()
  }
 }
@@ -833,14 +986,16 @@ function phase136(){
  return s.last?'roots':'moss'
 }
 function findIV(){
+ if(inquiry136().events.denSwarm>iv.time)return null
  if(hidden15()&&nearIV(sleeve15[1],sleeve15[2],49))return sleeve15
  if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
  if(!db.concertLights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
  const lead=lead136()
  if(lead)return lead
- return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&!inquiry136().decisions[k]&&nearIV(x,y,k==='root'?100:71))||spot136g()}
+ return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&(k==='root'||!inquiry136().decisions[k])&&nearIV(x,y,k==='root'?100:71))||spot136g()}
 function noteIV(){
  const s=iv.seen,q=inquiry136(),phase=phase136()
+ if(inquiry136().events.denSwarm>iv.time)return 'Отбеги от ствола!'
  if(phase==='door')return 'Потяни за кольцо на дверце.'
  if(phase==='roots')return 'Поищи тёмный лаз под корнями у завала.'
  if(phase==='proof'){
@@ -897,6 +1052,7 @@ function finishClueIV(){
  say([[speaker,msg]],()=>{})}
 function searchTick(dt){
  iv.time+=dt;popIV-=dt;if(puzzleIV)return
+ if(actIV?.route)return tick136d(dt)
  if(actIV?.woodland)return scene136g(dt)
  if(actIV?.squirrel){
   actIV.z+=dt
@@ -973,6 +1129,7 @@ function clueIV(a){
  rect(x-34,y,3,3,'#fbd991')}}
  c.restore()}
 function walkerIV(i,p){
+ if(actIV?.route)return actor136d(i,p,actIV)
  let [x,y,d]=p,fr=Math.floor(iv.dist/11),moving=iv.go,z=actIV?.z||0
  if(i===actIV?.who){
  let a=actIV.a,v=ease85(z/.78)*(1-ease85((z-1.72)/.73))
@@ -1226,7 +1383,7 @@ function buildLayersIV(X,Y,actors,warm=false){
  for(const [x,y,,,lift] of actors)if(lift)cover.push([x,y*ivY-lift-32])
  for(const {points} of leaps136)for(const [x,y] of points)if(visible(x,y*ivY))cover.push([x,y*ivY-5])
  for(const [,x,y,w] of spans136)if(visible(x,y*ivY,180))for(const d of [-.7,0,.7])cover.push([x+d*w,y*ivY-8])
- if(!warm){tracesIV(X,Y);trail136(layers,visible,cover);wildCast136g(layers,visible,cover);ground134(layers,visible);leaves15(layers,visible,cover)
+ if(!warm){tracesIV(X,Y);clueTrail136(layers,visible,cover);wildCast136g(layers,visible,cover);ground134(layers,visible);leaves15(layers,visible,cover)
   for(const [key,x,y] of finds134)if(visible(x,y*ivY)&&available134(key))cover.push([x,y*ivY-6])
  }
  for(let m of caps94)if(visible(m.x,m.y*ivY,36)&&!db.foundCaps.includes(m.id)){
@@ -1234,11 +1391,7 @@ function buildLayersIV(X,Y,actors,warm=false){
  layers.push({y,paint(){shadow(x,y,13);prop(0,x,y,27)}})}
  if(visible(249,1102,200))layers.push({y:1102,paint:()=>supplyWagon(249,1102)})
  for(let a of cluesIV)if(visible(a[1],a[2]*ivY)){if(!warm)clueIV(a);cover.push([a[1],a[2]*ivY])}
- if(visible(5255,798,240)){
- layers.push({y:785,paint(){wildIV(1,5310,793,168)
- let v=iv.seen.root?1:actIV?.who===3?ease85((actIV.z-1.6)/.83):0
- if(v>0){c.save();c.globalAlpha=v;wildIV(3,5230,787,87);c.restore()}
- wildIV(2,5211-56*v,802,90);wildIV(2,5251+53*v,794,96,-1)}})}
+ if(visible(5255,798,307))entrance136d(layers,cover)
  debris136(layers,visible,cover)
  // Quantize the guard area, not the camera. Reuse an identical list while scrolling.
  const ay=Math.floor(Y/32)*32
@@ -1360,6 +1513,7 @@ function storyTickIV(dt){
  function beat(z){return age>=z&&age-dt<z}
  if(scene==='rider')return riderTick94(dt)
  if(scene==='den'){
+ if(beat(.35)&&iv?.inquiry?.events?.alerted)sfx(184,.22,86)
  if(beat(.35)){sfx(113,1.52,423,'triangle',.02);noise(.32,.68,.018)}
  if(beat(1.87))noise(1.64,.42,.04)
  if(beat(3.14))say([['ФЕОФАН','А ну, рыжая, выходи! Где припасы наши?'],['ЛИСА','Не мните мои телеса! Всё верну, честное слово!']],()=>go('reckoning'))}
@@ -1607,9 +1761,10 @@ function denIV(z){
  for(let r=0;r<17;r++)rect(x+4+(r*7)%51,(r*37)%360,2,70,'#240e0850')}
  for(let y of [62,249]){rect(-40,y,605,27,'#100e16');for(let j=0;j<10;j++)oval(32+j*60,y+13,5,5,'#433339')}
  c.restore()}
- if(z<2.6){
+ const alert=iv?.inquiry?.events?.alerted ? .41:0
+ if(z<2.6-alert){
  // The fox bolts into the side tunnel, her white-tipped tail passing close to the lens.
- let slide=ease85((z-1.42)/1.18),fr=Math.floor(z*9)%3
+ let slide=ease85((z+alert-1.42)/1.18),fr=Math.floor(z*9)%3
  c.save();c.translate(152-slide*620,371);c.scale(-1,1)
  c.drawImage(A['vixen'+fr],-377,-252,564,564);c.restore()}
  c.restore()
@@ -1678,30 +1833,32 @@ function checkIV(a){
  if(k==='last'||k==='rush'){
  // Search three overlapping layers in any order, with keyboard or touch.
  puzzleIV={a,brush:true,cleared:[false,false,false],result:'',pos:k==='last'?2:1};buttons=[];focusIndex=0;return true}
- if(k==='root')Q=['Под корнями тесно. Как проверить лаз?',['Двинуть ствол','Послать Зайца','Громко крикнуть'],1,'Тут и лапа Медведя едва поместится!']
+ if(k==='root')Q=['Под корнями тесно. Как проверить лаз?',['Двинуть ствол','Громко крикнуть','Послать Зайца']]
  if(!Q)return false
  puzzleIV={a,Q};buttons=[];focusIndex=0;return true}
 function answerIV(i){
  let {a,Q}=puzzleIV
+ if(a[0]==='root')return start136d(a,i)
  if(i!==Q[2]){puzzleIV.wrong=Q[3];sfx(212,.21,105);return}
  puzzleIV=null;focusIndex=0;buttons=[];traceIV(a)}
 function puzzleDrawIV(){
  if(puzzleIV.woodland)return menu136g()
  if(puzzleIV.decision)return caseMenu136()
  if(puzzleIV.brush)return leafSearchIV()
- let {Q,a,wrong}=puzzleIV
+ const menu=puzzleIV
+ let {Q,a,wrong}=menu
  box(35,68,570,241);label(Q[0],320,105,16,gold)
  for(let i=0;i<3;i++){
  let x=148+172*i
- card134(Q[1][i],x,122,165,252,()=>answerIV(i),14)
+ card134(Q[1][i],x,122,165,252,()=>{if(menu===puzzleIV)answerIV(i)},14)
  c.save();c.translate(x,164);c.scale(1.65,1.65)
  if(a[0]=='camp'){
  if(i===1)foodIV(0,6);else if(!i)poly([-20,7,8,-9,4,-3,19,-4,7,0,-18,11],'#c68641')
  else sprite('bolete1',0,14,30)}
  else if(a[0]==='root'){
- if(i===0)wildIV(1,0,15,37)
- if(i===1)pose('hop',0,0,16,41)
- if(i===2)label('Ау!',0,0,14,gold)}
+ if(i===0)bearIV(6,0,18,41)
+ if(i===1)label('Ау-у-у!',0,0,13,gold)
+ if(i===2)pose('hop',0,0,16,41)}
  else{
  oval(0,0,26,17,'#c09258')
  if(Q[2]===2&&i===1)poly([-13,-7,-5,-3,0,-12,4,-3,13,-8,2,10,-3,10],'#583522')

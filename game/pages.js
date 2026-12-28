@@ -68,8 +68,8 @@ window.pagesVersions={
   8403
  ],
  "hunt.js": [
-  "50b2119e3a04c80224c1",
-  80535
+  "e8035fae1880a91e583c",
+  86885
  ],
  "update.js": [
   "c85d33927325ce739651",
@@ -92,8 +92,8 @@ window.pagesVersions={
   20589
  ],
  "chronicle-data.js": [
-  "a2cb492f7156a2ad2d22",
-  13711
+  "d80f8b0850ad1b388a26",
+  14412
  ],
  "chronicle.js": [
   "eb6a398afe467e8eb2e8",
