@@ -1,4 +1,4 @@
-const bonusScenes=['portal','patch','roll','smash','gift','return']
+const bonusScenes=['portal','patch','roll','smash','gift']
 function tile(n,x,y,h,d=1,env=false){
  if(h<2)return
  if(env&&n===20){
@@ -28,7 +28,10 @@ function startRun(){
  b={d:0,lane:0,to:0,hp:3,immune:0,slow:0,mud:0,splash:0,seed:++tryNo*127,obs:course.map(([at,lane,type])=>({at,lane,type}))}
  go('patch');cy=0
  say([['ФЕОФАН','Раз уж попал я в царство Феи, надобно бы попросить её об убранствах для выступлений моих.'],['ФЕОФАН','Да негоже с пустыми руками являться… Покачу-ка ей арбуз ядрёный!']],()=>{age=0})}
-function exitRun(){go('return');tune([1319,988,784,523])}
+// The return flare belongs to the playable forest. Never route forest input to rollKey.
+const flareDuration193A=1.35
+let flare193A=0
+function exitRun(){start(true);tune([1319,988,784,523])}
 function rollKey(k){
  if(scene!='roll'||b.d>routeLength-8)return
  if(k=='left'||k=='right'){
@@ -58,7 +61,6 @@ function contact(a){
  if(!b.hp){db.melonFailed=true;save();go('smash');noise(.54,.65,.055);tune([440,330,208,110],.18)}}}
 function tickBonus(dt){
  if(scene=='portal'){if(age>=.52&&age-dt<.52)tune([523,784,988,1319,1568,1976],.12);if(age>2.12)startRun();return}
- if(scene=='return'){if(age>1.35){start(true);b=null}return}
  if(scene=='patch'){if(age>1.36)go('roll');return}
  if(scene=='smash'){if(age>1.65)exitRun();return}
  if(scene=='gift'){
@@ -300,16 +302,13 @@ function gardenRoad(){
  if(end&&age>=.46)flutter(320,204,245)
 }
 function drawBonus(){
- if(scene=='portal'||scene=='return'){
- if(scene=='return'){cam=6266-228;cy=374-floor}
- woods();objects()
  if(scene=='portal'){
+ woods();objects()
  let u=clamp(age*2,0,1)
  if(u<1)run(p.x+(6266-p.x)*u,374,Math.floor(t*10)%8,p.x>6266?-1:1,82)
- else talk93(6269,374,89,1,age<.82?2:3)}
- else pose('strum',1,6266,374,85)
+ else talk93(6269,374,89,1,age<.82?2:3)
  c.restore()
- let q=scene=='return'?1-age/1.35:(age-.8)/1.3
+ let q=(age-.8)/1.3
  if(q>0)glow(q);return}
  gardenRoad()
  if(scene=='gift'||scene=='smash'||speech)return

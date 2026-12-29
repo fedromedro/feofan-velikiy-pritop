@@ -64,7 +64,7 @@ function startSweet(){
   ['ФЕЯ',db.concertFlowers?'Цветочками мы её уж украсили, Феофанушка. А вот огоньков разноцветных ей недостаёт!':'А что, коли сцену твою огоньками разноцветными украсить, Феофанушка?'],
   ['ФЕОФАН','Чем же помочь тебе, Феечка?'],
   ['ФЕЯ','Сладостей мне раздобудь, а уж я такое световое убранство сотворю!']],()=>notify('Собери по три сладости каждого вида'))}
-function leaveSweet(){basket=null;go('search');save()}
+function leaveSweet(){go('search');save()}
 const atPorch143=a=>a.y>=498&&Math.hypot(a.x-1520,a.y-519)<=105
 function welcome143(a){
  if(a.greeted||!atPorch143(a))return

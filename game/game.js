@@ -121,6 +121,7 @@ function cue(key){
 function audio(){
  forestAudio()
  target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):scene==='morning'?'':['march','promise'].includes(scene)?ivTrack:ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
+ if(flare193A>0)target=''
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
  if(scene=='ride'&&!trip.started&&!trip.finished){
@@ -200,6 +201,10 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ const leavingMelon=bonusScenes.includes(scene)&&!bonusScenes.includes(k)
+ flare193A=leavingMelon&&k==='play'?flareDuration193A:0
+ if(leavingMelon){b=null;ribbon146=null}
+ if(scene==='sweet'&&k!=='sweet')basket=null
  if(scene==='work'&&k!==scene)wall193=null
  if(k==='portal'||k==='patch'||k==='roll')melonRetry137=false
  if(k==='search')prepareFrog193()
@@ -514,6 +519,7 @@ function draw(){
  else if(workScenes.includes(scene))drawWork()
  else{if(scene==='play'&&p.mountain)drawPass132()
  else forest()
+ if(flare193A>0)glow(flare193A/flareDuration193A)
 
  if(scene=='play'&&!speaking)hud()
  }
@@ -534,6 +540,10 @@ function draw(){
  if(volatile)label('Сохранение недоступно • только этот сеанс',320,scene=='play'?102:348,12,gold)}
 function tick(dt){
  if(paused||sleeping)return
+ if(flare193A>0){
+  flare193A=Math.max(0,flare193A-dt)
+  if(!flare193A)audio()
+ }
  if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();noticeTick134(dt);t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
  if(chapterVScenes.includes(scene))return tickV93(dt)
