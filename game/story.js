@@ -44,7 +44,12 @@ function cutDraw(){
 // Corresponding frames have individual, hand-measured pivots on the same baseline.
 function restParty(z,fire){
  const wake=scene==='morning'?ease85((age-3.48)/2.77):0
- const stride=ease85((wake-.035)/.96)
+ const pickup=ease85((wake-.035)/.18)
+ const stride=ease85((wake-.215)/.785)
+ if(wake>.035){
+  sprite('seatStump194',142,293,47)
+  sprite('seatLog194',476,291,45)
+ }
  const foot=(row,y)=>y+([241,248,237,253][row]-y)*stride+(row===0?67*S(Math.PI*stride):row===2?-24*S(Math.PI*stride):0)
  const layers=[[282,fire]]
  function add(...args){
@@ -58,10 +63,25 @@ function restParty(z,fire){
  if(wake>.035){
  let v=stride,dx=x+([371,577,229,465][row]-x)*v,dy=foot(row,y),j=Math.floor(v*16),walking=v<.998
  if(row===3)return
- shadow(dx,dy,w*.3)
+ if(row<2){
+  const reach=1-pickup
+  dx+=(row?12:-24)*reach
+  shadow(dx,dy,w*.3)
+  if(row===0)chestLute(93+(dx-20-93)*pickup,279+(dy-39-279)*pickup,-.65-.88*pickup,.57)
+  if(row===1&&!walking)return pose('keys',1,dx,dy,126,-1)
+  if(row===0&&reach>0){
+   c.save();c.translate(dx,dy);c.scale(-.85,.85)
+   c.rotate(-.27*reach);dawnLetterPose(pickup<.72?2:0,0,0);c.restore()
+  }
+  if(row===1){
+   nikWalk92(dx,dy,118,v*118,1,0)
+   sprite('keytar194',487+(dx-487)*pickup,301+(dy-29-301)*pickup,27,-1,.16)
+   return
+  }
+  if(reach)return
+ }
  if(row==0){if(walking)walkFrame92('mailWalk'+j%8,dx,dy,115,431,1);else talk93(dx,dy,119)}
- if(row==1){if(walking)nikWalk92(dx,dy,118,v*118,1,v<.27?-1:0);else pose('keys',1,dx,dy,126,-1)}
- if(row==2){if(walking)free94(dx,dy,117,-1,v*6);else bearIV(speech?.lines[0]?.[0]==='МЕДВЕДЬ'?3:1,dx,dy,137)}
+ if(row==2){shadow(dx,dy,w*.3);if(walking)free94(dx,dy,117,-1,v*6);else bearIV(speech?.lines[0]?.[0]==='МЕДВЕДЬ'?3:1,dx,dy,137)}
  return}
  shadow(x,y,w*.43)
  if(nap>.28){
@@ -82,13 +102,10 @@ function restParty(z,fire){
  add(1,[0,0,1,2,1,0][Math.floor(z*1.6)%6],451,293,136,115,true)
  add(3,[0,1,0,1,2,0][Math.floor(z*3.1)%6],225,315,59,70)
  for(const [,paint] of layers.sort((a,b)=>a[0]-b[0]))paint()
- chestLute(93,279,-.65,.57)
- c.save();c.translate(487,292);c.rotate(-.16)
- shadow(0,12,42);rect(-43,-9,86,20,ink);rect(-41,-7,82,16,'#e1a650')
- rect(-37,-6,74,6,'#7b3821');rect(-37,0,74,8,'#fffada')
- for(let j=0;j<18;j++){rect(-37+j*4,0,1,8,'#6a392a');if(j%7!=2&&j%7!=6)rect(-37+j*4,0,3,5,ink)}
- for(let j=0;j<5;j++)rect(-35+j*6,-5,3,3,j?'#fee56a':'#d74821')
- c.restore()
+ if(wake<=.035){
+  chestLute(93,279,-.65,.57)
+  sprite('keytar194',487,301,27,-1,.16)
+ }
  if(wake<=.035&&scene!=='theft'&&sip!=2)for(let i=0;i<6;i++){
  let k=(z*1.36+i/6)%1;oval(181+S(k*7+z)*3,231-sip*13-k*21,1+k*2,2,'rgba(255,235,192,'+(.35*(1-k))+')')}
 }

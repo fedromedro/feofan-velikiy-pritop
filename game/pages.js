@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "3a3c0a04d41f0d628536",
-  14174
+  "eb3210f46e1ffa6e5e39",
+  14382
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -40,8 +40,8 @@ window.pagesVersions={
   17627
  ],
  "road.js": [
-  "dae53ee0d4410b41c838",
-  38573
+  "183f01c2166cc79d9605",
+  38590
  ],
  "room.js": [
   "7760b25f8c51f880434c",
@@ -64,12 +64,12 @@ window.pagesVersions={
   13707
  ],
  "story.js": [
-  "e49d6c5e81d581f22c18",
-  8590
+  "3dddcf7920b5f74baec5",
+  8872
  ],
  "hunt.js": [
-  "ae0ced822c2733a80649",
-  91015
+  "44ff21324248fee5cbee",
+  93391
  ],
  "update.js": [
   "5556e49f28b7e1df07eb",
@@ -80,28 +80,28 @@ window.pagesVersions={
   7796
  ],
  "stage94.js": [
-  "e8714cd996d0f192784b",
-  13155
+  "7a624c25ee6bbeb4eed5",
+  13078
  ],
  "pass.js": [
   "1a1961bde939dfe35827",
   56458
  ],
  "keeps133.js": [
-  "75c05713a8aee8516b8e",
-  21649
+  "515e7a06f2d79e286e83",
+  21544
  ],
  "chronicle-data.js": [
-  "471801788fae53a9a4bf",
-  23682
+  "a095e4d7860b38e3356b",
+  24372
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "game.js": [
-  "bfd86fdea744bd58a866",
-  43904
+  "4a8e286e036bfc367f20",
+  44047
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -347,9 +347,17 @@ window.pagesVersions={
   "2388a0b4ff3d851d8192",
   1917150
  ],
+ "art/investigation/camp194.png": [
+  "d14088adcc10e9a7aea3",
+  333719
+ ],
+ "art/investigation/keytar194.png": [
+  "cfc4639a7ca67c19fee4",
+  124865
+ ],
  "art/march08/bear.png": [
-  "6a5483c2bd610762aa73",
-  2554208
+  "513851d0ce5f9bce654f",
+  1113030
  ],
  "art/motion05/owl.png": [
   "2b29aa68006b266a8502",

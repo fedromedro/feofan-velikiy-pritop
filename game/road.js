@@ -705,7 +705,7 @@ function camp85(z){
  duskForest(day)
  let f=.87+.034*S(t*5)+.028*S(t*8.4),b=campHeat10(z,am)
  supplyWagon(481,213)
- hazel138(102,211,95,1,!am,z)
+ hazel138(102,211,95,1,!am&&scene!=='theft',z)
  restParty(z,()=>{
  for(let j=0;j<16;j++){
  let a=j*Math.PI/8,x=320+49*S(a),y=282+13*Math.cos(a)

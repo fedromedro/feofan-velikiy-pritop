@@ -300,7 +300,7 @@ function available134(key){
 function ground134(layers,visible){
  finds134.forEach(([key,x,v],i)=>{
   const y=R(v*ivY)
-  if(!visible(x,y,28)||!available134(key)||actIV?.find134===key&&actIV.z>(key==='ring'?.48:1.16))return
+  if(!visible(x,y,28)||!available134(key)||actIV?.find134===key&&actIV.z>(key==='ring'?.48:.53))return
   layers.push({y,paint(){oval(x,y,7,2,'#24160980');art134(i,x,y,i?17:14,i?19:9)}})
  })
 }
@@ -360,7 +360,8 @@ function hero134(x,y,d){
  function pocket(id){
   if(u<.21)return poseAt(id?7:4)
   if(u<.54){
-   framePose(7,0,x,y,56,d)
+   if(id)talk93(x,y,64,d,2)
+   else framePose(7,0,x,y,56,d)
    return art134(id,x+d*14,y-42+R((u-.21)*44),id?10:6,11)
   }
   talk93(x,y,64,d,0)
@@ -386,7 +387,7 @@ function hero134(x,y,d){
  }
  if(!n)return talk93(x,y,64,face,2)
  if(n===1&&u<.84){
-  if(u<.21)return framePose(7,0,x,y,54,d)
+  if(u<.21)return talk93(x,y,64,d,2)
   poseAt(6)
   for(const s of [-1,1])sprite('introGrass',x+d*11+s*(5+R(ease85((u-.22)*2)*10)),y+1,13,s)
   return
@@ -399,16 +400,13 @@ function hero134(x,y,d){
   return
  }
  if(n===6&&u<.59)return pocket(1)
- if(n===6&&u<1.38){
-  poseAt(4);fingers134(x,y,d,[0,1,2,3,2,1][Math.floor(u*12)%6],false);return
- }
  talk93(x,y,64,d,0)
 }
 // Individual knuckle and fingertip silhouettes on the matching hand poses.
 function fingers134(x,y,d,f,band){
  const [dx,dy,w]=[[0,0,4],[1,-1,4],[2,-1,3],[2,-2,2]][f]
  c.save();c.translate(R(x),R(y));c.scale(d,1)
- const a=band||actIV.beat===6?1:7,b=band||actIV.beat===6?-38:-43
+ const a=band?1:7,b=band?-38:-43
  rect(a-1,b,5,3,'#994424');rect(a,b+dy,w,3,'#e88d46')
  rect(a+dx,b+dy,3,1,'#ffcf86');rect(a+dx,b+dy+2,2,1,'#703126')
  if(band){rect(a+1,b+dy,1,3,'#dda027');rect(a+1,b+dy,1,1,'#fff2a4')}

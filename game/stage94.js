@@ -225,8 +225,8 @@ function procession94(){
   const k=Math.floor(phase*8)
   if(i===3){rabbit08(x,y,h,phase,front,z);continue}
   if(i===1){
-   const f=Math.floor(phase*12)+(front?12:0),s=h/380,contact=front?[390,385,376,380,387,392][f%6]:391
-   c.drawImage(A.bear08,f%6*320,Math.floor(f/6)*400,320,400,x-160*s,y-contact*s,320*s,400*s)
+   const f=Math.floor(phase*4),s=h/380
+   c.drawImage(A.bear08,f*328,front?392:0,328,392,x-164*s,y-392*s,328*s,392*s)
   }else if(front){
    const [u,v,w,a]=human08[k+(i===0?8:0)],s=h/300
    c.drawImage(A.duo08,u,v,w,a,x-w*s/2,y-a*s,w*s,a*s)

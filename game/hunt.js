@@ -160,6 +160,8 @@ function choices136(){
   for(let i=0;i<points.length;i++){
    const [x,y]=points[i],mid=i>0&&i<points.length-1
    if(mid?fordStone136(iv.x,iv.y)!==i:Math.hypot(x-iv.x,y-iv.y)>35)continue
+   // On the east bank the cheese trail is just 45 units from the last stone.
+   if(route.id==='ford'&&!mid&&i&&!iv.seen.print&&nearIV(2430,890,Math.hypot(x-iv.x,y-iv.y)))continue
    return [1,-1].filter(sign=>points[i+sign]).map(sign=>({route,i,sign}))
   }
  }
@@ -172,10 +174,61 @@ function leap136(sign){
  const move=options.find(o=>o.sign===sign)||options[0]
  if(!move)return
  const {route,i,sign:d}=move,[x,y]=route.points[i],[u,v]=route.points[i+d]
+ if(route.id==='ford')return beginFord194(route.points,i,d)
  const h=rise136(x,y),end=rise136(u,v)
  const duration=(485+Math.sqrt(485**2+2140*(h-end)))/1070
  flight136={x,y,u,v,h,duration,age:0,approach:true,d,speed:route.speed}
  iv.dir=d
+}
+// Reuse the ford supports and chapter I gravity. Stagger the four launches.
+// Each traveller finishes on the bank before normal trail following resumes.
+function beginFord194(points,i,d){
+ clearInput86()
+ const party=crossingParty136(),legs=[]
+ for(;points[i+d];i+=d){
+  const [x,y]=points[i],[u,v]=points[i+d],h=rise136(x,y)
+  const duration=(485+Math.sqrt(485**2+2140*(h-rise136(u,v))))/1070
+  legs.push({x,y,u,v,h,duration})
+ }
+ const [x,y]=points[i],b=Math.sqrt(47**2-34**2)
+ const end=[[x,y,d],[x+d*34,y-b,d],[x+d*68,y,d],[x+d*34,y+b,d]]
+ const [a]=legs
+ const approach=Math.max(...party.map(([x,y],j)=>Math.hypot(x-a.x,y-a.y)/128-j*.51))
+ flight136={ford:true,party,legs,end,d,approach,age:0,poses:party}
+ iv.dir=d
+}
+function fordPose194(a,j){
+ const [sx,sy]=a.party[j],first=a.legs[0],delay=a.approach+j*.51
+ let z=a.age-delay
+ if(z<0){
+  const f=a.age/delay
+  return [sx+(first.x-sx)*f,sy+(first.y-sy)*f,a.d,0,first.h,false,0]
+ }
+ for(const {x,y,u,v,h,duration} of a.legs){
+  if(z<duration){
+   const f=z/duration
+   return [x+(u-x)*f,y+(v-y)*f,a.d,0,h+485*z-535*z*z,false,f]
+  }
+  z-=duration
+  if(z<.09)return [u,v,a.d,0,rise136(u,v),false,0]
+  z-=.09
+ }
+ const [x,y]=a.end[0],[u,v]=a.end[j],f=j?Math.min(1,z*128/Math.hypot(u-x,v-y)):1
+ return [x+(u-x)*f,y+(v-y)*f,a.d,0,0,f===1,0]
+}
+function fordTick194(a,dt){
+ a.age+=dt
+ a.poses=a.party.map((_,j)=>fordPose194(a,j))
+ const [x,y]=a.poses[0]
+ iv.dist+=Math.hypot(x-iv.x,y-iv.y)
+ iv.x=x;iv.y=y;iv.go=!a.poses[0][5]
+ camIV[0]+=(x-camIV[0])*(1-Math.exp(-dt*6))
+ camIV[1]+=(y*ivY-camIV[1])*(1-Math.exp(-dt*6))
+ if(!iv.seen.frog&&nearIV(...frog192,89)){iv.seen.frog=true;popIV=1.86;frogCue18=true}
+ if(a.poses.every(p=>p[5])){
+  trailIV=iv.trail=a.end
+  flight136=null;tracks136=[];buttons=[];save()
+ }
 }
 function advance136(dt){
  const a=flight136
@@ -210,6 +263,7 @@ function support136(x,y){
 // Companions reach take-off along the recorded trail. Once airborne they
 // complete the arc even if the player stops on the destination stone.
 function crossingParty136(){
+ if(flight136?.ford)return flight136.poses
  const party=partyIV()
  party[0][4]=lift136()
  for(let i=1;i<4;i++){
@@ -478,7 +532,7 @@ const cluesIV=[
  ['meal',1680,1590,'Обрывок бечёвки','На такой бечёвке у нас колбаса висела! Запах уходит к ручью.','meat',1],
  ['bank',2110,1250,'Мокрые отпечатки','У воды запах пропал. Поищем камни выше по течению.','paw',1],
  ['mud',2125,1960,'Следы в иле','Здесь глубоко. А эти лапы с перепонками. Утки!','old',-1],
- ['ford',2094,900,'Клочок на осоке','Рыжая шерсть! Через ручей по плоским камням шла.','fur',1],
+ ['ford',2094,900,'Осмотреть ветку с шерстью','Рыжая шерсть! Через ручей по плоским камням шла.','fur',1],
  ['print',2430,890,'След на песке','Из воды вышла с добычей. Видишь, сыр раскрошился?','cheese',1],
  ['nibble',2700,1030,'Крошки','Свежий сыр. Дальше по тропе, за большой елью, ещё следы.','cheese',1],
  ['deer',3210,518,'Парные следы','Сохатый тут бродил. Вон как кору ободрал!','hoof',-1],
@@ -497,10 +551,6 @@ const cases136={
   ['read','Сверить лапы','ЗАЯЦ','Глянь, вон лапки ровной строчкой! К рыжей прядке ведут.'],
   ['chase','По крупным','МЕДВЕДЬ','Лапища-то какая! Ну-ка, кто там выше по тропе?'],
   ['circle','Обойти ель','ФЕОФАН','А поглядим-ка за елью, братцы. Траву там кто-то пригладил.']]],
- ford:['У воды след пропал. Как поступим?',[
-  ['read','Осмотреть осоку'],
-  ['cross','За ручей','НИКОДИМ','Вон белеет что-то на том берегу. По камушкам, други!'],
-  ['scout','Вдоль берега','ЗАЯЦ','Я по бережку вверх махну. Чур, за мной!']]],
  rustle:['В кустах зашуршало. Кто там?',[
   ['check','Раздвинуть','МЕДВЕДЬ','Экая хвостатая! Да с орешком, а сыром и не пахнет.'],
   ['chase','По следочкам','ФЕОФАН','Шмыгнула вниз по тропке! Тихонько за нею, братцы.'],
@@ -1021,7 +1071,8 @@ function swarm136d(x,y,left,chase=false){
  for(let j=0;j<5;j++){
   const p=chase?clamp((5-left-j*.13)*.75,0,1):0,u=x+(iv.x-x)*p,v=y+(iv.y*ivY-y)*p
   c.save();c.globalAlpha=Math.min(1,left*3)
-  sprite('crew6_'+(Math.floor(t*14+j)%2),u+28*S(t*6+j*4),v-33+17*S(t*8+j),14,j%2?-1:1)
+  const frame=Math.floor(t*14+j)%2
+  sprite((chase?'crew6_':'denWasp')+frame,u+28*S(t*6+j*4),v-33+17*S(t*8+j),chase?14:21,chase?(j%2?-1:1):Math.sign(Math.cos(t*6+j*4))||1)
   c.restore()
  }
 }
@@ -1034,13 +1085,13 @@ function phase136(){
  return s.last?'roots':'moss'
 }
 function findIV(){
- if(inquiry136().events.denSwarm>iv.time)return null
+ if(inquiry136().events.denSwarm>iv.time||flight136?.ford||choices136()[0]?.route.id==='ford')return null
  if(hidden15()&&nearIV(sleeve15[1],sleeve15[2],49))return sleeve15
  if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
  if(!db.concertLights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
  const lead=lead136()
  if(lead)return lead
- return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&(k==='root'||!inquiry136().decisions[k])&&nearIV(x,y,k==='root'?100:71))||spot136g()}
+ return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&(k==='root'||!inquiry136().decisions[k])&&nearIV(x,y,k==='root'?100:k==='ford'?46:71))||spot136g()}
 function noteIV(){
  const s=iv.seen,q=inquiry136(),phase=phase136()
  if(inquiry136().events.denSwarm>iv.time)return 'Отбеги от ствола!'
@@ -1074,7 +1125,7 @@ function investigateIV(){
  if(cases136[a[0]]){
   puzzleIV={a,decision:true};buttons=[];focusIndex=0;return
  }
- if(checkIV(a))return
+ if(a[0]!=='ford'&&checkIV(a))return
  traceIV(a)}
 function traceIV(a){iv.dir=a[1]<iv.x?-1:1
  actIV={a,z:0,who:a[0]=='root'?3:1};noise(1.6,.24,.033)}
@@ -1119,6 +1170,7 @@ function searchTick(dt){
  if(z>=1.52&&z-dt<1.52&&actIV.a[5]=='old'){noise(2,.27,.055);sfx(277,.24,72)}
  if(z>2.45)finishClueIV()
  return}
+ if(flight136?.ford)return fordTick194(flight136,dt)
  walkIV(dt)
  if(flight136)return
  notice136()
@@ -1173,7 +1225,7 @@ function clueIV(a){
  c.restore()}
 function walkerIV(i,p){
  if(actIV?.route)return actor136d(i,p,actIV)
- let [x,y,d]=p,fr=Math.floor(iv.dist/11),moving=iv.go,z=actIV?.z||0
+ let [x,y,d]=p,fr=Math.floor(iv.dist/11),moving=flight136?.ford?!p[5]:iv.go,z=actIV?.z||0
  if(i===actIV?.who){
  let a=actIV.a,v=ease85(z/.78)*(1-ease85((z-1.72)/.73))
  let tx=a[1]+(i===3?46:37)*iv.dir
@@ -1188,7 +1240,13 @@ function walkerIV(i,p){
  if(!lift)oval(x,y+1,sw+3,5,'#182c2529')
  oval(x,y-Math.min(lift,26),sw,4,'#1c1b2f6b')
  y-=lift
- if(!i&&flight136&&!flight136.approach)return run(x,y,flight136.age<485/1070?4:7,d,70)
+ if(flight136?.ford){
+  if(!i&&p[6])return run(x,y,p[6]<.5?4:7,d,70)
+  if(i===3)return pose('hop',p[6]?2:0,x,y,39,d)
+  if(i===1&&moving)return free94(x,y,68,d,iv.time*2,0,false)
+  if(i===2&&moving)return nikWalk92(x,y,55,iv.time*105,d,0)
+ }
+ if(!i&&flight136&&!flight136.ford&&!flight136.approach)return run(x,y,flight136.age<485/1070?4:7,d,70)
  if(!i&&inquiry136().events.hiccup>iv.time){
   const bounce=Math.max(0,S(iv.time*8))
   y-=R(7*bounce)
@@ -1540,12 +1598,16 @@ function huntHud(){
  }
  else if(ttl>0)label(toast,320,67,13,white)
  if(puzzleIV){buttons=[];puzzleDrawIV();button('II',607,25,46,39,pause);return}
- if(actIV)return
+ if(actIV||flight136?.ford)return
  if(touch)drawStick()
  if(flight136)return
  const options=choices136()
  if(options.length){
   const dir=Math.sign(axis91()[0])||iv.dir
+  if(options[0].route.id==='ford'){
+   button((touch?'':'F   ·   ')+'Перейти ручей',touch?484:320,322,260,46,'use',true,15)
+   return
+  }
   for(const {sign} of options){
    const active=options.length===1||dir===sign
    const prefix=touch||!active?'':a?'Пробел  ':'F  '
@@ -1967,7 +2029,7 @@ function tracesIV(X,Y,cover){
    const [x,y,a]=steps[i],v=R(y*ivY)
    if(v<Y-32||v>Y+392||x<X-32||x>X+672)continue
    cover.push([x,v])
-   c.save();c.translate(x,v);c.rotate(a);if(i%2)c.scale(-1,1)
+   c.save();c.translate(x,v);c.rotate(a);if(i%2===(key==='yeti192'?0:1))c.scale(-1,1)
    pawIV(0,0,0,i===steps.length-1?.65:.91,key,h)
    c.restore()
   }
