@@ -59,7 +59,11 @@ let basket
 function startSweet(){
  if(db.concertLights)return
  iv.go=false;save();basket={flowers:patrol147(),vx:0,vy:0,x:148,y:514,dir:1,items:[],count:[0,0,0,0],walk:0,give:0}
- go('sweet');say([['ФЕОФАН','Знакомая тропинка! К Феечке ведёт. Айда ещё раз её навестим, да не с пустыми руками — сладостей ей насобираем!']],()=>notify('Собери по три сладости каждого вида'))}
+ go('sweet');say([
+  ['ФЕОФАН','Феечка, а нет ли у тебя ещё каких чудес, коими сцену нашу украсить можно?'],
+  ['ФЕЯ',db.concertFlowers?'Цветочками мы её уж украсили, Феофанушка. А вот огоньков разноцветных ей недостаёт!':'А что, коли сцену твою огоньками разноцветными украсить, Феофанушка?'],
+  ['ФЕОФАН','Чем же помочь тебе, Феечка?'],
+  ['ФЕЯ','Сладостей мне раздобудь, а уж я такое световое убранство сотворю!']],()=>notify('Собери по три сладости каждого вида'))}
 function leaveSweet(){basket=null;go('search');save()}
 const atPorch143=a=>a.y>=498&&Math.hypot(a.x-1520,a.y-519)<=105
 function welcome143(a){
@@ -112,11 +116,10 @@ function give143(a,dt){
  if(prev<.26&&z>=.26)tune([523,659,784])
  if(prev<1.6&&z>=1.6){
   say([['ФЕЯ','Благодарствую! Ой, и пряничек цел!'],
-       ['ФЕОФАН','Я с ним всю дорогу беседовал, чтоб не скушать.'],
-       ['ФЕОФАН','Феечка, а чем нам к выступлению поляну украсить?']],()=>{})
+       ['ФЕОФАН','Я с ним всю дорогу беседовал, чтоб не скушать.']],()=>{})
  }
  if(prev<3.87&&z>=3.87){
-  say([['ФЕЯ',db.concertFlowers?'Цветы у вас уже есть. А теперь и огоньки в такт заиграют!':'Пусть эти огоньки на вашем празднике в такт музыке пляшут!'],
+  say([['ФЕЯ',db.concertFlowers?'Цветы у вас уже есть. А теперь и огоньки в такт заиграют!':'Пусть эти огоньки на твоей сцене в такт музыке пляшут!'],
        ['ФЕОФАН','Вот так диво! Нынче и свет у нас в пляс пойдёт!']],()=>finish143(a))
  }
 }
@@ -590,12 +593,8 @@ function step147(a,dx,dy,l){
   if(u&&free91(a.x+l*u,a.y))a.x+=u*l
   if(v&&free91(a.x,a.y+l*v))a.y+=v*l
  }
- if(dx&&dy&&stick91.id==null&&held147.size){
-  // Buffer an early turn while the previous direction is still held.
-  const key=Array.from(held147.values()).pop(),vertical=key==='jump'||key==='down'
-  walk(vertical?0:Math.sign(dx),vertical?Math.sign(dy):0)
-  if(x===a.x&&y===a.y)walk(vertical?Math.sign(dx):0,vertical?0:Math.sign(dy))
- }else walk(dx,dy)
+ // axis91 already normalizes simultaneous keys and preserves analogue magnitude.
+ walk(dx,dy)
  if(x===a.x&&y===a.y&&dx&&abs(dy)<.25&&abs(x-850)<136){
   // A near miss at the bridge entrance slides along the bank.
   for(const v of bridges142)if(abs(v-y)>27&&abs(v-y)<42){

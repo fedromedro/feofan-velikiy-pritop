@@ -103,6 +103,13 @@ music.addEventListener('error',()=>{
 music.addEventListener('canplay',()=>{
  if(melonActive137()&&music.paused&&!muted)retryMelon137()
 })
+// A browser can suspend playback without changing the route or the source.
+music.addEventListener('pause',()=>{
+ if(melonActive137()&&music.paused&&!music.ended&&!music.error&&!muted)retryMelon137()
+})
+music.addEventListener('playing',()=>{
+ if(melonActive137())melonRetry137=false
+})
 function cue(key){
  playRequest137++
  if(key===riderTrack&&track===ivTrack)forestCursor92=music.currentTime
@@ -113,7 +120,7 @@ function cue(key){
  music.currentTime=forestCursor92;forestCursor92=null}}
 function audio(){
  forestAudio()
- target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):scene==='morning'?'':['march','promise'].includes(scene)?'steel08':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):scene==='morning'?'':['march','promise'].includes(scene)?ivTrack:ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
  if(scene=='ride'&&!trip.started&&!trip.finished){
@@ -163,7 +170,7 @@ function fade(dt){
  vol=musicVol()*clamp(Math.min(.36+trip.q*2.7,(travel-trip.q)/3),0,1)
  if(music.readyState>=2&&abs(music.currentTime-trip.q)>.68&&!music.seeking)music.currentTime=trip.q}
  if(scene==='forbidden')vol*=.43*(1-ease85((age-3.46)/1.16))
- if(track==='steel08'&&target===track)vol=musicVol()*.82
+ if(track===ivTrack&&['march','promise'].includes(scene)&&target===track)vol=musicVol()*.82
  if(track===riderTrack)vol*=.62
  if(track===ivTrack&&scene==='search'){
  let pos=music.currentTime
@@ -193,7 +200,9 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
- if(k==='portal'||k==='patch')melonRetry137=false
+ if(scene==='work'&&k!==scene)wall193=null
+ if(k==='portal'||k==='patch'||k==='roll')melonRetry137=false
+ if(k==='search')prepareFrog193()
  if(scene==='rider'&&k!=='rider')release07()
  if((scene==='march'||scene==='morning')&&k!=='march')clearMarch08()
  if(scene==='theft'&&k!=='theft')pawLayer08=null
@@ -335,19 +344,10 @@ function bedLayers134(a){
   pose('wake',a<1.85?1:2,109+9*u,245+18*u,162)
  }else pose('wake',3,118+17*ease85((a-2.58)/.28),263+50*ease85((a-2.58)/.4),162)
 }
-function chestLute(x,y,angle,z,opening=false){
- // Isolate the same painted soundboard and headstock held in the strumming pose.
- c.save();c.translate(R(x),R(y));c.rotate(angle);c.scale(z,z);c.translate(-119,-140)
- c.save();c.beginPath();c.moveTo(94,147)
- for(let [u,v] of opening?[[98,128],[115,121],[125,113],[145,117],[153,131],[109,185],[105,184],[94,154]]:[[99,129],[119,116],[135,113],[145,117],[156,130],[110,183],[105,181]])c.lineTo(u,v)
- c.closePath();c.clip();c.drawImage(A.strum0,0,0);c.restore()
- c.save();c.translate(142,124);c.rotate(-.56)
- rect(-1,-7,68,15,ink);rect(0,-5,65,11,'#732521')
- for(let j=2;j<62;j+=8)rect(j,-5,2,11,'#dea358')
- for(let j of [-3,0,3])rect(-18,j,83,1,'#ffecb3')
- c.restore()
- c.save();c.beginPath();c.moveTo(opening?190:186,79);c.lineTo(200,62);c.lineTo(232,64);c.lineTo(232,99);c.lineTo(201,103);if(opening)c.lineTo(191,88);c.closePath();c.clip()
- c.drawImage(A.strum0,0,0);c.restore();c.restore()}
+function chestLute(x,y,angle,z){
+ // Rotate around the soundboard, preserving the pickup and hand positions.
+ c.save();c.translate(R(x),R(y));c.rotate(angle-.57);c.scale(z,z)
+ c.drawImage(A.lute193,-32,-34,150,68.57);c.restore()}
 // Empty hands and shoes belong to the same exposure. One full stride to the chest.
 function walkToChest(x,y,i){
  shadow(x,y,34);dawnWalk(x,y,i)}
@@ -356,7 +356,7 @@ function intro(){
  bedroom06(a)
  rect(415,178,36,26,'rgba(255,174,10,'+(.12+.1*S(t*18))+')')
  mug(260,211)
- if(a<4.96){shadow(296,221,31);chestLute(278,214,.57,.39,true)}
+ if(a<4.96){shadow(296,226,31);chestLute(278,214,.57,.39)}
  messenger(age)
  if(a<3.36)bedLayers134(a)
  else if(a<3.86)dawnLetterPose(0,135,315)
@@ -368,7 +368,7 @@ function intro(){
  dawnLetterPose(reach?2:0,x,315)
  if(a>=4.96){
  let pull=clamp(u*1.6,0,1)
- chestLute(278-38*pull,214+55*S(pull*1.57)-8*u,.57-.57*u,.39+.19*u,true)
+ chestLute(278-38*pull,214+55*S(pull*1.57)-8*u,.57-.57*u,.39+.19*u)
 }}
  else if(a<6.45)pose('strum',Math.floor(t*7)%4,245,315,149)
  else{

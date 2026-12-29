@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "c7710c21a42dedaff05f",
-  13916
+  "3a3c0a04d41f0d628536",
+  14174
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -32,8 +32,8 @@ window.pagesVersions={
   9088
  ],
  "work.js": [
-  "b881ca6e6fd731660e46",
-  35695
+  "4043f4bb53e0ee797b63",
+  36282
  ],
  "bonus.js": [
   "586beaf2571afb122c4d",
@@ -68,12 +68,12 @@ window.pagesVersions={
   8590
  ],
  "hunt.js": [
-  "69e835c5514483263503",
-  88799
+  "ae0ced822c2733a80649",
+  91015
  ],
  "update.js": [
-  "72918f6f0dbf8178f459",
-  33408
+  "26a07b41a08030e85861",
+  33483
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -88,20 +88,20 @@ window.pagesVersions={
   56458
  ],
  "keeps133.js": [
-  "e11674052b472194472d",
-  21620
+  "75c05713a8aee8516b8e",
+  21649
  ],
  "chronicle-data.js": [
-  "1ffa5037e1097671b467",
-  21483
+  "a107999d91711e216071",
+  22217
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "game.js": [
-  "59f7fe56aa325d8f11c0",
-  43668
+  "50ae048bfecbd827b182",
+  43355
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -166,6 +166,18 @@ window.pagesVersions={
  "art/vinyl/kaby_drama_label.png": [
   "78093eaa7a98e8a2d917",
   1014840
+ ],
+ "art/investigation/balalaika193.png": [
+  "3e5471e1054875d67590",
+  153427
+ ],
+ "art/investigation/grazing193.png": [
+  "e3b3a99b976500ba945f",
+  1098035
+ ],
+ "art/investigation/barriers193.png": [
+  "39585a7e2e745651384d",
+  1455967
  ],
  "art/investigation/prints192.png": [
   "3961b0c825326d2e41b5",
@@ -1072,8 +1084,8 @@ window.pagesVersions={
   1632207
  ],
  "art/investigation/free_bear.png": [
-  "c64d40ec9caf8ac29195",
-  1606156
+  "ac4ba5adce5a61329e32",
+  1662922
  ],
  "art/prologue/valley.png": [
   "e762a3905bda4aa07450",
@@ -1098,6 +1110,10 @@ window.pagesVersions={
  "art/Kabi be ne bilo bi dramu (Version 2).mp3": [
   "a7949bb1575e94d836a7",
   6078319
+ ],
+ "art/Frog_Bass.mp3": [
+  "2b722f2d86d55b8a9053",
+  17060
  ],
  "art/Neon.mp3": [
   "a9cee1c6484740dc81eb",

@@ -7,7 +7,7 @@ files = {p.relative_to(game).as_posix():p for p in game.rglob('*') if p.is_file(
 sheets = json.loads(files['library.js'].read_text(encoding='utf8').split('=',1)[1])
 scripts = re.findall(r'<script src="([^"]+\.js)"',files['index.html'].read_text(encoding='utf8'))
 menu_theme = 'Kabi be ne bilo bi dramu (Version 2)'
-audio = [menu_theme,'Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
+audio = [menu_theme,'Frog_Bass','Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
 vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo','kaby_drama') for suffix in ('','_label')]
 versions = {}
 for path in scripts+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:

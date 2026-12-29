@@ -44,7 +44,14 @@ const pathsIV=[
  [[2770,1070],[2755,1275],[2930,1270]],
  [[2755,1275],[2670,1340],[2650,1420]],
  [[4100,450],[4240,631],[4360,642]],
- [[3690,1760],[3732,1928],[3865,1953],[3940,1980]]
+ [[3690,1760],[3732,1928],[3865,1953],[3940,1980]],
+ // Keep all earlier indices stable for the trail collectibles.
+ [[1110,1330],[1290,1350],[1370,1200],[1310,1090],[1160,1050],[960,1070]],
+ [[2080,1220],[1930,1185],[1830,1070],[1860,948],[1990,865],[2110,890]],
+ [[2460,1030],[2600,1085],[2762,1210],[2600,1405],[2440,1440]],
+ [[3630,1230],[3490,1235],[3360,1370],[3380,1510],[3590,1580],[3690,1710]],
+ [[4300,1800],[4520,1770],[4640,1640],[4590,1540],[4430,1450]],
+ [[4270,1820],[4120,1670],[4160,1520],[4380,1420]]
 ]
 const segIV=pathsIV.flatMap((a,k)=>a.slice(1).map(([X,Y],i)=>{
  let [x,y]=a[i],u=X-x,v=Y-y
@@ -80,7 +87,16 @@ const spans136=[
  ['knoll',4554,1992,78,39,-.29,26,'rock']
 ]
 const bridge136=spans136.find(o=>o[0]==='bridge')
+// Horizontal obstacles share a ground ellipse with the painted base.
+const barriers193=[
+ ['logs193',1060,1180,166,63],
+ ['granite193',2060,1050,146,61],
+ ['tangle193',2539,1272,134,54],
+ ['logs193',3608,1408,144,57],
+ ['granite193',4360,1630,164,68]
+]
 const blocks136=[
+ ...barriers193,
  ['snag',856,1478,28,26],['pine',906,1488,32,28],
  ['rock',1720,1218,36,26],['rock',1758,1225,24,20],
  ['snag',3150,993,32,29],['rock',3197,1009,23,20],
@@ -264,6 +280,7 @@ function compose136(){
   const big=layer!=='floor'
   if(abs(x-riverIV(y))<109+(big?15:Math.min(32,h*.3)))return
   const o={id,x,y,asset,h,flip:dir<0,width:1,angle:0,invert:false,layer,big,crop}
+  if(barriers193.some(([,u,v,w,b])=>abs(x-u)<w+12&&abs(y-v)<b+24))return
   out.push(o)
   if(big)trees.push(o)
  }
@@ -322,6 +339,9 @@ function floor136(q,x,y){
   for(const e of segments){
    const dx=u-e.x,dy=v-e.y,l=clamp((dx*e.u+dy*e.v)/e.len,0,1)
    d=Math.min(d,Math.sqrt((dx-l*e.u)**2+(dy-l*e.v)**2)-e.w)
+  }
+  for(const [,cx,cy,w,h] of barriers193){
+   if(abs(u-cx)<w+12&&abs(v-cy)<h+12)d=Math.max(d,(1-((u-cx)/w)**2-((v-cy)/h)**2)*28)
   }
   edges[k]=d
   light[k]=light136(u,v)*26+S(u*.019+j*.13+y*.013)*6
@@ -658,9 +678,24 @@ const offers136g={
  tusks:['Кабан пятачком поддел корягу…',[['dig','Помочь рыть','garden14'],['yield','Уступить путь','crew1_3'],['wait','Затаиться','hazel18b']]]
 }
 const hive136g=spots136g.find(a=>a[0]==='hive'),flock136g=spots136g.find(a=>a[0]==='flock')
+// The inquiry clock advances off camera. No per-animal timers or save migration.
+function graze193(k,x,y,time){
+ const elk=k==='antlers',stride=elk?4.6:3.1,pause=elk?3.5:2.6
+ const half=stride+pause,phase=(time+(elk?1.5:3.4))%(2*half)
+ const d=phase<half?1:-1,z=phase%half,rest=z>=stride
+ const u=d*(2*ease85(Math.min(1,z/stride))-1)
+ const frame=rest?[2,1,0,1,2,3,2,1][Math.min(7,Math.floor((z-stride)*8/pause))]:0
+ return {x:x+u*(elk?24:48),y:y+u*(elk?64:32)+10*S(u*Math.PI),d,rest,frame,
+  step:Math.floor((u+1)*(elk?5:6))}
+}
 function spot136g(){
  const e=inquiry136().events
- return spots136g.find(([k,x,y,name])=>name&&!e[k]&&nearIV(x,y,62))
+ return spots136g.find(([k,x,y,name])=>{
+  if(!name||e[k])return false
+  if(k!=='tusks'&&k!=='antlers')return nearIV(x,y,62)
+  const p=graze193(k,x,y,iv.time)
+  return nearIV(p.x,p.y,62)
+ })
 }
 function menu136g(){
  const menu=puzzleIV,[title,opts]=offers136g[menu.a[0]]
@@ -670,18 +705,20 @@ function menu136g(){
   card134(name,x,122,165,252,()=>{
    if(puzzleIV!==menu)return
    puzzleIV=null;focusIndex=0;buttons=[];clearInput86()
-   play136g(menu.a,choice)
+   play136g(menu.a,choice,menu.arrival)
   },13)
   sprite(key,x,194,53)
  })
  label(touch?'Коснись варианта':'Стрелки   •   F — выбрать',320,278,14,white)
 }
-function play136g(a,choice='inspect'){
+function play136g(a,choice='inspect',arrival=iv.time){
  const [k,x]=a,q=inquiry136(),e=q.events
  if(e[k])return
  if(k==='antlers'||k==='tusks'||k==='meadow'){
   iv.dir=x<iv.x?-1:1
-  actIV={a,z:0,woodland:true,choice}
+  const p=graze193(k,x,a[2],arrival)
+  if(k!=='meadow')iv.dir=p.x<iv.x?-1:1
+  actIV={a,z:0,woodland:true,choice,origin:p}
   return
  }
  e[k]=choice;q.visited[k]=true
@@ -771,26 +808,33 @@ function wildCast136g(layers,visible,cover){
    if(e[k]&&!a)continue
    const elk=k==='antlers',dig=a?.choice==='dig',wait=a?.choice==='wait'
    const f=clamp((z-(elk?1.12:dig?1.22:wait?.85:.22))/(elk?1.43:dig?1.33:wait?1.7:2.33),0,1)
-   const d=wait?-1:1,u=x+d*f*(elk?116:163),b=v+f*(elk?62:78)
+   const p=a?.origin||graze193(k,x,y,puzzleIV?.a[0]===k?puzzleIV.arrival??now:now)
+   const d=f||dig?(wait?-1:1):p.d,u=p.x+d*f*(elk?116:163),b=R(p.y*ivY)+f*(elk?62:78)
+   const browse=!a&&p.rest
    cover.push([u,b-32])
    layers.push({y:b,paint(){
     c.save();c.globalAlpha=clamp((1-f)*4,0,1)
     shadow(u,b,elk?40:32)
     if(elk){
-     sprite('seat'+(12+(f?Math.floor(f*10)%4:0)),u,b,105,1)
-     if(!iv.seen.deer||iv.seen.snack)sprite('festival'+(28+Math.floor(z*10)%4),x+27+f*97,v-88-f*66,19)
+     if(browse)sprite('browse'+p.frame,u,b,105,d)
+     else sprite('seat'+(12+(f?Math.floor(f*10)%4:a?0:p.step%4)),u,b,105,d)
+     if(!iv.seen.deer||iv.seen.snack)sprite('festival'+(28+Math.floor(z*10)%4),u+27*d+f*18,b-88-f*105+(browse?[0,5,7,23][p.frame]:0),19)
     }else{
-     sprite('crew1_'+(f?Math.floor(f*17)%5:dig?Math.floor(z*6)%2:0),u,b+(dig&&!f?4*S(z*14):0),61,d)
-     if(dig||f)for(let i=0;i<6;i++){
-      const p=(z*1.6+i/6)%1
+     if(browse||dig&&!f)sprite('rooting'+(browse?p.frame:Math.floor(z*7)%4),u,b,82,d)
+     else sprite('crew1_'+(f?Math.floor(f*17)%5:a?0:p.step%5),u,b,61,d)
+     if(dig||f||browse&&p.frame>=2)for(let i=0;i<6;i++){
+      const p=((a?z:now)*1.6+i/6)%1
       sprite('leafFall'+i,u+d*(27-p*65),b-32*S(p*Math.PI),9,1,p*6)
      }
     }
     c.restore()
    }})
+   if(elk)layers.push({y:v-47,paint(){
+    sprite('hazel18b',x-72,v-46,74,-1)
+   }})
    if(!elk)layers.push({y:v+6,paint(){
     sprite('garden14',x+39,v+6,42,1,z>.55&&dig?.39:0)
-    if(dig&&z>.55)prop(0,x+59,v-21*abs(S(Math.min(1,z-.55)*Math.PI)),21)
+    if(dig&&z>.55)prop(0,p.x+59,R(p.y*ivY)-21*abs(S(Math.min(1,z-.55)*Math.PI)),21)
    }})
    continue
   }
@@ -1023,7 +1067,7 @@ function investigateIV(){
  if(phase!=='roots'){notify(noteIV());return}}
  clearInput86();iv.go=false
  if(spots136g.includes(a)){
-  if(offers136g[a[0]]){puzzleIV={a,woodland:true};buttons=[];focusIndex=0}
+  if(offers136g[a[0]]){puzzleIV={a,woodland:true,arrival:iv.time};buttons=[];focusIndex=0}
   else play136g(a)
   return
  }
@@ -1355,6 +1399,12 @@ function crossings136(X,Y){
 function debris136(layers,visible,cover){
  for(const [key,x,y,w,h] of blocks136){
   const v=y*ivY
+  if(key.endsWith('193')){
+   if(visible(x,v,w+26))layers.push({y:v,paint(){
+    sprite(key,x,v+h*ivY,2*w*242/756,x>3000?-1:1)
+   }})
+   continue
+  }
   if(!visible(x,v))continue
   layers.push({y:v,paint(){
    c.save()
@@ -1455,27 +1505,28 @@ function* prepareSearchIV(){
  for(const row of byDepth.values()){paintLayers94(row,true);yield}
  }
 }
-// Single sample clock for four pairs of bass and muted attacks.
-let frogCue18=false,frogBuffer18
+let frogCue18=false,frogBuffer18,frogLoad193
+function prepareFrog193(){
+ if(!ctx||frogLoad193||frogBuffer18||!db.fx)return
+ frogLoad193=fetch(url('Frog_Bass')).then(r=>{
+  if(!r.ok)throw Error('Frog Bass '+r.status)
+  return r.arrayBuffer()
+ }).then(data=>ctx.decodeAudioData(data)).then(buffer=>{frogBuffer18=buffer})
+ .catch(e=>console.warn(e)).finally(()=>{frogLoad193=null})
+}
 function frogBass18(){
  if(!ctx||!db.fx||sleeping||paused)return
  if(!frogBuffer18){
-  const rate=24000,beat=4800
-  frogBuffer18=ctx.createBuffer(1,4*beat,rate)
-  const data=frogBuffer18.getChannelData(0)
-  for(let i=0;i<beat;i++){
-   const off=i>=beat/2,s=(i%(beat/2))/rate
-   const phase=2*Math.PI*((off?146:78)*s+1.9*(1-Math.exp(-65*s)))
-   const env=Math.min(1,s*450,(.1-s)*180)*Math.exp(-(off?43:23)*s)
-   const v=env*(.7*S(phase+.98*S(phase*2)*env)+.2*S(phase*3)+.09*S(phase*7))
-   for(let j=0;j<4;j++)data[i+beat*j]=v
-  }
+  prepareFrog193()
+  const owner=iv
+  frogLoad193?.then(()=>{if(frogBuffer18&&owner===iv&&scene==='search'&&popIV>0)frogBass18()})
+  return
  }
  const source=ctx.createBufferSource(),gain=ctx.createGain()
- gain.gain.value=.105*db.fx;source.buffer=frogBuffer18
- source.connect(gain);gain.connect(ctx.destination);voices.add(source)
- source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect()}
- source.start(ctx.currentTime)
+ gain.gain.value=.047*db.fx;source.buffer=frogBuffer18
+ source.connect(gain);gain.connect(ctx.destination)
+ source.onended=()=>{source.disconnect();gain.disconnect()}
+ source.start()
 }
 function huntHud(){
  if(speech||paused)return

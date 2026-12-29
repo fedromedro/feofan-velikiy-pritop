@@ -218,11 +218,26 @@ function journey(){
  cartScene(x,280,1,dist,dist!==0,seated,true)
  animal(3,60+Math.max(0,dist),282,1,true);animal(7,223+Math.max(0,dist),289,1,true)
  bird(206+S(t*3)*63+Math.max(0,dist),122+S(t*5)*11,25,Math.cos(t*3)>0?1:-1)}
+// One surface at output density. Keep source coordinates for the moving machinery.
+let wall193
+function studio193(){
+ const {width,height}=canvas
+ if(width*height>4200000){wall193=null;c.drawImage(A.workshop,0,0,640,360);return}
+ if(!wall193||wall193.width!==width||wall193.height!==height){
+  wall193=document.createElement('canvas')
+  wall193.width=width;wall193.height=height
+  const q=wall193.getContext('2d',{alpha:false})
+  q.imageSmoothingEnabled=c.imageSmoothingEnabled
+  q.imageSmoothingQuality=c.imageSmoothingQuality
+  q.drawImage(A.workshop,0,0,width,height)
+ }
+ c.drawImage(wall193,0,0,640,360)
+}
 function drawWork(){
  if(scene!='work'){journey();return}
  let z=w.clock,m=w.mode,i=w.i,x=w.x,job=orders[Math.min(4,w.index)],alarm=m=='alarm',boom=m=='blast',roll=!!w.delivery,gift=w.delivery?.paid,hot=i==4&&m=='game'&&w.index==4
  c.save();if(boom&&!reduce)c.translate(R(3*S(t*120)),R(3*S(t*90)))
- c.drawImage(A.workshop,0,0,640,360)
+ studio193()
  let steam=m=='steam'||m=='valve'||m=='ready'&&w.nextMode=='valve'
  if(steam){
  let p=w.pressure,dx=R(p*4*S(t*55))

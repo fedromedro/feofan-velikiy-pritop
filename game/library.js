@@ -1,4 +1,7 @@
 const sheets={
+"investigation/balalaika193":[560,256,1,["lute193"]],
+"investigation/grazing193":[336,312,4,["browse0","browse1","browse2","browse3","rooting0","rooting1","rooting2","rooting3"]],
+"investigation/barriers193":[756,242,1,["logs193","tangle193","granite193"]],
 "investigation/prints192":[192,192,2,["dino192","yeti192"]],
 "investigation/clues192":[192,192,3,["bolete192","twig192","leaves192","fox192","moose192","bird192","boar192","fur192","pair192","horse192","duck192","squirrel192"]],
 "investigation/oak192":[521,864,1,["oak192"]],
