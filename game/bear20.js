@@ -8,7 +8,67 @@ const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 const now=()=>audio.currentTime*1000
 const fire=(name,detail)=>window.dispatchEvent(new CustomEvent('bear20:'+name,{detail}))
 const clock=t=>Math.floor(t/60000)+':'+String(Math.floor(t/1000)%60).padStart(2,'0')
-let run,frame,finished,shown,lastFood
+let run,frame,finished,shown
+// Fixed 1672 × 941 stage. Each sprite keeps its native aspect ratio.
+// Foot anchors are independent of the musical state and animation frames.
+const asset=name=>versioned('art/feast/'+name+'.png')
+for(const id of ['board','silk','key','honey','paw'])
+  document.documentElement.style.setProperty('--'+id,'url("'+asset(id)+'")')
+const glade=$('glade')
+function place(id,x,base,width,contact=false){
+  const img=new Image()
+  img.id=id
+  img.alt=''
+  img.src=asset(id)
+  img.style.left=x/16.72+'%'
+  img.style.bottom=(941-base)/9.41+'%'
+  img.style.width=width/16.72+'%'
+  if(contact)img.style.filter='drop-shadow(0 .28cqw .19cqw #26120585)'
+  glade.append(img)
+  return img
+}
+place('clearing',0,941,1672)
+const water=document.createElement('div')
+water.id='water'
+glade.append(water)
+place('canopy',-45,111,1780)
+place('owl',160,252,174)
+place('blink',160,252,174)
+place('wagon',1214,557,452,true)
+place('barrels',1465,530,151,true)
+place('stump',126,665,190,true)
+place('crate',1310,648,132,true)
+place('star',1007,611,116,true)
+place('closed',1430,613,186,true)
+place('nik',1185,634,249,true)
+place('monk',185,650,297,true)
+place('bear',542,629,453,true)
+place('basket',1518,655,141,true)
+place('left',-38,957,482)
+place('right',1238,959,480)
+for(const [i,[x,y]] of [[9,39],[25,23],[30,35],[35,22],[55,17],[63,34],[66,51],[6,64],[91,69],[44,16],[22,76],[74,71]].entries()){
+  const fly=document.createElement('i')
+  fly.className='fly'
+  fly.style.cssText='left:'+x+'%;top:'+y+'%;animation-duration:'+(3+i%5*.76)+'s;animation-delay:-'+i*1.73+'s'
+  glade.append(fly)
+}
+const pads=Array.from(document.querySelectorAll('[data-k]'))
+const paws=Array.from($('food').children)
+let mealsShown=-1
+function highlight(key){
+  for(const pad of pads)pad.classList.toggle('lit',pad.dataset.k===key)
+}
+function satiety(count){
+  if(count===mealsShown)return
+  mealsShown=count
+  $('food').setAttribute('aria-valuenow',Math.min(12,count))
+  paws.forEach((paw,j)=>paw.className=count>=3*j+3?'full':count>3*j?'part':'')
+}
+function write(id,value){
+  const el=$(id)
+  if(el.textContent!==String(value))el.textContent=value
+}
+
 function configure(){
   run.window=+$('tolerance').value
   run.offset=+$('offset').value
@@ -20,21 +80,20 @@ function reset(){
   audio.currentTime=0
   cancelAnimationFrame(frame)
   run=new BearSession(chart,event=>{
-    if(event.type==='food')lastFood=event.time
     fire('cue',event)
   })
   finished=false
   shown=null
-  lastFood=-Infinity
   configure()
   paint()
 }
 function ribbon(t){
-  const w=canvas.clientWidth,dpr=window.devicePixelRatio||1
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(68*dpr)){
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(68*dpr)
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1)
+  if(!w||!h)return
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
   }
-  ctx.setTransform(dpr,0,0,dpr,0,0)
+  ctx.setTransform(dpr,0,0,dpr*h/68,0,0)
   ctx.clearRect(0,0,w,68)
   ctx.fillStyle='#be915c'
   ctx.fillRect(0,33,w,2)
@@ -43,7 +102,7 @@ function ribbon(t){
   ctx.fillRect(line-run.window*speed,9,run.window*2*speed,50)
   ctx.fillStyle='#ffecaf'
   ctx.fillRect(line-2,3,4,62)
-  ctx.font='bold 24px system-ui'
+  ctx.font="bold "+(h<30?41:32)+"px system-ui"
   ctx.textAlign='center'
   ctx.textBaseline='middle'
   for(const r of rounds){
@@ -53,29 +112,25 @@ function ribbon(t){
       if(t<(answer?n[2]:target-930)||t>target+320)continue
       const x=line+(target-t)*speed
       ctx.fillStyle=!answer?'#ffcd61':run.result.get(n)===false?'#ff816b':'#9af2b9'
-      ctx.beginPath();ctx.arc(x,34,Math.min(19,w*.065),0,Math.PI*2);ctx.fill()
-      ctx.fillStyle='#2e1711';ctx.fillText(symbols[n[0]],x,32)
+      ctx.save()
+      ctx.translate(x,34)
+      ctx.scale(h/68,1)
+      ctx.beginPath();ctx.arc(0,0,h<30?29:22,0,Math.PI*2);ctx.fill()
+      ctx.fillStyle='#2e1711';ctx.fillText(symbols[n[0]],0,-2);ctx.restore()
     }
   }
 }
-function sprite(id,index){$(id).style.backgroundPosition=(index*100/3)+'% 0'}
 function paint(){
   const raw=now()
   run.advance(raw)
   const t=raw-Number($('display').value)
   const i=rounds.findIndex(r=>t>=r.demo&&t<r.end),r=rounds[i]
-  const answer=r&&t>=r.answer,rest=r&&t>=r.feed,meal=t>=lastFood&&t<lastFood+850
+  const answer=r&&t>=r.answer,rest=r&&t>=r.feed
   const strikes=r?r.notes.filter(n=>n[answer?3:1]<=t).length:0
-  const beat=answer?r.conduct.filter(v=>v<=t).length:0
-  const singing=answer&&!rest
-  sprite('f',!r||answer?0:strikes%4)
-  sprite('b',singing?strikes%4:0)
-  sprite('n',meal?2:0)
-  $('fc').textContent=singing?'Ведёт такт '+(beat%2?'←':'→'):r&&!answer?'Балалайка':'Феофан'
-  $('bc').textContent=finished&&run.meals>=12?'Сыт и доволен':singing?'Медведь поёт':r&&!answer?'Слушает':'Медведь'
-  $('nc').textContent=meal?'Угощает!':'Никодим'
-  $('food').textContent='◆'.repeat(Math.min(4,Math.floor(run.meals/3)))+'◇'.repeat(Math.max(0,4-Math.floor(run.meals/3)))+' '+Math.min(12,run.meals)+'/12'
-  $('mode').textContent=finished?(run.meals>=12?'Медведь сыт!':'Песня спета!'):audio.paused?(raw?'Пауза':'Слушай и повторяй'):rest?(run.fed.has(i)?'Вот и гостинец!':'Ещё споём!'):answer?'Повтори ритм!':r?'Слушай Феофана':t<rounds[0].demo?'Вступление':t>=rounds.at(-1).end?'Финал':'Проигрыш'
+  satiety(run.meals)
+  const played=r?.notes[strikes-1]
+  highlight(played&&!rest&&t-played[answer?3:1]<185?played[0]:null)
+  write('mode',finished?(run.meals>=12?'Медведь сыт!':'Песня спета!'):audio.paused?(raw?'Пауза':'Слушай и повторяй'):rest?(run.fed.has(i)?'Вот и гостинец!':'Ещё споём!'):answer?'Повтори ритм!':r?'Слушай Феофана':t<rounds[0].demo?'Вступление':t>=rounds.at(-1).end?'Финал':'Проигрыш')
   if(shown!==r){
     shown=r
     $('seq').replaceChildren(...(r?r.notes.map(n=>{
@@ -83,17 +138,19 @@ function paint(){
     }):[]))
   }
   if(r)r.notes.forEach((note,j)=>{
-    $('seq').children[j].className=run.result.has(note)?run.result.get(note)?'hit':'miss':j===strikes-1&&!rest?'active':''
+    const el=$('seq').children[j]
+    const name=run.result.has(note)?run.result.get(note)?'hit':'miss':j===strikes-1&&!rest?'active':''
+    if(el.className!==name)el.className=name
   })
   ribbon(t)
-  $('round').textContent='Фраза '+rounds.filter(r=>r.demo<=t).length+' / '+rounds.length
-  $('score').textContent='Попадания '+run.hits+' / '+run.total
+  write('round','Фраза '+rounds.filter(r=>r.demo<=t).length+' / '+rounds.length)
+  write('score','Попадания '+run.hits+' / '+run.total)
   const fb=run.feedback
-  $('feedback').textContent=finished?'Ошибок '+run.errors:fb&&raw-fb.time<560?fb.label+(fb.delta!=null?' '+(fb.delta>0?'+':'')+fb.delta+' мс':''):''
+  write('feedback',finished?'Ошибок '+run.errors:fb&&raw-fb.time<560?fb.label+(fb.delta!=null?' '+(fb.delta>0?'+':'')+fb.delta+' мс':''):'')
   $('feedback').style.color=fb&&!fb.good?'#ff9b86':'#92edb3'
-  $('clock').textContent=clock(raw)+' / '+clock(chart.duration)
+  write('clock',clock(raw)+' / '+clock(chart.duration))
   $('progress').value=raw
-  $('play').textContent=finished?'Ещё раз':audio.paused?raw?'Продолжить':'Начать':'Пауза'
+  write('play',finished?'Ещё раз':audio.paused?raw?'Продолжить':'Начать':'Пауза')
 }
 function tick(){
   cancelAnimationFrame(frame)

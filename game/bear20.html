@@ -1,39 +1,93 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>А теперь поёт Медведь · Проба V главы</title>
+<title>Глава V · А теперь поёт Медведь</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0d201e;color:#ffe9bb;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
-main{width:min(980px,100%);padding:12px}section{border:2px solid #bd884c;border-radius:20px;overflow:hidden;background:#281a18;box-shadow:0 12px 50px #041311}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px}article{background:linear-gradient(0deg,#172e1f 0%,transparent 42%,#0b211b90),url(art/forest/taiga.png) center 52%/cover;padding:2%;position:relative}
-h1,h2{font-family:Georgia,serif;margin:0}h1{font-size:clamp(17px,3vw,31px)}small{font-size:12px;letter-spacing:1.6px;color:#ffca76}
-header div{padding:9px 14px;background:#221611ee;border:1px solid #c98e4c;border-radius:12px}#food{font-size:clamp(15px,2.4vw,25px);color:#ffc448;white-space:nowrap;display:block}
-#band{height:clamp(142px,26vw,280px);display:flex;align-items:end;justify-content:center;gap:2%}
-figure{margin:0;width:28%;text-align:center;font-weight:650;font-size:clamp(11px,1.8vw,16px);text-shadow:1px 2px 3px black}
-figure:nth-child(2){width:34%}figure div{aspect-ratio:1;background-size:400% 100%;max-height:clamp(114px,23vw,245px);margin:auto}
-#f{background-image:url(art/feofan/balalaika.png)}#b{background-image:url(art/bear/dance.png)}#n{background-image:url(art/nikodim/keyboard.png)}
-aside{text-align:center;background:linear-gradient(#45291e,#241514);padding:0 3% 15px;border-top:2px solid #ca9358}
-h2{display:inline-block;background:#ffe0a6;color:#4a2017;border:3px double #903520;border-radius:5px;padding:4px 5%;font-size:clamp(19px,3vw,28px);margin:-2px auto 5px}
-#seq{display:flex;justify-content:center;gap:1%;height:38px;align-items:center}
-#seq span{font-size:clamp(17px,3vw,27px);font-weight:bold;width:min(7%,38px);color:#d8b88b;border-radius:6px}
-#seq .active{background:#ffcf5f;color:#3b2013}#seq .hit{color:#8febb2}#seq .miss{color:#ff8267}
-canvas{display:block;width:100%;height:68px}
-button,input{font:inherit;accent-color:#ffc65e}button{touch-action:manipulation;cursor:pointer;background:#483128;color:#ffdfa0;border:1px solid #cf9758;padding:9px 16px;border-radius:9px;font-weight:bold}
-button:hover,button:active,#play{background:#ffca69;color:#301911}#pads{display:flex;justify-content:center;gap:3%}
-#pads button{font-size:28px;width:min(20%,86px);padding:6px 0;border-radius:16px;box-shadow:0 4px #150f0e;touch-action:none;user-select:none}
-#status,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(12px,1.7vw,16px);flex-wrap:wrap}
-#status{margin-top:13px;font-variant-numeric:tabular-nums}footer{margin:14px 0}progress{width:100%;height:6px;accent-color:#e4a449}p,details{font-size:14px;color:#c4d6c6}summary{cursor:pointer}label{display:inline-block;padding:8px}input{width:110px;vertical-align:middle}
-@media(max-width:530px){header div{padding:6px}main{padding:5px}button{padding:8px}small{font-size:10px}#band{align-items:center}figure{width:31%}#food{font-size:14px}}
+*{box-sizing:border-box}
+body{margin:0;background:#101912;color:#ffe7b0;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(100%,1672px,calc((100svh - 68px)*1.777));container-type:inline-size}
+section{position:relative;isolation:isolate;aspect-ratio:1672/941;overflow:hidden;background:#263922}
+#glade{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#glade img{position:absolute;display:block;height:auto;user-select:none}
+#canopy{transform-origin:top;animation:breeze 8s ease-in-out infinite alternate}
+#left,#right{transform-origin:bottom;animation:breeze 5s ease-in-out infinite alternate-reverse}
+#right{animation-duration:6.7s}
+@keyframes breeze{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}
+#blink{animation:wink 7s steps(1) infinite}
+@keyframes wink{0%,44%,47%,91%,94%{opacity:0}42%,45%,89%,92%{opacity:1}}
+#water{position:absolute;left:67.9%;top:30.5%;width:2.1%;height:19%;transform:skew(-6deg);mask-image:linear-gradient(transparent,black 16%,black 84%,transparent);overflow:hidden}
+#water:before,#water:after{content:'';position:absolute;inset:-100% 0 0;background:repeating-linear-gradient(175deg,transparent 0 7%,#efffff59 9%,transparent 15%);animation:flow 1.35s linear infinite}
+#water:after{animation-duration:.95s;left:35%;opacity:.8}
+@keyframes flow{to{transform:translateY(45%)}}
+.fly{position:absolute;width:.25cqw;height:.25cqw;border-radius:50%;background:#fffad0;box-shadow:0 0 .45cqw .13cqw #ffd64b;animation:drift 5s infinite alternate ease-in-out}
+@keyframes drift{0%{opacity:.1}47%{opacity:1;transform:translate(-1cqw,-1.7cqw)}100%{opacity:.3;transform:translate(1.3cqw,-2.4cqw)}}
+@media(prefers-reduced-motion:reduce){#glade *,#water:before,#water:after{animation:none!important}#blink{opacity:0}}
+header{position:absolute;top:1.3%;left:1%;right:1%;display:flex;justify-content:space-between;align-items:start;text-align:center;font-family:Georgia,serif}
+h1,h2{margin:0;color:#441d0d;text-shadow:0 .07em #fff7c0;background:var(--silk) center/contain no-repeat;display:grid;align-content:center;aspect-ratio:1536/258}
+h1{width:35%;font-size:2cqw;line-height:1.04;padding-bottom:.42cqw}
+h1 small{font-size:1.43cqw}
+#meter{width:27%;aspect-ratio:1536/388;background:var(--board) center/contain no-repeat;position:relative;padding:.9cqw 2.5cqw 0 8cqw;font-size:1.54cqw;font-weight:bold;text-shadow:0 2px 3px #1f0703}
+#meter:before{content:'';background:var(--honey) center/contain no-repeat;position:absolute;width:22%;height:92%;left:8%;top:3%}
+#food{display:flex;justify-content:space-evenly;gap:3%;margin-top:.1cqw}
+#food i{width:19%;aspect-ratio:1;background:var(--paw) center/contain no-repeat;filter:brightness(.34)}
+#food i.full{filter:none}
+#food i.part{filter:brightness(.68)}
+aside{position:absolute;bottom:.4%;left:50%;transform:translateX(-50%);width:65%;aspect-ratio:1536/388;background:var(--board) center/contain no-repeat;text-align:center;container-type:inline-size}
+h2{font:bold 2.7cqw Georgia,serif;width:51%;position:absolute;top:-11%;left:24.5%;padding-bottom:.55cqw}
+#pads,#seq{position:absolute;left:14%;right:14%;display:flex;align-items:center;justify-content:center}
+#pads{top:23%;height:40%;gap:6%}
+button{color:#ffe7b0;background:#492719;border:1px solid #946336;font:600 15px system-ui;border-radius:8px;cursor:pointer;touch-action:manipulation;padding:8px 14px}
+button:active,#play{color:#341809;background:#ffc766}
+#pads button{font:bold 5.2cqw/1 Arial,sans-serif;background:var(--key) center/contain no-repeat;padding:0 0 .5cqw;width:10cqw;aspect-ratio:1;color:#ffdc6d;text-shadow:0 .3cqw .3cqw #271003;border:0;touch-action:none;user-select:none}
+#pads button:active,#pads button.lit{filter:brightness(1.45);transform:translateY(.15cqw)}
+#seq{top:64%;height:12%;gap:1%;font:bold 2.85cqw/1 Arial;color:#fce0ae;text-shadow:0 1px 3px black}
+#seq span{width:6%;border-radius:.5cqw}
+#seq .active{color:#351806;background:#ffd468;text-shadow:none}
+#seq .hit{color:#93ffc2}#seq .miss{color:#ff857c}
+canvas{display:block;width:75%;height:19%;position:absolute;left:12.5%;top:76%}
+#status{position:absolute;bottom:2%;left:1%;right:1%;display:flex;align-items:end;justify-content:space-between;pointer-events:none;font-size:1.35cqw;font-weight:bold;text-shadow:0 1px 2px black}
+#status span,#feedback:not(:empty){padding:.35em .6em;border-radius:.45em;background:#211107db;border:1px solid #ad794a}
+#feedback{position:absolute;bottom:155%;right:0}
+footer{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14px;padding:5px}
+progress{display:block;width:100%;height:6px;accent-color:#ffc65e}
+input{width:100px;vertical-align:middle;accent-color:#ffc65e}p,details{margin:6px 12px;color:#cad7b9;font-size:14px}summary{cursor:pointer}label{display:inline-block;padding:4px}
+@media(max-width:850px) and (orientation:portrait){
+main{width:100%}section{aspect-ratio:auto;background:#27150d;padding-bottom:8px}
+#glade{position:relative;aspect-ratio:1672/941}
+h1{width:54%;font-size:3.1cqw;padding-bottom:.8cqw}h1 small{font-size:2.1cqw}
+#meter{width:42%;padding:1.35cqw 4cqw 0 12cqw;font-size:2.4cqw}
+aside{position:relative;bottom:auto;width:100%;margin-top:-9%;aspect-ratio:auto;height:56cqw;background-size:100% auto;background-position:center 100%}
+h2{width:88%;left:6%;top:-1%;font-size:4.7cqw}
+#pads{top:26%;height:29%;left:4%;right:4%}#pads button{width:16cqw;font-size:8cqw;min-width:44px}
+#seq{font-size:4.5cqw;top:57%;left:10%;right:10%}
+canvas{height:20%;top:70%}#status{position:relative;left:0;right:0;justify-content:space-evenly;font-size:3cqw}#feedback{position:static}
+}
+@media(orientation:landscape) and (max-height:540px){
+main{width:min(100%,calc((100svh - 48px)*1.777))}footer{padding:2px;gap:6px}footer button{padding:4px 8px}footer label{padding:0}
+#pads button{position:relative}#pads button:after{content:'';position:absolute;inset:-6px}
+}
+@media(max-width:850px) and (orientation:portrait){
+section{display:flex;flex-direction:column}
+header{position:relative;order:-1;left:0;right:auto;top:auto;margin:1% 1% 0}
+#glade{margin-top:-1%}
+#status{padding:0 2px}
+}
+@media(orientation:landscape) and (max-height:540px){
+#status{font-size:max(10px,1.58cqw)}
+#feedback{bottom:120%}
+#pads button{font-size:max(23px,5.4cqw)}
+#seq{font-size:max(13px,3cqw);top:63%}
+canvas{top:73%;height:26%}
+h2{font-size:3.3cqw}
+}
 </style>
-<main>
-<section>
-<article><header><div><small>ГЛАВА V · ПРОБА 20.1</small><h1>А теперь поёт Медведь</h1></div><div><small>СЫТОСТЬ</small><strong id="food"></strong></div></header>
-<div id="band"><figure><div id="f"></div><figcaption id="fc"></figcaption></figure><figure><div id="b"></div><figcaption id="bc"></figcaption></figure><figure><div id="n"></div><figcaption id="nc"></figcaption></figure></div>
-</article>
+<main><section>
+<div id="glade" aria-hidden="true"></div>
+<header><h1><small>Глава V</small>А теперь поёт Медведь</h1>
+<div id="meter">Сытость<div id="food" role="meter" aria-label="Сытость Медведя" aria-valuemin="0" aria-valuemax="12"><i></i><i></i><i></i><i></i></div></div></header>
 <aside><h2 id="mode">Слушай и повторяй</h2>
-<div id="seq"></div><canvas></canvas>
 <div id="pads"><button data-k="L">←</button><button data-k="D">↓</button><button data-k="U">↑</button><button data-k="R">→</button></div>
-<div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div></aside>
-</section>
+<div id="seq"></div><canvas></canvas></aside>
+<div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div></section>
 <progress id="progress" value="0" max="155716"></progress>
 <footer><button id="play">Начать</button><button id="reset">Сначала</button><span id="clock"></span><label>Звук <input type="range" id="vol" value="65"></label></footer>
 <p>Золотые стрелки играет Феофан. Зелёные повторяй на светлой черте. Подойдут стрелки, WASD или кнопки на экране. Пробел ставит игру на паузу. Попади в ¾ фразы, чтобы получить угощение. Для сытости хватит 12 порций.</p>
@@ -44,9 +98,9 @@ button:hover,button:active,#play{background:#ffca69;color:#301911}#pads{display:
 <p>Если стабильно опаздываешь на 60 мс, поставь запаздывание +60. Положительный сдвиг показа задерживает изображение. Для проверки новой настройки начни сначала.</p></details>
 <audio id="song" preload="auto"></audio>
 </main>
-<script src="pages.js?v=20.1"></script>
+<script src="pages.js?v=20.2"></script>
 <script>
-const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.1')
+const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.2')
 for(const src of ['bear-map.js','bear-core.js','bear20.js']){
  const tag=document.createElement('script')
  tag.async=false

@@ -92,8 +92,8 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "43929d3cebd9b6318242",
-  25617
+  "840a2958ffb12d53f5cd",
+  26039
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -103,9 +103,101 @@ window.pagesVersions={
   "4a8e286e036bfc367f20",
   44047
  ],
+ "art/feast/barrels.png": [
+  "0a3ee66ed1b6da2a3329",
+  241963
+ ],
+ "art/feast/basket.png": [
+  "63d1fdea9a3ba96b483a",
+  297509
+ ],
+ "art/feast/bear.png": [
+  "d68c8b0e21854e32f9b8",
+  760627
+ ],
+ "art/feast/blink.png": [
+  "d2eae72379ecf5b33df8",
+  263806
+ ],
+ "art/feast/board.png": [
+  "97e2d8b609b5ee2b084d",
+  894597
+ ],
+ "art/feast/canopy.png": [
+  "44968a2bb688ffc83852",
+  531958
+ ],
+ "art/feast/clearing.png": [
+  "839557c5e37f009b8fdd",
+  3474621
+ ],
+ "art/feast/closed.png": [
+  "f1885c2c169673af8eab",
+  236927
+ ],
+ "art/feast/crate.png": [
+  "d73ef6a926cb38e62789",
+  246611
+ ],
+ "art/feast/honey.png": [
+  "446f9cc3cca4d1795676",
+  220236
+ ],
+ "art/feast/key.png": [
+  "6b2011d2d36e59290eff",
+  227888
+ ],
+ "art/feast/left.png": [
+  "a20e5a470693c0b71ccc",
+  321643
+ ],
+ "art/feast/lute.png": [
+  "f8e4f520af406fe11cf8",
+  148792
+ ],
+ "art/feast/monk.png": [
+  "3b44c375f18d627c917d",
+  783738
+ ],
+ "art/feast/nik.png": [
+  "4c940ba89b0a7a2ed1e5",
+  633869
+ ],
+ "art/feast/open.png": [
+  "be2514d8e434d96866e8",
+  236925
+ ],
+ "art/feast/owl.png": [
+  "f24c3bd07ab1b75ae8bb",
+  265550
+ ],
+ "art/feast/paw.png": [
+  "28d869ac8b74711ba8ff",
+  191522
+ ],
+ "art/feast/right.png": [
+  "b6f4af8548f6df5decbf",
+  337245
+ ],
+ "art/feast/silk.png": [
+  "21fd5cbb397223c9632b",
+  708824
+ ],
+ "art/feast/star.png": [
+  "aa91b1b5678a0d060ab4",
+  235099
+ ],
+ "art/feast/stump.png": [
+  "d7864c869afe5452d819",
+  218134
+ ],
+ "art/feast/wagon.png": [
+  "907861617da37fbd1c6d",
+  332355
+ ],
  "bear20.html": [
-  "d80f2e29a72e0469cc8a",
-  5792
+  "e3a8155d561dbc9740fe",
+  9034
  ],
  "bear-map.js": [
   "a173fb6c1e50da539fd8",
@@ -116,8 +208,8 @@ window.pagesVersions={
   2470
  ],
  "bear20.js": [
-  "84eb8504070e3c14d072",
-  6036
+  "2ec473d80097a2645cdc",
+  7563
  ],
  "art/bear20.mp3": [
   "c4c08cebef7ca0d85326",
