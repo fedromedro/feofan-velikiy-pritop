@@ -40,8 +40,8 @@ window.pagesVersions={
   17627
  ],
  "road.js": [
-  "b68d64262da7bdaf4f90",
-  36077
+  "dae53ee0d4410b41c838",
+  38573
  ],
  "room.js": [
   "7760b25f8c51f880434c",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21649
  ],
  "chronicle-data.js": [
-  "82530103e5deb9ea1c78",
-  23012
+  "471801788fae53a9a4bf",
+  23682
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",

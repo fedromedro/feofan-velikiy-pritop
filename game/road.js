@@ -24,12 +24,14 @@ let trip,groundTile
 const stops71=[7,12.6,18,23,27.5,32,36,56,61,65.5,70,74.4,79.8,85,89.5,94,98.5,103,108,128,132,136,140,144,148,152,155.7]
 function roadWoods(n){return n>metre(37)&&n<metre(54)||n>metre(110)&&n<metre(126)||n>metre(156.7)}
 function fair(n){return n>metre(86)&&n<metre(109)}
-function sight(g){// Tangent continuation keeps the far end outside the projection.
- const q=Math.min(900,Math.max(0,g))
- return .9*g/(1+.0002*q)-Math.max(0,g-900)*.162/(1.18*1.18)}
-function scaleAt(g){return 1-clamp(sight(g)*.00077,-.09,.45)}
-
-function project(s,u){let g=s-trip.s,l=sight(g),r=scaleAt(g);return [R(179+l+.74*u*r),R(241-.355*l+.34*u*r)]}
+// A single orthographic ground plane. Round the camera once, independently
+// of the object, so the pixels under every foundation follow its anchor.
+const zoom194=.88,roadScale194=.87*zoom194
+function world194(s,u){return [136+R(.576*s+.64*u),263+R(-.27*s+.31*u)]}
+function project(s,u){
+ const a=world194(s,u)
+ a[0]-=R(.576*trip.s);a[1]+=R(.27*trip.s);return a
+}
 function beginRoad(resume=false){
  if(!db.cleared||!db.complete2)return
  trip=resume&&db.road||{s:0,u:0,q:0,v:0,hp:clamp(db.camp?.hp||maxHP(),1,maxHP()),pace:1}
@@ -94,7 +96,7 @@ function roadTick(dt){
  if((before/66|0)!=(a.s/66|0))sfx(165,.08,77,'triangle',.005)
  if((before/335|0)!=(a.s/335|0))roadFX('cart')
  eventsRoad(dt)}
-function roadSurface(){
+function paintSoil194(left,top,center){
  if(!groundTile){
  let g=document.createElement('canvas');g.width=768;g.height=360
  let pen=g.getContext('2d');pen.imageSmoothingEnabled=false
@@ -106,26 +108,42 @@ function roadSurface(){
  dot(x,y,rand(6)+1,rand(3)+1,['#508831','#76aa38','#93b341','#649536','#70ae3a'][j%5])
  if(j%83==0){dot(x,y,2,3,'#267038');dot(x+2,y-2,1,3,'#f3d731')}}
  groundTile=g}
- for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)c.drawImage(groundTile,-R(trip.s/drive82*.272)%768+768*i,R(trip.s/drive82*.097)%360+360*j)
+ for(let x=Math.floor((left-2)/768)*768;x<left+194;x+=768)
+  for(let y=Math.floor(top/360)*360;y<top+768;y+=360)c.drawImage(groundTile,x,y)
  function band(u,v,color){
-  const spans=[-1100,-130,0,746,1800]
-  poly([...spans.flatMap(g=>project(trip.s+g,u)),...spans.reverse().flatMap(g=>project(trip.s+g,v))],color,null)
+  const spans=[-2000,roadLength+2000]
+  poly([...spans.flatMap(g=>world194(g,u)),...spans.reverse().flatMap(g=>world194(g,v))],color,null)
  }
  for(let [n,color] of [[101,'#466425'],[98,'#a29737'],[94,'#9b5b28'],[91,'#b67a37'],[86,'#da9a46'],[76,'#e7ac55'],[45,'#cd8436'],[39,'#b87432'],[36,'#e5a450'],[30,'#f2ba62']])band(-n,n,color)
  for(let k=0;k<15;k++){
- let origin=k<6?trip.s/drive82:trip.s
- for(let j=Math.floor(origin/24)-16;j<Math.floor(origin/24)+80;j++){
+ let origin=center
+ for(let j=Math.floor(origin/24)-16;j<Math.floor(origin/24)+17;j++){
  let r=Math.abs((j*1931+k*2029)^((k+47)*137)),u=k<6?(k%2?1:-1)*(87+r%17):r%173-86
- let [x,y]=project(trip.s-origin+j*24+(r%24),u)
- if(x<0||x>645||y<0||y>362)continue
+ let [x,y]=world194(j*24+(r%24),u)
+ if(x<left-10||x>left+202)continue
  if(k<6){rect(x,y,6,2,'#678124');rect(x+2,y-3,2,4,'#abb531')}
  else{rect(x,y,2+r%6,2,k%3?'#ac572840':'#ffdc8877');rect(x+3,y-1,4,1,'#ffec8945')}}}}
 const scaled7=new Map()
 function stamp(name,n,x,y,h,d=1){
  const srcFrame=A[name+n],width=R(h*srcFrame.width/srcFrame.height)
  if(canvas.width>640){
+ // Market crowds reuse the same frames. Cache at full output density,
+ // without the alpha threshold of the legacy 640 px path.
+ let image=srcFrame
+ if(scene==='ride'&&(name==='folk'||name==='revel'||name==='seat')){
+  const dw=Math.ceil(width*canvas.width/640*1.08),dh=Math.ceil(h*canvas.height/360*1.08)
+  if(dw<srcFrame.width&&dh<srcFrame.height){
+   const key='ride/'+name+n+'/'+dw+'/'+dh
+   image=scaled7.get(key)
+   if(!image){
+    image=document.createElement('canvas');image.width=dw;image.height=dh
+    const pen=image.getContext('2d');pen.imageSmoothingQuality='high'
+    pen.drawImage(srcFrame,0,0,dw,dh);scaled7.set(key,image)
+   }
+  }
+ }
  c.save();c.translate(R(x),R(y));c.scale(d,1)
- c.drawImage(srcFrame,-R(width/2),-h,width,h);c.restore();return}
+ c.drawImage(image,-R(width/2),-h,width,h);c.restore();return}
  let id=name+n+'/'+h,g=scaled7.get(id)
  if(!g){
  let src=A[name+n];g=document.createElement('canvas');g.width=R(h*src.width/src.height);g.height=h
@@ -134,8 +152,6 @@ function stamp(name,n,x,y,h,d=1){
  for(let i=3;i<v.length;i+=4)v[i]=v[i]>108?255:0
  b.putImageData(im,0,0);scaled7.set(id,g)}
  c.save();c.translate(R(x),R(y));c.scale(d,1);c.drawImage(g,-R(g.width/2),-h);c.restore()}
-// Decorations retain their old scroll rate. Map the scenery to the camera,
- // without changing the saved positions or delivery clock.
 // The same hiding place from the wagon and the camp. Keep the original blink windows.
 function hazel138(x,y,h,site,awake,z){
  sprite('hazel18b',x,y,h*.8)
@@ -150,24 +166,38 @@ function hazel138(x,y,h,site,awake,z){
  }
  c.restore()
 }
-function village(queue){
- let s=trip.s/drive82,delta=trip.s-s,metre=mapDistance,roadLength=metre(travel)
- let brooks=[metre(44),metre(116)],put=(n,u,fn)=>queue(n+delta,u,fn)
- let fair=n=>n>metre(86)&&n<metre(109)
- let roadWoods=n=>n>metre(37)&&n<metre(54)||n>metre(110)&&n<metre(126)||n>metre(156.7)
- let yards=trip.scenicYards
- if(!yards)Object.defineProperty(trip,'scenicYards',{value:yards=trip.yards.map(({s,d,type})=>({s:s/drive82,d,type}))})
- // Independent distant tree band. Grounded props and yards stay in road coordinates.
- let drift=s*.51
- for(let d of [-1,1])for(let i=Math.floor(drift/86)-12;i<Math.floor(drift/86)+19;i++){
- let seed=Math.abs(i*47+d*211),n=s+(i*86-drift),u=d*(275+seed%51)
- put(n,u,(x,y)=>{c.save();c.globalAlpha=.91;plant((seed>>2)%4,x,y,107+seed%43,d);c.restore()})}
- function strip(i,j,u,v,k){poly([...project(i+delta,u),...project(j+delta,u),...project(j+delta,v),...project(i+delta,v)],k,null)}
- if(s>metre(86)-1800&&s<metre(109)+1100){
- for(let i=(s/70|0)-15;i<(s/70|0)+27;i++)if(fair(i*70)){
+// Each strip is 192 px wide and rises 90 px. Its vertical coverage
+// includes both viewport corners. Leave all timed events out of the cache.
+function roadSurface(){
+ const density=canvas.width/640,dx=R(.576*trip.s),dy=R(.27*trip.s)
+ if(!trip.scenery194)Object.defineProperty(trip,'scenery194',{value:new Map()})
+ const cache=trip.scenery194,first=Math.floor(dx/192),last=Math.floor((dx+639)/192)
+ if(cache.size&&cache.values().next().value.density!==density)cache.clear()
+ for(const i of cache.keys())if(i<first-1||i>last+1)cache.delete(i)
+ for(let i=first;i<=last+1;i++){
+  // The 2 px overlap keeps bilinear sampling inside the painted strip at fractional DPR.
+  const left=i*192,top=-90*i-94
+  let g=cache.get(i)
+  if(!g){
+   g=document.createElement('canvas');g.width=R(196*density);g.height=R(768*density);g.density=density
+   const dest=c,center=(left+96-136)/.576
+   try{
+    c=g.getContext('2d',{alpha:false})
+    c.scale(g.width/196,g.height/768);c.translate(2-left,-top);c.imageSmoothingQuality='medium'
+    paintSoil194(left,top,center)
+    paintPlots194(left,top,center)
+   }finally{c=dest}
+   cache.set(i,g)
+  }
+  if(i<=last)c.drawImage(g,left-2-dx,top+dy,196,768)
+ }
+}
+function village(put){
+ const s=trip.s,yards=trip.yards,brooks=[metre(44),metre(116)]
+ function strip(i,j,u,v,k){poly([...project(i,u),...project(j,u),...project(j,v),...project(i,v)],k,null)}
+ if(s>metre(86)-1550&&s<metre(109)+850){
+ for(let i=Math.floor(s/70)-10;i<Math.floor(s/70)+22;i++)if(fair(i*70)){
  for(let d of [-1,1]){
- strip(i*70,i*70+70,d*99,d*291,'#be894b')
- for(let j=0;j<16;j++){let v=101+(j%4)*46,n=i*70+(j>>2)*17;strip(n,n+15,d*v,d*(v+43),['#dea85d','#da9a52','#d59852'][(i+j)%3])}
  if(i%4==0&&!yards.some(a=>a.d==d&&abs(a.s-i*70)<120)){
  put(i*70,d*136,(x,y)=>{contact19(x,y,14);stamp('folk',i%8?5:4,x,y,40,-d)})
  put(i*70+39,d*124,(x,y)=>{contact19(x,y,13);stamp('folk',Math.floor(t*4)%2?8:12,x,y,32,d)})}
@@ -178,6 +208,25 @@ function village(queue){
  for(let i=-500;i<520;i+=14){let n=b+S(t+i)*23;strip(n,n+2,i,i+9,'#73dad4')}
  for(let n=b-44;n<b+44;n+=8){strip(n,n+8,-98,98,'#50251b');strip(n,n+6,-97,97,'#ae632b');strip(n,n+2,-97,97,'#ebaa52')}
  for(let d of [-1,1])for(let n=-44;n<=44;n+=22)put(b+n,95*d,(x,y)=>{rect(x-4,y-15,8,16,'#602a13');oval(x,y-15,5,3,'#ffb65c')})}
+ put(roadLength+135,-110,(x,y)=>hazel138(x,y,76,0,trip.finished&&!trip.lost))
+}
+function paintPlots194(left,top,s){
+ const yards=trip.yards,brooks=[metre(44),metre(116)],layers=[]
+ function put(n,u,fn){
+  const [x,y]=world194(n,u)
+  if(x>=left-160&&x<=left+352&&y>=top-48&&y<=top+850)layers.push({x,y,fn})
+ }
+ function strip(i,j,u,v,k){poly([...world194(i,u),...world194(j,u),...world194(j,v),...world194(i,v)],k,null)}
+ for(let d of [-1,1])for(let i=Math.floor(s/86)-12;i<=Math.floor(s/86)+12;i++){
+  const seed=Math.abs(i*47+d*211),n=i*86,u=d*(315+seed%51)
+  if(!brooks.some(b=>abs(b-n)<76))put(n,u,(x,y)=>plant((seed>>2)%4,x,y,107+seed%43,d))
+ }
+ for(let i=Math.floor(s/70)-9;i<=Math.floor(s/70)+9;i++)if(fair(i*70)){
+  for(let d of [-1,1]){
+   strip(i*70,i*70+70,d*99,d*291,'#be894b')
+   for(let j=0;j<16;j++){let v=101+(j%4)*46,n=i*70+(j>>2)*17;strip(n,n+15,d*v,d*(v+43),['#dea85d','#da9a52','#d59852'][(i+j)%3])}
+  }
+ }
  // A stable plan of footprints only. Instantiate sprites inside the moving window.
  if(!trip.plots19){
   const plots=[]
@@ -198,25 +247,35 @@ function village(queue){
   Object.defineProperty(trip,'plots19',{value:plots})
  }
  for(const {n,d,u,h,m,gate} of trip.plots19){
-  if(n<s-1000||n>s+1600)continue
+  if(abs(n-s)>920)continue
   const spread=m===8?11:19
   let prev=gate
   for(let j=1;j<=6;j++){
    const k=j/6,l=prev,v=99+(u-99)*k,b=v-(u-99)/6
    prev=gate+(n-gate)*k+S(k*Math.PI)*S(n)*14
    for(const w of [spread+3,spread-2+j%3]){
-    poly([...project(delta+l-w,d*b),...project(delta+l+w,d*b),
-     ...project(delta+prev+w,d*v),...project(delta+prev-w,d*v)],w>spread?'#aa9145':'#d7ad60',null)
+    poly([...world194(l-w,d*b),...world194(l+w,d*b),
+     ...world194(prev+w,d*v),...world194(prev-w,d*v)],w>spread?'#aa9145':'#d7ad60',null)
    }
   }
   put(n,d*u,(x,y)=>yardArt94(m,x,y,h,-d))
-  const offset=n+(d<0?98:-99)
-  if(m<8){
-   put(offset,158*d,(x,y)=>yardArt94([14,11,9,10][Math.floor(abs(n))%4],x,y,42,-d))
-   put(n-83,(u+6)*d,(x,y)=>plant(7,x,y,39,d))
+  // Group service buildings on the side opposite the approach path.
+  const key=Math.abs(Math.imul(Math.floor(n),48271)^Math.imul(m+41,83117))
+  const side=gate<n?1:-1,offset=n+side*(85+key%18)
+  const furniture=[10,11,9,8,13,10,15][key%7]
+  put(offset,d*(u-27),(x,y)=>yardArt94(furniture,x,y,(furniture===8?59:43)+key%10,-d))
+  const treePos=n-side*(73+key%26)
+  put(treePos,d*(u+52),(x,y)=>plant((key>>4)%4,x,y,87+key%38,key&1?1:-1))
+  put(n+side*57,(u+16)*d,(x,y)=>plant(7,x,y,37+key%14,d))
+  if(key%5!==0){
+   const fence=gate+side*(59+key%20)
+   put(fence,151*d,(x,y)=>yardArt94(14,x,y,48+key%10,-d))
+   if(key%3===0)put(fence+side*51,151*d,(x,y)=>yardArt94(14,x,y,46,-d))
+   put(fence-side*23,144*d,(x,y)=>plant(key%2?7:5,x,y,22+key%12,side))
   }
+  if(m<8&&key%3!==1)put(n-side*52,d*(u-12),(x,y)=>yardArt94(key%2?9:11,x,y,33,-d))
  }
- for(const d of [-1,1])for(let i=Math.floor(s/38)-25;i<Math.floor(s/38)+44;i++){
+ for(const d of [-1,1])for(let i=Math.floor(s/38)-25;i<Math.floor(s/38)+26;i++){
   const j=Math.abs(Math.imul(i+d*315,2654435761)^(i*74931)),n=i*38+j%23
   if(brooks.some(b=>abs(n-b)<55))continue
   const wild=roadWoods(n)
@@ -227,7 +286,11 @@ function village(queue){
   else if(j%3===0)put(n,u,(x,y)=>plant(12,x,y,7+j%6,d))
   else strip(n-6,n+8,u,u+4*d,'#aaa04d')
  }
- put(roadLength+135,-110,(x,y)=>hazel138(x,y,76,0,trip.finished&&!trip.lost))}
+ layers.sort((a,b)=>a.y-b.y)
+ for(const {x,y,fn} of layers){
+  c.save();c.translate(x,y);c.scale(roadScale194,roadScale194);fn(0,0);c.restore()
+ }
+}
 function convoy(){
  let a=trip,[x,y]=project(a.s,a.u),f=(Math.floor(a.s/9)%4+4)%4,moving=!speech&&!a.finished
  let bounce=moving?R(.94*S(a.s/7)):0,bx=x+67+R(a.v/24),by=y-34+R(a.v/48)
@@ -278,12 +341,12 @@ function convoy(){
  for(let n=0;n<3;n++){
  let b=10+n*4
  for(let [p,q] of [[P(-33,-17,b),P(-33,17,b)],[P(-33,17,b),P(33,17,b)]]){beam(p,q,'#4e1f19',5);beam(p,q,n==2?'#ffb942':'#ae5020',3)}}
- for(let u of [-21,21]){let [l,j]=P(u,17,11+bounce);c.save();c.translate(l,j);c.transform(1,-.38,0,1,0,0);c.rotate(.9*a.s/(drive82*.87*12));oval(0,0,12,12,ink);oval(0,0,10,10,'#d7842c');oval(0,0,8,8,'#53251b')
+ for(let u of [-21,21]){let [l,j]=P(u,17,11+bounce);c.save();c.translate(l,j);c.transform(1,-.38,0,1,0,0);c.rotate(.576*a.s/(roadScale194*12));oval(0,0,12,12,ink);oval(0,0,10,10,'#d7842c');oval(0,0,8,8,'#53251b')
  // Unequal highlights break the eightfold stroboscopic reversal at speed.
  for(let j=0;j<5;j++){rect(-1,-9,2,9,j?'#ffbc52':'#fff1a8');c.rotate(2*Math.PI/5)}oval(0,0,3,3,ink);oval(0,0,2,2,'#dde0eb');c.restore()}}
 function drawRoad(){
  if(scene=='ride'&&trip.finished&&!speech&&trip.eyes>=.55){
- camp85(trip.eyes-.55);return}
+ trip.scenery194?.clear();camp85(trip.eyes-.55);return}
  roadSurface();drawLane();routeLight(trip.q)
  if(trip.finished&&!speech&&scene=='ride')rect(0,0,640,360,'rgba(24,16,46,'+ease85(trip.eyes/.55)+')')
  if(scene=='roadEnd'){statistics();return}
@@ -392,13 +455,13 @@ function stopRoad(){
  say([['ФЕОФАН','Славно прокатились! Теперь вся деревня притопывает!'],['МЕДВЕДЬ','Эх, братцы, передохнуть бы чуток!'],['НИКОДИМ','Добро. Тут и заночуем. На поляне сухо, а от гор уж холодком веет.'],['ФЕОФАН','Сундук с припасами под брезентом, телега под боком. Разводи костёр!']],()=>{})}
 function drawLane(){
  let a=trip,draws=[]
- function put(s,u,fn){let [x,y]=project(s,u);if(x>-202&&x<842&&y>-80&&y<588)draws.push([y,()=>{
- let r=.87*scaleAt(s-a.s);c.save();c.translate(x,y);c.scale(r,r);c.translate(-x,-y);fn(x,y);c.restore()}])}
+ function put(s,u,fn){let [x,y]=project(s,u);if(x>-105&&x<745&&y>-54&&y<476)draws.push([y,()=>{
+ let r=roadScale194;c.save();c.translate(x,y);c.scale(r,r);c.translate(-x,-y);fn(x,y);c.restore()}])}
  village(put)
  roadItem133(put)
  woodCaps.forEach(({s,u},i)=>{if(s>a.s-800&&s<a.s+1350&&!db.foundCaps.includes('forest/'+i))put(s,u,(x,y)=>{contact19(x,y,14);prop(0,x,y,32)})})
 
- for(let o of a.traps)put(o.s+(o.kind==8?(o.s-a.s-24)*.29:0),hazardLane(o),(x,y)=>obstacleRoad(o,x,y))
+ for(let o of a.traps)if(o.s>a.s-870&&o.s<a.s+1510)put(o.s+(o.kind==8?(o.s-a.s-24)*.29:0),hazardLane(o),(x,y)=>obstacleRoad(o,x,y))
  if(!a.started||a.q<3){
  let u=clamp((a.approach??2.5)/2.5,0,1),pos=38+348*(1-u)**2-95*a.q*a.q
  put(pos,75,(x,y)=>horseCart(x,y,386-pos))}
@@ -406,13 +469,14 @@ function drawLane(){
  draws.sort((a,b)=>a[0]-b[0]);for(let d of draws)d[1]()
  // Separate unobstructed interaction layer, above all scenery.
  for(let h of a.yards){
- let [x,y]=project(a.s+(h.s-a.s)/drive82,130*h.d);if(x<-90||x>730||y>490||y< -28)continue
- let r=scaleAt((h.s-a.s)/drive82)*(h.type==8?1.22:.98)
+ if(h.s<a.s-650||h.s>a.s+1250)continue
+ let [x,y]=project(h.s,130*h.d);if(x<-76||x>716||y>458||y< -28)continue
+ let r=zoom194*(h.type==8?1.22:.98)
  c.save();c.translate(x,y);c.scale(r,r);yard(h,0,0);c.restore()}
  for(let v of a.air){
  let q=clamp((v.z-.21)/(v.duration-.21),0,1),r=clamp(v.z-v.duration,0,.8)
  let origin=v.launch??a.s-13
- let [x,y]=project(a.s+(origin+(v.at-origin)*q-a.s)/drive82+r*62,v.u+(v.to-v.u)*q+v.d*(r*40+12*(1-q)))
+ let [x,y]=project(origin+(v.at-origin)*q+r*62,v.u+(v.to-v.u)*q+v.d*(r*40+12*(1-q)))
  if(v.z<.21){[x,y]=project(a.s-14,a.u);x+=v.d*12*v.z/.21}
  contact19(x,y,10);c.save();c.translate(x,y-10-(1-q)*39-59*S(q*Math.PI)-Math.max(0,12-25*r)*abs(S(15*r)));c.rotate(v.d*(q*6.28+r*11));prop(1,0,10,21);c.restore()}
 }
@@ -430,11 +494,9 @@ function yard(h,x,y){
  if(j==8){person(6,-32,-12);person(7,28,-14)}
  else{person([0,1,2,3,4,5,3,4][j],d*27,-10)
  if(j>=4)person([8,3,2,1][j-4],-d*26,-14,j==4?33:42)}
+ shadow(x,y,18);oval(x,y,17,8,'#62331b');oval(x,y-3,16,7,r?'#94ed4b':'#ffc35b')
  if(h.ok)prop(1,x,y,23)
- else if(r){
-  oval(x,y-3,13,10,'#442714');oval(x,y-4,12,9,'#94ed4b')
-  label(touch?(d<0?'Л':'П'):d<0?'Q':'E',x,y-5,15,ink)
- }
+ else if(!h.booked)label(touch?(d<0?'Л':'П'):d<0?'Q':'E',x,y-9,16,r?'#95ff7a':gold)
 }
 function obstacleRoad(o,x,y){
  let n=o.kind,k=Math.floor(t*7)%2
