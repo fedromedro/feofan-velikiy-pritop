@@ -1089,6 +1089,10 @@ function findIV(){
  if(hidden15()&&nearIV(sleeve15[1],sleeve15[2],49))return sleeve15
  if(!iv.seen.rider&&nearIV(390,840,107))return ['rider',390,840,'Раздвинуть ветви']
  if(!db.concertLights&&nearIV(4620,480,88))return ['sweet',4620,480,'Цветочная тропка']
+ if(!iv.seen.yeti194){
+  const step=oddTracks192[1][2].find(([x,y])=>nearIV(x,y,58))
+  if(step)return ['yeti194',step[0],step[1],'Осмотреть следы']
+ }
  const lead=lead136()
  if(lead)return lead
  return cluesIV.find(([k,x,y])=>(!iv.seen[k]||k==='root')&&(k==='root'||!inquiry136().decisions[k])&&nearIV(x,y,k==='root'?100:k==='ford'?46:71))||spot136g()}
@@ -1112,6 +1116,11 @@ function investigateIV(){
  let a=findIV();if(!a)return
  if(a[0]==='rider'){iv.go=false;go('rider');return}
  if(a[0]==='sweet')return startSweet()
+ if(a[0]==='yeti194'){
+  iv.go=false;iv.dir=a[1]<iv.x?-1:1;iv.seen.yeti194=true
+  say([['ФЕОФАН','Эвон какие великаны по здешним окрестностям бродят!']],()=>save())
+  return
+ }
  if(a[0]==='root'){
  const phase=phase136()
  if(phase==='door')return go('den')

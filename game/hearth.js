@@ -153,6 +153,12 @@ function cup81(){
 function vinyl81(){
  let a=hut
  const records=owned()
+ // Bring the selected sleeve to the exposed end, including lower-rack records.
+ const active=records.indexOf(a.disc)
+ if(active>=0){
+  records.splice(active,1)
+  records.splice(Math.min(records.length,5),0,a.disc)
+ }
  // The lower rack fits between the legs beneath the turntable.
  rect(497,267,65,33,'#28141cc9')
  hutWood(530,299,74,7)

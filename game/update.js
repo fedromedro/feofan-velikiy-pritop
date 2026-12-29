@@ -60,28 +60,40 @@ function startSweet(){
  if(db.concertLights)return
  iv.go=false;save();basket={flowers:patrol147(),vx:0,vy:0,x:148,y:514,dir:1,items:[],count:[0,0,0,0],walk:0,give:0}
  go('sweet');say([
-  ['ФЕОФАН','Феечка, а нет ли у тебя ещё каких чудес, коими сцену нашу украсить можно?'],
-  ['ФЕЯ',db.concertFlowers?'Цветочками мы её уж украсили, Феофанушка. А вот огоньков разноцветных ей недостаёт!':'А что, коли сцену твою огоньками разноцветными украсить, Феофанушка?'],
-  ['ФЕОФАН','Чем же помочь тебе, Феечка?'],
-  ['ФЕЯ','Сладостей мне раздобудь, а уж я такое световое убранство сотворю!']],()=>notify('Собери по три сладости каждого вида'))}
+  ['ФЕОФАН','Раз уж через сладкую полянку к Феечке вышел, надобно гостинцев ей побольше собрать!'],
+  ['ФЕОФАН','Да цветочков её остерегаться надо. Они ж огороды да клумбы от паразитов всяких охраняют.'],
+  ['ФЕОФАН','Глаз у них нет, своих от чужих не отличают. Одну Феечку не трогают — уважают!'],
+  ['ФЕОФАН','Соберу-ка по три сладости каждого вида.'],
+  ['ФЕОФАН','Одну себе, одну Феечке, да ещё одну ей на потом, потрапезничать!']
+ ],()=>notify('Собери по три сладости каждого вида'))}
 function leaveSweet(){go('search');save()}
 const atPorch143=a=>a.y>=498&&Math.hypot(a.x-1520,a.y-519)<=105
+const full194=a=>a.items.length===gifts91.length&&a.count.every(n=>n===3)
 function welcome143(a){
- if(a.greeted||!atPorch143(a))return
- a.greeted=true;a.moving=0;a.dir=a.x>1520?-1:1
+ if(!atPorch143(a)){
+  if(Math.hypot(a.x-1520,a.y-519)>123)a.greeted=false
+  return
+ }
+ if(a.greeted)return
+ a.greeted=true;a.moving=0;a.facing=0;a.dir=a.x>1520?-1:1
  clearInput86()
- const full=a.items.length===gifts91.length
- say([['ФЕЯ','Феофанушка! Заходи, я как раз чай заварила.'],
-      ['ФЕОФАН',full?'А я к чаю гостинцев припас. Еле донёс — уж больно душистые!':'А я за гостинцами! Только велено мне их по дороге не пробовать.'],
-      ['ФЕЯ',full?'Ставь-ка поближе, пока они тебя не уговорили!':'Тогда я чашки расставлю. Принеси по три сладости каждого вида.']],
-     ()=>notify(full?'Вручи корзинку Феечке':'Осталось собрать сладостей — '+(gifts91.length-a.items.length)))
+ const greeting=['ФЕЯ','Здравствуй, Феофанушка! С гостинцами?']
+ if(!full194(a)){
+  say([greeting,
+   ['ФЕОФАН','С гостинцами, Феечка! Да покуда не все собрал. Ты самовар-то покамест поставь.'],
+   ['ФЕЯ','И чашечки достану! Прибегай, как закончишь!']
+  ],()=>notify('Осталось собрать сладостей — '+(gifts91.length-a.items.length)))
+  return
+ }
+ say([greeting,['ФЕОФАН','А я к чаю гостинцев припас. Еле донёс — уж больно душистые!'],
+  ['ФЕЯ','Ставь-ка поближе, пока они тебя не уговорили!']],()=>notify('Вручи корзинку Феечке'))
 }
 function offerSweet(){
  const a=basket
  if(!a||a.give||speech||!atPorch143(a))return
  if(!a.greeted)return welcome143(a)
- if(a.items.length<gifts91.length)return notify('Осталось собрать сладостей — '+(gifts91.length-a.items.length))
- clearInput86();a.moving=0;a.give=.001;a.carry143=a.dir
+ if(!full194(a))return notify('Осталось собрать сладостей — '+(gifts91.length-a.items.length))
+ clearInput86();a.moving=0;a.give=.001;a.facing=0
  // Walk around the hostess if the player arrived on her right.
  a.approach=[[1440,519]]
  if(a.x>1520){
@@ -90,7 +102,7 @@ function offerSweet(){
  }else if(a.x>1490)a.approach.unshift([1480,a.y])
 }
 function finish143(a){
- if(basket!==a||a.rewarded)return
+ if(basket!==a||a.rewarded||!full194(a)||a.give<3.87)return
  a.rewarded=true
  fairyTrials147().sweets=true
  const firstLights=!db.meta.lights,firstBasket=!owns133("basket")
@@ -105,13 +117,12 @@ function give143(a,dt){
  if(a.approach.length){
   const [x,y]=a.approach[0],dx=x-a.x,dy=y-a.y,r=Math.hypot(dx,dy),step=Math.min(r,dt*143)
   if(abs(dx)>1)a.dir=Math.sign(dx)
-  a.carry143+=clamp(a.dir-a.carry143,-dt*9,dt*9)
   if(r){a.x+=dx*step/r;a.y+=dy*step/r}
   a.walk+=step;a.moving=step
   if(step>=r)a.approach.shift()
   return
  }
- a.dir=1;a.moving=0;a.carry143=Math.min(1,a.carry143+dt*9)
+ a.dir=1;a.moving=0
  const prev=a.give,z=a.give+=dt
  if(prev<.26&&z>=.26)tune([523,659,784])
  if(prev<1.6&&z>=1.6){
@@ -119,7 +130,8 @@ function give143(a,dt){
        ['ФЕОФАН','Я с ним всю дорогу беседовал, чтоб не скушать.']],()=>{})
  }
  if(prev<3.87&&z>=3.87){
-  say([['ФЕЯ',db.concertFlowers?'Цветы у вас уже есть. А теперь и огоньки в такт заиграют!':'Пусть эти огоньки на твоей сцене в такт музыке пляшут!'],
+  say([['ФЕОФАН','Феечка, а нет ли у тебя ещё каких чудес, коими сцену нашу украсить можно?'],
+       ['ФЕЯ',db.concertFlowers?'Цветы у вас уже есть. А теперь и огоньки в такт заиграют!':'Пусть эти огоньки на твоей сцене в такт музыке пляшут!'],
        ['ФЕОФАН','Вот так диво! Нынче и свет у нас в пляс пойдёт!']],()=>finish143(a))
  }
 }
@@ -352,9 +364,6 @@ function bloom142(f){
  c.save();c.translate(reach,neck);c.rotate(.08*idle+.1*beat-.24*lean);petal147(open);c.restore()
  c.restore()
 }
-function flowers147(a,X,Y,front){
- for(const f of a.flowers)if((f.y>a.y)===front&&abs(f.x-X-320)<372&&abs(f.y-Y-180)<275)bloom142(f)
-}
 const paths142=[
  [[145,514],[158,355],[185,238],[302,159],[436,127],[656,243],[751,243]],
  [[700,243],[684,328],[639,411],[664,520],[692,694],[684,794],[750,794]],
@@ -527,40 +536,53 @@ function garden142(a,X,Y){
  }
  c.drawImage(floor,X,Y,640,360,X,Y,640,360)
  if(X+640>718&&X<981)river142(Y)
- // Near border and the four existing obstacle beds.
+ if(X+640>697&&X<1003)insects142(X,Y)
+}
+// Sort visible plantings and moving actors on their ground contacts, not canopy tops.
+function grove194(a,X,Y){
+ const layers=[]
+ function add(y,paint){layers.push({y,paint})}
  for(let j=0;j<26;j++){
   const x=j*69+17*S(j*5),y=76+S(j*2.7)*11
-  if(abs(x-X-320)>410||Y>100)continue
-  if(abs(x-850)<85)continue
-  if(j%4===0)orchard142(c,x<850?1:2,x,y,91)
-  else plant(j%2?7:4,x,y,72+j%3*17)
-  if(j%3!==1)sprite('introGrass',x+31,y+6,53,x<850?1:-1)
+  if(abs(x-X-320)>410||Y>100||abs(x-850)<85)continue
+  add(y,()=>{
+   if(j%4===0)orchard142(c,x<850?1:2,x,y,91)
+   else plant(j%2?7:4,x,y,72+j%3*17)
+   if(j%3!==1)sprite('introGrass',x+31,y+6,53,x<850?1:-1)
+  })
  }
  for(const [x,y,w,h] of islands91){
   if(abs(x-X-320)>501||abs(y-Y-180)>455)continue
   const wild=x<850
-  // Project the upper foliage from its planted base as the view passes.
-  const dx=(x-X-320)*.069,dy=(y-Y-180)*.055
-  c.save();c.translate(x-w*.58,y)
-  c.rotate(dx/155+.018*S(t*1.3+x))
-  plant(wild?2:3,0,0,146);c.restore()
-  if(wild){
-   c.save();c.translate(x+dx,y-77+dy);c.scale(-1,1)
-   c.rotate(.028*S(t*1.6+y))
-   c.drawImage(A.introBranch,0,-99,150,113);c.restore()
+  add(y,()=>{
+   const dx=(x-X-320)*.069,dy=(y-Y-180)*.055
+   c.save();c.translate(x-w*.58,y);c.rotate(dx/155+.018*S(t*1.3+x))
+   plant(wild?2:3,0,0,146);c.restore()
+   if(wild){
+    c.save();c.translate(x+dx,y-77+dy);c.scale(-1,1)
+    c.rotate(.028*S(t*1.6+y));c.drawImage(A.introBranch,0,-99,150,113);c.restore()
+   }
+  })
+  add(y+13,()=>orchard142(c,wild?0:2,x+10,y+13,178+R(S(y)*24),x<1200?1:-1))
+  add(y+h*.54,()=>orchard142(c,x<420?5:wild?1:x<1200?4:3,x+w*.52,y+h*.54,82))
+  for(let i=-3;i<=3;i++){
+   const v=y+h*.86-3*i*i
+   add(v,()=>plant(wild?[4,6,7][(i+3)%3]:[9,10,8][(i+3)%3],x+i*w*.25,v,32+R(12*S(x+i))))
   }
-  orchard142(c,wild?0:2,x+10,y+13,178+R(S(y)*24),x<1200?1:-1)
-  orchard142(c,x<420?5:wild?1:x<1200?4:3,x+w*.52,y+h*.54,82)
-  for(let i=-3;i<=3;i++)plant(wild?[4,6,7][(i+3)%3]:[9,10,8][(i+3)%3],x+i*w*.25,y+h*.86-3*i*i,32+R(12*S(x+i)))
  }
  for(const [n,x,y,h] of plants142){
-  if(abs(x-X-320)>320+h*.6||y<Y||y>Y+360+h)continue
-  c.save();c.translate(x,y)
-  if(n===0||n===2)c.rotate(.012*S(t*1.36+x)+.00021*(x-X-320))
-  orchard142(c,n,0,0,h,x%3===1?-1:1);c.restore()
-  if(x%2===0)plant(22+Math.floor(t*8)%2,x+36*S(x+t*1.7),y-h*.61+11*S(t*2+x),22)
+  if(abs(x-X-320)>320+h*.6||y<Y-12||y>Y+372+h)continue
+  add(y-h*.09,()=>{
+   c.save();c.translate(x,y)
+   if(n===0||n===2)c.rotate(.012*S(t*1.36+x)+.00021*(x-X-320))
+   orchard142(c,n,0,0,h,x%3===1?-1:1);c.restore()
+   if(x%2===0)plant(22+Math.floor(t*8)%2,x+36*S(x+t*1.7),y-h*.61+11*S(t*2+x),22)
+  })
  }
- if(X+640>697&&X<1003)insects142(X,Y)
+ for(const f of a.flowers)if(abs(f.x-X-320)<372&&abs(f.y-Y-180)<275)add(f.y,()=>bloom142(f))
+ add(519,()=>hostess143(a))
+ add(a.y,()=>collector194(a))
+ for(const layer of layers.sort((u,v)=>u.y-v.y))layer.paint()
 }
 function frame142(X,Y){
  // The two overhanging boughs stay attached beyond the map boundary.
@@ -613,6 +635,7 @@ function step147(a,dx,dy,l){
  a.moving=Math.hypot(a.x-x,a.y-y);a.walk+=a.moving
  a.vx=a.moving?(a.x-x)/a.moving:0;a.vy=a.moving?(a.y-y)/a.moving:0
  if(a.vx)a.dir=Math.sign(a.vx)
+ if(a.moving)a.facing=abs(a.vy)>abs(a.vx)?(a.vy<0?8:4):0
 }
 function sweetTick(dt){
  let a=basket,[dx,dy]=axis91(),l=dt*143
@@ -690,6 +713,38 @@ function hostess143(a){
  shadow(1520,519,22)
  tile(frame,1520,519-joy,105)
 }
+// Basket openings measured in the 196 x 240 exposures, relative to the feet.
+const rim194=[[76,170],[68,170],[74,167],[69,169],
+ [60,161],[58,161],[59,161],[56,165],
+ [150,159],[150,160],[150,156],[150,158]]
+function carry194(a){
+ const row=a.give&&!a.moving?4:a.facing||0
+ const f=row+(a.moving?[1,2,3,0][Math.floor(a.walk/13)%4]:0)
+ const dir=a.give&&!a.moving?-1:row?1:a.dir
+ const [x,y]=rim194[f]
+ c.save();c.translate(R(a.x),R(a.y));c.scale(dir*.37,.37)
+ c.imageSmoothingEnabled=true
+ c.drawImage(A['carry194_'+f],-98,-237)
+ const n=a.items.length
+ if(n){
+  candy(a.items[0]%4,x-101,y-242,.76)
+  if(n>=5)candy(a.items[4]%4,x-87,y-244,.75)
+  if(n===12)candy(a.items[11]%4,x-97,y-253,.84)
+ }
+ c.restore()
+}
+function collector194(a){
+ const q=ease85((a.give-.38)/.94)
+ shadow(a.x,a.y,24)
+ c.save();if(a.slow)c.translate(0,-6*abs(S(a.slow*14)))
+ if(!q)carry194(a)
+ else{
+  talk93(a.x,a.y,90,1,a.give&&!speech?2:null)
+  const rest=ease85((a.give-1.35)/.78),hand=a.x+17
+  hamper(a,hand+(1491-hand)*q+4*rest,a.y-20+(519-a.y-17)*q-11*S(q*Math.PI)+33*rest,26+17*q)
+ }
+ c.restore()
+}
 function sweetDraw(){
  let a=basket,X=R(clamp(a.x-320,0,1080)),Y=R(clamp(a.y-187,0,714))
  const focus=ease85(a.focus||0)
@@ -699,21 +754,10 @@ function sweetDraw(){
  if(focus){c.translate(640,180);c.scale(1+.12*focus,1+.12*focus);c.translate(-640,-180)}
  c.translate(-X,-Y)
  garden142(a,X,Y)
- frame142(X,Y)
  gazebo143(a,X,Y)
  gifts91.forEach(([x,y],i)=>{if(!a.items.includes(i)){shadow(x,y,15);hutGlow(x,y-16,30,.56);candy(i%4,x,y-18+3*S(t*3+i),1.32)}})
- const q=ease85((a.give-.38)/.94)
- hostess143(a)
- flowers147(a,X,Y,false)
- shadow(a.x,a.y,24)
- c.save();if(a.slow)c.translate(0,-6*abs(S(a.slow*14)))
- if(a.moving)run(a.x,a.y,Math.floor(a.walk/13)%8,a.dir,84)
- else talk93(a.x,a.y,90,a.dir,a.give&&!speech?2:null)
- const hand=a.x+27*(a.carry143??a.dir)
- const rest=ease85((a.give-1.35)/.78)
- hamper(a,hand+(1491-hand)*q+4*rest,a.y-27+(519-a.y-10)*q-11*S(q*Math.PI)+33*rest)
- c.restore()
- flowers147(a,X,Y,true)
+ grove194(a,X,Y)
+ frame142(X,Y)
  for(const v of bridges142)if(abs(a.x-850)<151&&abs(a.y-v)<=27){
   c.save();c.beginPath();c.rect(723,v+26,254,46);c.clip();orchard142(c,8,850,v+69,138);c.restore()
  }
@@ -725,7 +769,7 @@ function sweetDraw(){
  label('Ещё '+(12-a.items.length),349,29,13,gold);button('II',607,25,46,39,pause)
  if(ttl>0)label(toast,320,69,14)
  if(touch)drawStick()
- if(atPorch143(a))button((touch?'':'F   ·   ')+'Вручить',touch?484:320,322,211,45,'use',true,15)}
+ if(atPorch143(a)&&full194(a))button((touch?'':'F   ·   ')+'Вручить',touch?484:320,322,211,45,'use',true,15)}
 
 function rumble91(vol){
  if(!ctx||!db.fx||paused||voices.size>11)return

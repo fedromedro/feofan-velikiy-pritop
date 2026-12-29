@@ -1,4 +1,5 @@
 const sheets={
+"bonus/carry194":[196,240,4,["carry194_0","carry194_1","carry194_2","carry194_3","carry194_4","carry194_5","carry194_6","carry194_7","carry194_8","carry194_9","carry194_10","carry194_11"]],
 "investigation/balalaika193":[560,256,1,["lute193"]],
 "investigation/grazing193":[336,312,4,["browse0","browse1","browse2","browse3","rooting0","rooting1","rooting2","rooting3"]],
 "investigation/barriers193":[756,242,1,["logs193","tangle193","granite193"]],

@@ -24,7 +24,11 @@ function enterHut(){
  next:6+Math.random()*5,lastInk:0,log:0,breath:0,rumble:0,act:0,pt:-12,nextWind:1,lick:0,exhale:0,fur:[],
  visit:8+Math.random()*9,visitor:'',elapsed:0,turn:0,hop:0,facing:1}
  period81(0);inherit8()
- for(const r of owned()){image152(r.coverPath);image152(r.labelPath)}
+ for(const r of owned())for(const path of [r.coverPath,r.labelPath]){
+  const prev=recordImages152.get(path)
+  if(prev?.complete&&!prev.naturalWidth)recordImages152.delete(path)
+  image152(path)
+ }
 }
 function leaveHut(){closeDisc();hut=null;go('menu')}
 function openShelf(k){hut.which=-1;hut.view=k;hut.cursor=false;focusIndex=0;buttons=[]}
@@ -173,7 +177,7 @@ const records8=[
  record152(['ne otpuskai menya','Не отпускай меня',182.57,'#407eae',20,'Бывает, брат, душа в дальние края рвётся, а сердце у родного порога остаться велит. Песнопение сие о тех, чей голос даже во тьме дорогу к свету указать способен']),
  record152(['nebo','Небо',236.933,'#182958',25,'Эх, добрый молодец, сколько же распрей людских да злобы напрасной! А ведь над всеми нами один небосвод. Песнопение сие о мире дивном да о людях, что сами себе ворогами стали'])]
 const yardDisc15=record152(['na_dvore_16_bit','На дворе',180.149,'#346754',null,
- 'С виду — избушка неприметная, а за её оградой диво дивное творится! Отсюда и разлетается ядреный драм по лесам, полям да дальним землям. Видать, не зря тебя сюда тропинка завела!'],'Тайная находка в главе IV')
+ 'Эх, сколько же дивных песнопений рождается за неприметными оградами! Иной путник мимо пройдёт да ничего не приметит, а зверьё лесное уж давненько ведает, где Драм зарождается.\n\nПтицы разнесут его по свету, ветер подхватит, да за дальними лесами кто-нибудь вдруг ногой притопнет, сам того не ведая отчего!\n\nВот она, чудная сила Драма Древнерусского!'],'Тайная находка в главе IV')
 // Reserved outside the playable catalogue.
 const futureDisc15=record152(['a_teper_poet_medved_16_bit','А теперь поёт Медведь',186.965,null,null,
  'Долго Косолапый помалкивал, да пришёл и его черёд голос подать. Уж коли запоёт — вся чаща услышит!'],'Музыкальный уровень главы V')
@@ -233,7 +237,7 @@ function spine8(r,x,y,w,h){
 function clock8(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
 // Keep the existing tuple indices and ownership checks. Artwork paths are relative to game/.
 function record152(row,source,artist='Нейромонах Феофан',artKey=''){
- const sleeve=artKey?'art/vinyl/'+artKey:['chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo'].includes(row[0])?'art/vinyl/'+row[0]:''
+ const sleeve=artKey?'art/vinyl/'+artKey:['chapter_01','Remeslo','Neon','fox_chapter','na_dvore_16_bit','propadom','ne otpuskai menya','nebo'].includes(row[0])?'art/vinyl/'+row[0]:''
  return Object.assign(row,{artist,source:source||('У Торговца · '+row[4]+' мухоморов'),audioPath:url(row[0]),coverPath:sleeve&&sleeve+'.png',labelPath:sleeve&&sleeve+'_label.png'})
 }
 const recordImages152=new Map()
@@ -243,7 +247,10 @@ function image152(path){
  if(!img){
   img=new Image()
   const v=window.pagesVersions?.[path]?.[0]
-  img.src=path+(v?'?v='+v:'')
+  const version=v&&location.protocol.startsWith('http')?'?v='+v:''
+  // A transient failure must not permanently cache a blank sleeve.
+  img.onerror=()=>{img.onerror=null;img.src=path+(version?'':'?retry=1')}
+  img.src=path+version
   recordImages152.set(path,img)
  }
  return img.complete&&img.naturalWidth?img:null

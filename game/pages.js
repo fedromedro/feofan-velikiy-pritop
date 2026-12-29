@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "eb3210f46e1ffa6e5e39",
-  14382
+  "d759a4248df0b8ee70ad",
+  14572
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -44,12 +44,12 @@ window.pagesVersions={
   38590
  ],
  "room.js": [
-  "7760b25f8c51f880434c",
-  26702
+  "519e1ec155229e0a4c56",
+  27363
  ],
  "hearth.js": [
-  "deb358eb25614da8bace",
-  13637
+  "82653fe78382b075ff90",
+  13855
  ],
  "nature10.js": [
   "31e84f4551f3861415cc",
@@ -68,12 +68,12 @@ window.pagesVersions={
   8872
  ],
  "hunt.js": [
-  "44ff21324248fee5cbee",
-  93391
+  "6ebc52f36e72aed23c15",
+  93783
  ],
  "update.js": [
-  "5556e49f28b7e1df07eb",
-  33471
+  "b9ac5de4cec92a8b2a31",
+  34771
  ],
  "story93.js": [
   "b619ffe39921a41a3e0a",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "a095e4d7860b38e3356b",
-  24372
+  "0eda403718b2e988dee7",
+  25098
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -166,6 +166,18 @@ window.pagesVersions={
  "art/vinyl/kaby_drama_label.png": [
   "78093eaa7a98e8a2d917",
   1014840
+ ],
+ "art/vinyl/na_dvore_16_bit.png": [
+  "d23132bd66a9f9bb093d",
+  1152194
+ ],
+ "art/vinyl/na_dvore_16_bit_label.png": [
+  "2962352e6cc82fc6b588",
+  1059516
+ ],
+ "art/bonus/carry194.png": [
+  "432e6b79d088c85d0a62",
+  727037
  ],
  "art/investigation/balalaika193.png": [
   "3e5471e1054875d67590",
