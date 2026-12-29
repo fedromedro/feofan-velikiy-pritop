@@ -92,8 +92,8 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "0eda403718b2e988dee7",
-  25098
+  "43929d3cebd9b6318242",
+  25617
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -102,6 +102,26 @@ window.pagesVersions={
  "game.js": [
   "4a8e286e036bfc367f20",
   44047
+ ],
+ "bear20.html": [
+  "d80f2e29a72e0469cc8a",
+  5792
+ ],
+ "bear-map.js": [
+  "a173fb6c1e50da539fd8",
+  5711
+ ],
+ "bear-core.js": [
+  "6e645884902682603b72",
+  2470
+ ],
+ "bear20.js": [
+  "84eb8504070e3c14d072",
+  6036
+ ],
+ "art/bear20.mp3": [
+  "c4c08cebef7ca0d85326",
+  3745921
  ],
  "art/vinyl/chapter_01.png": [
   "f11ce7f836b94db4ecbc",
@@ -1203,7 +1223,7 @@ window.pagesVersions={
 {
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')).map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['bear-map.js','bear-core.js','bear20.js'].includes(k)).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag

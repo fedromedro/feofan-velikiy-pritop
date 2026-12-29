@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>А теперь поёт Медведь · Проба V главы</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d201e;color:#ffe9bb;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(980px,100%);padding:12px}section{border:2px solid #bd884c;border-radius:20px;overflow:hidden;background:#281a18;box-shadow:0 12px 50px #041311}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}article{background:linear-gradient(0deg,#172e1f 0%,transparent 42%,#0b211b90),url(art/forest/taiga.png) center 52%/cover;padding:2%;position:relative}
+h1,h2{font-family:Georgia,serif;margin:0}h1{font-size:clamp(17px,3vw,31px)}small{font-size:12px;letter-spacing:1.6px;color:#ffca76}
+header div{padding:9px 14px;background:#221611ee;border:1px solid #c98e4c;border-radius:12px}#food{font-size:clamp(15px,2.4vw,25px);color:#ffc448;white-space:nowrap;display:block}
+#band{height:clamp(142px,26vw,280px);display:flex;align-items:end;justify-content:center;gap:2%}
+figure{margin:0;width:28%;text-align:center;font-weight:650;font-size:clamp(11px,1.8vw,16px);text-shadow:1px 2px 3px black}
+figure:nth-child(2){width:34%}figure div{aspect-ratio:1;background-size:400% 100%;max-height:clamp(114px,23vw,245px);margin:auto}
+#f{background-image:url(art/feofan/balalaika.png)}#b{background-image:url(art/bear/dance.png)}#n{background-image:url(art/nikodim/keyboard.png)}
+aside{text-align:center;background:linear-gradient(#45291e,#241514);padding:0 3% 15px;border-top:2px solid #ca9358}
+h2{display:inline-block;background:#ffe0a6;color:#4a2017;border:3px double #903520;border-radius:5px;padding:4px 5%;font-size:clamp(19px,3vw,28px);margin:-2px auto 5px}
+#seq{display:flex;justify-content:center;gap:1%;height:38px;align-items:center}
+#seq span{font-size:clamp(17px,3vw,27px);font-weight:bold;width:min(7%,38px);color:#d8b88b;border-radius:6px}
+#seq .active{background:#ffcf5f;color:#3b2013}#seq .hit{color:#8febb2}#seq .miss{color:#ff8267}
+canvas{display:block;width:100%;height:68px}
+button,input{font:inherit;accent-color:#ffc65e}button{touch-action:manipulation;cursor:pointer;background:#483128;color:#ffdfa0;border:1px solid #cf9758;padding:9px 16px;border-radius:9px;font-weight:bold}
+button:hover,button:active,#play{background:#ffca69;color:#301911}#pads{display:flex;justify-content:center;gap:3%}
+#pads button{font-size:28px;width:min(20%,86px);padding:6px 0;border-radius:16px;box-shadow:0 4px #150f0e;touch-action:none;user-select:none}
+#status,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(12px,1.7vw,16px);flex-wrap:wrap}
+#status{margin-top:13px;font-variant-numeric:tabular-nums}footer{margin:14px 0}progress{width:100%;height:6px;accent-color:#e4a449}p,details{font-size:14px;color:#c4d6c6}summary{cursor:pointer}label{display:inline-block;padding:8px}input{width:110px;vertical-align:middle}
+@media(max-width:530px){header div{padding:6px}main{padding:5px}button{padding:8px}small{font-size:10px}#band{align-items:center}figure{width:31%}#food{font-size:14px}}
+</style>
+<main>
+<section>
+<article><header><div><small>ГЛАВА V · ПРОБА 20.1</small><h1>А теперь поёт Медведь</h1></div><div><small>СЫТОСТЬ</small><strong id="food"></strong></div></header>
+<div id="band"><figure><div id="f"></div><figcaption id="fc"></figcaption></figure><figure><div id="b"></div><figcaption id="bc"></figcaption></figure><figure><div id="n"></div><figcaption id="nc"></figcaption></figure></div>
+</article>
+<aside><h2 id="mode">Слушай и повторяй</h2>
+<div id="seq"></div><canvas></canvas>
+<div id="pads"><button data-k="L">←</button><button data-k="D">↓</button><button data-k="U">↑</button><button data-k="R">→</button></div>
+<div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div></aside>
+</section>
+<progress id="progress" value="0" max="155716"></progress>
+<footer><button id="play">Начать</button><button id="reset">Сначала</button><span id="clock"></span><label>Звук <input type="range" id="vol" value="65"></label></footer>
+<p>Золотые стрелки играет Феофан. Зелёные повторяй на светлой черте. Подойдут стрелки, WASD или кнопки на экране. Пробел ставит игру на паузу. Попади в ¾ фразы, чтобы получить угощение. Для сытости хватит 12 порций.</p>
+<details><summary>Настройка ритма в миллисекундах</summary>
+<label>Допуск ± <input type="range" id="tolerance" min="55" max="105" value="95"><output></output></label>
+<label>Запаздывание ввода <input type="range" id="offset" min="-120" max="120" value="0"><output></output></label>
+<label>Сдвиг показа <input type="range" id="display" min="-150" max="150" value="0"><output></output></label>
+<p>Если стабильно опаздываешь на 60 мс, поставь запаздывание +60. Положительный сдвиг показа задерживает изображение. Для проверки новой настройки начни сначала.</p></details>
+<audio id="song" preload="auto"></audio>
+</main>
+<script src="pages.js?v=20.1"></script>
+<script>
+const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.1')
+for(const src of ['bear-map.js','bear-core.js','bear20.js']){
+ const tag=document.createElement('script')
+ tag.async=false
+ tag.src=versioned(src)
+ document.body.append(tag)
+}
+</script></html>

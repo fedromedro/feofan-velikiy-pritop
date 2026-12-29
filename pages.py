@@ -10,7 +10,7 @@ menu_theme = 'Kabi be ne bilo bi dramu (Version 2)'
 audio = [menu_theme,'Frog_Bass','Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
 vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo','kaby_drama','na_dvore_16_bit') for suffix in ('','_label')]
 versions = {}
-for path in scripts+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
+for path in scripts+['bear20.html','bear-map.js','bear-core.js','bear20.js','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
     data = files[path].read_bytes()
     if not data or data.startswith(b'version https://git-lfs'): raise SystemExit(path)
@@ -34,7 +34,7 @@ source='window.pagesVersions='+json.dumps(versions,ensure_ascii=False,indent=1)+
 source+="""{
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')).map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['bear-map.js','bear-core.js','bear20.js'].includes(k)).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag
