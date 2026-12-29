@@ -76,7 +76,7 @@ function canopy19(layer,dx,dy){
     const w=size17(o)
     if(o.x+w/2<x||o.x-w/2>x+256)continue
     b.save();b.translate(o.x-x,o.y+100);b.scale(o.flip?-1:1,1)
-    b.drawImage(A[o.asset],-w/2,-o.h,w,o.h);b.restore()
+    b.drawImage(forestTree194(o.asset),-w/2,-o.h,w,o.h);b.restore()
    }
   }
   strips19.set(key,g)

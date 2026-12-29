@@ -168,8 +168,39 @@ function northVista34(){
 const raster34=new Map()
 let pixels34=0,density34=''
 function reset34(){strips19.clear();area19=0;limbs34.clear();raster34.clear();pixels34=0;density34=''}
+// Chapter I has its own silhouettes. Do not change the atlas used by IV.
+const crowns194=[]
+function forestTree194(key){
+ if(!key.startsWith('north'))return A[key]
+ const i=+key.slice(5)
+ if(crowns194[i])return crowns194[i]
+ const src=A[key],g=document.createElement('canvas')
+ g.width=src.width;g.height=src.height
+ const b=g.getContext('2d')
+ b.drawImage(src,0,0)
+ // The birch extends past the old cut into the oak. Restore the whole
+ // twig from the atlas on its own side of the clear gap, including its tip.
+ if(i===2||i===3){
+  const origin=i===2?774:1167
+  b.clearRect(1167-origin,342,28,58)
+  if(i===2)b.drawImage(A.taiga34,1167,342,28,58,1167-origin,342,28,58)
+ }
+ // Split the moss bases in the narrow gaps between the neighbouring roots.
+ for(const [left,right,cut] of [[0,1,388],[2,3,1177]]){
+  if(i!==left&&i!==right)continue
+  const origin=[0,380,774,1167][i],x=cut-origin
+  b.clearRect(x-9,841,18,12)
+  if(i===left)b.drawImage(A.taiga34,cut-9,841,9,12,x-9,841,9,12)
+  else b.drawImage(A.taiga34,cut,841,9,12,x,841,9,12)
+ }
+ // Suppress the very low alpha matte before downsampling and mirroring.
+ const frame=b.getImageData(0,0,g.width,g.height),rgba=frame.data
+ for(let j=3;j<rgba.length;j+=4)if(rgba[j]<=12)rgba[j]=0
+ b.putImageData(frame,0,0)
+ return crowns194[i]=g
+}
 function at34(name,x,y,w,h,dir=1,warm=false){
- let a=A[name],dw=R(w*canvas.width/640),dh=R(h*canvas.height/360)
+ let a=forestTree194(name),dw=R(w*canvas.width/640),dh=R(h*canvas.height/360)
  let id=name+':'+dw+'/'+dh,g=raster34.get(id)
  if(!g&&dw<=a.width&&dh<=a.height&&dw*dh<=2300000){
   while(pixels34+dw*dh>10500000){
@@ -274,11 +305,12 @@ function forestLayers34(vistaOnly=false){
  if(!A.north0)splitTrees34()
  northVista34()
  if(!vistaOnly){
-  paint17('forest0');paint17('forest1')
+  paint17('forest0')
   // Continue both approach planes before the gate enters the viewport.
-  if(scene==='play'&&(p.mountain?p.x<4070:p.x<gate132)&&cam>=gate132-2600){
-   c.save();treeline137(cam-gate132,1);c.restore()
-  }
+  const approach=scene==='play'&&(p.mountain?p.x<4070:p.x<gate132)&&cam>=gate132-2600
+  if(approach){c.save();c.globalAlpha=.76;paint17('pass0',cam-gate132);c.restore()}
+  paint17('forest1')
+  if(approach){c.save();c.globalAlpha=.95;paint17('pass1',cam-gate132);c.restore()}
  }
 }
 // Walkable part runs from the inner platform edge to the last patch of moss.

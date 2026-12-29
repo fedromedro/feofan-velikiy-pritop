@@ -2,7 +2,7 @@ const gold='#ffdc63',white='#fff7da',ink='#130e29',music=new Audio(),storage='pr
 music.loop=true
 const fresh=()=>({version:5,meta:{flowers:false,lights:false,achievements:[]},melonFailed:false,fairyWon:false,concertFlowers:false,concertLights:false,foundCaps:[],earned:[],stage:1,album:[],legacy:0,volume:5,fx:7,best:0,balance:0,hearts:0,lives:0,lifePurchases:0,lifeAdvice:false,merchantLine:-1,chapters:[1],cleared:false})
 let ctx,db=fresh(),scene='loading',age=0,paused=false,panel='',buttons=[],down={},touch=navigator.maxTouchPoints>0,fast=false,slow=false,muted=false
-let level=0,musicGain
+let level=0,musicGain,workDuck194
 let volatile=false,unlocked=false,track='',target='',sleeping=false
 try{
  let current=localStorage.getItem(storage)||localStorage.getItem('pritop.04')||localStorage.getItem('pritop.03'),prev=localStorage.getItem('pritop.02')
@@ -201,6 +201,8 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(k==='result')approach194=0
+ if(k==='arrival'&&db.stage===2)approach194=scene==='result'?age*90:0
  const leavingMelon=bonusScenes.includes(scene)&&!bonusScenes.includes(k)
  flare193A=leavingMelon&&k==='play'?flareDuration193A:0
  if(leavingMelon){b=null;ribbon146=null}
@@ -579,7 +581,7 @@ function unlock(){
  if(!ctx&&(window.AudioContext||window.webkitAudioContext)){
  ctx=new (window.AudioContext||window.webkitAudioContext)()
  if(window.pack||location.protocol!='file:'){
- let gain=ctx.createGain();ctx.createMediaElementSource(music).connect(gain);analyser=ctx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=.72;gain.connect(analyser);analyser.connect(ctx.destination);musicGain=gain;music.volume=1;setLevel(level)}}
+ let gain=ctx.createGain();ctx.createMediaElementSource(music).connect(gain);analyser=ctx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=.72;workDuck194=ctx.createGain();gain.connect(workDuck194);workDuck194.connect(analyser);analyser.connect(ctx.destination);musicGain=gain;music.volume=1;setLevel(level)}}
  if(ctx&&ctx.state!='running')ctx.resume().catch(()=>{})
  }catch{}
  if(retry)audio()}

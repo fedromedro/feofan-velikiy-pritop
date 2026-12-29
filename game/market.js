@@ -100,12 +100,31 @@ function bazaar(){if(vinylShop)return store8()
  label(selected==1?'Полные HP без отката к флажку':selected==5?'Комплект пока нельзя купить':'Здоровье перейдёт в повтор главы',27,326,14,white,'left')
  if(v!=null)button(age<lockUntil?(item===1?'Далее за '+v:'Готово'):'Купить за '+v,525,310,180,54,()=>buy(item,v),true,16)
  else label(selected?'Скоро':'Максимум',525,310,17,gold);sleeves8(offers8(),241)}
+// The results screen can stay open indefinitely. Keep its final distance
+// across the scene clock reset, including visits to the shop.
+let approach194=0
+function roadPhase194(result,z,away){
+ const dist=result?age*90:approach194+126*z+122*away
+ const x=67+72*z+277*away
+ return {dist,x,travel:(dist+x-67)/.78}
+}
+function ground194(dist){
+ // Same turf and subsoil as ground(), anchored to repeating world tiles.
+ rect(0,263,640,97,'#68331f')
+ for(let j=0;j<2;j++){
+  const span=j?590:586
+  for(let i=Math.floor((dist+95)/span),x=R(i*span-95-dist);x<640;i++,x+=span){
+   if(j)sprite('turf',x+295,347,121,1,0,592)
+   else for(let row=0;row<2;row++)c.drawImage(A.turf,12,175,1100,60,x,328+28*row,587,29)
+  }
+ }
+}
 function roadside(){
  let atHome=db.stage==1,arrive=scene=='arrival',leave=scene=='leaving',result=scene=='result'
  let z=arrive?1-(1-clamp(age/2.5,0,1))**2:1
  let away=leave?clamp((age-.46)/2.2,0,1)**2:0
  if(atHome){panorama();outdoorPets();if(scene!="shop")porchHeroes()}
- else{
+ else if(db.stage!==2){
  let dist=result?age*90:arrive?126*z:126+122*away
  back(2300+dist)
  for(let i=0;i<7;i++)sprite('tree',i*139-abs(dist*.47)%139,257,275+40*S(3*i),i%2?1:-1)
@@ -113,9 +132,19 @@ function roadside(){
  for(let i=0;i<5;i++)plant(i%2?7:4,146*i+59-abs(dist)%146,258,46)
  if(scene!='shop')cartScene(139-(result?72:72*(1-z))+away*277,266,.78,dist,result||z<1||away>0,true)
  }
+ else{
+ const {dist,x,travel}=roadPhase194(result,result?0:z,away)
+ back(2300+dist)
+ for(let i=Math.floor(dist*.47/139)-1;i*139-dist*.47<800;i++)
+  sprite('tree',i*139-dist*.47,257,275+40*S(3*i),i%2?1:-1)
+ ground194(dist)
+ for(let i=Math.floor(dist/146)-1;146*i+59-dist<700;i++)
+  plant(i%2?7:4,146*i+59-dist,258,46)
+ if(scene!='shop')cartScene(x,266,.78,travel,result||z<1||away>0,true)
+ }
  if(!result&&scene!='shop'){
  let d=(1-z)*422+away*440,X=(atHome?481:465)+d
- shadow(X,267,136);wagon(X,271+R(S(t*12)*Math.min(1,d/30)),atHome?311:332,d/28)}
+ shadow(X,267,136);wagon(X,271+R(S(t*12)*Math.min(1,d/30)),atHome?311:332,db.stage!==2?d/28:(d+126*z+122*away)/(145*332/1774))}
  if(leave&&away>.72&&!atHome)rect(0,0,640,360,'rgba(13,9,31,'+clamp((away-.72)*4,0,1)+')')}
 function marketDraw(){
  roadside()

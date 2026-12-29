@@ -7,6 +7,7 @@ const bassWidth=[.28,.196,.14,.105,.08],bassSpeed=[1.4,1.75,2.1,2.35,2.5]
 const charts=[[1.35,2.4,3.45,4.5,5.55],[1.2,2,2.8,3.4,4,4.8,5.6],[],[1.2,1.9,2.45,3,3.7,4.15,4.6,5.3],[1.15,1.75,2.2,2.65,3.2,3.75,4.2,4.65,5.1,5.65]]
 let w
 function beginWork(resume=false){
+ settled194=ventUntil194=stepBack194=0
  preloadBass134()
  if(!db.cleared)return
  db.stage=2
@@ -34,6 +35,7 @@ function award(id,value){
  if(db.earned.includes(id))return 0
  if(!db.meta.achievements.includes(id)){db.meta.achievements.push(id);if(id==='all')notice134(id,true)}db.earned.push(id);db.balance+=value;w.paid+=value;return value}
 function dispatch(){
+ stepBack194=t+.21
  w.delivery={z:0,id:w.index,paid:false}
  w.index++;w.parts=[];state(w.index==5?'final':'walk');sfx(66,.52,242);if(w.index==4)say([['НИКОДИМ','А этот особый драм я для Медведя задумал. Только силу его мы ещё не проверили. Береги крышку!']],()=>{})
 }
@@ -113,6 +115,7 @@ function workKey(k){
  if(n==3)noise(2.8,.35,.035)
  if(++w.step==notes.length)success()
  }else if(abs(dial()-targetZone())<=widthWin()){
+ if(w.i==4)vent194()
  if(w.i==4&&++w.step<(w.index==4?3:2)){sfx(337,.16,528);noise(.42,.17)}else success()
  }else fail()}}
 function workUp(k){if(w.mode=='game'&&w.i==2&&w.held===k)w.held=null}
@@ -256,8 +259,20 @@ function drawWork(){
  for(let a of [50.5,107.5])cone81(A.workshop,a,221,20,0,0,1,1)
  equalizer(290,124,60,19)
  for(let [a,b,r] of [[281,190,17],[289,242,14]]){
+ if(a===289&&(steam||i===4&&m==='game'))continue
  c.save();c.translate(a,b);c.rotate(t*(a==281?.9:-1.12));for(let j=0;j<6;j++){rect(0,-1,r,2,'#ffb61b');c.rotate(Math.PI/3)}c.restore()}
- wheel09(steam)
+ const mixing=i===4&&m==='game',handling=mixing||m==='valve'
+ if(mixing)settled194=(.5-.5*Math.cos(Math.PI*dial()))*Math.PI*1.48
+ else if(steam)settled194=valveAngle194()
+ const angle=settled194
+ wheel09(steam||mixing,angle)
+ if(t<ventUntil194)releaseSteam194(ventUntil194-t)
+ const steppingBack=stepBack194>t&&w.delivery&&abs(w.x-316)>4
+ if(steppingBack)x+=(316-x)*ease85((stepBack194-t)/.21)
+ if(mixing){
+  // Move only the drawing anchor. The input and blast coordinates stay in workshop space.
+  x+=(316-x)*ease85(clamp(z/.21,0,1))
+ }
  for(let j=0;j<4;j++){let u=(t*.63+j*.25)%1;oval(352+u*13,211-38*u,3+u*5,3+u*5,'rgba(255,244,218,'+(.35-u*.35)+')')}
  let scare=alarm||boom||hot||steam
  if(alarm){
@@ -279,7 +294,12 @@ function drawWork(){
  for(let j=0;j<5;j++)plaque09(j)
  shadow(x,284,26)
  let cadence=Math.floor(t*7)%4
- if(speech)talk93(x,284,87,w.dir)
+ if(steppingBack&&!speech)run(x,284,Math.floor(t*16)%8,Math.sign(w.x-316),85)
+ else if(handling&&!speech){
+  if(mixing&&z<.21&&abs(w.x-316)>4)run(x,284,Math.floor(z*16)%8,Math.sign(316-w.x),85)
+  else grip194(mixing?-1:1,angle)
+ }
+ else if(speech)talk93(x,284,87,w.dir)
  else if(w.offset09>1&&(m==='pipe'&&z>.52||m==='game'&&x>491||alarm))run(x,284,Math.floor(t*13)%8,m==='game'?-1:1,87)
  else if((m=='fox'||m=='give')&&w.club>.05){
  let k=Math.min(2,Math.floor((.47-w.club)*7)),d=w.face
@@ -293,7 +313,7 @@ function drawWork(){
  }
  else if(steam){
   if(m=='steam'&&z<1.38)run(x,284,Math.floor(t*10)%8,Math.sign(242-w.startX)||1,85)
-  else gesture09(valvePose09(),x)
+  else gesture09(8,x)
  }
  else if(abs(w.v)>0)run(x,284,Math.floor(t*(m=="fox"?11:14))%8,w.dir,87)
  else pose('strum',gift||roll?cadence:1,x,284,87,w.dir)
@@ -416,7 +436,7 @@ function rig(steam){
 function startValve(){
  let pattern=['LRRLRLLRLR','RLLRRLRLLR','LRLRRLLRRL','RLRLLRRLRL'][Math.floor(Math.random()*4)]
  w.beats=Array.from(pattern,(v,j)=>({at:1.36+j*.89,key:v=='L'?'left':'right'}))
- w.step=w.lockBeat=w.flash=0;w.turn=0;w.pressure=.60;state('valve')
+ w.turnDir=0;w.step=w.lockBeat=w.flash=0;w.turn=0;w.pressure=.60;state('valve')
  say([['НИКОДИМ','Феофанушка! Драм разбушевался! Подсоби бобру, покуда крышку не сорвало!']],()=>{})}
 function valveError(){
  w.errors++;w.pressure+=.153;w.flash=w.clock+.29;w.turnDir=0
@@ -425,6 +445,7 @@ function valveError(){
 function valveHit(good){
  let n=w.beats[w.step++]
  if(!good){valveError();return}
+ vent194()
  w.turnDir=n.key=='left'?-1:1;w.turn+=w.turnDir*1.06;w.pressure=Math.max(.035,w.pressure-.084)
  w.flash=w.clock+.30;sfx(w.turnDir<0?330:494,.18,660);noise(.55,.07,.01)}
 function valveUI(){
@@ -463,7 +484,8 @@ function cartScene(x,y,r,dist,moving,seated,loading=false){
  line(path,'#35151a',7);line(path,'#954728',4);line(path,'#cb7642',1)}
  oval(139,hip,6,6,ink);oval(139,hip,5,5,gold);oval(139,hip,2,2,'#633021')
  c.save();c.beginPath();c.rect(-130,-123,193,140);c.clip();prop(4,0,sway,104);c.restore()
- for(let z of [-74,33]){c.save();c.translate(z,-29);c.rotate(dist/26);prop(2,0,28,56);c.restore()}
+ for(let z of [-74,33]){c.save();c.translate(z,-29);// The opaque wheel spans 196 of 204 source rows. Travel is in cart-local units.
+ c.rotate(dist/(loading||db.stage!==2?26:28*196/204));prop(2,0,28,56);c.restore()}
  if(seated){
  stamp('seat',4+[0,1,2,3,2,1][Math.floor(t*(moving?7:2))%6],-47,-84+sway,86)
  stamp('seat',moving?1:0,40,-76+sway,76)}
@@ -620,17 +642,73 @@ function engrave137(j){
 function valveProgress09(){
  return w.mode==='valve'&&w.turnDir?clamp(1-(w.flash-w.clock)/.3,0,1):1
 }
-function valvePose09(){
- if(w.mode!=='valve')return 8
- const p=valveProgress09()
- if(p===1)return w.turnDir>0&&w.clock-w.flash<.09?14:8
- const j=Math.min(7,Math.floor(p*8))
- return (w.turnDir>0?[8,9,10,11,12,13,14,15]:[8,14,13,12,11,10,9,8])[j]
+function valveAngle194(){
+ const u=clamp((valveProgress09()-.12)/.65,0,1)
+ return (w.turn||0)-(w.turnDir||0)*1.06*(1-u*u*(3-2*u))
 }
-function wheel09(hot){
+let ventUntil194=0,settled194=0,stepBack194=0
+function vent194(){ventUntil194=t+.58}
+function releaseSteam194(left){
+ const elapsed=.58-left
+ // Blow-off neck at the top flange of the copper riser.
+ for(let j=0;j<14;j++){
+  const u=(elapsed-j*.014)/.39
+  if(u<0||u>1)continue
+  const x=263-u*(20+9*S(j*13))+S(9*u+j)*u*6,y=190-u*(54+8*S(j))
+  c.save();c.globalAlpha=.72*(1-u)
+  oval(x,y,2+9*u,4+7*u,'#fff6dd')
+  oval(x+2*u,y-3*u,1+6*u,2+4*u,white);c.restore()
+ }
+}
+function crank194(angle){return [279+10*Math.cos(angle),241+10*S(angle)]}
+// Keep the shoes planted. The shoulder leans with the weight of the
+// stroke. Two fixed bone lengths solve the elbow from the moving wrist.
+function arm194(dir,angle){
+ const [x,y]=crank194(angle),foot=279-dir*37,scale=91/313
+ const body=.15+.135*dir*Math.cos(angle)+.024*S(angle)
+ const sx=scale*(34*Math.cos(body)+126*S(body))
+ const sy=scale*(-45+34*S(body)-126*Math.cos(body))
+ const wrist=.16*S(angle)*dir
+ const wx=(x-foot)*dir-scale*(14*Math.cos(wrist)+6*S(wrist))
+ const wy=y-284-scale*(14*S(wrist)-6*Math.cos(wrist))
+ const dx=wx-sx,dy=wy-sy,d=Math.hypot(dx,dy)
+ const upper=13.6,lower=11.6
+ const lift=Math.atan2(dy,dx)+Math.acos(clamp((d*d+upper*upper-lower*lower)/(2*d*upper),-1,1))
+ const ex=sx+upper*Math.cos(lift),ey=sy+upper*S(lift)
+ return {foot,sx,sy,ex,ey,wx,wy,lift,fore:Math.atan2(wy-ey,wx-ex),scale,body,wrist}
+}
+function grip194(dir,angle){
+ const [x,y]=crank194(angle),{foot,sx,sy,ex,ey,wx,wy,lift,fore,scale,body,wrist}=arm194(dir,angle)
+ oval(x,y,4.3,4.3,ink);oval(x,y-.8,3.3,3.3,gold)
+ c.save();c.translate(foot,284);c.scale(dir,1)
+ // Sleeve cap and elbow folds, behind the embroidered cuff.
+ c.save();c.translate(sx,sy);c.rotate(lift)
+ const fabric=c.createLinearGradient(0,-7,0,7)
+ for(const [u,col] of [[0,'#160f1b'],[.24,'#534052'],[.45,'#322634'],[.8,'#211624'],[1,'#100d17']])fabric.addColorStop(u,col)
+ c.beginPath();c.moveTo(-4,-6);c.bezierCurveTo(2,-9,10,-4,15,-6)
+ c.bezierCurveTo(20,-3,20,6,14,7);c.quadraticCurveTo(5,9,-4,6);c.closePath()
+ c.fillStyle=fabric;c.fill();c.strokeStyle='#120c16';c.lineWidth=.85;c.stroke()
+ for(const n of [6,10,13]){
+  c.beginPath();c.moveTo(n,-5);c.quadraticCurveTo(n-4,0,n-2,4)
+  c.strokeStyle='#170f1d';c.stroke();c.strokeStyle='#4a394a';c.translate(.8,0);c.stroke();c.translate(-.8,0)
+ }
+ c.restore()
+ // Original cell 12: fist pivots in the sleeve independently of the cuff.
+ c.save();c.translate(wx,wy);c.rotate(wrist);c.scale(scale,scale)
+ c.drawImage(A.gestures09,243,941+87,46,46,-7,-29,46,46);c.restore()
+ c.save();c.translate(wx,wy);c.rotate(fore+.31);c.scale(scale,scale)
+ c.beginPath();c.moveTo(-43,-14);c.quadraticCurveTo(-40,-31,-2,-27)
+ c.lineTo(-5,-7);c.lineTo(1,13);c.lineTo(0,49);c.lineTo(-39,49);c.closePath();c.clip()
+ c.drawImage(A.gestures09,207,941+85,46,80,-43,-31,46,80);c.restore()
+ c.save();c.scale(scale,scale);c.translate(-151,-303)
+ c.drawImage(A.gestures09,98,941+254,118,59,98,254,118,59);c.restore()
+ c.translate(0,-45*scale);c.rotate(body);c.scale(scale,scale);c.translate(-151,-258)
+ c.beginPath();c.moveTo(0,0);c.lineTo(213,0);c.lineTo(206,100)
+ c.lineTo(201,147);c.lineTo(210,165);c.lineTo(235,174);c.lineTo(235,266);c.lineTo(0,266)
+ c.closePath();c.clip();c.drawImage(A.gestures09,0,941,313,313,0,0,313,313);c.restore()
+}
+function wheel09(hot,angle){
  const x=279,y=241
- const u=clamp((valveProgress09()-.12)/.65,0,1),p=u*u*(3-2*u)
- const phase=R(((w.turn||0)-(w.turnDir||0)*1.06*(1-p))*48/(2*Math.PI))
  for(let [a,color] of [[8,ink],[6,'#904726'],[4,'#dc8637'],[2,'#ffdb87']]){
   rect(263-a,189,2*a,52,color);rect(263,y-a,18,2*a,color)
  }
@@ -638,32 +716,58 @@ function wheel09(hot){
  oval(x+2,y+3,18,18,'#25131a97')
  if(hot)oval(x,y,21,22,'#ffb53565')
  for(let j=0;j<6;j++){
-  const a=phase*Math.PI/24+j*Math.PI/3,dx=Math.cos(a)*14,dy=S(a)*15
+  const a=angle+j*Math.PI/3,dx=Math.cos(a)*14,dy=S(a)*15
   poly([x-dy*.13,y+dx*.13,x+dx-dy*.15,y+dy+dx*.15,x+dx+dy*.15,y+dy-dx*.15,x+dy*.13,y-dx*.13],'#b9421d','#462016')
  }
  for(let [dy,l,col] of [[2,6,'#42151a'],[1,5,'#7c261b'],[0,4,'#e44722'],[-1,1,hot?'#fff790':'#ff9b48']]){
   c.beginPath();c.ellipse(x,y+dy,14,15,0,0,2*Math.PI);c.strokeStyle=col;c.lineWidth=l;c.stroke()
  }
  for(let j=0;j<6;j++){
-  const a=phase*Math.PI/24+j*Math.PI/3,b=x+Math.cos(a)*14,h=y+S(a)*15
+  const a=angle+j*Math.PI/3,b=x+Math.cos(a)*14,h=y+S(a)*15
   oval(b,h,1.7,1.8,'#77331a');oval(b,h-.7,1.3,1.3,j===0?white:gold)
  }
  oval(x,y,6,6,ink);oval(x,y-1,5,5,'#dc8330');oval(x,y-2,3,3,gold);rect(x-2,y-2,4,1,ink)
 }
-let bassBuffer134,bassLoading134
+let bassBuffer134,bassLoading134,bassPeak194=1,bassVoice194
+function peak194(buffer){
+ let peak=0
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+  const data=buffer.getChannelData(ch)
+  for(let i=0;i<data.length;i++)peak=Math.max(peak,abs(data[i]))
+ }
+ return peak
+}
 function preloadBass134(){
  if(!ctx||bassLoading134||bassBuffer134)return
  bassLoading134=fetch(url('star-wars-seismic-charge')).then(r=>{
   if(!r.ok)throw Error(r.status)
   return r.arrayBuffer()
- }).then(b=>ctx.decodeAudioData(b)).then(b=>{bassBuffer134=b})
+ }).then(b=>ctx.decodeAudioData(b)).then(b=>{bassPeak194=peak194(b);bassBuffer134=b})
  .catch(e=>{bassLoading134=null;console.warn('Басовый удар',e)})
 }
 function bassBoom09(lead){
  if(!ctx||!db.fx||paused||sleeping||!bassBuffer134)return false
  const o=ctx.createBufferSource(),g=ctx.createGain()
- o.buffer=bassBuffer134;g.gain.value=.018*db.fx;o.connect(g);g.connect(ctx.destination)
- voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()}
+ if(bassVoice194)bassVoice194.stop()
+ bassVoice194=o
+ o.buffer=bassBuffer134
+ // Leave headroom for the mix, retaining the source dynamics and FX slider.
+ const peak=Math.max(.35,bassPeak194)
+ g.gain.setValueAtTime(0,ctx.currentTime)
+ g.gain.linearRampToValueAtTime(.070*db.fx/peak,ctx.currentTime+.012)
+ o.connect(g);g.connect(ctx.destination)
+ if(workDuck194){
+  const now=ctx.currentTime,param=workDuck194.gain
+  param.cancelScheduledValues(now);param.setValueAtTime(param.value,now)
+  param.linearRampToValueAtTime(1-.08*db.fx,now+.012)
+ }
+ voices.add(o);o.onended=()=>{
+  voices.delete(o);o.disconnect();g.disconnect()
+  if(bassVoice194===o){
+   bassVoice194=null
+   if(workDuck194){workDuck194.gain.cancelScheduledValues(ctx.currentTime);workDuck194.gain.setTargetAtTime(1,ctx.currentTime,.075)}
+  }
+ }
  // The supplied recording has its first transient at 1.34 s.
  o.start(0,1.34-lead);return true
 }
