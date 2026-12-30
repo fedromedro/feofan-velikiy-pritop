@@ -44,8 +44,8 @@ window.pagesVersions={
   38604
  ],
  "room.js": [
-  "46957383abe038800cfa",
-  27998
+  "d918b5e43eb951ae3f9e",
+  28021
  ],
  "hearth.js": [
   "82653fe78382b075ff90",
@@ -76,8 +76,8 @@ window.pagesVersions={
   34707
  ],
  "story93.js": [
-  "171d7fd36a2653019bca",
-  8546
+  "29f8c49d765d99e7c88f",
+  9688
  ],
  "stage94.js": [
   "7a624c25ee6bbeb4eed5",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "e78b1cff8748592edd69",
-  29382
+  "41f199ba4c731f492643",
+  30113
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -112,20 +112,20 @@ window.pagesVersions={
   5709
  ],
  "bear-core.js": [
-  "b884bfab967b6022a7d9",
-  3131
+  "b7c7f64e8f47300598b3",
+  3025
  ],
  "bear20.js": [
-  "3bdf597a389a54a818e2",
-  25573
+  "8812de70eedb3ca36d6f",
+  27416
  ],
  "game.js": [
   "2b7bdfef7874bc8e4653",
   46512
  ],
  "drift.js": [
-  "934780d0f06e87e819f3",
-  14970
+  "e8db8834526e8b8e4bdc",
+  23687
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -138,6 +138,14 @@ window.pagesVersions={
  "art/drift/range.png": [
   "d8895cfcb67d198a6847",
   3155212
+ ],
+ "art/drift/brake.png": [
+  "5fc51a24b2ca38d48d92",
+  2007511
+ ],
+ "art/drift/seasons.png": [
+  "3968806834566ba0b91b",
+  3520127
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
@@ -182,6 +190,10 @@ window.pagesVersions={
  "art/feast/eat.png": [
   "1ddc660f16607e6be0fd",
   1985129
+ ],
+ "art/feast/forbidden.png": [
+  "b297ae86d3c38c61363e",
+  3657016
  ],
  "art/feast/honey.png": [
   "446f9cc3cca4d1795676",

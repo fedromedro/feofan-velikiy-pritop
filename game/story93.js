@@ -84,9 +84,22 @@ function roar93(){
  a[j]=Math.min(1,u*19)*(1-ease85((u-.59)/.41))*(.71+.19*S(175*u)+hiss)*Math.tanh(1.1*S(phase)+.52*S(2*phase)+.44*S(5*phase)+1.2*hiss)}
  let o=ctx.createBufferSource();o.buffer=b;voice(o,3.8,.051)}
 let feastV
+let barrelArt
 function warmFeast(){
- if(!feastV)feastV=createFeast204a(canvas,event=>{
+ if(!barrelArt){
+  barrelArt=new Image()
+  barrelArt.src='art/feast/forbidden.png?v='+window.pagesVersions['art/feast/forbidden.png'][0]
+ }
+ if(!feastV)feastV=createFeast204a(canvas,(event,id)=>{
   if(scene!=='interlude')return
+  if(event==='phrase'&&!rehearsal){
+   const key='duet/'+id
+   if(db.foundCaps.includes(key))return false
+   db.foundCaps.push(key);db.balance++;save();return true
+  }
+  if(event==='duet'&&!rehearsal&&!db.meta.achievements.includes('duet')){
+   db.meta.achievements.push('duet');save();return true
+  }
   if(event==='pause')pause()
   if(event==='purr')rumble91(1.2)
   if(event==='star')go('forbidden')
@@ -118,7 +131,21 @@ function tickV93(dt){
   if(!rehearsal)db.complete5=true
   startVI(award)
  }}
+function barrelPanels(){
+ const cuts=[0,1.26,2.38,2.91,4.64,6.42,7.12,8.61,9.82,11.27]
+ let i=0
+ while(i<8&&age>=cuts[i+1])i++
+ const u=clamp((age-cuts[i])/(cuts[i+1]-cuts[i]),0,1)
+ const w=barrelArt.naturalWidth/3,h=barrelArt.naturalHeight/3
+ const zoom=reduce?0:(i===7?1-u:u)*.048
+ c.save();c.imageSmoothingEnabled=true
+ c.drawImage(barrelArt,w*(i%3)+4,h*Math.floor(i/3)+4,w-8,h-8,-320*zoom,-180*zoom,640*(1+zoom),360*(1+zoom))
+ if(i===7&&!reduce&&u<.12){c.globalAlpha=.6*(1-u/.12);rect(0,0,640,360,'#efffea')}
+ if(age>10.63){c.globalAlpha=ease85((age-10.63)/.63);rect(0,0,640,360,'#100923')}
+ c.restore()
+}
 function drawV93(){
+ if(scene==='forbidden'&&barrelArt?.naturalWidth)return barrelPanels()
  if(scene==='fifth'||scene==='forbidden'&&age<2.88){storyDrawIV(scene==='forbidden');return}
  if(scene==='interlude'){rect(0,0,640,360,'#101912');return}
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'

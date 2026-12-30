@@ -65,15 +65,18 @@ aside,#meter{transition:opacity .85s}
 .done #pads button,.frozen #pads button{pointer-events:none}
 .frozen *,.frozen *:before,.frozen *:after{animation-play-state:paused!important}
 #veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#summary{position:absolute;bottom:4%;left:17%;width:66%;background:#29170df5;border:.25cqw solid #dcaa5e;border-radius:1cqw;font:bold 2cqw/1.45 Georgia;text-align:center;padding:1cqw;pointer-events:auto}
+#again{display:block;background:#704124;border:.15cqw solid #f4c679;font:inherit;margin:.7cqw auto;padding:.6cqw 2cqw;border-radius:.6cqw}
 </style><main><section>
 <div id="glade" aria-hidden="true"></div>
 <header><h1><small>Глава V</small>А теперь поёт Медведь</h1>
 <div id="meter">Сытость<div id="food" role="meter" aria-label="Сытость Медведя" aria-valuemin="0" aria-valuemax="12"><i></i><i></i><i></i><i></i></div></div></header>
-<aside><h2 id="mode">Слушай и повторяй</h2>
+<aside><h2 id="mode">Играйте обе партии</h2>
 <canvas id="lane"></canvas>
 <div id="pads"><button data-k="L">←</button><button data-k="U">↑</button><button data-k="D">↓</button><button data-k="R">→</button></div>
 <div id="score"></div></aside>
 <div id="dialogue" hidden><strong id="who"></strong><span id="words"></span></div>
+<div id="summary" hidden><div id="grade"></div><div id="prize"></div><button id="again">Повторить · Enter</button></div>
 <button id="pause" aria-label="Пауза">Ⅱ</button>
 <canvas hidden id="veil"></canvas></section></main>`
 const $=id=>root.getElementById(id)
@@ -346,11 +349,13 @@ function searchPath(t){
  chest.hidden=lid.hidden=rim.hidden=!lift
  lid.style.transform='perspective(28cqw) rotateX('+((lift-1)*164)+'deg)'
  const out=ease(7.5,12.85), back=ease(22,26.9)
- const dive=ease(15.1,17.6)-ease(20.1,21.95)
- const depth=ease(6.6,10.3)
- let x=776+618*out+127*dive-517*back
- let y=641-126*depth+44*dive+86*back
- let scale=1.18-.39*depth-.18*dive+.18*back
+ const reach=ease(14,15.85)-ease(21,22.75)
+ const dive=ease(15.85,17.55)-ease(20.15,21.35)
+ const brace=ease(14.55,15.95)-ease(20.75,22.25)
+ const depth=ease(7.5,12.85)
+ let x=776+590*out+38*reach+116*dive-490*back
+ let y=641-54*depth-65*brace+53*dive+22*back
+ let scale=1.18-.43*depth-.26*dive+.18*back
  let sheet='walk',cell=0,turn=1
  const step=[6,7,8,7][Math.floor(t*6)%4]
  if(t<5.4)cell=Math.floor(t*2.7)%2
@@ -369,11 +374,17 @@ function searchPath(t){
    sheet='seek';cell=t<27.35?0:t<27.9?3:t<28.4?0:t<29?1:2
  }
  search(sheet,cell)
- // Below the lip only the inside of the box is accessible.
- const cut=Math.max(0,(y-514)/scale)*100/sheets[sheet][3][cell][3]
- cub.style.clipPath=dive>.35?'polygon(0 0,100% 0,100% calc(100% - '+cut+'%),0 calc(100% - '+cut+'%))':'none'
+ // The back paws stay outside until they clear the lip. The front
+ // board masks only the section physically inside the wooden box.
+ y+=27*brace*(1-dive)
+ const [,,width,height]=sheets[sheet][3][cell]
+ const edge=100*(.5+(1435-x)/(width*scale))
+ const bottom=100*(1-(y-552)/(height*scale))
+ cub.style.clipPath=dive>0?'polygon(0 0,100% 0,100% '+bottom+'%,'+edge+'% '+bottom+'%,'+edge+'% 100%,0 100%)':'none'
+ // Rear paws push off last. Tilt from the planted feet to the front paws.
+ const rummage=Math.sin(7*t)*dive*4-12*brace*(1-dive)
  cub.style.transformOrigin='center bottom'
- cub.style.transform='translate('+x/16.72+'cqw,'+y/16.72+'cqw) scale('+(turn*scale)+','+scale+')'
+ cub.style.transform='translate('+x/16.72+'cqw,'+y/16.72+'cqw) rotate('+rummage+'deg) scale('+(turn*scale)+','+scale+')'
  glade.style.opacity=1-ease(29.85,30.6)
 }
 
@@ -409,20 +420,20 @@ function ribbon(t){
  ctx.fillRect(centre-scale,0,scale*2,h)
  ctx.font='900 '+Math.round(radius*1.6)+'px Arial'
  ctx.textAlign='center';ctx.textBaseline='middle'
- for(const r of rounds){
+ for(const [index,r] of rounds.entries()){
   if(t>r.end||r.demo>t+1950)continue
-  for(const n of r.notes)for(const col of [1,3]){
-   const d=n[col]-t
+  for(const col of [1,3])for(const note of run.phrases[index*2+(col===3?1:0)].notes){
+   const d=note.time-t
    if(d>1950||d< -450)continue
    const x=centre+d*speed,y=h/2
-   const result=col===3?run.result.get(n):null
-   const active=col===3&&Math.abs(d)<=run.window
+   const result=run.result.get(note)
+   const active=Math.abs(d)<=run.window
    ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI)
-   ctx.fillStyle=col===1?'#e4b469':result===false?'#fb8875':result?'#4ca472':active?'#dcff9c':'#8deabb'
+   ctx.fillStyle=result===false?'#fb8875':col===1?active?'#fff3ca':'#f1cb8d':active?'#dcff9c':'#8deabb'
    ctx.fill()
    ctx.strokeStyle=active?'#ffffff':'#532e1c';ctx.lineWidth=active?radius*.11:radius*.055;ctx.stroke()
    ctx.fillStyle='#20120c'
-   ctx.fillText(result?'✓':result===false?'×':symbols[n[0]],x,y-radius*.06)
+   ctx.fillText(result?'✓':result===false?'×':symbols[note.key],x,y-radius*.06)
   }
  }
 }
@@ -437,10 +448,10 @@ function paint(){
  const n=r?.notes[lastBefore(r.notes,t,answer?3:1)]
  highlight(n&&!rest&&t-n[answer?3:1]<140?n[0]:null)
  const turns=r&&t>=r.notes[0][3]-run.window&&!rest
- write('mode',failed?'Повторить загрузку':blocked?'Коснись для звука':rest?(run.fed.has(i)?'Вот и гостинец!':'Ещё споём!'):turns?'Повтори ритм!':r?'Слушай Феофана':t<rounds[0].demo?'Стрелки или WASD':'Проигрыш')
+ write('mode',failed?'Повторить загрузку':blocked?'Коснись для звука':rest?(run.fed.has(i)?'Вот и гостинец!':'Ещё споём!'):turns?'Поёт Медведь':r?'Играет Феофан':t<rounds[0].demo?'Играйте оба цвета':'Проигрыш')
  const fb=run.feedback
  const recent=fb&&t-fb.time<475
- write('score',recent?fb.label:'В такт  ·  '+run.hits+' / '+run.total)
+ write('score',(recent?fb.label+'  ·  ':'')+run.hits+' / '+run.total+'  ·  Порог 65%')
  $('score').style.color=recent?(fb.good?'#aeffc1':'#ffaf97'):'#ffe4ad'
  ribbon(t)
  history.push([performance.now(),t])
@@ -469,16 +480,29 @@ function frame(time){
   paint()
   return
  }
+ if(!run.passed)return
  if(lastTime!==null)storyTime+=(time-lastTime)/1000
  lastTime=time
- conversation(storyTime)
- if(storyTime>=30.6){live=false;fire('star',{next:'forbidden'});signal('star')}
+ $('summary').hidden=storyTime>=3
+ conversation(Math.max(0,storyTime-3))
+
+ if(storyTime>=33.6){live=false;fire('star',{next:'forbidden'});signal('star')}
 }
+let paid=0
+function again(){
+ if(!frozen&&live&&finished&&!run.passed)begin(audio.volume,lag,main.classList.contains('touch'))
+}
+$('again').onclick=again
 function begin(volume,offset,touch){
+ paid=0;$('summary').hidden=true
+
  live=true;finished=false;started=blocked=frozen=false
  audio.pause();audio.currentTime=0;audio.volume=volume
  lag=offset
- run=new BearSession(chart,event=>fire('cue',event))
+ run=new BearSession(chart,event=>{
+  if(event.type==='perfect'&&signal('phrase',event.id))paid++
+  fire('cue',event)
+ })
  restore();history.length=0
  main.className=touch?'touch':''
  mount.style.pointerEvents='auto';view.hidden=true
@@ -506,7 +530,8 @@ function key(e){
  if(!keys[e.code]&&e.code!=='Space'&&e.code!=='Escape'&&e.code!=='Enter')return false
  e.preventDefault()
  if(e.repeat||e.isComposing)return true
- if(failed||blocked)retry()
+ if(finished&&!run.passed&&e.code==='Enter')again()
+ else if(failed||blocked)retry()
  else if(keys[e.code])press(keys[e.code],e)
  else if(e.code!=='Enter')signal('pause')
  return true
@@ -521,8 +546,13 @@ audio.onended=()=>{
  if(!live||finished)return
  finished=true;run.advance(chart.duration)
  main.classList.add('done')
- monk('strum',3);host('host',0);bear('eat',8);bite.hidden=true
- fire('end',{hits:run.hits,meals:run.meals,full:run.meals>=12,next:'forestDiscussion'})
+ const perfect=run.hits===run.total
+ const unlocked=perfect&&signal('duet')
+ $('summary').hidden=false;$('again').hidden=run.passed
+ write('grade',run.hits+' / '+run.total+'  ·  '+Math.floor(100*run.hits/run.total)+'%  ·  '+(run.passed?'Сыграно!':'Нужно 65%'))
+ write('prize',(unlocked?'★ Спелись!  ·  ':'')+'Чистых фраз — '+run.perfect.length+'  ·  Мухоморы +'+paid)
+ monk('strum',3);host('host',0);bear(run.passed?'eat':'walk',run.passed?8:0);bite.hidden=true
+ fire('end',{hits:run.hits,meals:run.meals,full:run.meals>=12,passed:run.passed,next:run.passed?'forestDiscussion':'retry'})
 }
 audio.onerror=()=>{failed=true}
 function load(){

@@ -384,10 +384,10 @@ function subShelf(){
  label((j+1)+' / '+list.length,320,278,12)
  }else{
  label('Достижения',320,56,20)
- let texts={I:'Под драм легко',II:'Ремесло',III:'Драм для Ивана',fairy:'Бонус Феи',all:'Все заказы',clean:'Без взрывов'}
+ let texts={duet:'Спелись!',I:'Под драм легко',II:'Ремесло',III:'Драм для Ивана',fairy:'Бонус Феи',all:'Все заказы',clean:'Без взрывов'}
  let names8=m.achievements.map(id=>texts[id]||(id.startsWith('barrel/')?'Бочка • '+(['Классика','Архив','Лихой','Душевный','Особая','Разудалый'][+id.split('/')[1]]||'Драм'):''))
  if(!names8.length)label('Наград пока нет',320,142,17)
- names8.filter(Boolean).forEach((v,j)=>label(v,220+200*(j%2),95+30*(j>>1),14))
+ names8.filter(Boolean).forEach((v,j)=>label(v,220+200*(j%2),93+26*(j>>1),14))
  label('Награды мастерской   '+db.earned.filter(x=>x!='barrel/1').length,320,272,14)}
  plaque('Закрыть',320,311,140,()=>openShelf(''),32,16)}
 function drawNature(){
