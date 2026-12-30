@@ -698,12 +698,14 @@ window.courseVI=(()=>{
    save()
    window.dispatchEvent(new CustomEvent('drift:footpath',{detail:state}))
   }
+  if(scene==='drift'&&driftVI===r)startVII()
  }
  function advanceEnd(r,dt){
   r.endError=failedEnd
   if(!plates.every(k=>assets[k]))return
   const old=r.out
   r.out=Math.min(exitAt,r.out+dt)
+  if(old<2&&r.out>=2)winterResources().catch(()=>{})
   if(old<2.65&&r.out>=2.65&&!r.buried){
    r.buried=true;window.dispatchEvent(new CustomEvent('drift:buried'))
   }

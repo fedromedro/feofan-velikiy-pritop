@@ -77,10 +77,11 @@ function campHeat10(z,am){
  return clamp(z/.77,0,1)*(1-.68*ease85((z-5)/6))
 }
 function fieldTick10(){
+ const winter=scene==='winter'&&winterVII?.ready
  const snowEnd=scene==='drift'&&driftVI?.finish==='snow'&&!driftVI.done
  const room=scene==='hut',woods=scene==='play'||scene==='search'||scene==='sweet'
  const camp=scene==='night'||scene==='theft'||scene==='morning'||scene==='ride'&&trip.finished&&!speech&&trip.eyes>=.55
- if(!(woods||camp||room||diary18||snowEnd)||!db.fx||!unlocked||sleeping||paused){silence10();return}
+ if(!(woods||camp||room||diary18||winter||snowEnd)||!db.fx||!unlocked||sleeping||paused){silence10();return}
  const a=soundscape10()
  if(!a)return
  const now=ctx.currentTime
@@ -93,6 +94,18 @@ function fieldTick10(){
   if(!(key in a.due))a.due[key]=now+first
   if(a.due[key]>now)return false
   a.due[key]=now+base+rand()*span;return true
+ }
+ if(winter){
+  const r=winterVII
+  if(due('frostWind',1.45,.42)){
+   grain10(315+rand()*155,1.3,4.7,.03+.09*r.wind,0,rand()-.5,.38)
+   grain10(1250,2.4,3.8,.021*r.wind,.3,-.24,.39)
+  }
+  if(r.fire&&due('embers',.11,.42)){
+   grain10(410,1.6,.33,.13);grain10(2100,1.2,.06,.12)
+  }
+  if(r.ice&&due('crackle',1.4,1.4))grain10(1940,9,.31,.095)
+  return
  }
  if(snowEnd){
   if(due('snowWind',1.45,.66)){

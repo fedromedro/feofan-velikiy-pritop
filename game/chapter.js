@@ -485,17 +485,18 @@ function woods(backgroundReady=false){
 }
  if(cam>6210&&cam<7270)at34('north3',7060,307,384,538,-1)
  details();land(cam);rootDecor();paint17('meadow');meadow();if(cam>5550&&cam<6560&&cy>10){c.save();c.globalAlpha=clamp(cy/65,0,1);wood(6220,374,310);c.restore()}}
-function flockStep(){
+function flockStep(){followParty(p,trail,flock,platforms)}
+function followParty(p,trail,flock,platforms,spacing=21,rest=null){
  if(!trail.length||Math.hypot(trail[0].x-p.x,trail[0].y-p.y)>1.8){
  trail.unshift({x:p.x,y:p.y,d:p.dir});if(trail.length>280)trail.pop()}
  p.friends.forEach((i,j)=>{
  if(p.ridge?.queue[i])return
  let a=flock[i]||(flock[i]={x:p.x,y:p.y,d:p.dir,born:t})
- let q=trail[Math.min(trail.length-1,21*(j+1))]
+ let q=rest?rest(p,a,j):trail[Math.min(trail.length-1,spacing*(j+1))]
  if(!q)return
  let speed=Math.hypot(q.x-a.x,q.y-a.y)
  let tx=q.x,ty=q.y
- if(i!=1&&i!=5&&p.on&&abs(p.v)<1){
+ if(spacing===21&&i!=1&&i!=5&&p.on&&abs(p.v)<1){
  let z=p.x-p.dir*(j+1)*32
  let floor=platforms.find(([x,y,w])=>z>x&&z<x+w&&abs(y-p.y)<83)
  if(!floor){floor=platforms.find(([x,y,w])=>p.x>=x-5&&p.x<=x+w+5&&y==p.y)

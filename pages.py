@@ -12,12 +12,13 @@ vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon
 versions = {}
 feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith('.png'))
 drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw')]
-audio.append('my_valim_bokom_na_medvede_16_bit')
-for path in scripts+['drift.js']+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
+audio.extend(['my_valim_bokom_na_medvede_16_bit','holodno_v_lesu_16_bit'])
+frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock')]
+for path in scripts+['drift.js','frost.js']+frost+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
     data = files[path].read_bytes()
     if not data or data.startswith(b'version https://git-lfs'): raise SystemExit(path)
-    if path in feast or path in drift:
+    if path in feast or path in drift or path in frost:
         if data[:8] != bytes.fromhex('89504e470d0a1a0a') or min(struct.unpack('>II',data[16:24])) < 16: raise SystemExit(path)
     elif path.endswith('.png'):
         w,h,n,frames = (623,623,1,[path]) if path in vinyl else sheets[path[4:-4]]
@@ -39,7 +40,7 @@ source='window.pagesVersions='+json.dumps(versions,ensure_ascii=False,indent=1)+
 source+="""{
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&k!=='drift.js').map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['drift.js','frost.js'].includes(k)).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag

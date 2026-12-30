@@ -4,8 +4,8 @@ window.pagesVersions={
   15156
  ],
  "art.js": [
-  "89e9a73bd20bae55261b",
-  9471
+  "26df1772ba9830815e91",
+  9495
  ],
  "cells.js": [
   "3ad9fda6c2d0f1c4990a",
@@ -20,16 +20,16 @@ window.pagesVersions={
   10973
  ],
  "chapter.js": [
-  "59c0036dc4a66f222d87",
-  28584
+  "cc535b939d52dbc406b6",
+  28725
  ],
  "events.js": [
-  "505896e173d19730ae7b",
-  26222
+  "775e9b11900867ef3890",
+  26310
  ],
  "market.js": [
-  "5a174d316efe90d82ac6",
-  10311
+  "ccfc4b419efde5230a6c",
+  10388
  ],
  "work.js": [
   "b00d706ec8882a0bba38",
@@ -52,8 +52,8 @@ window.pagesVersions={
   13855
  ],
  "nature10.js": [
-  "2cf675d4e8803edbc3c0",
-  13821
+  "c2bd288b1da9a5222646",
+  14230
  ],
  "entry.js": [
   "db5d84c6f076e920c50f",
@@ -76,8 +76,8 @@ window.pagesVersions={
   34707
  ],
  "story93.js": [
-  "181b424b1dffb099a88d",
-  9829
+  "8c9a8d08b74395309995",
+  10911
  ],
  "stage94.js": [
   "96ae3d67c3b98fd3c2c8",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "b690a77bc9137afb0538",
-  31431
+  "087ed40636bc52d315f1",
+  32076
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,12 +120,40 @@ window.pagesVersions={
   27416
  ],
  "game.js": [
-  "035ec42f621a04039c23",
-  46580
+  "7d1199b65e5fbdc702ed",
+  47289
  ],
  "drift.js": [
-  "b88305c46527a87029af",
-  33483
+  "9bc53433ea44077aeb69",
+  33581
+ ],
+ "frost.js": [
+  "9b90b436d3acdc6c170f",
+  21306
+ ],
+ "art/frost/banks.png": [
+  "2e221d5e39ad3158f428",
+  3087235
+ ],
+ "art/frost/north.png": [
+  "7e3beffcd0a58b256490",
+  3754591
+ ],
+ "art/frost/horizon.png": [
+  "ea76be7f8101d7262ef5",
+  3058680
+ ],
+ "art/frost/nik.png": [
+  "dd412705bb99d8247775",
+  3220742
+ ],
+ "art/frost/glass.png": [
+  "bc5bd7d233b614bc0d8c",
+  2902237
+ ],
+ "art/frost/rock.png": [
+  "b93b227ba5d2dec1d361",
+  3671831
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -1438,12 +1466,16 @@ window.pagesVersions={
  "art/my_valim_bokom_na_medvede_16_bit.mp3": [
   "82e28a4a825d23b76abf",
   4409948
+ ],
+ "art/holodno_v_lesu_16_bit.mp3": [
+  "655794ecc482d8fc3290",
+  3962396
  ]
 };
 {
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&k!=='drift.js').map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['drift.js','frost.js'].includes(k)).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag

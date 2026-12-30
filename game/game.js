@@ -136,7 +136,7 @@ function marchCue194(){
 function audio(){
  forestAudio()
  if(scene==='drift')return soundVI()
- target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='winter'?(winterVII.ready?'holodno_v_lesu_16_bit':''):scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(flare193A>0)target=''
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
@@ -218,6 +218,7 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='winter'&&k!=='winter')winterVII=null
  if(scene==='drift'){
   music.pause();setLevel(0);track=target=''
   if(k!=='drift'){window.courseVI?.leave();driftVI=null}
@@ -268,7 +269,7 @@ function start(resume=false){if(!resume)db.forestTime=0;
  restore135()
  seedTrail();go('play')}
  else go('dawn')}
-function pause(){arrows93="";if(scene=='hut')return;if(!['dawn','morning','march','promise','drift','fifth','forbidden','interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
+function pause(){arrows93="";if(scene=='hut')return;if(!['dawn','morning','march','promise','drift','winter','fifth','forbidden','interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
  hush();if(scene=='work'){w.held=null;w.grace=['fox','ready','alarm','blast','cool'].includes(w.mode)?0:.75;w.to=null}quietStop();focusIndex=0;paused=!paused;buttons=[];clearInput86();panel='';save();audio()
  if(scene==='interlude')feastV.suspend(paused,db.volume/10,db.rhythmLag||0)}
 function label(s,x,y,size=14,color=white,align='center',family='sans-serif',line=3){
@@ -423,6 +424,7 @@ function restart(){if(panel=='confirm'){
  iv=actIV=puzzleIV=w=trip=b=basket=null
  save();start()}
  else if(scene==='drift')startVI()
+ else if(scene==='winter')startVII()
  else if(['fifth','forbidden'].includes(scene))fifth93()
  else if(['morning','march','promise'].includes(scene))go('morning')
  else if(scene==='interlude')feast204()
@@ -454,7 +456,7 @@ function menu(){
  label('ВЕЛИКИЙ ПРИТОП',320,88,49,'#ac3420','center','serif',10)
  label('ВЕЛИКИЙ ПРИТОП',320,83,49,gold,'center','serif',4)
  if(gate)return
- const saved=db.slot||db.camp
+ const saved=db.slot||db.camp||db.stage===7
  let row=saved?138:151
  const entry=(name,fn,size=15)=>{button(name,125,row,211,34,fn,buttons.length===focusIndex,size);row+=37}
  entry(saved?'Продолжить':'Начать игру',continueRun,17)
@@ -505,7 +507,11 @@ function overlay(){
  button(db.cleared&&db.complete2?'III   Драм для Ивана':'III   Пройди вторую',320,177,330,32,()=>{if(db.cleared&&db.complete2)beginRoad(!!db.road)})
  button(ivOpen()?'IV   Разборки с лисой':'IV   Пройди третью',320,214,330,32,()=>{if(ivOpen())go('morning')})
  button(unlockV()?'V   А теперь поёт Медведь':'V   Пройди четвёртую',320,251,330,32,fifth93,false,13)
- if(db.complete5){
+ if(db.complete6){
+  button('VI   На Медведе',203,289,132,32,startVI,false,12)
+  button('VII   Холодно в лесу',348,289,150,32,()=>startVII(),false,12)
+  button('Назад',463,289,73,32,()=>panel='',false,12)
+ }else if(db.complete5){
   button('VI   На Медведе',235,289,155,32,startVI,false,13)
   button('Назад',405,289,140,32,()=>panel='')
  }else button('Назад',320,291,180,32,()=>panel='')
@@ -566,7 +572,7 @@ function draw(){
  buttons=[]
  if(scene=='hut')return drawHut()
  const speaking=speech&&!paused
- if(scene==='drift')drawVI();else if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
+ if(scene==='winter')drawVII();else if(scene==='drift')drawVI();else if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
  else if(cuts86[scene]||scene=='promise')cutDraw()
  else if(scene=='ride'||scene=='roadEnd')drawRoad()
  else if(bonusScenes.includes(scene))drawBonus()
@@ -603,6 +609,7 @@ function tick(dt){
  }
  if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();noticeTick134(dt);t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
+ if(scene==='winter'){if(winterVII.ready)window.frostVII.tick(winterVII,dt);return}
  if(scene==='drift'){if(driftVI.ready)window.courseVI.tick(driftVI,dt);return}
  if(chapterVScenes.includes(scene))return tickV93(dt)
  if(ivScenes.includes(scene))return ivTick(dt)
@@ -641,7 +648,7 @@ function unlock(){
  if(ctx&&ctx.state!='running')ctx.resume().catch(()=>{})
  }catch{}
  if(retry)audio()}
-function inMenu(){return paused||!!panel||scene==='drift'&&!!(driftVI.done||driftVI.finish==='lost'||driftVI.endError||driftVI.blocked||driftVI.error||music.error)||!speech&&(scene=='search'&&!!puzzleIV||['interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
+function inMenu(){return paused||scene==='winter'&&!!(winterVII.error||winterVII.end)||!!panel||scene==='drift'&&!!(driftVI.done||driftVI.finish==='lost'||driftVI.endError||driftVI.blocked||driftVI.error||music.error)||!speech&&(scene=='search'&&!!puzzleIV||['interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
 let cardUntil134=0
 function activate(b){
  if(b?.card){
@@ -679,6 +686,7 @@ function action(k){
  if(scene=='shop'&&!vinylShop&&focusIndex>0&&focusIndex<=6){selected=focusIndex-1;ttl=0}
  return}
  if(scene=='intro'&&['enter','space','use'].includes(k)){go('exit');return}
+ if(scene==='winter'){if(winterVII.ready)window.frostVII.key(winterVII,k);return}
  if(scene==='drift'){keys[k]=true;return}
  if(ivScenes.includes(scene)){ivKey(k);return}
  if(scene=='ride'){if(trip.started&&!trip.finished)roadKey(k);return}
@@ -709,7 +717,7 @@ function pauseDirection(e){
 // Keep physical aliases independent. Releasing W must not cancel ArrowUp.
 const held147=new Map()
 function input147(code){
- if(code==='KeyW'&&['drift','sweet','search'].includes(scene))return 'jump'
+ if(code==='KeyW'&&['drift','winter','sweet','search'].includes(scene))return 'jump'
  return map[code]
 }
 window.onkeydown=e=>{
@@ -728,14 +736,14 @@ window.onkeydown=e=>{
  if(!k||e.code==='KeyQ'&&scene!=='ride')return
  e.preventDefault()
  if(e.repeat)return
- if((scene==='sweet'||scene==='drift')&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
+ if((scene==='sweet'||scene==='winter'||scene==='drift')&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
  action(scene==='ride'&&e.code==='KeyE'?'castR':k)
 }
 function release(k,cancel=false){if(k=='space'&&scene=='play')keys.jump=false;keys[k]=false;if(!paused&&scene=='work')workUp(k,cancel)}
 window.onkeyup=e=>{
  const k=input147(e.code)
  if(!k)return
- if(scene==='sweet'||scene==='drift'){
+ if(scene==='sweet'||scene==='winter'||scene==='drift'){
   held147.delete(e.code)
   for(const v of held147.values())if(v===k)return
  }

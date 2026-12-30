@@ -13,7 +13,7 @@ function chooseVI(){
  const titles=['I   Под драм легко','II   Ремесло','III   Везде пляшу','IV   Глухая чаща','V   А теперь поёт Медведь','VI   На Медведе','VII   Холодно в лесу','VIII   Древнерусская душа','IX   Леший','X   Притоптать']
  titles.forEach((name,i)=>{
   const x=i<5?230:410,y=106+33*(i%5)
-  if(i<6)button(name,x,y,172,30,()=>visitVI(i+1),false,i===4?11:13)
+  if(i<7)button(name,x,y,172,30,()=>visitVI(i+1),false,i===4?11:13)
   else label(name,x,y,11,'#b19e88')
  })
  label('Без наград и сохранения',320,258,12,gold)
@@ -32,6 +32,37 @@ function visitVI(n){
  if(n===4)go('morning')
  if(n===5)fifth93()
  if(n===6)startVI()
+ if(n===7)startVII()
+}
+let winterVII,loadVII
+function winterResources(){
+ if(!loadVII)loadVII=new Promise((ok,fail)=>{
+  const tag=document.createElement('script')
+  tag.onload=ok;tag.onerror=fail
+  tag.src='frost.js?v='+window.pagesVersions['frost.js'][0]
+  document.head.appendChild(tag)
+ }).catch(e=>{loadVII=null;throw e})
+ return loadVII.then(()=>window.frostVII.prepare())
+}
+function startVII(resume=false){
+ if(!rehearsal&&!db.complete6)return
+ if(!resume)delete db.winter
+ const r=winterVII={ready:false}
+ db.stage=7;go('winter');save()
+ winterResources().then(()=>{
+  if(scene!=='winter'||winterVII!==r)return
+  window.frostVII.begin(r,db.winter);r.ready=true;audio()
+ }).catch(e=>{r.error=true;console.warn('VII',e)})
+}
+function drawVII(){
+ const r=winterVII
+ if(r.ready)window.frostVII.draw(r)
+ else{
+  c.drawImage(A.wildbear0,263,124,114,86)
+  label('VII   •   Холодно в лесу',320,100,21,gold)
+  if(r.error)button('Повторить загрузку',320,250,218,42,()=>startVII(true))
+  else label('Прокладываем тропу…',320,244,16)
+ }
 }
 const driftTrack='my_valim_bokom_na_medvede_16_bit'
 let driftVI,loadVI
