@@ -79,6 +79,48 @@ header{position:relative;order:-1;left:0;right:auto;top:auto;margin:1% 1% 0}
 canvas{top:73%;height:26%}
 h2{font-size:3.3cqw}
 }
+.cel{position:absolute;contain:layout paint;will-change:transform;background-repeat:no-repeat;filter:drop-shadow(0 .22cqw .15cqw #26120576)}
+#look,.watching #owl,.watching #blink{visibility:hidden}
+.watching #look{visibility:visible}
+aside,#status,#meter,progress{transition:opacity .85s}
+.done :is(aside,#status,#meter,progress){opacity:0;pointer-events:none}
+#seq,#next{display:flex;align-items:center;justify-content:center;position:absolute;inset:23% 10% auto;height:23%;gap:.55cqw;font:bold 4.5cqw/1 Arial;color:#ffe9b7}
+#seq span,#next span{position:relative;text-align:center;width:5.7cqw;line-height:5.6cqw;background:#200f0cbb;border-radius:.9cqw;box-shadow:inset 0 0 0 1px #ffda8288}
+#seq span.active{color:#291706;background:#ffdc75;box-shadow:0 0 .7cqw #ffd777;transform:translateY(-.25cqw)}
+#seq.sing span.active{background:#a7ffbe;box-shadow:0 0 .7cqw #82ff9b}
+#seq span:is(.hit,.miss){box-shadow:inset 0 0 0 1px currentColor}
+#seq span.hit{color:#98f1ab;background:#10371c}
+#seq span.miss{color:#ffc4b2;background:#802418}
+#seq .hit:after,#seq .miss:after{content:'✓';font:bold 1.8cqw Arial;position:absolute;right:.05cqw;top:-.55cqw;color:white;text-shadow:0 1px 3px black}
+#seq .miss:after{content:'×'}
+#next{top:48%;height:14%;font-size:2.9cqw;color:#ffdc9b}
+#next:empty{display:none}
+#next:before{content:'Далее';font:600 1.8cqw system-ui;margin-right:1cqw}
+#next span{width:3.85cqw;line-height:3.4cqw;box-shadow:none;background:none}
+canvas{top:63%;height:28%;left:13%;width:74%}
+#pads{top:23%;height:44%;left:-24%;right:-24%;gap:1cqw}
+#pads button{width:11cqw;pointer-events:auto}
+#pads button:nth-child(3){margin-left:auto}
+#pads{pointer-events:none}
+.done #pads button{pointer-events:none}
+@media(max-width:850px) and (orientation:portrait){
+aside{height:61cqw;margin-top:-8%;background-position:center 38%;background-color:#2b170f}
+#seq,#next{left:3%;right:3%}
+#seq{top:21%;height:12%;font-size:5.6cqw}
+#seq span{width:7cqw;line-height:7cqw}
+#next{top:34%;height:9%;font-size:4.7cqw}
+#next span{width:5.6cqw;line-height:4.8cqw}
+#next:before{font-size:3cqw}
+canvas{top:44%;height:20%;width:94%;left:3%}
+#pads{top:66%;height:31%;left:4%;right:4%;gap:6%}
+#pads button{width:17cqw}
+#pads button:nth-child(3){margin-left:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+#next:before{font-size:2.3cqw}
+#pads button:after{inset:-3px}
+#status{bottom:.5%}#feedback:not(:empty){bottom:320%;font-size:10px}
+}
 </style>
 <main><section>
 <div id="glade" aria-hidden="true"></div>
@@ -86,11 +128,11 @@ h2{font-size:3.3cqw}
 <div id="meter">Сытость<div id="food" role="meter" aria-label="Сытость Медведя" aria-valuemin="0" aria-valuemax="12"><i></i><i></i><i></i><i></i></div></div></header>
 <aside><h2 id="mode">Слушай и повторяй</h2>
 <div id="pads"><button data-k="L">←</button><button data-k="D">↓</button><button data-k="U">↑</button><button data-k="R">→</button></div>
-<div id="seq"></div><canvas></canvas></aside>
+<div id="seq"></div><div id="next"></div><canvas></canvas></aside>
 <div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div></section>
 <progress id="progress" value="0" max="155716"></progress>
 <footer><button id="play">Начать</button><button id="reset">Сначала</button><span id="clock"></span><label>Звук <input type="range" id="vol" value="65"></label></footer>
-<p>Золотые стрелки играет Феофан. Зелёные повторяй на светлой черте. Подойдут стрелки, WASD или кнопки на экране. Пробел ставит игру на паузу. Попади в ¾ фразы, чтобы получить угощение. Для сытости хватит 12 порций.</p>
+<p>Сверху видна вся фраза, под ней заранее появится следующая. Золотые стрелки играет Феофан. Зелёные повторяй на светлой черте. Подойдут стрелки, WASD или кнопки на экране. Пробел ставит игру на паузу. Попади в ¾ фразы, чтобы получить угощение. Для сытости хватит 12 порций.</p>
 <details><summary>Настройка ритма в миллисекундах</summary>
 <label>Допуск ± <input type="range" id="tolerance" min="55" max="105" value="95"><output></output></label>
 <label>Запаздывание ввода <input type="range" id="offset" min="-120" max="120" value="0"><output></output></label>
@@ -98,9 +140,9 @@ h2{font-size:3.3cqw}
 <p>Если стабильно опаздываешь на 60 мс, поставь запаздывание +60. Положительный сдвиг показа задерживает изображение. Для проверки новой настройки начни сначала.</p></details>
 <audio id="song" preload="auto"></audio>
 </main>
-<script src="pages.js?v=20.2"></script>
+<script src="pages.js?v=20.3"></script>
 <script>
-const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.2')
+const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.3')
 for(const src of ['bear-map.js','bear-core.js','bear20.js']){
  const tag=document.createElement('script')
  tag.async=false

@@ -18,7 +18,7 @@ for(const [i,r] of rounds.entries()){
   for(const [j,[key,demo,hint,answer]] of r.notes.entries()){
     assert('LDUR'.includes(key))
     assert(demo>=r.demo && demo<r.answer && answer>=r.answer)
-    assert(answer-hint===930)
+    assert(answer-hint===1800)
     if(j)assert(answer>r.notes[j-1][3]+210 && demo>r.notes[j-1][1])
   }
 }

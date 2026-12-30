@@ -92,8 +92,8 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "840a2958ffb12d53f5cd",
-  26039
+  "9ad610648f1b1bfb401f",
+  26381
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -114,6 +114,10 @@ window.pagesVersions={
  "art/feast/bear.png": [
   "d68c8b0e21854e32f9b8",
   760627
+ ],
+ "art/feast/bites.png": [
+  "c2271f39676be2408b39",
+  164226
  ],
  "art/feast/blink.png": [
   "d2eae72379ecf5b33df8",
@@ -139,9 +143,17 @@ window.pagesVersions={
   "d73ef6a926cb38e62789",
   246611
  ],
+ "art/feast/eat.png": [
+  "1ddc660f16607e6be0fd",
+  1985129
+ ],
  "art/feast/honey.png": [
   "446f9cc3cca4d1795676",
   220236
+ ],
+ "art/feast/host.png": [
+  "845358886475bf843776",
+  1526859
  ],
  "art/feast/key.png": [
   "6b2011d2d36e59290eff",
@@ -150,6 +162,10 @@ window.pagesVersions={
  "art/feast/left.png": [
   "a20e5a470693c0b71ccc",
   321643
+ ],
+ "art/feast/look.png": [
+  "9eefa832330f7441cea5",
+  264920
  ],
  "art/feast/lute.png": [
   "f8e4f520af406fe11cf8",
@@ -171,6 +187,10 @@ window.pagesVersions={
   "f24c3bd07ab1b75ae8bb",
   265550
  ],
+ "art/feast/pass.png": [
+  "67e5a9b9c25fc8c48f44",
+  1856888
+ ],
  "art/feast/paw.png": [
   "28d869ac8b74711ba8ff",
   191522
@@ -187,29 +207,37 @@ window.pagesVersions={
   "aa91b1b5678a0d060ab4",
   235099
  ],
+ "art/feast/strum.png": [
+  "ac6dde50d4a6d5e2babe",
+  1797646
+ ],
  "art/feast/stump.png": [
   "d7864c869afe5452d819",
   218134
+ ],
+ "art/feast/vocals.png": [
+  "d1872b8ff992e63758b3",
+  2157656
  ],
  "art/feast/wagon.png": [
   "907861617da37fbd1c6d",
   332355
  ],
  "bear20.html": [
-  "e3a8155d561dbc9740fe",
-  9034
+  "381d6206a126838faef1",
+  11604
  ],
  "bear-map.js": [
-  "a173fb6c1e50da539fd8",
-  5711
+  "e721579b5599882a0b4e",
+  5709
  ],
  "bear-core.js": [
   "6e645884902682603b72",
   2470
  ],
  "bear20.js": [
-  "2ec473d80097a2645cdc",
-  7563
+  "1561fa666e8aade58cf5",
+  13807
  ],
  "art/bear20.mp3": [
   "c4c08cebef7ca0d85326",
