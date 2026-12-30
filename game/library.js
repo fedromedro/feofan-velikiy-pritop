@@ -237,5 +237,9 @@ const sheets={
 "prologue/woods":[1672,941,1,["introWoods"]],
 "prologue/cottage":[1672,941,1,["introCottage"]],
 "prologue/foreground":[627,627,2,[["introBranch",0,80,625,470],["introGrass",2,119,615,426],["introCloud",10,190,607,185],["introFern",8,38,575,532]]],
-"prologue/letter_poses":[2172,724,1,["introLetterPoses"]]
+"prologue/letter_poses":[2172,724,1,["introLetterPoses"]],
+"concert/voice":[256,256,3,["bandvoice0", "bandvoice1", "bandvoice2", "bandvoice3", "bandvoice4", "bandvoice5", "bandvoice6", "bandvoice7", "bandvoice8"]],
+"concert/keys":[256,256,3,["bandkeys0", "bandkeys1", "bandkeys2", "bandkeys3", "bandkeys4", "bandkeys5", "bandkeys6", "bandkeys7", "bandkeys8"]],
+"concert/kit":[256,256,3,["bandkit0", "bandkit1", "bandkit2", "bandkit3", "bandkit4", "bandkit5", "bandkit6", "bandkit7", "bandkit8"]],
+"concert/paws":[256,256,3,["bandpaws0", "bandpaws1", "bandpaws2", "bandpaws3", "bandpaws4", "bandpaws5", "bandpaws6", "bandpaws7", "bandpaws8"]]
 }

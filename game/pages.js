@@ -1,7 +1,7 @@
 window.pagesVersions={
  "library.js": [
-  "d759a4248df0b8ee70ad",
-  14572
+  "5388276dcb1f1ca3fb5f",
+  15156
  ],
  "art.js": [
   "85053ed7a5412adc5644",
@@ -92,16 +92,24 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "e0d65e66bd636349a34f",
-  26938
+  "ee27f63673c55a1b22e7",
+  27498
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
+ "concert-map.js": [
+  "97fb3d167d2d488cc221",
+  13839
+ ],
+ "concert.js": [
+  "26d32ae7d82a90918c65",
+  4631
+ ],
  "game.js": [
-  "6700e0296e37981da520",
-  44134
+  "6c80e7ad5248f989a3e8",
+  43758
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
@@ -1282,6 +1290,22 @@ window.pagesVersions={
  "art/prologue/letter_poses.png": [
   "c37d510f494e7a067380",
   1316862
+ ],
+ "art/concert/voice.png": [
+  "65ea7e58535f2ac72588",
+  575587
+ ],
+ "art/concert/keys.png": [
+  "5d7925ee52632dfffa7e",
+  616260
+ ],
+ "art/concert/kit.png": [
+  "f96856baf02bd7fbf64d",
+  623284
+ ],
+ "art/concert/paws.png": [
+  "b6f22a8e515d03278e72",
+  584838
  ],
  "art/Kabi be ne bilo bi dramu (Version 2).mp3": [
   "a7949bb1575e94d836a7",

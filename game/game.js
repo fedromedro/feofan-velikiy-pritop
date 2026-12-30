@@ -205,6 +205,7 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(k==='menu'&&track===menuTheme151)music.loop=true
  if(scene==='interlude'&&k!==scene&&feastFrame204){
   feastFrame204.remove();feastFrame204=null;window.focus()
  }
@@ -415,13 +416,7 @@ function menu(){
  rect(x,263,4,35,'#713520');rect(x+1,263,1,34,'#f2973e')
  for(let j=0;j<3;j++)rect(x+1,264+j*11,2,2,ink)}
  if(db.meta.lights)stageLights()
- for(let x of [300,410,535])shadow(x,276,34)
- let laser=!reduce&&t%12>11.32
- pose('dance',laser?3:[0,1,2,3,2,1][Math.floor(t*5)%6],535,276,126)
- if(laser)for(let [x,y] of eyes(535,276,126,1)){c.beginPath();c.moveTo(x,y);c.lineTo(x+106,y-76);c.lineWidth=2.6;c.strokeStyle='#20ff52';c.stroke();c.lineWidth=1;c.strokeStyle='#d2ff7a';c.stroke()}
- pose('keys',[0,1,2,1][Math.floor(t*6)%4],410,276,116,-1)
- pose('strum',Math.floor(t*6)%4,299,276,115)
- 
+ drawConcert181()
  let r=248+16*S(t*2),f=562+40*S(t*.95)
  shadow(r,299,16);shadow(f,300,17)
  animal(0,r,298,1,true);animal(7,f,300,Math.cos(t*.95)>0?1:-1,abs(Math.cos(t*.95))>.55)
