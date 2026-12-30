@@ -220,7 +220,7 @@ function advance(){
 function go(k){hush();
  if(scene==='drift'){
   music.pause();setLevel(0);track=target=''
-  if(k!=='drift')driftVI=null
+  if(k!=='drift'){window.courseVI?.leave();driftVI=null}
  }
  if(inspect181)document.getElementById('concertDebug').hidden=k!=='menu'
  if(k==='menu'&&track===menuTheme151)music.loop=true
@@ -641,7 +641,7 @@ function unlock(){
  if(ctx&&ctx.state!='running')ctx.resume().catch(()=>{})
  }catch{}
  if(retry)audio()}
-function inMenu(){return paused||!!panel||scene==='drift'&&!!(driftVI.finish||driftVI.blocked||driftVI.error||music.error)||!speech&&(scene=='search'&&!!puzzleIV||['interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
+function inMenu(){return paused||!!panel||scene==='drift'&&!!(driftVI.done||driftVI.finish==='lost'||driftVI.endError||driftVI.blocked||driftVI.error||music.error)||!speech&&(scene=='search'&&!!puzzleIV||['interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
 let cardUntil134=0
 function activate(b){
  if(b?.card){

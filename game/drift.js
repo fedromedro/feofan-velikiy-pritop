@@ -45,7 +45,8 @@ window.courseVI=(()=>{
   cell.width=0
  }
  function prepare(){
-  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port])=>{
+  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call])=>{
+   assets.call=call
    await split(crew,3,[0,410,806,crew.height],'r')
    await split(wood,4,[0,R(wood.height/2),wood.height],'w')
    await split(bank,3,[0,418,836,bank.height],'b',[[],[],[0,412,819,bank.width]])
@@ -111,7 +112,7 @@ window.courseVI=(()=>{
    }
   }
   decor.push({t:marks.fall,x:-1.35,k:'w1',h:620,fall:true})
-  for(const [t,birds] of [[marks.flock,true],[marks.herd,false],[51.446,false],[104.826,true]]){
+  for(const [t,birds] of [[marks.flock,true],[marks.herd,false],[51.446,false],[cues.birds,true]]){
    for(let i=0;i<(birds?11:4);i++){
     const side=i%2?1:-1
     decor.push({t:t+i*.105,x:side*(.06+rng()*.63),dir:side,mob:birds?'festival':i%3===0?'crew1_':i===1?'vixen':'hop',h:birds?27:i%3===0?66:44})
@@ -133,8 +134,14 @@ window.courseVI=(()=>{
   return table[i]+(a-i)*(table[i+1]-table[i])
  }
  function begin(r){
+  prefetchEnd()
   for(const o of objects)o.picked=false
   Object.assign(r,{hand:1,swap:-1,grooves:[],plant:0,x:0,v:0,turn:0,slide:0,cam:0,yaw:0,hit:0,hp:maxHP(),gathered:0,next:0,out:0,edge:0,wet:0})
+  if(r.resumeEnd){
+   const result=r.resumeEnd
+   Object.assign(r,{finish:'snow',time:result.duration,hp:result.hp,gathered:result.gathered,
+    out:result.next?exitAt:2.65,done:!!result.next,buried:true})
+  }
  }
  function move(r,dt){
   const t=r.time,steer=+!!keys.right-!!keys.left
@@ -183,11 +190,8 @@ window.courseVI=(()=>{
  }
  function tick(r,dt){
   if(r.finish){
-   r.out+=dt
-   if(r.finish==='snow'&&r.out>=2.65&&!r.buried){
-    r.buried=true
-    window.dispatchEvent(new CustomEvent('drift:buried'))
-   }
+   if(r.finish==='snow')advanceEnd(r,dt)
+   else r.out+=dt
    return
   }
   if(music.seeking||track!==driftTrack||!Number.isFinite(music.duration))return
@@ -197,7 +201,12 @@ window.courseVI=(()=>{
   }
   if(!r.finish&&music.ended){
    r.finish='snow';r.out=0
-   if(!rehearsal){db.complete6=true;save()}
+   clearInput86();buttons=[];focusIndex=0
+   sfx(118,.49,34,'sine',.043);noise(.48,.9,.071)
+   if(!rehearsal){
+    db.snowVI={duration:r.time,hp:r.hp,gathered:r.gathered}
+    save()
+   }
   }
  }
  // Paint a periodic surface once. Project texels at their world depth.
@@ -281,14 +290,16 @@ window.courseVI=(()=>{
  function collision(r){
   const gap=Math.max(0,music.duration-r.time),s=scale(gap)
   const x=project(r,gap,s),y=horizon+span*s
-  const age=r.out
   blit(assets.s0,x,y+20*s,216*s,1)
-  if(age<.68){
-   c.save()
-   c.translate(0,130*smooth(0,.5,age));crew(r);c.restore()
+  crew(r)
+  if(assets.impact&&r.time>=cues.close-.18){
+   const u=smooth(cues.close-.18,cues.close+.14,r.time)
+   plate(0,u,1.05+.048*smooth(cues.close,music.duration,r.time),-r.x*13)
   }
-  if(r.finish!=='snow')return
-  const rise=smooth(0,.29,age)
+ }
+ function plume(age){
+  const x=320
+  const rise=smooth(.35,1.25,age)
   blit(assets.s1,x,373+150*(1-rise),223,1)
   blit(assets.s0,x-125,433+142*(1-rise),201,1)
   if(age<1.9){
@@ -362,7 +373,7 @@ window.courseVI=(()=>{
  }
  const ridge=[[72,65],[89,70],[136,54],[149,57],[207,31],[265,17],[275,32],[286,32],[310,45],[339,29],[355,25],[365,15],[421,36],[450,49],[479,58],[489,54],[509,64],[550,51]]
  function landscape(r){
-  const t=r.time,mountains=smooth(32,86,t),winter=smooth(91,148,t)
+  const t=r.time,mountains=smooth(cues.first,cues.call,t),winter=smooth(cues.quiet,cues.gusts[0],t)
   const sky=assets.range
   const dx=-68+32*S(r.yaw*.45)-r.cam*7
   // The saddle rises behind the treeline. Clip to the actual ridgeline
@@ -380,7 +391,7 @@ window.courseVI=(()=>{
    c.drawImage(sky,0,515,1536,509,0,0,550,182);c.restore()
   }
   const bank=clamp(2*r.slide-.7*r.v,-3,3)
-  const frost=smooth(88,144,t)
+  const frost=smooth(cues.call,cues.ice,t)
   c.fillStyle='rgb('+R(123+55*frost)+','+R(139+61*frost)+','+R(50+179*frost)+')'
   c.fillRect(0,126,640,235)
   const turf=ground(t)
@@ -405,7 +416,8 @@ window.courseVI=(()=>{
    c.drawImage(turf,0,v,1024,slice,u,y,w,2)
   }
   const glow=c.createLinearGradient(0,126,0,184)
-  glow.addColorStop(0,t<90?'#e6d3acbb':'#b4d2ecbe');glow.addColorStop(1,'#e1edee00')
+  const chill=smooth(cues.call,cues.quiet,t)
+  glow.addColorStop(0,'rgba('+R(230-50*chill)+',211,'+R(172+64*chill)+',.74)');glow.addColorStop(1,'#e1edee00')
   c.fillStyle=glow;c.fillRect(0,126,640,58)
  }
  function level(img,height){
@@ -577,16 +589,18 @@ window.courseVI=(()=>{
   if(tip)sparks(r,x+tip,base-lift,14+14*force,side,true)
  }
  function snow(r){
-  const storm=smooth(113,169,r.time)
+  const storm=smooth(cues.cold,cues.gusts[1],r.time)
+  let gust=.32*pulse(r.time,cues.white)+.45*pulse(r.time,cues.ice)
+  for(const beat of cues.gusts)gust+=pulse(r.time,beat,2.1)
   if(storm>0){
-   const fog=c.createLinearGradient(0,40,0,268)
-   fog.addColorStop(0,'#e1efff79');fog.addColorStop(1,'#f2ffff00')
+   const fog=c.createLinearGradient(0,40,0,224)
+   fog.addColorStop(0,'#e1efff79');fog.addColorStop(.64,'#ebf6ff2b');fog.addColorStop(1,'#f2ffff00')
    c.globalAlpha=storm;c.fillStyle=fog;c.fillRect(0,0,640,268);c.globalAlpha=1
   }
-  for(let i=0;i<storm*154;i++){
+  for(let i=0;i<storm*(128+26*gust);i++){
    const z=.4+(i%11)*.1,y=(i*111+r.time*100*z)%365
-   const x=((i*223-r.time*138*z+69000)%660)-10
-   rect(x,y,2*z,z*1.6,'#f7ffffdb')
+   const x=((i*223-r.time*138*z-31*gust*z+69000)%660)-10
+   rect(x,y,(2+gust*3)*z,z*1.6,'#f7ffffdb')
   }
  }
  function hud(r){
@@ -612,20 +626,169 @@ window.courseVI=(()=>{
    }
   }
  }
+ // VI only. These paintings load behind the run, never on the title screen.
+ const plates=['impact','dig','thaw']
+ let loadingEnd=false,failedEnd=false
+ async function prefetchEnd(){
+  if(loadingEnd||plates.every(k=>assets[k]))return
+  loadingEnd=true;failedEnd=false
+  try{
+   for(const k of plates)if(!assets[k]){
+    const image=await sheetImage('drift/'+k)
+    if(scene!=='drift')return
+    assets[k]=image
+   }
+  }catch(e){failedEnd=true;console.warn('VI · финал',e)}
+  finally{loadingEnd=false}
+ }
+ // Spectral flux peaks in the supplied game recording, seconds.
+ const cues={first:38.272,call:86.682,answer:92.497,quiet:96.257,
+  birds:105.157,cold:110.632,white:119.527,ice:142.902,
+  gusts:[147.462,166.362,174.727,179.602],reveal:179.602,close:181.692}
+ function pulse(t,beat,decay=1.5){
+  const age=t-beat
+  return smooth(-.24,0,age)*(1-smooth(0,decay,age))
+ }
+ function exchange(r){
+  const t=r.time
+  if(t<cues.call||t>=cues.quiet)return
+  const reply=t>=cues.answer,start=reply?cues.answer:cues.call,end=reply?cues.quiet:cues.answer
+  const alpha=smooth(start,start+.16,t)*smooth(end,end-.19,t)
+  const im=assets.call,s=im.width/2
+  c.save();c.globalAlpha=alpha
+  // Above the horizon (107). Never enter the dialogue/input state.
+  box(122,46,396,54)
+  label(reply?'НИКОДИМ':'ФЕОФАН',320,61,12,gold)
+  const text=reply?'Не до того нынче! Как его остановить-то?!':'Никодим! Гляди, что с лесом делается!'
+  c.font='900 15px sans-serif'
+  label(text,320,82,c.measureText(text).width>374?13:15)
+  const dx=(reply?505:43)+(1-alpha)*(reply?28:-28)
+  c.drawImage(im,reply?s:0,80,s,735,dx,32+2*S(t*15),89,74)
+  c.restore()
+ }
+ // The last seconds still use audio time. Camera follows steering until impact.
+ function plate(id,alpha=1,zoom=1,dx=0,dy=0){
+  if(alpha<=0)return
+  const a=assets[plates[id>>1]],half=a.height/2
+  c.save();c.globalAlpha*=alpha
+  c.translate(320+dx,180+dy);c.scale(zoom,zoom)
+  c.drawImage(a,6,(id%2)*half+4,a.width-12,half-8,-320,-180,640,360)
+  c.restore()
+ }
+ function snowDust(z,amount){
+  c.save()
+  for(let i=0;i<58;i++){
+   const k=i%4+1,x=((127*i-z*(33+17*k))%680+680)%680-20
+   const y=(239*i+z*(24+7*k))%374-7
+   c.globalAlpha=amount*(.25+.13*k)
+   rect(x,y,k,k*.62,'#f4fcff')
+  }
+  c.restore()
+ }
+ const exitAt=19.8
+ function finishVI(r){
+  if(r.done)return
+  r.done=true;buttons=[];focusIndex=0
+  const state={location:'snowyForest',nearMountains:true,travel:'foot',bearCalm:true,
+   coldCauseKnown:false,clearingBehind:true,next:7}
+  if(!rehearsal){
+   db.complete6=true
+   db.afterVI={...state,hp:r.hp,gathered:r.gathered,duration:r.time}
+   delete db.snowVI
+   save()
+   window.dispatchEvent(new CustomEvent('drift:footpath',{detail:state}))
+  }
+ }
+ function advanceEnd(r,dt){
+  r.endError=failedEnd
+  if(!plates.every(k=>assets[k]))return
+  const old=r.out
+  r.out=Math.min(exitAt,r.out+dt)
+  if(old<2.65&&r.out>=2.65&&!r.buried){
+   r.buried=true;window.dispatchEvent(new CustomEvent('drift:buried'))
+  }
+  if(old<4.2&&r.out>=4.2)noise(.68,.53,.024)
+  if(old<6.45&&r.out>=6.45)noise(.95,.39,.02)
+  if(old<17.15&&r.out>=17.15)sfx(86,.65,48,'sine',.018)
+  if(r.out>=exitAt)finishVI(r)
+ }
+ function finale(r){
+  if(!plates.every(k=>assets[k])){
+   if(assets.impact)plate(0)
+   if(failedEnd)button('Загрузить финал ещё раз',320,299,236,40,prefetchEnd)
+   else label('Загружаем финал…',320,310,16)
+   return
+  }
+  const z=r.out
+  if(z<2.65){
+   // Same impact, seen from the side. The original plume bridges the cut.
+   const shake=4*(1-smooth(0,.42,z))
+   plate(1,1,1.04+z*.014,shake*S(71*z),shake*S(49*z))
+   plume(z)
+   if(z<1.6){
+    c.save();c.globalAlpha=smooth(1.6,1.21,z)
+    label('БА-БАХ!',342,65,41,gold,'center','serif',8);c.restore()
+   }
+  }else if(z<4.2)plate(2,1,1+.07*smooth(2.65,4.2,z))
+  else if(z<6.45)plate(3,1,1.06-.055*smooth(4.2,6.45,z))
+  else if(z<9.05){
+   plate(4)
+   const light=1-smooth(6.6,8.85,z)
+   if(light>0)for(const [x,y] of [[479,227],[544,230]]){
+    const g=c.createRadialGradient(x,y,0,x,y,16)
+    g.addColorStop(0,'#eeffb1');g.addColorStop(.24,'#8aff22');g.addColorStop(1,'#64ff2000')
+    c.save();c.globalAlpha=light;c.fillStyle=g;c.fillRect(x-16,y-16,32,32);c.restore()
+   }
+  }else plate(5,1,1+.037*smooth(9.05,exitAt,z))
+  // Three separate displacements of the snow, one per emergence.
+  for(const [at,x,y] of [[2.78,322,227],[4.2,358,255],[6.45,221,186]]){
+   const u=(z-at)/.76
+   if(u<0||u>1)continue
+   c.save();c.globalAlpha=.91*(1-u*u)
+   for(let i=0;i<34;i++){
+    const dx=((37*i)%119-59)*(1+u*1.35)
+    const dy=u*(u*182-174-i%7*17)
+    oval(x+dx,y+dy,1+i%5,1+i%3,'#ecf7ff')
+   }
+   c.restore()
+  }
+  const mist=smooth(1.38,2.52,z)*smooth(3.35,2.65,z)
+  c.save();c.globalAlpha=mist;rect(0,0,640,360,'#effaff');c.restore()
+  snowDust(z,.88-.48*smooth(2,10,z))
+  if(z>=9.05&&!r.done){
+   const lines=[[9.05,'НИКОДИМ','Ну что, навалились?'],[11.65,'ФЕОФАН','Знатно навалились...'],
+    [14.3,'НИКОДИМ','Дальше пешком, пожалуй'],[17.15,'МЕДВЕДЬ','Ур-р-р...']]
+   const i=lines.findIndex((line,j)=>z<(lines[j+1]?.[0]??exitAt))
+   const [start,name,text]=lines[i]
+   c.save();c.globalAlpha=smooth(start,start+.15,z)*smooth(lines[i+1]?.[0]??exitAt,(lines[i+1]?.[0]??exitAt)-.14,z)
+   box(136,284,368,66);label(name,320,303,13,gold);label(text,320,328,18);c.restore()
+  }
+  if(r.done){
+   box(103,14,434,62)
+   label('VI глава пройдена',320,34,19,gold)
+   label('Знатно навалились!   •   Мухоморы   '+r.gathered,320,57,15)
+   button('В меню',240,323,144,42,()=>go('menu'))
+   button('Заново',400,323,144,42,startVI)
+  }else if(!paused)button('Ⅱ',610,24,46,41,pause)
+ }
  function draw(r){
+  if(r.finish==='snow'){finale(r);return}
   r.origin=sample(world,r.time)
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low'
   landscape(r);bridge(r);tracks(r);scenery(r)
-  if(r.time>179&&Number.isFinite(music.duration))collision(r)
+  if(r.time>=cues.reveal&&Number.isFinite(music.duration))collision(r)
   else crew(r)
   snow(r)
-  c.restore();hud(r)
-  if(r.finish&&(r.finish==='lost'||r.out>2.65)){
+  c.restore();hud(r);exchange(r)
+  if(r.finish==='lost'){
    box(140,106,360,144)
-   label(r.finish==='lost'?'Сбились с дороги!':'Вот так сугроб!',320,137,22,gold)
+   label('Сбились с дороги!',320,137,22,gold)
    label('Мухоморы   '+r.gathered,320,168,16)
    button('Заново',244,211,136,42,startVI);button('В меню',396,211,136,42,()=>go('menu'))
   }
  }
- return {prepare,begin,tick,draw,marks}
+ function leave(){
+  for(const k of plates)delete assets[k]
+ }
+ return {prepare,begin,tick,draw,marks,leave}
 })()

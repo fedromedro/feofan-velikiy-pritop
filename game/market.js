@@ -9,7 +9,7 @@ function finish(){
  db.camp={hp:p.hp,time:Math.floor(p.elapsed),caps:levelCaps(p),secrets:caps.filter(([,,id])=>['sky','mist','owl'].includes(id)&&p.got.includes('01/'+id)).length}
  save()}
 function continueRun(){
- if(db.stage===6&&db.complete5)return startVI()
+ if(db.stage===6&&db.complete5)return startVI(false,db.snowVI||db.afterVI)
  if(db.stage===3&&db.finished94){trip=db.finished94;go('roadEnd');return}
  if(db.stage===5&&unlockV())return fifth93();if(db.stage==4&&ivOpen()){startIV(true);return}if(db.stage==3){beginRoad(!!db.road);return}if(db.stage==2&&db.work)beginWork(true);else if(db.stage==1&&db.slot)start(true);else if(db.camp)go('arrival');else start()}
 const merchantLines=[

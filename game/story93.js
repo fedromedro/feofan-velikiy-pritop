@@ -35,10 +35,11 @@ function visitVI(n){
 }
 const driftTrack='my_valim_bokom_na_medvede_16_bit'
 let driftVI,loadVI
-function startVI(award=false){
+function startVI(award=false,resumeEnd=null){
  if(!rehearsal&&!db.complete5)return
  db.stage=6
- driftVI={time:0,award:award===true}
+ if(!rehearsal&&!resumeEnd)delete db.snowVI
+ driftVI={time:0,award:award===true,resumeEnd}
  go('drift');save()
  if(!loadVI)loadVI=new Promise((ok,fail)=>{
   const tag=document.createElement('script')
@@ -54,6 +55,7 @@ function startVI(award=false){
 }
 function soundVI(){
  const r=driftVI
+ if(r.resumeEnd){music.pause();return}
  target=driftTrack
  if(track!==target){cue(target);music.loop=false}
  if(paused||sleeping||!r.ready||r.finish||music.ended){music.pause();return}
@@ -68,8 +70,8 @@ function soundVI(){
 function drawVI(){
  const r=driftVI
  if(r.ready)window.courseVI.draw(r)
- if(r.error||music.error||r.blocked){
-  button('Повторить запуск',320,170,215,42,()=>{track='';startVI()})
+ if(r.error||!r.resumeEnd&&(music.error||r.blocked)){
+  button('Повторить запуск',320,170,215,42,()=>{track='';startVI(false,r.resumeEnd)})
  }else if(!r.ready||!r.time)label('Медведь набирает ход…',320,160,20,gold)
 }
 function unlockV(){return !!rehearsal||!!db.complete4}

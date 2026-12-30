@@ -28,8 +28,8 @@ window.pagesVersions={
   26222
  ],
  "market.js": [
-  "25cf5719a4fd66d30887",
-  10284
+  "5a174d316efe90d82ac6",
+  10311
  ],
  "work.js": [
   "b00d706ec8882a0bba38",
@@ -52,8 +52,8 @@ window.pagesVersions={
   13855
  ],
  "nature10.js": [
-  "31e84f4551f3861415cc",
-  13551
+  "2cf675d4e8803edbc3c0",
+  13821
  ],
  "entry.js": [
   "db5d84c6f076e920c50f",
@@ -76,8 +76,8 @@ window.pagesVersions={
   34707
  ],
  "story93.js": [
-  "29f8c49d765d99e7c88f",
-  9688
+  "181b424b1dffb099a88d",
+  9829
  ],
  "stage94.js": [
   "96ae3d67c3b98fd3c2c8",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "5ee713e687728121e078",
-  30898
+  "b690a77bc9137afb0538",
+  31431
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,12 +120,12 @@ window.pagesVersions={
   27416
  ],
  "game.js": [
-  "2b7bdfef7874bc8e4653",
-  46512
+  "035ec42f621a04039c23",
+  46580
  ],
  "drift.js": [
-  "9d13834bc7c689e83b4c",
-  26874
+  "b88305c46527a87029af",
+  33483
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -158,6 +158,22 @@ window.pagesVersions={
  "art/drift/port.png": [
   "6b2d5604e5cbddee1cd3",
   2314847
+ ],
+ "art/drift/call.png": [
+  "2fa01bba568c5427261a",
+  2241476
+ ],
+ "art/drift/impact.png": [
+  "d55ffe9846fac715faf0",
+  3827901
+ ],
+ "art/drift/dig.png": [
+  "6ca882f4511016ad5110",
+  3212609
+ ],
+ "art/drift/thaw.png": [
+  "f69615d92550f9f34cb7",
+  3685983
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
