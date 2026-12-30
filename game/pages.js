@@ -44,8 +44,8 @@ window.pagesVersions={
   38590
  ],
  "room.js": [
-  "519e1ec155229e0a4c56",
-  27363
+  "46957383abe038800cfa",
+  27998
  ],
  "hearth.js": [
   "82653fe78382b075ff90",
@@ -68,16 +68,16 @@ window.pagesVersions={
   8872
  ],
  "hunt.js": [
-  "6ebc52f36e72aed23c15",
-  93783
+  "afee8fbd0b41d2610b47",
+  93806
  ],
  "update.js": [
   "b9ac5de4cec92a8b2a31",
   34771
  ],
  "story93.js": [
-  "b619ffe39921a41a3e0a",
-  7796
+  "dc0d8d49b1a1d95275c1",
+  8255
  ],
  "stage94.js": [
   "7a624c25ee6bbeb4eed5",
@@ -92,16 +92,16 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "9ad610648f1b1bfb401f",
-  26381
+  "e0d65e66bd636349a34f",
+  26938
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "game.js": [
-  "4a8e286e036bfc367f20",
-  44047
+  "6700e0296e37981da520",
+  44134
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
@@ -199,6 +199,10 @@ window.pagesVersions={
   "b6f4af8548f6df5decbf",
   337245
  ],
+ "art/feast/seek.png": [
+  "086a7e6fcf5c33d8357b",
+  1477687
+ ],
  "art/feast/silk.png": [
   "21fd5cbb397223c9632b",
   708824
@@ -223,9 +227,13 @@ window.pagesVersions={
   "907861617da37fbd1c6d",
   332355
  ],
+ "art/feast/walk.png": [
+  "69afb489ffbebc7b9f9d",
+  1587097
+ ],
  "bear20.html": [
-  "381d6206a126838faef1",
-  11604
+  "a0545ddda80d92067bbf",
+  14332
  ],
  "bear-map.js": [
   "e721579b5599882a0b4e",
@@ -236,8 +244,8 @@ window.pagesVersions={
   2470
  ],
  "bear20.js": [
-  "1561fa666e8aade58cf5",
-  13807
+  "5047835d8399f8bc0e79",
+  20468
  ],
  "art/bear20.mp3": [
   "c4c08cebef7ca0d85326",
@@ -314,6 +322,14 @@ window.pagesVersions={
  "art/vinyl/na_dvore_16_bit_label.png": [
   "2962352e6cc82fc6b588",
   1059516
+ ],
+ "art/vinyl/bear20.png": [
+  "84f784b0092aa6d1c534",
+  852281
+ ],
+ "art/vinyl/bear20_label.png": [
+  "616da056b47e42f0a25b",
+  814822
  ],
  "art/bonus/carry194.png": [
   "432e6b79d088c85d0a62",

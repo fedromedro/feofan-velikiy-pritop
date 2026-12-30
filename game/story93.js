@@ -46,13 +46,29 @@ function roar93(){
  phase+=6.283*(83+54*S(3.14*u**.56)+6*S(61*u)+17*hiss)/hz
  a[j]=Math.min(1,u*19)*(1-ease85((u-.59)/.41))*(.71+.19*S(175*u)+hiss)*Math.tanh(1.1*S(phase)+.52*S(2*phase)+.44*S(5*phase)+1.2*hiss)}
  let o=ctx.createBufferSource();o.buffer=b;voice(o,3.8,.051)}
+let feastFrame204=null
+function feast204(){
+ go('interlude')
+ music.pause();setLevel(0);track=''
+ const f=feastFrame204=document.createElement('iframe')
+ f.title='Глава V · А теперь поёт Медведь'
+ f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#101912;z-index:100'
+ f.src='bear20.html?v='+(window.pagesVersions?.['bear20.html']?.[0]||'20.4')+'&campaign=1&volume='+db.volume
+ f.onload=()=>f.focus()
+ document.body.append(f)
+}
+window.addEventListener('message',e=>{
+ if(scene!=='interlude'||!feastFrame204||e.source!==feastFrame204.contentWindow||e.origin!==location.origin)return
+ if(e.data==='feast:menu')go('menu')
+ if(e.data==='feast:purr')rumble91(1.2)
+ if(e.data==='feast:star')go('forbidden')
+})
 function tickV93(dt){
  const beat=n=>age>=n&&age-dt<n
  if(scene==='fifth'){
- if(beat(.42))say([['ФЕОФАН','Лиса послала нас в дальнюю чащу. Заяц про снег сказывал… А помните, путники жаловались, что с гор холодом тянет?'],['ФЕОФАН','Неладное что-то в лесу родимом творится, Никодимушка.'],['НИКОДИМ','Надобно самим поглядеть.']],()=>{})
  if(beat(.88))rumble91(1.43)
  if(beat(2.12))say([['ФЕОФАН','А сперва Косолапого накормим. Вишь, как живот урчит!']],()=>{})
- if(age>2.95)go('interlude')}
+ if(age>2.95)feast204()}
  if(scene!=='forbidden')return
  if(beat(2.45))say([['НИКОДИМ','Феофан... А где бочка-то особенная?'],['ФЕОФАН','Какая бочка?'],['НИКОДИМ','Та самая!'],['ФЕОФАН','Ох...']],()=>{})
  if(beat(3.43))say([['НИКОДИМ','Косолапый! Эту не трожь!']],()=>{})
@@ -62,16 +78,21 @@ function tickV93(dt){
  for(let n of [119,61,125])sfx(n,2.1,n*.55,'sawtooth',.012)}
  if(beat(9.03)){noise(.37,.95,.055);sfx(107,1.4,32,'triangle',.065)}
  if(beat(9.95))say([['НИКОДИМ','Держись, Феофанушка!']],()=>{})
- if(age>11.26)go('endV')}
+ if(age>11.26){
+  if(!rehearsal&&!db.complete5){db.complete5=true;save()}
+  go('endV')
+ }}
 function drawV93(){
- if(scene==='fifth'||scene==='forbidden'&&age<2.88){storyDrawIV();return}
- if(scene==='endV'||scene==='interlude'){
- let end=scene==='endV'
- vistaPixels(end?440:64,0,640,360,0,0,640,360)
+ if(scene==='fifth'||scene==='forbidden'&&age<2.88){storyDrawIV(scene==='forbidden');return}
+ if(scene==='interlude'){rect(0,0,640,360,'#101912');return}
+ if(scene==='endV'){
+ vistaPixels(440,0,640,360,0,0,640,360)
  rect(0,0,640,360,'#140c2aba')
- label(end?'Продолжение следует':'V. А теперь поёт медведь',320,123,32,gold,'center','serif')
- if(!end)label('Тут будет уровень „А теперь поёт медведь“',320,183,17)
- button(end?'В главное меню':'Продолжить',320,252,205,45,()=>go(end?'menu':'forbidden'),true,17);return}
+ label('Глава V пройдена',320,89,29,gold,'center','serif')
+ if(!rehearsal)label('В коллекции · «А теперь поёт Медведь»',320,136,17)
+ label('Далее · VI. Мы валим боком на медведе',320,194,17)
+ label('Продолжение следует',320,219,14,gold)
+ button('В главное меню',320,278,205,45,()=>go('menu'),true,17);return}
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  if(age<4.64){let z=reduce?0:ease85((age-2.88)/1.76)
  c.drawImage(A.rush93,-31*z,-11*z,640+62*z,360+35*z);c.restore();return}

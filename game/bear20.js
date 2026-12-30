@@ -45,6 +45,8 @@ place('closed',1430,613,186,true)
 // Fixed foot anchors in source pixels, including the outstretched hands.
 // Only the viewport changes between cels. No pose is split at a joint.
 const sheets={
+ walk:[1246,1263,1,[[39,33,349,390],[448,35,347,388],[857,32,349,391],[36,487,352,315],[435,480,361,322],[846,477,380,325],[7,892,401,290],[429,895,378,287],[824,892,410,290]]],
+ seek:[1262,1246,1,[[25,75,383,306],[425,68,385,313],[834,41,405,340],[27,468,366,281],[429,467,398,282],[848,472,394,277],[34,861,357,294],[415,845,391,310],[838,822,399,333]]],
  strum:[1254,1254,1.076,[[33,0,350,396],[451,0,350,396],[869,0,350,396],[33,409,350,405],[451,409,350,405],[869,409,350,405],[33,830,350,403],[451,830,350,403],[869,830,350,403]]],
  host:[1254,1254,.96,[[70,0,305,398,183],[475,0,300,398,578],[879,0,312,398,991],[65,413,346,405,178],[455,413,356,405,566],[884,413,315,405,984],[73,830,290,411,190],[427,830,350,411,592],[807,830,389,411,1039]]],
  vocals:[1254,1254,1.12,[]],
@@ -183,6 +185,137 @@ function write(id,value){
   if(el.textContent!==String(value))el.textContent=value
 }
 
+// The song is the clock until ended. The conversation then has its own
+// visible-time clock, independent of how fast the last notes were played.
+const params=new URLSearchParams(location.search)
+const campaign=parent!==window&&params.has('campaign')
+function tell(message){
+ if(campaign)parent.postMessage('feast:'+message,location.origin)
+}
+if(campaign){
+ $('vol').value=10*Number(params.get('volume')??5)
+ $('exit').hidden=false
+ $('exit').onclick=()=>tell('menu')
+ document.addEventListener('keydown',e=>{if(e.code==='Escape')tell('menu')})
+}
+const lines=[
+ [1,'Феофан','Ну вот, Косолапый, теперь-то сыт?'],
+ [4.1,'',''],
+ [5.4,'Никодим','Феофанушка, а ведь неспроста Лиса столько припасов натаскала.'],
+ [9.9,'Феофан','И Заяц про снег посреди лета сказывал…'],
+ [13.7,'Никодим','Да и люд деревенский на ночи студёные жаловался.'],
+ [17.9,'Феофан','Неладное что-то в лесу родимом творится.'],
+ [21.5,'Никодим','Надобно самим поглядеть, что в дальней чаще деется.'],
+ [25.8,'Феофан','Стало быть, туда и путь наш лежит.'],
+ [29.3,'','']
+]
+const search=actor('searchBear',0,0),cub=$('searchBear')
+const chest=place('open',1430,613,186,true)
+const rim=chest.cloneNode()
+rim.id='rim'
+rim.style.clipPath='polygon(0 41%,29% 56%,100% 47%,100% 100%,0 100%)'
+$('star').before(chest,cub,rim)
+let storyFrame,storyTime,lastTime,lineNumber,purred
+function restore(){
+ cancelAnimationFrame(storyFrame)
+ storyTime=0;lastTime=null;lineNumber=-2;purred=false
+ $('dialogue').onclick=null
+ $('dialogue').style.pointerEvents='none'
+ $('monk').style.rotate=$('nik').style.rotate=''
+ lid.hidden=chest.hidden=rim.hidden=cub.hidden=$('dialogue').hidden=true
+ $('closed').hidden=$('bear').hidden=false
+ glade.style.opacity=''
+ $('play').disabled=$('reset').disabled=false
+}
+const ramp=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))
+function conversation(t){
+ const j=lastBefore(lines,t,0)
+ const [start,speaker,words]=lines[j]||[0,'','']
+ if(j!==lineNumber){
+  lineNumber=j
+  write('who',speaker);write('words',words)
+  $('dialogue').hidden=!speaker
+ }
+ if(!purred&&t>=3.65){purred=true;tell('purr')}
+ const dt=t-start
+ const gesture=dt<.24?4:dt<.61?5:dt<1.17?4:3
+ monk('strum',speaker==='Феофан'?gesture:3)
+ host('host',t<1.6?[0,3,4,4,3,0][Math.floor(t*3.75)]:
+   speaker==='Никодим'&&dt<1.6?[1,2,1,0][Math.floor(dt*2.5)]:0)
+ for(const [id,person] of [['monk','Феофан'],['nik','Никодим']]){
+  const el=$(id)
+  el.style.transformOrigin='50% 95%'
+  el.style.rotate=(person===speaker?1.4*Math.sin(dt*5):.55*Math.sin(t*2))+'deg'
+ }
+ glade.classList.toggle('watching',t>6&&t<12||t>17&&t<26)
+ if(t<1)return
+ $('bear').hidden=true;cub.hidden=false
+ searchPath(t)
+}
+function storyTick(time){
+ if(!finished)return
+ if(lastTime!==null&&!document.hidden)storyTime+=(time-lastTime)/1000
+ lastTime=document.hidden?null:time
+ conversation(storyTime)
+ if(storyTime<30.6){storyFrame=requestAnimationFrame(storyTick);return}
+ fire('star',{next:'forbidden'})
+ if(campaign)tell('star')
+ else{
+  $('dialogue').hidden=false
+  write('who','Конец отдельной пробы')
+  write('words','Заставка и пластинка доступны в основной игре. Пробел — ещё раз.')
+  $('dialogue').style.pointerEvents='auto'
+  $('dialogue').onclick=toggle
+  $('play').disabled=$('reset').disabled=false
+ }
+}
+document.addEventListener('visibilitychange',()=>{lastTime=null})
+// The open chest separates into lid, cavity and nearest rim. Pivot about
+// the rear hinge. Its front wall always occludes the diving bear.
+const lid=chest.cloneNode()
+lid.id='lid'
+lid.style.clipPath='polygon(0 0,100% 0,100% 39%,87% 38%,0 48%)'
+lid.style.transformOrigin='50% 43%'
+chest.style.clipPath='polygon(0 47%,87% 37%,100% 38%,100% 100%,0 100%)'
+chest.before(lid)
+function searchPath(t){
+ const ease=(a,b)=>{const v=ramp(t,a,b);return v*v*(3-2*v)}
+ const lift=ease(14.5,15.25)
+ $('closed').hidden=lift>0
+ chest.hidden=lid.hidden=rim.hidden=!lift
+ lid.style.transform='perspective(28cqw) rotateX('+((lift-1)*164)+'deg)'
+ const out=ease(7.5,12.85), back=ease(22,26.9)
+ const dive=ease(15.1,17.6)-ease(20.1,21.95)
+ const depth=ease(6.6,10.3)
+ let x=776+618*out+127*dive-517*back
+ let y=641-126*depth+44*dive+86*back
+ let scale=1.18-.39*depth-.18*dive+.18*back
+ let sheet='walk',cell=0,turn=1
+ const step=[6,7,8,7][Math.floor(t*6)%4]
+ if(t<5.4)cell=Math.floor(t*2.7)%2
+ else if(t<6.9)cell=t>6.05&&t<6.37?1:2
+ else if(t<7.8)cell=t<7.2?3:t<7.55?4:5
+ else if(t<12.85){cell=step;y-=Math.abs(Math.sin(t*9.42))*6}
+ else if(t<22){
+   sheet='seek'
+   cell=t<13.55?0:t<14.25?1:t<15.2?2:t<15.85?3:t<16.45?4:t<17.15?5:
+     t<20.35?[6,7,8,7,6,6][Math.floor(t*5)%6]:t<20.9?5:t<21.4?4:3
+   if(cell>=6){x+=5*Math.sin(13*t);y+=6*Math.cos(9*t)}
+ }else if(t<23.2){
+   sheet='seek';cell=t<22.5?1:0
+ }else if(t<26.9){turn=-1;cell=step;y-=Math.abs(Math.sin(t*9.42))*5}
+ else{
+   sheet='seek';cell=t<27.35?0:t<27.9?3:t<28.4?0:t<29?1:2
+ }
+ search(sheet,cell)
+ // Below the lip only the inside of the box is accessible.
+ const cut=Math.max(0,(y-514)/scale)*100/sheets[sheet][3][cell][3]
+ cub.style.clipPath=dive>.35?'polygon(0 0,100% 0,100% calc(100% - '+cut+'%),0 calc(100% - '+cut+'%))':'none'
+ cub.style.transformOrigin='center bottom'
+ cub.style.transform='translate('+x/16.72+'cqw,'+y/16.72+'cqw) scale('+(turn*scale)+','+scale+')'
+ if(campaign)glade.style.opacity=1-ease(29.85,30.6)
+}
+
 function configure(){
   if(!run)return
   run.window=+$('tolerance').value
@@ -197,6 +330,7 @@ function reset(){
   run=new BearSession(chart,event=>{
     fire('cue',event)
   })
+  restore()
   finished=false
   document.querySelector('main').classList.remove('done')
   shown=null
@@ -253,7 +387,7 @@ function line(el,r){
 function karaoke(t,r,i,answer,rest){
   const next=rounds.find(item=>item.demo>t)
   const current=r||next
-  const ahead=r&&next&&t>=next.demo-3250?next:null
+  const ahead=current&&rounds[rounds.indexOf(current)+1]
   if(preview!==ahead){
     preview=ahead
     line($('next'),ahead)
@@ -263,17 +397,23 @@ function karaoke(t,r,i,answer,rest){
     line($('seq'),current)
   }
   $('seq').classList.toggle('sing',!!answer)
+  $('seq').parentElement.classList.toggle('reply',!!answer&&!rest)
+  const index=!r?0:rest?-1:answer?r.notes.findIndex(n=>!run.result.has(n)):Math.max(0,lastBefore(r.notes,t,1))
+  const notes=current?.notes||[]
+  const after=answer?ahead?.notes:notes
+  const key=n=>n?symbols[n[0]]:'·'
+  write('currentKey',key(index<0?after?.[0]:notes[index]))
+  write('nextKey',key(index<0?after?.[1]:notes[index+1]||after?.[0]))
   if(!current)return
-  const index=!r||rest?-1:answer?r.notes.findIndex(n=>!run.result.has(n)):lastBefore(r.notes,t,1)
   current.notes.forEach((note,j)=>{
     const el=$('seq').children[j]
-    const state=run.result.has(note)?run.result.get(note)?'hit':'miss':j===index?'active':''
+    const state=run.result.has(note)?run.result.get(note)?'hit':'miss':j===index?'active':index>=0&&j===index+1?'soon':''
     if(el.className!==state)el.className=state
   })
 }
 
 function paint(){
-  if(!run)return
+  if(!run||finished&&storyFrame)return
   const raw=now()
   run.advance(raw)
   const t=raw-Number($('display').value)
@@ -306,7 +446,7 @@ function tick(){
 }
 let ready=false
 async function toggle(){
-  if(!ready)return
+  if(!ready||finished&&storyTime<30.6)return
   if(finished)reset()
   if(!audio.paused)return audio.pause()
   try{await audio.play()}catch(e){if(e.name!=='AbortError')$('mode').textContent='Проверьте art/bear20.mp3'}
@@ -327,6 +467,10 @@ audio.onended=()=>{
   finished=true
   document.querySelector('main').classList.add('done')
   tick()
+  $('play').disabled=$('reset').disabled=true
+  document.querySelector('details').open=false
+  window.scrollTo(0,0)
+  storyFrame=requestAnimationFrame(storyTick)
   fire('end',{hits:run.hits,meals:run.meals,full:run.meals>=12,next:'forestDiscussion'})
 }
 audio.onerror=()=>{$('mode').textContent='Не удалось открыть art/bear20.mp3'}
@@ -337,7 +481,7 @@ resize()
 audio.src=versioned('art/bear20.mp3')
 $('play').disabled=$('reset').disabled=true
 write('play','Загрузка…')
-Promise.all([...Object.keys(sheets),'bites'].map(texture)).then(()=>{
+Promise.all([...Object.keys(sheets).map(texture),texture('bites'),chest.decode(),lid.decode(),rim.decode()]).then(()=>{
   ready=true
   $('play').disabled=$('reset').disabled=false
   reset()

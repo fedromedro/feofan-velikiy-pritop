@@ -1931,7 +1931,7 @@ function provisions192(z,front){
   stock192(j%2?'food4':'food3',x+(a-x)*u,y+(b-y)*u,j%2?17:15,58*S(Math.PI*u))
  }
 }
-function storyDrawIV(){
+function storyDrawIV(atWagon=false){
  let z=age
  if(scene==='rider'){
  let f=ease85(z/.72)*(1-ease85((z-17.26)/.84))
@@ -1961,7 +1961,7 @@ function storyDrawIV(){
  supplyWagon(481,244)
  let v=scene==='homeward'?ease85(z/2):1
  if(scene==='forbidden'){
- let u=ease85(z/2.39),x=151+261*u,y=291-56*u
+ let u=atWagon?1:ease85(z/2.39),x=151+261*u,y=291-56*u
  shadow(x,y,31);if(u<1)free94(x,y,93,1,z*8);else bearIV(4,x,y,93)}
  for(let j=0;j<4;j++){let x=j*83+68-339*(1-v)
  if(j!==1||scene!=='forbidden')shadow(x,291,27)

@@ -178,9 +178,13 @@ const records8=[
  record152(['nebo','Небо',236.933,'#182958',25,'Эх, добрый молодец, сколько же распрей людских да злобы напрасной! А ведь над всеми нами один небосвод. Песнопение сие о мире дивном да о людях, что сами себе ворогами стали'])]
 const yardDisc15=record152(['na_dvore_16_bit','На дворе',180.149,'#346754',null,
  'Эх, сколько же дивных песнопений рождается за неприметными оградами! Иной путник мимо пройдёт да ничего не приметит, а зверьё лесное уж давненько ведает, где Драм зарождается.\n\nПтицы разнесут его по свету, ветер подхватит, да за дальними лесами кто-нибудь вдруг ногой притопнет, сам того не ведая отчего!\n\nВот она, чудная сила Драма Древнерусского!'],'Тайная находка в главе IV')
-// Reserved outside the playable catalogue.
-const futureDisc15=record152(['a_teper_poet_medved_16_bit','А теперь поёт Медведь',186.965,null,null,
- 'Долго Косолапый помалкивал, да пришёл и его черёд голос подать. Уж коли запоёт — вся чаща услышит!'],'Музыкальный уровень главы V')
+const bearDisc204=record152(['bear20','А теперь поёт Медведь',155.721,'#bc7024',null,
+ `До чего ж Косолапый до песнопений охоч! Стоит ему мелодию наиграть — уж он и подпевает. А коли за песнопения ещё и гостинцами потчуют, так тут ему вовсе равных нет!
+
+Думали мы, накормим Медведя досыта да отдохнём малость. Ан нет! У Косолапого, видать, для каждого угощения в животе особое местечко припасено.
+
+Знатный из него певец вышел. Да вот прокормить такого певца — дело непростое!`],'За прохождение главы V','Нейромонах Феофан','bear20')
+records8.push(bearDisc204)
 function inherit8(){
  let m=db.meta
  if(!m)return
@@ -190,6 +194,7 @@ function inherit8(){
  if(db.complete2||m.achievements.includes('II'))m.discs.push('Remeslo')
  if(db.complete3||m.achievements.includes('III'))m.discs.push('Neon')
  if(db.complete4||m.achievements.includes("IV"))m.discs.push(ivTrack)
+ if(db.complete5)m.discs.push(bearDisc204[0])
  m.discs=[...new Set(m.discs)]}
 function owned(){return records8.filter(r=>r===dramaDisc151||db.meta.discs?.includes(r[0]))}
 function closeDisc(){
@@ -306,9 +311,9 @@ function songs8(){
  hutWood(456,106,354,192)
  if(!rows.length){label('На полке пока пусто',456,88,17);label('Заверши главу или загляни в лавку',456,118,14)}
  rows.forEach((r,j)=>{
-  const step=rows.length>8?20:rows.length>7?22:25,y=(rows.length>8?28:30)+j*step
+  const step=rows.length>9?18:rows.length>8?20:rows.length>7?22:25,y=(rows.length>9?26:rows.length>8?28:30)+j*step
   rect(288,y-Math.floor(step/2),336,step-1,r===a.disc?'#331821':'#34131894')
-  cover152(r,292,y-10,20)
+  cover152(r,292,y-Math.min(10,step/2),Math.min(20,step))
   label(r[1],323,y,15,r===a.disc?gold:white,'left')
   label(Number.isFinite(r[2])?clock8(r[2]):'–:––',615,y,14,white,'right')
   hitArea(456,y,336,step,()=>chooseDisc(r))

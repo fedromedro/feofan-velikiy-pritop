@@ -121,17 +121,63 @@ canvas{top:44%;height:20%;width:94%;left:3%}
 #pads button:after{inset:-3px}
 #status{bottom:.5%}#feedback:not(:empty){bottom:320%;font-size:10px}
 }
+
+.cue{position:absolute;top:10%;width:18%;text-align:center;color:#ffe7a7;background:linear-gradient(#562e16,#27120d);border:.22cqw solid #d88a3d;border-radius:1.6cqw;box-shadow:0 .4cqw 0 #170a04,inset 0 0 0 .28cqw #361608,inset 0 0 0 .38cqw #ab6030;font:bold 1.65cqw/1.5 Georgia;letter-spacing:.04em}
+.cue b{display:block;font:bold 9cqw/1 Arial;color:#ffdf72;text-shadow:0 .3cqw #8a400c}
+.cue:first-of-type{left:-21%}
+.cue.follow{right:-21%}
+.cue.follow b{color:#fff3cb}
+aside.reply .cue:not(.follow) b{color:#99ffb4}
+#seq span{transition:background-color .09s,transform .09s}
+#seq span.soon{box-shadow:inset 0 0 0 .2cqw #ffe08b}
+#hint{font:600 13px system-ui;color:#fed689}
+#dialogue{position:absolute;bottom:3%;left:10%;width:80%;background:linear-gradient(170deg,#361e14f7,#1d100ef5);border:.22cqw solid #d8a456;box-shadow:0 0 0 .32cqw #291109,inset 0 0 0 .35cqw #592d17;border-radius:1cqw;text-align:center;padding:1.1cqw 2cqw;font:600 2.1cqw/1.3 Georgia;color:#fff4d2}
+#dialogue strong{display:block;color:#ffce6c;font-size:.84em;letter-spacing:.08em}
+#glade img[hidden], [hidden]{display:none!important}
+.done footer,.done details,.done p{visibility:hidden}
+.done aside{pointer-events:none}
+#exit{font-size:13px}
+@media not all and (any-pointer:coarse){#pads{display:none}}
+@media(any-pointer:coarse){
+ #hint{display:none}
+ #pads{top:43%}
+ .cue{top:4%;font-size:2cqw;width:22%;line-height:1}
+ .cue b{display:inline-block;font-size:6cqw;vertical-align:middle;margin-left:.5cqw}
+ .cue:first-of-type{left:-23%}.cue.follow{right:-23%}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .cue{top:55%;width:35%;font-size:3.3cqw}
+ .cue b{display:inline-block;font-size:8cqw;vertical-align:middle;margin-left:2cqw}
+ .cue:first-of-type{left:10%}.cue.follow{right:10%}
+ #pads{top:72%;height:27%}
+ canvas{top:43%;height:12%}
+ #dialogue{bottom:auto;top:56cqw;font-size:4.7cqw;padding:4cqw;left:4%;width:92%}
+ #next span{width:5.5cqw}
+}
+@media(max-height:540px) and (orientation:landscape){
+ footer{flex-wrap:nowrap;font-size:11px;gap:4px}footer input{width:12vw}footer button{font-size:12px}
+ #feedback:not(:empty){bottom:105%;font-size:9px}
+}
+@media(orientation:landscape) and (any-pointer:coarse){
+ #feedback:not(:empty){bottom:0;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+ #status{bottom:0}
+}
+@media(orientation:landscape) and (min-height:541px) and (pointer:fine){
+ #feedback{bottom:103%;font-size:1.16cqw}
+}
 </style>
 <main><section>
 <div id="glade" aria-hidden="true"></div>
 <header><h1><small>Глава V</small>А теперь поёт Медведь</h1>
 <div id="meter">Сытость<div id="food" role="meter" aria-label="Сытость Медведя" aria-valuemin="0" aria-valuemax="12"><i></i><i></i><i></i><i></i></div></div></header>
 <aside><h2 id="mode">Слушай и повторяй</h2>
+<div class="cue">Сейчас<b id="currentKey"></b></div>
+<div class="cue follow">Затем<b id="nextKey"></b></div>
 <div id="pads"><button data-k="L">←</button><button data-k="D">↓</button><button data-k="U">↑</button><button data-k="R">→</button></div>
 <div id="seq"></div><div id="next"></div><canvas></canvas></aside>
-<div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div></section>
+<div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div><div id="dialogue" hidden><strong id="who"></strong><span id="words"></span></div></section>
 <progress id="progress" value="0" max="155716"></progress>
-<footer><button id="play">Начать</button><button id="reset">Сначала</button><span id="clock"></span><label>Звук <input type="range" id="vol" value="65"></label></footer>
+<footer><span id="hint">Стрелки · WASD</span><button id="play">Начать</button><button id="reset">Сначала</button><span id="clock"></span><label>Звук <input type="range" id="vol" value="65"></label><button id="exit" hidden>В меню</button></footer>
 <p>Сверху видна вся фраза, под ней заранее появится следующая. Золотые стрелки играет Феофан. Зелёные повторяй на светлой черте. Подойдут стрелки, WASD или кнопки на экране. Пробел ставит игру на паузу. Попади в ¾ фразы, чтобы получить угощение. Для сытости хватит 12 порций.</p>
 <details><summary>Настройка ритма в миллисекундах</summary>
 <label>Допуск ± <input type="range" id="tolerance" min="55" max="105" value="95"><output></output></label>
@@ -140,9 +186,9 @@ canvas{top:44%;height:20%;width:94%;left:3%}
 <p>Если стабильно опаздываешь на 60 мс, поставь запаздывание +60. Положительный сдвиг показа задерживает изображение. Для проверки новой настройки начни сначала.</p></details>
 <audio id="song" preload="auto"></audio>
 </main>
-<script src="pages.js?v=20.3"></script>
+<script src="pages.js?v=20.4"></script>
 <script>
-const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.3')
+const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.4')
 for(const src of ['bear-map.js','bear-core.js','bear20.js']){
  const tag=document.createElement('script')
  tag.async=false

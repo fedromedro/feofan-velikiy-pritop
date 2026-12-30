@@ -205,6 +205,9 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='interlude'&&k!==scene&&feastFrame204){
+  feastFrame204.remove();feastFrame204=null;window.focus()
+ }
  if(k==='result')approach194=0
  if(k==='arrival'&&db.stage===2)approach194=scene==='result'?age*90:0
  const leavingMelon=bonusScenes.includes(scene)&&!bonusScenes.includes(k)
@@ -477,7 +480,7 @@ function overlay(){
  button(db.cleared?'II   Ремесло':'II   Пройди первую',320,140,330,32,()=>{if(db.cleared)beginWork(!!db.work)})
  button(db.cleared&&db.complete2?'III   Драм для Ивана':'III   Пройди вторую',320,177,330,32,()=>{if(db.cleared&&db.complete2)beginRoad(!!db.road)})
  button(ivOpen()?'IV   Разборки с лисой':'IV   Пройди третью',320,214,330,32,()=>{if(ivOpen())go('morning')})
- button(unlockV()?'V   А теперь поёт медведь · в разработке':'V   Пройди четвёртую',320,251,330,32,fifth93,false,13)
+ button(unlockV()?'V   А теперь поёт Медведь':'V   Пройди четвёртую',320,251,330,32,fifth93,false,13)
  button('Назад',320,291,180,32,()=>panel='');return}
  if(panel=='confirm'||panel=='restart'){
  let full=panel=='confirm';label(full?'Новая игра?':'Повторить главу?',320,96,23,gold)
