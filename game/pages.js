@@ -76,8 +76,8 @@ window.pagesVersions={
   34771
  ],
  "story93.js": [
-  "dc0d8d49b1a1d95275c1",
-  8255
+  "4971d876edaff695d4ab",
+  7861
  ],
  "stage94.js": [
   "7a624c25ee6bbeb4eed5",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "ee27f63673c55a1b22e7",
-  27498
+  "d6033badacdd6417282b",
+  27964
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -107,9 +107,21 @@ window.pagesVersions={
   "26d32ae7d82a90918c65",
   4631
  ],
+ "bear-map.js": [
+  "e721579b5599882a0b4e",
+  5709
+ ],
+ "bear-core.js": [
+  "b884bfab967b6022a7d9",
+  3131
+ ],
+ "bear20.js": [
+  "3bdf597a389a54a818e2",
+  25573
+ ],
  "game.js": [
-  "6c80e7ad5248f989a3e8",
-  43758
+  "176081b2289c7f92e085",
+  44773
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
@@ -240,20 +252,8 @@ window.pagesVersions={
   1587097
  ],
  "bear20.html": [
-  "a0545ddda80d92067bbf",
-  14332
- ],
- "bear-map.js": [
-  "e721579b5599882a0b4e",
-  5709
- ],
- "bear-core.js": [
-  "6e645884902682603b72",
-  2470
- ],
- "bear20.js": [
-  "5047835d8399f8bc0e79",
-  20468
+  "2e0835f1b11f53d3446e",
+  1546
  ],
  "art/bear20.mp3": [
   "c4c08cebef7ca0d85326",
@@ -1383,7 +1383,7 @@ window.pagesVersions={
 {
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['bear-map.js','bear-core.js','bear20.js'].includes(k)).map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag

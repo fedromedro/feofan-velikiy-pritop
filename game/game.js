@@ -206,9 +206,8 @@ function advance(){
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
  if(k==='menu'&&track===menuTheme151)music.loop=true
- if(scene==='interlude'&&k!==scene&&feastFrame204){
-  feastFrame204.remove();feastFrame204=null;window.focus()
- }
+ if(k==='ivEnd'||k==='fifth')warmFeast()
+ if(scene==='interlude'&&k!==scene)feastV.leave()
  if(k==='result')approach194=0
  if(k==='arrival'&&db.stage===2)approach194=scene==='result'?age*90:0
  const leavingMelon=bonusScenes.includes(scene)&&!bonusScenes.includes(k)
@@ -251,8 +250,9 @@ function start(resume=false){if(!resume)db.forestTime=0;
  restore135()
  seedTrail();go('play')}
  else go('dawn')}
-function pause(){arrows93="";if(scene=='hut')return;if(![...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
- hush();if(scene=='work'){w.held=null;w.grace=['fox','ready','alarm','blast','cool'].includes(w.mode)?0:.75;w.to=null}quietStop();focusIndex=0;paused=!paused;buttons=[];clearInput86();panel='';save();audio()}
+function pause(){arrows93="";if(scene=='hut')return;if(!['interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
+ hush();if(scene=='work'){w.held=null;w.grace=['fox','ready','alarm','blast','cool'].includes(w.mode)?0:.75;w.to=null}quietStop();focusIndex=0;paused=!paused;buttons=[];clearInput86();panel='';save();audio()
+ if(scene==='interlude')feastV.suspend(paused,db.volume/10,db.rhythmLag||0)}
 function label(s,x,y,size=14,color=white,align='center',family='sans-serif',line=3){
  c.font='900 '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=line;c.strokeStyle=ink
  if(typeof s=='string'&&s.includes('↓')){
@@ -398,6 +398,7 @@ function intro(){
 function newGame(){panel='confirm'}
 function restart(){if(panel=='confirm'){
  let {meta,volume,fx}=db;db={...fresh(),meta,volume,fx};go('menu');save();start()}
+ else if(scene==='interlude')feast204()
  else if(ivScenes.includes(scene))startIV(false)
  else if(scene=='ride')beginRoad()
  else if(workScenes.includes(scene))beginWork()
@@ -489,7 +490,11 @@ function overlay(){
  for(let [k,s,y] of [['volume','Главы',158],['fx','Эффекты',200]]){
  label(s,179,y,16,white,'left');label(db[k]*10+'%',378,y,15)
  for(let i of [-1,1])button(i>0?'+':'−',378+i*59,y,42,39,()=>{db[k]=clamp(db[k]+i,0,10);audio();save();sfx(550)})}
- if(document.fullscreenEnabled)button('Во весь экран',320,239,224,34,()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})})}
+ if(scene==='interlude'){
+ label('Ритм, мс',179,240,16,white,'left')
+ label(String(db.rhythmLag||0),378,240,15)
+ for(const i of [-1,1])button(i>0?'+':'−',378+i*59,240,42,33,()=>{db.rhythmLag=clamp((db.rhythmLag||0)+10,-150,150);save()})
+ }else if(document.fullscreenEnabled)button('Во весь экран',320,239,224,34,()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})})}
  else if(album||end){
  sprite('cap',203,147,29);label('Мухоморы    '+(album?archiveCaps():levelCaps(p)),348,133,17)
  sprite('rabbit',203,190,38);label('Звери    '+(album?db.best:p.friends.length)+' / '+chapter.pets.length,348,175,17)
@@ -508,6 +513,22 @@ function overlay(){
 function draw(){
  if(diary18)return
  if(displayDpr!==(window.devicePixelRatio||1))syncPixels()
+ if(scene==='interlude'){
+  buttons=[]
+  if(!paused){feastV.frame(performance.now());return}
+  // Draw the regular pause menu over the same frozen stage, in game coordinates.
+  const original=c,layer=feastV.view
+  c=layer.getContext('2d')
+  try{
+   c.setTransform(layer.width/640,0,0,layer.height/360,0,0)
+   c.clearRect(0,0,640,360);overlay()
+   if(buttons.length){
+    focusIndex=clamp(focusIndex,0,buttons.length-1)
+    const {x,y,w,h}=buttons[focusIndex];c.strokeStyle='#fffab0';c.lineWidth=2;c.strokeRect(x-w/2+4,y-h/2+4,w-8,h-8)
+   }
+  }finally{c=original}
+  return
+ }
  c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0)
  c.globalAlpha=1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';rect(0,0,640,360,ink)
  buttons=[]
@@ -601,7 +622,7 @@ function activate(b){
 function action(k){
  if(scene=='loading')return
  unlock()
- if(!paused&&chapterVScenes.includes(scene)&&k==='pause')return go('menu')
+ if(!paused&&scene!=='interlude'&&chapterVScenes.includes(scene)&&k==='pause')return go('menu')
  if(scene=='hut')return hutKey(k)
  if(scene=='ride'&&trip.finished&&!speech&&!paused&&['enter','space','use','attack','jump'].includes(k))return go('night')
  if(!paused&&!speech&&cuts86[scene]&&['enter','space','use','attack','jump'].includes(k))return nextCut()
@@ -658,6 +679,7 @@ function input147(code){
  return map[code]
 }
 window.onkeydown=e=>{
+ if(scene==='interlude'&&!paused&&!panel&&feastV.key(e))return
  if(diary18){if(e.code==="Escape"){e.preventDefault();closeChronicle18()}return}
  if(paused&&!panel){
  const dir=pauseDirection(e)

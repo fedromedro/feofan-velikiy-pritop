@@ -37,18 +37,39 @@ for(const hz of [15,30,60,120]){
   console.log(hz+' Hz',s.meals,s.hits,c,max.toFixed(2)+' ms')
   assert(s.hits===notes.length&&s.meals===rounds.length&&c===s.queue.length&&max<=1000/hz+.001)
 }
-for(const offset of [-120,0,120])for(const err of [-96,-95,95,96]){
-  const s=new BearSession(chart)
-  s.offset=offset
-  for(const n of notes)s.press(n[0],n[3]+offset+err)
-  s.advance(chart.duration)
-  assert.equal(s.hits,Math.abs(err)>95?0:notes.length)
+
+for(const error of [-180,-140,-70,0,70,140,180]){
+ const session=new BearSession(chart)
+ for(const n of notes){
+  const time=n[3]+error
+  session.advance(time)
+  assert(session.press(n[0],time),error+' at '+n[3])
+  assert(session.result.get(n),'adjoining note '+error+' at '+n[3])
+  assert.equal(session.feedback.label,Math.abs(error)<=70?'Отлично!':Math.abs(error)<=140?'Хорошо!':'Есть!')
+ }
+ session.advance(chart.duration)
+ assert.equal(session.hits,102)
+ assert.equal(session.meals,16)
+}
+for(const offset of [-120,0,120])for(const error of [-181,-180,180,181]){
+ const s=new BearSession(chart)
+ s.offset=offset
+ const n=notes[0]
+ assert.equal(s.press(n[0],n[3]+offset+error),Math.abs(error)<=180)
 }
 const s=new BearSession(chart)
-s.press(notes[0][0]==='L'?'R':'L',notes[0][3])
-s.press(notes[0][0],notes[0][3])
-s.advance(chart.duration)
-assert(s.errors===notes.length&&s.hits===0&&s.meals===0)
+const [k,,,ms]=notes[0]
+assert(!s.press(k==='L'?'R':'L',ms))
+s.advance(ms+213)
+assert(s.press(k,ms+207,ms+169))
+assert(!s.press(k,ms+207,ms+169))
+assert.equal(s.hits,1)
+assert.equal(s.errors,0)
+const quick=notes.find((n,j)=>j&&n[3]-notes[j-1][3]<300&&n[0]!==notes[j-1][0])
+const near=new BearSession(chart)
+assert(near.press(quick[0],quick[3]-130))
+assert(near.result.get(quick))
+assert.equal(near.hits,1)
 const four=rounds.find(r=>r.notes.length===4)
 for(const n of [2,3,4]){
   let count=0

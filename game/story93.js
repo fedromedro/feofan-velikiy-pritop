@@ -46,23 +46,21 @@ function roar93(){
  phase+=6.283*(83+54*S(3.14*u**.56)+6*S(61*u)+17*hiss)/hz
  a[j]=Math.min(1,u*19)*(1-ease85((u-.59)/.41))*(.71+.19*S(175*u)+hiss)*Math.tanh(1.1*S(phase)+.52*S(2*phase)+.44*S(5*phase)+1.2*hiss)}
  let o=ctx.createBufferSource();o.buffer=b;voice(o,3.8,.051)}
-let feastFrame204=null
+let feastV
+function warmFeast(){
+ if(!feastV)feastV=createFeast204a(canvas,event=>{
+  if(scene!=='interlude')return
+  if(event==='pause')pause()
+  if(event==='purr')rumble91(1.2)
+  if(event==='star')go('forbidden')
+ })
+ return feastV
+}
 function feast204(){
  go('interlude')
  music.pause();setLevel(0);track=''
- const f=feastFrame204=document.createElement('iframe')
- f.title='Глава V · А теперь поёт Медведь'
- f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#101912;z-index:100'
- f.src='bear20.html?v='+(window.pagesVersions?.['bear20.html']?.[0]||'20.4')+'&campaign=1&volume='+db.volume
- f.onload=()=>f.focus()
- document.body.append(f)
+ warmFeast().begin(db.volume/10,db.rhythmLag||0,touch)
 }
-window.addEventListener('message',e=>{
- if(scene!=='interlude'||!feastFrame204||e.source!==feastFrame204.contentWindow||e.origin!==location.origin)return
- if(e.data==='feast:menu')go('menu')
- if(e.data==='feast:purr')rumble91(1.2)
- if(e.data==='feast:star')go('forbidden')
-})
 function tickV93(dt){
  const beat=n=>age>=n&&age-dt<n
  if(scene==='fifth'){

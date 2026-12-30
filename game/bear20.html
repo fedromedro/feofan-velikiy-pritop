@@ -1,198 +1,35 @@
-<!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Глава V · А теперь поёт Медведь</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101912;color:#ffe7b0;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
-main{width:min(100%,1672px,calc((100svh - 68px)*1.777));container-type:inline-size}
-section{position:relative;isolation:isolate;aspect-ratio:1672/941;overflow:hidden;background:#263922}
-#glade{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#glade img{position:absolute;display:block;height:auto;user-select:none}
-#canopy{transform-origin:top;animation:breeze 8s ease-in-out infinite alternate}
-#left,#right{transform-origin:bottom;animation:breeze 5s ease-in-out infinite alternate-reverse}
-#right{animation-duration:6.7s}
-@keyframes breeze{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}
-#blink{animation:wink 7s steps(1) infinite}
-@keyframes wink{0%,44%,47%,91%,94%{opacity:0}42%,45%,89%,92%{opacity:1}}
-#water{position:absolute;left:67.9%;top:30.5%;width:2.1%;height:19%;transform:skew(-6deg);mask-image:linear-gradient(transparent,black 16%,black 84%,transparent);overflow:hidden}
-#water:before,#water:after{content:'';position:absolute;inset:-100% 0 0;background:repeating-linear-gradient(175deg,transparent 0 7%,#efffff59 9%,transparent 15%);animation:flow 1.35s linear infinite}
-#water:after{animation-duration:.95s;left:35%;opacity:.8}
-@keyframes flow{to{transform:translateY(45%)}}
-.fly{position:absolute;width:.25cqw;height:.25cqw;border-radius:50%;background:#fffad0;box-shadow:0 0 .45cqw .13cqw #ffd64b;animation:drift 5s infinite alternate ease-in-out}
-@keyframes drift{0%{opacity:.1}47%{opacity:1;transform:translate(-1cqw,-1.7cqw)}100%{opacity:.3;transform:translate(1.3cqw,-2.4cqw)}}
-@media(prefers-reduced-motion:reduce){#glade *,#water:before,#water:after{animation:none!important}#blink{opacity:0}}
-header{position:absolute;top:1.3%;left:1%;right:1%;display:flex;justify-content:space-between;align-items:start;text-align:center;font-family:Georgia,serif}
-h1,h2{margin:0;color:#441d0d;text-shadow:0 .07em #fff7c0;background:var(--silk) center/contain no-repeat;display:grid;align-content:center;aspect-ratio:1536/258}
-h1{width:35%;font-size:2cqw;line-height:1.04;padding-bottom:.42cqw}
-h1 small{font-size:1.43cqw}
-#meter{width:27%;aspect-ratio:1536/388;background:var(--board) center/contain no-repeat;position:relative;padding:.9cqw 2.5cqw 0 8cqw;font-size:1.54cqw;font-weight:bold;text-shadow:0 2px 3px #1f0703}
-#meter:before{content:'';background:var(--honey) center/contain no-repeat;position:absolute;width:22%;height:92%;left:8%;top:3%}
-#food{display:flex;justify-content:space-evenly;gap:3%;margin-top:.1cqw}
-#food i{width:19%;aspect-ratio:1;background:var(--paw) center/contain no-repeat;filter:brightness(.34)}
-#food i.full{filter:none}
-#food i.part{filter:brightness(.68)}
-aside{position:absolute;bottom:.4%;left:50%;transform:translateX(-50%);width:65%;aspect-ratio:1536/388;background:var(--board) center/contain no-repeat;text-align:center;container-type:inline-size}
-h2{font:bold 2.7cqw Georgia,serif;width:51%;position:absolute;top:-11%;left:24.5%;padding-bottom:.55cqw}
-#pads,#seq{position:absolute;left:14%;right:14%;display:flex;align-items:center;justify-content:center}
-#pads{top:23%;height:40%;gap:6%}
-button{color:#ffe7b0;background:#492719;border:1px solid #946336;font:600 15px system-ui;border-radius:8px;cursor:pointer;touch-action:manipulation;padding:8px 14px}
-button:active,#play{color:#341809;background:#ffc766}
-#pads button{font:bold 5.2cqw/1 Arial,sans-serif;background:var(--key) center/contain no-repeat;padding:0 0 .5cqw;width:10cqw;aspect-ratio:1;color:#ffdc6d;text-shadow:0 .3cqw .3cqw #271003;border:0;touch-action:none;user-select:none}
-#pads button:active,#pads button.lit{filter:brightness(1.45);transform:translateY(.15cqw)}
-#seq{top:64%;height:12%;gap:1%;font:bold 2.85cqw/1 Arial;color:#fce0ae;text-shadow:0 1px 3px black}
-#seq span{width:6%;border-radius:.5cqw}
-#seq .active{color:#351806;background:#ffd468;text-shadow:none}
-#seq .hit{color:#93ffc2}#seq .miss{color:#ff857c}
-canvas{display:block;width:75%;height:19%;position:absolute;left:12.5%;top:76%}
-#status{position:absolute;bottom:2%;left:1%;right:1%;display:flex;align-items:end;justify-content:space-between;pointer-events:none;font-size:1.35cqw;font-weight:bold;text-shadow:0 1px 2px black}
-#status span,#feedback:not(:empty){padding:.35em .6em;border-radius:.45em;background:#211107db;border:1px solid #ad794a}
-#feedback{position:absolute;bottom:155%;right:0}
-footer{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14px;padding:5px}
-progress{display:block;width:100%;height:6px;accent-color:#ffc65e}
-input{width:100px;vertical-align:middle;accent-color:#ffc65e}p,details{margin:6px 12px;color:#cad7b9;font-size:14px}summary{cursor:pointer}label{display:inline-block;padding:4px}
-@media(max-width:850px) and (orientation:portrait){
-main{width:100%}section{aspect-ratio:auto;background:#27150d;padding-bottom:8px}
-#glade{position:relative;aspect-ratio:1672/941}
-h1{width:54%;font-size:3.1cqw;padding-bottom:.8cqw}h1 small{font-size:2.1cqw}
-#meter{width:42%;padding:1.35cqw 4cqw 0 12cqw;font-size:2.4cqw}
-aside{position:relative;bottom:auto;width:100%;margin-top:-9%;aspect-ratio:auto;height:56cqw;background-size:100% auto;background-position:center 100%}
-h2{width:88%;left:6%;top:-1%;font-size:4.7cqw}
-#pads{top:26%;height:29%;left:4%;right:4%}#pads button{width:16cqw;font-size:8cqw;min-width:44px}
-#seq{font-size:4.5cqw;top:57%;left:10%;right:10%}
-canvas{height:20%;top:70%}#status{position:relative;left:0;right:0;justify-content:space-evenly;font-size:3cqw}#feedback{position:static}
-}
-@media(orientation:landscape) and (max-height:540px){
-main{width:min(100%,calc((100svh - 48px)*1.777))}footer{padding:2px;gap:6px}footer button{padding:4px 8px}footer label{padding:0}
-#pads button{position:relative}#pads button:after{content:'';position:absolute;inset:-6px}
-}
-@media(max-width:850px) and (orientation:portrait){
-section{display:flex;flex-direction:column}
-header{position:relative;order:-1;left:0;right:auto;top:auto;margin:1% 1% 0}
-#glade{margin-top:-1%}
-#status{padding:0 2px}
-}
-@media(orientation:landscape) and (max-height:540px){
-#status{font-size:max(10px,1.58cqw)}
-#feedback{bottom:120%}
-#pads button{font-size:max(23px,5.4cqw)}
-#seq{font-size:max(13px,3cqw);top:63%}
-canvas{top:73%;height:26%}
-h2{font-size:3.3cqw}
-}
-.cel{position:absolute;contain:layout paint;will-change:transform;background-repeat:no-repeat;filter:drop-shadow(0 .22cqw .15cqw #26120576)}
-#look,.watching #owl,.watching #blink{visibility:hidden}
-.watching #look{visibility:visible}
-aside,#status,#meter,progress{transition:opacity .85s}
-.done :is(aside,#status,#meter,progress){opacity:0;pointer-events:none}
-#seq,#next{display:flex;align-items:center;justify-content:center;position:absolute;inset:23% 10% auto;height:23%;gap:.55cqw;font:bold 4.5cqw/1 Arial;color:#ffe9b7}
-#seq span,#next span{position:relative;text-align:center;width:5.7cqw;line-height:5.6cqw;background:#200f0cbb;border-radius:.9cqw;box-shadow:inset 0 0 0 1px #ffda8288}
-#seq span.active{color:#291706;background:#ffdc75;box-shadow:0 0 .7cqw #ffd777;transform:translateY(-.25cqw)}
-#seq.sing span.active{background:#a7ffbe;box-shadow:0 0 .7cqw #82ff9b}
-#seq span:is(.hit,.miss){box-shadow:inset 0 0 0 1px currentColor}
-#seq span.hit{color:#98f1ab;background:#10371c}
-#seq span.miss{color:#ffc4b2;background:#802418}
-#seq .hit:after,#seq .miss:after{content:'✓';font:bold 1.8cqw Arial;position:absolute;right:.05cqw;top:-.55cqw;color:white;text-shadow:0 1px 3px black}
-#seq .miss:after{content:'×'}
-#next{top:48%;height:14%;font-size:2.9cqw;color:#ffdc9b}
-#next:empty{display:none}
-#next:before{content:'Далее';font:600 1.8cqw system-ui;margin-right:1cqw}
-#next span{width:3.85cqw;line-height:3.4cqw;box-shadow:none;background:none}
-canvas{top:63%;height:28%;left:13%;width:74%}
-#pads{top:23%;height:44%;left:-24%;right:-24%;gap:1cqw}
-#pads button{width:11cqw;pointer-events:auto}
-#pads button:nth-child(3){margin-left:auto}
-#pads{pointer-events:none}
-.done #pads button{pointer-events:none}
-@media(max-width:850px) and (orientation:portrait){
-aside{height:61cqw;margin-top:-8%;background-position:center 38%;background-color:#2b170f}
-#seq,#next{left:3%;right:3%}
-#seq{top:21%;height:12%;font-size:5.6cqw}
-#seq span{width:7cqw;line-height:7cqw}
-#next{top:34%;height:9%;font-size:4.7cqw}
-#next span{width:5.6cqw;line-height:4.8cqw}
-#next:before{font-size:3cqw}
-canvas{top:44%;height:20%;width:94%;left:3%}
-#pads{top:66%;height:31%;left:4%;right:4%;gap:6%}
-#pads button{width:17cqw}
-#pads button:nth-child(3){margin-left:0}
-}
-@media(orientation:landscape) and (max-height:540px){
-#next:before{font-size:2.3cqw}
-#pads button:after{inset:-3px}
-#status{bottom:.5%}#feedback:not(:empty){bottom:320%;font-size:10px}
-}
-
-.cue{position:absolute;top:10%;width:18%;text-align:center;color:#ffe7a7;background:linear-gradient(#562e16,#27120d);border:.22cqw solid #d88a3d;border-radius:1.6cqw;box-shadow:0 .4cqw 0 #170a04,inset 0 0 0 .28cqw #361608,inset 0 0 0 .38cqw #ab6030;font:bold 1.65cqw/1.5 Georgia;letter-spacing:.04em}
-.cue b{display:block;font:bold 9cqw/1 Arial;color:#ffdf72;text-shadow:0 .3cqw #8a400c}
-.cue:first-of-type{left:-21%}
-.cue.follow{right:-21%}
-.cue.follow b{color:#fff3cb}
-aside.reply .cue:not(.follow) b{color:#99ffb4}
-#seq span{transition:background-color .09s,transform .09s}
-#seq span.soon{box-shadow:inset 0 0 0 .2cqw #ffe08b}
-#hint{font:600 13px system-ui;color:#fed689}
-#dialogue{position:absolute;bottom:3%;left:10%;width:80%;background:linear-gradient(170deg,#361e14f7,#1d100ef5);border:.22cqw solid #d8a456;box-shadow:0 0 0 .32cqw #291109,inset 0 0 0 .35cqw #592d17;border-radius:1cqw;text-align:center;padding:1.1cqw 2cqw;font:600 2.1cqw/1.3 Georgia;color:#fff4d2}
-#dialogue strong{display:block;color:#ffce6c;font-size:.84em;letter-spacing:.08em}
-#glade img[hidden], [hidden]{display:none!important}
-.done footer,.done details,.done p{visibility:hidden}
-.done aside{pointer-events:none}
-#exit{font-size:13px}
-@media not all and (any-pointer:coarse){#pads{display:none}}
-@media(any-pointer:coarse){
- #hint{display:none}
- #pads{top:43%}
- .cue{top:4%;font-size:2cqw;width:22%;line-height:1}
- .cue b{display:inline-block;font-size:6cqw;vertical-align:middle;margin-left:.5cqw}
- .cue:first-of-type{left:-23%}.cue.follow{right:-23%}
-}
-@media(max-width:850px) and (orientation:portrait){
- .cue{top:55%;width:35%;font-size:3.3cqw}
- .cue b{display:inline-block;font-size:8cqw;vertical-align:middle;margin-left:2cqw}
- .cue:first-of-type{left:10%}.cue.follow{right:10%}
- #pads{top:72%;height:27%}
- canvas{top:43%;height:12%}
- #dialogue{bottom:auto;top:56cqw;font-size:4.7cqw;padding:4cqw;left:4%;width:92%}
- #next span{width:5.5cqw}
-}
-@media(max-height:540px) and (orientation:landscape){
- footer{flex-wrap:nowrap;font-size:11px;gap:4px}footer input{width:12vw}footer button{font-size:12px}
- #feedback:not(:empty){bottom:105%;font-size:9px}
-}
-@media(orientation:landscape) and (any-pointer:coarse){
- #feedback:not(:empty){bottom:0;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
- #status{bottom:0}
-}
-@media(orientation:landscape) and (min-height:541px) and (pointer:fine){
- #feedback{bottom:103%;font-size:1.16cqw}
-}
-</style>
-<main><section>
-<div id="glade" aria-hidden="true"></div>
-<header><h1><small>Глава V</small>А теперь поёт Медведь</h1>
-<div id="meter">Сытость<div id="food" role="meter" aria-label="Сытость Медведя" aria-valuemin="0" aria-valuemax="12"><i></i><i></i><i></i><i></i></div></div></header>
-<aside><h2 id="mode">Слушай и повторяй</h2>
-<div class="cue">Сейчас<b id="currentKey"></b></div>
-<div class="cue follow">Затем<b id="nextKey"></b></div>
-<div id="pads"><button data-k="L">←</button><button data-k="D">↓</button><button data-k="U">↑</button><button data-k="R">→</button></div>
-<div id="seq"></div><div id="next"></div><canvas></canvas></aside>
-<div id="status"><span id="round"></span><strong id="feedback"></strong><span id="score"></span></div><div id="dialogue" hidden><strong id="who"></strong><span id="words"></span></div></section>
-<progress id="progress" value="0" max="155716"></progress>
-<footer><span id="hint">Стрелки · WASD</span><button id="play">Начать</button><button id="reset">Сначала</button><span id="clock"></span><label>Звук <input type="range" id="vol" value="65"></label><button id="exit" hidden>В меню</button></footer>
-<p>Сверху видна вся фраза, под ней заранее появится следующая. Золотые стрелки играет Феофан. Зелёные повторяй на светлой черте. Подойдут стрелки, WASD или кнопки на экране. Пробел ставит игру на паузу. Попади в ¾ фразы, чтобы получить угощение. Для сытости хватит 12 порций.</p>
-<details><summary>Настройка ритма в миллисекундах</summary>
-<label>Допуск ± <input type="range" id="tolerance" min="55" max="105" value="95"><output></output></label>
-<label>Запаздывание ввода <input type="range" id="offset" min="-120" max="120" value="0"><output></output></label>
-<label>Сдвиг показа <input type="range" id="display" min="-150" max="150" value="0"><output></output></label>
-<p>Если стабильно опаздываешь на 60 мс, поставь запаздывание +60. Положительный сдвиг показа задерживает изображение. Для проверки новой настройки начни сначала.</p></details>
-<audio id="song" preload="auto"></audio>
-</main>
-<script src="pages.js?v=20.4"></script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V · Отдельная репетиция</title>
+<style>body{background:#121018;color:wheat;margin:0;text-align:center}#stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,160vh);aspect-ratio:16/9}button{padding:7px}</style>
+<button id="start" disabled>Репетиция</button><span id="state"></span><div id="stage"></div>
+<script src="pages.js?v=20.4A"></script>
 <script>
-const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.4')
-for(const src of ['bear-map.js','bear-core.js','bear20.js']){
- const tag=document.createElement('script')
- tag.async=false
- tag.src=versioned(src)
- document.body.append(tag)
-}
+;(async()=>{
+ for(const src of ['bear-map.js','bear-core.js','bear20.js']){
+  const tag=document.createElement('script')
+  tag.src=src+'?v='+window.pagesVersions[src][0]
+  await new Promise((ok,fail)=>{tag.onload=ok;tag.onerror=fail;document.head.append(tag)})
+ }
+ let paused=false,active=false
+ function action(k){
+  if(k==='star'){active=false;demo.leave();start.hidden=false}
+  if(k==='pause'){
+   paused=!paused;demo.suspend(paused,.65,0)
+   state.textContent=paused?'Пауза':''
+   start.hidden=!paused
+  }
+ }
+ const demo=createFeast204a(stage,action)
+ window.practice=demo
+ start.disabled=false
+ start.onclick=()=>{
+  if(active)return action('pause')
+  active=true;start.hidden=true
+  demo.begin(.65,0,navigator.maxTouchPoints>0)
+ }
+ window.onkeydown=e=>{if(active)demo.key(e)}
+ document.onvisibilitychange=()=>{if(active&&document.hidden&&!paused)action('pause')}
+ function render(now){if(active)demo.frame(now);requestAnimationFrame(render)}
+ requestAnimationFrame(render)
+})()
 </script></html>

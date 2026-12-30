@@ -1,19 +1,98 @@
 'use strict'
-;(()=>{
-const $=id=>document.getElementById(id)
-const audio=$('song'),chart=window.bearChart20, rounds=chart.rounds
+// One reusable scene at the bounds of the game canvas. No independent game loop.
+function createFeast204a(surface,signal){
+const mount=document.createElement('div')
+mount.id='feast204a'
+const root=mount.attachShadow({mode:'open'})
+root.innerHTML=`<style>#glade{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#glade img{position:absolute;display:block;height:auto;user-select:none}
+#canopy{transform-origin:top;animation:breeze 8s ease-in-out infinite alternate}
+#left,#right{transform-origin:bottom;animation:breeze 5s ease-in-out infinite alternate-reverse}
+#right{animation-duration:6.7s}
+@keyframes breeze{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}
+#blink{animation:wink 7s steps(1) infinite}
+@keyframes wink{0%,44%,47%,91%,94%{opacity:0}42%,45%,89%,92%{opacity:1}}
+#water{position:absolute;left:67.9%;top:30.5%;width:2.1%;height:19%;transform:skew(-6deg);mask-image:linear-gradient(transparent,black 16%,black 84%,transparent);overflow:hidden}
+#water:before,#water:after{content:'';position:absolute;inset:-100% 0 0;background:repeating-linear-gradient(175deg,transparent 0 7%,#efffff59 9%,transparent 15%);animation:flow 1.35s linear infinite}
+#water:after{animation-duration:.95s;left:35%;opacity:.8}
+@keyframes flow{to{transform:translateY(45%)}}
+.fly{position:absolute;width:.25cqw;height:.25cqw;border-radius:50%;background:#fffad0;box-shadow:0 0 .45cqw .13cqw #ffd64b;animation:drift 5s infinite alternate ease-in-out}
+@keyframes drift{0%{opacity:.1}47%{opacity:1;transform:translate(-1cqw,-1.7cqw)}100%{opacity:.3;transform:translate(1.3cqw,-2.4cqw)}}
+@media(prefers-reduced-motion:reduce){#glade *,#water:before,#water:after{animation:none!important}#blink{opacity:0}}
+header{position:absolute;top:1.3%;left:1%;right:1%;display:flex;justify-content:space-between;align-items:start;text-align:center;font-family:Georgia,serif}
+h1,h2{margin:0;color:#441d0d;text-shadow:0 .07em #fff7c0;background:var(--silk) center/contain no-repeat;display:grid;align-content:center;aspect-ratio:1536/258}
+h1{width:35%;font-size:2cqw;line-height:1.04;padding-bottom:.42cqw}
+h1 small{font-size:1.43cqw}
+#meter{width:27%;aspect-ratio:1536/388;background:var(--board) center/contain no-repeat;position:relative;padding:.9cqw 2.5cqw 0 8cqw;font-size:1.54cqw;font-weight:bold;text-shadow:0 2px 3px #1f0703}
+#meter:before{content:'';background:var(--honey) center/contain no-repeat;position:absolute;width:22%;height:92%;left:8%;top:3%}
+#food{display:flex;justify-content:space-evenly;gap:3%;margin-top:.1cqw}
+#food i{width:19%;aspect-ratio:1;background:var(--paw) center/contain no-repeat;filter:brightness(.34)}
+#food i.full{filter:none}
+#food i.part{filter:brightness(.68)}
+aside{position:absolute;bottom:.4%;left:50%;transform:translateX(-50%);width:65%;aspect-ratio:1536/388;background:var(--board) center/contain no-repeat;text-align:center;container-type:inline-size}
+h2{font:bold 2.7cqw Georgia,serif;width:51%;position:absolute;top:-11%;left:24.5%;padding-bottom:.55cqw}
+.cel{position:absolute;contain:layout paint;will-change:transform;background-repeat:no-repeat;filter:drop-shadow(0 .22cqw .15cqw #26120576)}
+#look,.watching #owl,.watching #blink{visibility:hidden}
+.watching #look{visibility:visible}
+#dialogue{position:absolute;bottom:3%;left:10%;width:80%;background:linear-gradient(170deg,#361e14f7,#1d100ef5);border:.22cqw solid #d8a456;box-shadow:0 0 0 .32cqw #291109,inset 0 0 0 .35cqw #592d17;border-radius:1cqw;text-align:center;padding:1.1cqw 2cqw;font:600 2.1cqw/1.3 Georgia;color:#fff4d2}
+#dialogue strong{display:block;color:#ffce6c;font-size:.84em;letter-spacing:.08em}
+#glade img[hidden], [hidden]{display:none!important}
+
+:host{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;color:#ffefbd;z-index:2;user-select:none;touch-action:none;font-family:Georgia,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+main,section{position:absolute;inset:0;overflow:hidden}
+header{pointer-events:none}
+#pause{position:absolute;top:2%;left:48%;width:5cqw;height:5cqw;font-size:2cqw}
+button{color:#ffe28c;background:var(--key) center/contain no-repeat;border:none;text-shadow:0 2px 3px #160b04;touch-action:none;padding:0;cursor:pointer}
+aside{width:67%;bottom:.3%;height:28%;aspect-ratio:auto}
+h2{width:53%;left:23.5%;top:-6%;font-size:3.1cqw}
+#lane{position:absolute;width:82%;height:54%;left:9%;top:30%}
+#pads{position:absolute;inset:0;pointer-events:none;display:none}
+.touch #pads{display:block}
+#pads button{position:absolute;pointer-events:auto;font:bold 6cqw Arial;width:12%;height:46%}
+#pads button:nth-child(odd){left:-19%}#pads button:nth-child(even){right:-19%}
+#pads button:nth-child(1),#pads button:nth-child(2){top:2%}
+#pads button:nth-child(3),#pads button:nth-child(4){bottom:2%}
+#pads button:active,#pads button.lit{filter:brightness(1.55)}
+#pads button:after,#pause:after{position:absolute;content:'';inset:-.8cqw}
+#pads button{width:13%}
+#pads button:nth-child(odd){left:-18%}
+#pads button:nth-child(even){right:-18%}
+#score{position:absolute;bottom:2%;left:10%;width:80%;font:bold 2.4cqw Georgia;color:#ffe4ad;text-shadow:1px 1px 2px black}
+aside,#meter{transition:opacity .85s}
+.done aside,.done #meter{opacity:0;pointer-events:none}
+.done #pads button,.frozen #pads button{pointer-events:none}
+.frozen *,.frozen *:before,.frozen *:after{animation-play-state:paused!important}
+#veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+</style><main><section>
+<div id="glade" aria-hidden="true"></div>
+<header><h1><small>Глава V</small>А теперь поёт Медведь</h1>
+<div id="meter">Сытость<div id="food" role="meter" aria-label="Сытость Медведя" aria-valuemin="0" aria-valuemax="12"><i></i><i></i><i></i><i></i></div></div></header>
+<aside><h2 id="mode">Слушай и повторяй</h2>
+<canvas id="lane"></canvas>
+<div id="pads"><button data-k="L">←</button><button data-k="U">↑</button><button data-k="D">↓</button><button data-k="R">→</button></div>
+<div id="score"></div></aside>
+<div id="dialogue" hidden><strong id="who"></strong><span id="words"></span></div>
+<button id="pause" aria-label="Пауза">Ⅱ</button>
+<canvas hidden id="veil"></canvas></section></main>`
+const $=id=>root.getElementById(id)
+const main=root.querySelector('main')
+const versioned=path=>path+'?v='+(window.pagesVersions?.[path]?.[0]||'20.4A')
+const audio=new Audio(),chart=window.bearChart20,rounds=chart.rounds
+audio.preload='auto'
+audio.src=versioned('art/bear20.mp3')
 const symbols={L:'←',D:'↓',U:'↑',R:'→'}
 const keys={ArrowLeft:'L',ArrowDown:'D',ArrowUp:'U',ArrowRight:'R',KeyA:'L',KeyS:'D',KeyW:'U',KeyD:'R'}
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
-const now=()=>audio.currentTime*1000
+const canvas=$('lane'),ctx=canvas.getContext('2d')
+const now=()=>Math.max(0,audio.currentTime*1000-lag)
 const fire=(name,detail)=>window.dispatchEvent(new CustomEvent('bear20:'+name,{detail}))
-const clock=t=>Math.floor(t/60000)+':'+String(Math.floor(t/1000)%60).padStart(2,'0')
-let run,frame,finished,shown
+
+let run,finished,lag=0,live=false,frozen=false,failed=false,ready=false
 // Fixed 1672 × 941 stage. Each sprite keeps its native aspect ratio.
 // Foot anchors are independent of the musical state and animation frames.
 const asset=name=>versioned('art/feast/'+name+'.png')
-for(const id of ['board','silk','key','honey','paw'])
-  document.documentElement.style.setProperty('--'+id,'url("'+asset(id)+'")')
+const decor=['board','silk','honey','paw','key']
 const glade=$('glade')
 function place(id,x,base,width,contact=false){
   const img=new Image()
@@ -58,11 +137,23 @@ for(const name of ['vocals','eat'])for(let j=0;j<9;j++){
   sheets[name][3].push([418*(j%3),y[Math.floor(j/3)],418,[412,418,424][Math.floor(j/3)]])
 }
 const textures={}
-function texture(key){
-  const img=new Image()
-  img.src=asset(key)
-  textures[key]=img
-  return img.decode()
+// HTTP launcher uses no-store. Decode and paint the very same blob.
+// Bounded to the chapter's shared atlas set, including subsequent replays.
+async function texture(key){
+  if(textures[key]?.naturalWidth)return
+  const img=textures[key]=new Image()
+  let src=asset(key)
+  if(location.protocol.startsWith('http')){
+    const response=await fetch(src)
+    if(!response.ok)throw Error(key)
+    src=URL.createObjectURL(await response.blob())
+  }
+  img.src=src
+  try{await img.decode()}catch(e){
+    if(src.startsWith('blob:'))URL.revokeObjectURL(src)
+    throw e
+  }
+  if(decor.includes(key))mount.style.setProperty('--'+key,'url("'+src+'")')
 }
 function actor(id,x,y){
   const div=document.createElement('div')
@@ -71,7 +162,7 @@ function actor(id,x,y){
   glade.append(div)
   return (key,index)=>{
     const pose=key+index
-    if(div.dataset.pose===pose)return
+    if(div.dataset.pose===pose||!textures[key]?.naturalWidth)return
     const [w,h,s,rects]=sheets[key]
     const [u,v,a,b,foot=u+a/2]=rects[index]
     div.dataset.pose=pose
@@ -102,7 +193,7 @@ function lastBefore(times,t,col){
   return j-1
 }
 function choreography(t,r,answer,rest){
-  const j=lastBefore(rounds,Math.min(t,now()),'feed')
+  const j=lastBefore(rounds,t,'feed')
   const elapsed=j<0?Infinity:t-rounds[j].feed
   const won=run.fed.has(j)
   const eating=won&&elapsed<2640
@@ -130,7 +221,7 @@ function choreography(t,r,answer,rest){
     host('host',pose)
     bear(sheet,cell)
     if(bite.hidden!==(x==null))bite.hidden=x==null
-    if(x!=null){
+    if(x!=null&&textures.bites?.naturalWidth){
       const kind=(run.meals-1)%4
       const tag=kind+'-'+frame
       if(bite.dataset.frame!==tag){
@@ -165,7 +256,7 @@ for(const [i,[x,y]] of [[9,39],[25,23],[30,35],[35,22],[55,17],[63,34],[66,51],[
   fly.style.cssText='left:'+x+'%;top:'+y+'%;animation-duration:'+(3+i%5*.76)+'s;animation-delay:-'+i*1.73+'s'
   glade.append(fly)
 }
-const pads=Array.from(document.querySelectorAll('[data-k]'))
+const pads=Array.from(root.querySelectorAll('[data-k]'))
 const paws=Array.from($('food').children)
 let mealsShown=-1
 let litKey
@@ -187,17 +278,6 @@ function write(id,value){
 
 // The song is the clock until ended. The conversation then has its own
 // visible-time clock, independent of how fast the last notes were played.
-const params=new URLSearchParams(location.search)
-const campaign=parent!==window&&params.has('campaign')
-function tell(message){
- if(campaign)parent.postMessage('feast:'+message,location.origin)
-}
-if(campaign){
- $('vol').value=10*Number(params.get('volume')??5)
- $('exit').hidden=false
- $('exit').onclick=()=>tell('menu')
- document.addEventListener('keydown',e=>{if(e.code==='Escape')tell('menu')})
-}
 const lines=[
  [1,'Феофан','Ну вот, Косолапый, теперь-то сыт?'],
  [4.1,'',''],
@@ -215,9 +295,8 @@ const rim=chest.cloneNode()
 rim.id='rim'
 rim.style.clipPath='polygon(0 41%,29% 56%,100% 47%,100% 100%,0 100%)'
 $('star').before(chest,cub,rim)
-let storyFrame,storyTime,lastTime,lineNumber,purred
+let storyTime,lastTime,lineNumber,purred
 function restore(){
- cancelAnimationFrame(storyFrame)
  storyTime=0;lastTime=null;lineNumber=-2;purred=false
  $('dialogue').onclick=null
  $('dialogue').style.pointerEvents='none'
@@ -225,7 +304,7 @@ function restore(){
  lid.hidden=chest.hidden=rim.hidden=cub.hidden=$('dialogue').hidden=true
  $('closed').hidden=$('bear').hidden=false
  glade.style.opacity=''
- $('play').disabled=$('reset').disabled=false
+
 }
 const ramp=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))
 function conversation(t){
@@ -236,7 +315,7 @@ function conversation(t){
   write('who',speaker);write('words',words)
   $('dialogue').hidden=!speaker
  }
- if(!purred&&t>=3.65){purred=true;tell('purr')}
+ if(!purred&&t>=3.65){purred=true;signal('purr')}
  const dt=t-start
  const gesture=dt<.24?4:dt<.61?5:dt<1.17?4:3
  monk('strum',speaker==='Феофан'?gesture:3)
@@ -252,24 +331,6 @@ function conversation(t){
  $('bear').hidden=true;cub.hidden=false
  searchPath(t)
 }
-function storyTick(time){
- if(!finished)return
- if(lastTime!==null&&!document.hidden)storyTime+=(time-lastTime)/1000
- lastTime=document.hidden?null:time
- conversation(storyTime)
- if(storyTime<30.6){storyFrame=requestAnimationFrame(storyTick);return}
- fire('star',{next:'forbidden'})
- if(campaign)tell('star')
- else{
-  $('dialogue').hidden=false
-  write('who','Конец отдельной пробы')
-  write('words','Заставка и пластинка доступны в основной игре. Пробел — ещё раз.')
-  $('dialogue').style.pointerEvents='auto'
-  $('dialogue').onclick=toggle
-  $('play').disabled=$('reset').disabled=false
- }
-}
-document.addEventListener('visibilitychange',()=>{lastTime=null})
 // The open chest separates into lid, cavity and nearest rim. Pivot about
 // the rear hinge. Its front wall always occludes the diving bear.
 const lid=chest.cloneNode()
@@ -313,178 +374,168 @@ function searchPath(t){
  cub.style.clipPath=dive>.35?'polygon(0 0,100% 0,100% calc(100% - '+cut+'%),0 calc(100% - '+cut+'%))':'none'
  cub.style.transformOrigin='center bottom'
  cub.style.transform='translate('+x/16.72+'cqw,'+y/16.72+'cqw) scale('+(turn*scale)+','+scale+')'
- if(campaign)glade.style.opacity=1-ease(29.85,30.6)
+ glade.style.opacity=1-ease(29.85,30.6)
 }
 
-function configure(){
-  if(!run)return
-  run.window=+$('tolerance').value
-  run.offset=+$('offset').value
-  for(const id of ['offset','tolerance','display'])$(id).nextElementSibling.value=$(id).value
-  audio.volume=$('vol').value/100
-}
-function reset(){
-  audio.pause()
-  audio.currentTime=0
-  cancelAnimationFrame(frame)
-  run=new BearSession(chart,event=>{
-    fire('cue',event)
-  })
-  restore()
-  finished=false
-  document.querySelector('main').classList.remove('done')
-  shown=null
-  configure()
-  paint()
-}
-let size
+const lane=canvas
+const history=[]
+let blocked=false,started=false,scale=1
+const view=$('veil')
 function resize(){
-  size=[canvas.clientWidth,canvas.clientHeight,Math.min(2,window.devicePixelRatio||1)]
-  paint()
+ const box=surface.getBoundingClientRect()
+ mount.style.width=box.width+'px'
+ mount.style.height=box.height+'px'
+ mount.style.left=box.left+box.width/2+'px'
+ mount.style.top=box.top+box.height/2+'px'
+ scale=Math.min(2,window.devicePixelRatio||1)
+ lane.width=Math.round(lane.clientWidth*scale)
+ lane.height=Math.round(lane.clientHeight*scale)
+ view.width=surface.width;view.height=surface.height
 }
+const observer=new ResizeObserver(resize)
 function ribbon(t){
-  const [w,h,dpr]=size
-  if(!w||!h)return
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ const w=lane.width,h=lane.height
+ if(!w||!h)return
+ const centre=w*.155,speed=w*.79/1800,radius=Math.min(h*.38,w*.043)
+ const half=run.window*speed
+ const green=rounds.some(r=>t>=r.notes[0][3]-run.window&&t<=r.notes.at(-1)[3]+run.window)
+ ctx.clearRect(0,0,w,h)
+ ctx.fillStyle='#21100ddd';ctx.fillRect(0,h*.07,w,h*.86)
+ ctx.fillStyle='#b78454';ctx.fillRect(0,h/2,w,scale)
+ ctx.fillStyle=green?'#57ce836e':'#f9c45d33'
+ ctx.fillRect(centre-half,0,2*half,h)
+ ctx.fillStyle=green?'#98ffba':'#ffd788'
+ for(const x of [centre-half,centre+half])ctx.fillRect(x-scale,0,scale*2,h)
+ ctx.fillRect(centre-scale,0,scale*2,h)
+ ctx.font='900 '+Math.round(radius*1.6)+'px Arial'
+ ctx.textAlign='center';ctx.textBaseline='middle'
+ for(const r of rounds){
+  if(t>r.end||r.demo>t+1950)continue
+  for(const n of r.notes)for(const col of [1,3]){
+   const d=n[col]-t
+   if(d>1950||d< -450)continue
+   const x=centre+d*speed,y=h/2
+   const result=col===3?run.result.get(n):null
+   const active=col===3&&Math.abs(d)<=run.window
+   ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI)
+   ctx.fillStyle=col===1?'#e4b469':result===false?'#fb8875':result?'#4ca472':active?'#dcff9c':'#8deabb'
+   ctx.fill()
+   ctx.strokeStyle=active?'#ffffff':'#532e1c';ctx.lineWidth=active?radius*.11:radius*.055;ctx.stroke()
+   ctx.fillStyle='#20120c'
+   ctx.fillText(result?'✓':result===false?'×':symbols[n[0]],x,y-radius*.06)
   }
-  ctx.setTransform(dpr,0,0,dpr*h/68,0,0)
-  ctx.clearRect(0,0,w,68)
-  ctx.fillStyle='#be915c'
-  ctx.fillRect(0,33,w,2)
-  const lead=1800, line=w*.15, speed=w*.80/lead
-  ctx.fillStyle='#fed07836'
-  ctx.fillRect(line-run.window*speed,9,run.window*2*speed,50)
-  ctx.fillStyle='#ffecaf'
-  ctx.fillRect(line-2,3,4,62)
-  ctx.font="bold "+(36)+"px system-ui"
-  ctx.textAlign='center'
-  ctx.textBaseline='middle'
-  for(const r of rounds){
-    if(r.end<t||r.demo>t+lead)continue
-    for(const n of r.notes)for(const answer of [false,true]){
-      const target=answer?n[3]:n[1]
-      if(t<(answer?n[2]:target-lead)||t>target+320)continue
-      const x=line+(target-t)*speed
-      ctx.fillStyle=!answer?'#ffcd61':run.result.get(n)===false?'#ff816b':'#9af2b9'
-      ctx.save()
-      ctx.translate(x,34)
-      const size=Math.min(h/68,w*.09/48)
-      ctx.scale(size,size*68/h)
-      ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.fill()
-      ctx.fillStyle='#2e1711';ctx.fillText(symbols[n[0]],0,-2);ctx.restore()
-    }
-  }
+ }
 }
-let preview
-function line(el,r){
-  el.replaceChildren(...(r?r.notes.map(([key])=>{
-    const token=document.createElement('span')
-    token.textContent=symbols[key]
-    return token
-  }):[]))
-}
-function karaoke(t,r,i,answer,rest){
-  const next=rounds.find(item=>item.demo>t)
-  const current=r||next
-  const ahead=current&&rounds[rounds.indexOf(current)+1]
-  if(preview!==ahead){
-    preview=ahead
-    line($('next'),ahead)
-  }
-  if(shown!==current){
-    shown=current
-    line($('seq'),current)
-  }
-  $('seq').classList.toggle('sing',!!answer)
-  $('seq').parentElement.classList.toggle('reply',!!answer&&!rest)
-  const index=!r?0:rest?-1:answer?r.notes.findIndex(n=>!run.result.has(n)):Math.max(0,lastBefore(r.notes,t,1))
-  const notes=current?.notes||[]
-  const after=answer?ahead?.notes:notes
-  const key=n=>n?symbols[n[0]]:'·'
-  write('currentKey',key(index<0?after?.[0]:notes[index]))
-  write('nextKey',key(index<0?after?.[1]:notes[index+1]||after?.[0]))
-  if(!current)return
-  current.notes.forEach((note,j)=>{
-    const el=$('seq').children[j]
-    const state=run.result.has(note)?run.result.get(note)?'hit':'miss':j===index?'active':index>=0&&j===index+1?'soon':''
-    if(el.className!==state)el.className=state
-  })
-}
-
 function paint(){
-  if(!run||finished&&storyFrame)return
-  const raw=now()
-  run.advance(raw)
-  const t=raw-Number($('display').value)
-  const i=rounds.findIndex(r=>t>=r.demo&&t<r.end),r=rounds[i]
-  const answer=r&&t>=r.answer,rest=r&&t>=r.feed
-  const strikes=r?1+lastBefore(r.notes,t,answer?3:1):0
-  choreography(t,r,answer,rest)
-  const look=t%12400
-  const tilt=!quiet.matches&&((look>7200&&look<9000)||(look>3300&&look<5200))
-  glade.classList.toggle('watching',tilt)
-  const played=r?.notes[strikes-1]
-  highlight(played&&!rest&&t-played[answer?3:1]<185?played[0]:null)
-  write('mode',finished?(run.meals>=12?'Медведь сыт!':'Песня спета!'):audio.paused?(raw?'Пауза':'Слушай и повторяй'):rest?(run.fed.has(i)?'Вот и гостинец!':'Ещё споём!'):answer?'Повтори ритм!':r?'Слушай Феофана':t<rounds[0].demo?'Вступление':t>=rounds.at(-1).end?'Финал':'Проигрыш')
-  karaoke(t,r,i,answer,rest)
-  ribbon(t)
-  write('round','Фраза '+(1+lastBefore(rounds,t,'demo'))+' / '+rounds.length)
-  write('score','Попадания '+run.hits+' / '+run.total)
-  const fb=run.feedback
-  write('feedback',finished?'Ошибок '+run.errors:fb&&raw-fb.time<560?fb.label+(fb.delta!=null?' '+(fb.delta>0?'+':'')+fb.delta+' мс':''):'')
-  $('feedback').style.color=fb&&!fb.good?'#ff9b86':'#92edb3'
-  write('clock',clock(raw)+' / '+clock(chart.duration))
-  const step=Math.floor(raw/100)*100
-  if($('progress').value!==step)$('progress').value=step
-  write('play',finished?'Ещё раз':audio.paused?raw?'Продолжить':'Начать':'Пауза')
+ const t=now()
+ run.advance(t)
+ const i=rounds.findIndex(r=>t>=r.demo&&t<r.end),r=rounds[i]
+ const answer=r&&t>=r.answer,rest=r&&t>=r.feed
+ choreography(t,r,answer,rest)
+ const look=t%12400
+ glade.classList.toggle('watching',!quiet.matches&&((look>7200&&look<9000)||(look>3300&&look<5200)))
+ const n=r?.notes[lastBefore(r.notes,t,answer?3:1)]
+ highlight(n&&!rest&&t-n[answer?3:1]<140?n[0]:null)
+ const turns=r&&t>=r.notes[0][3]-run.window&&!rest
+ write('mode',failed?'Повторить загрузку':blocked?'Коснись для звука':rest?(run.fed.has(i)?'Вот и гостинец!':'Ещё споём!'):turns?'Повтори ритм!':r?'Слушай Феофана':t<rounds[0].demo?'Стрелки или WASD':'Проигрыш')
+ const fb=run.feedback
+ const recent=fb&&t-fb.time<475
+ write('score',recent?fb.label:'В такт  ·  '+run.hits+' / '+run.total)
+ $('score').style.color=recent?(fb.good?'#aeffc1':'#ffaf97'):'#ffe4ad'
+ ribbon(t)
+ history.push([performance.now(),t])
+ if(history.length>16)history.shift()
 }
-function tick(){
-  cancelAnimationFrame(frame)
+function press(k,e){
+ if(!live||frozen||finished||!started||audio.paused||audio.seeking||blocked)return
+ const wall=performance.now(),stamp=e.timeStamp
+ const age=stamp>0&&stamp<=wall&&wall-stamp<400?wall-stamp:0
+ const eventTime=now()-age*audio.playbackRate
+ let visible=eventTime
+ for(let j=history.length-1;j>=0;j--){
+  if(history[j][0]<=wall-age){visible=history[j][1];break}
+ }
+ return run.press(k,eventTime,visible)
+}
+function play(){
+ if(!live||frozen||!ready||finished||failed)return
+ blocked=false;started=true
+ audio.play().catch(e=>{if(live&&!frozen&&e.name!=='AbortError')blocked=true})
+}
+function frame(time){
+ if(!live||frozen)return
+ if(!finished){
+  if(ready&&!started)play()
   paint()
-  if(!audio.paused)frame=requestAnimationFrame(tick)
+  return
+ }
+ if(lastTime!==null)storyTime+=(time-lastTime)/1000
+ lastTime=time
+ conversation(storyTime)
+ if(storyTime>=30.6){live=false;fire('star',{next:'forbidden'});signal('star')}
 }
-let ready=false
-async function toggle(){
-  if(!ready||finished&&storyTime<30.6)return
-  if(finished)reset()
-  if(!audio.paused)return audio.pause()
-  try{await audio.play()}catch(e){if(e.name!=='AbortError')$('mode').textContent='Проверьте art/bear20.mp3'}
+function begin(volume,offset,touch){
+ live=true;finished=false;started=blocked=frozen=false
+ audio.pause();audio.currentTime=0;audio.volume=volume
+ lag=offset
+ run=new BearSession(chart,event=>fire('cue',event))
+ restore();history.length=0
+ main.className=touch?'touch':''
+ mount.style.pointerEvents='auto';view.hidden=true
+ document.body.append(mount);observer.observe(surface)
+ resize();paint()
+ if(ready)play()
 }
-function press(k){if(!audio.paused&&!audio.seeking&&!finished)run.press(k,now())}
-document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('summary')||e.target.matches?.('input')&&e.code.startsWith('Arrow'))return
-  if(!keys[e.code]&&e.code!=='Space')return
-  e.preventDefault()
-  if(!e.repeat)e.code==='Space'?toggle():press(keys[e.code])
+function suspend(on,volume,offset){
+ frozen=on;lastTime=null;history.length=0
+ lag=offset;audio.volume=volume
+ mount.style.pointerEvents=on?'none':'auto'
+ view.hidden=!on
+ main.classList.toggle('frozen',on)
+ if(on)audio.pause()
+ else if(live&&!finished)play()
+}
+function leave(){
+ live=false;audio.pause();observer.disconnect();mount.remove()
+}
+function retry(){
+ if(failed){failed=false;started=false;if(audio.error)audio.load();load()}
+ else if(blocked)play()
+}
+function key(e){
+ if(!keys[e.code]&&e.code!=='Space'&&e.code!=='Escape'&&e.code!=='Enter')return false
+ e.preventDefault()
+ if(e.repeat||e.isComposing)return true
+ if(failed||blocked)retry()
+ else if(keys[e.code])press(keys[e.code],e)
+ else if(e.code!=='Enter')signal('pause')
+ return true
+}
+$('pause').onclick=()=>signal('pause')
+main.addEventListener('pointerdown',e=>{
+ if(blocked||failed){retry();return}
+ if(e.pointerType==='touch')main.classList.add('touch')
+ if(e.target.dataset.k){e.preventDefault();press(e.target.dataset.k,e)}
 })
-for(const el of document.querySelectorAll('[data-k]'))el.onpointerdown=e=>{e.preventDefault();press(el.dataset.k)}
-for(const el of document.querySelectorAll('input'))el.oninput=()=>{configure();paint()}
-$('play').onclick=toggle
-$('reset').onclick=()=>{reset();toggle()}
-audio.onplay=audio.onpause=tick
 audio.onended=()=>{
-  finished=true
-  document.querySelector('main').classList.add('done')
-  tick()
-  $('play').disabled=$('reset').disabled=true
-  document.querySelector('details').open=false
-  window.scrollTo(0,0)
-  storyFrame=requestAnimationFrame(storyTick)
-  fire('end',{hits:run.hits,meals:run.meals,full:run.meals>=12,next:'forestDiscussion'})
+ if(!live||finished)return
+ finished=true;run.advance(chart.duration)
+ main.classList.add('done')
+ monk('strum',3);host('host',0);bear('eat',8);bite.hidden=true
+ fire('end',{hits:run.hits,meals:run.meals,full:run.meals>=12,next:'forestDiscussion'})
 }
-audio.onerror=()=>{$('mode').textContent='Не удалось открыть art/bear20.mp3'}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause()})
-window.addEventListener('resize',resize)
-new ResizeObserver(resize).observe(canvas)
-resize()
-audio.src=versioned('art/bear20.mp3')
-$('play').disabled=$('reset').disabled=true
-write('play','Загрузка…')
-Promise.all([...Object.keys(sheets).map(texture),texture('bites'),chest.decode(),lid.decode(),rim.decode()]).then(()=>{
+audio.onerror=()=>{failed=true}
+function load(){
+ ready=false
+ // Decode the first poses before entry. Later meals and the epilogue have
+ // their own lead time and cannot block the first audible beat.
+ const critical=['strum','vocals','host',...decor]
+ if(!$('clearing').naturalWidth&&$('clearing').complete)$('clearing').src=asset('clearing')
+ Promise.all([$('clearing').decode(),...critical.map(texture)]).then(()=>{
   ready=true
-  $('play').disabled=$('reset').disabled=false
-  reset()
-}).catch(()=>write('mode','Не удалось загрузить кадры'))
-
-})()
+  for(const id of ['eat','pass','bites','walk','seek'])texture(id).catch(()=>{failed=true})
+ }).catch(()=>{failed=true})
+}
+load()
+return {begin,frame,suspend,leave,key,view,audio,get ready(){return ready},get finished(){return finished}}
+}
