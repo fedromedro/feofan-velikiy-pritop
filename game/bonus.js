@@ -42,13 +42,12 @@ const melonCaps=[[32,0],[100,1],[180,-1],[257,1],[334,0],[408,-1],[486,0],[559,1
 function crossingLane(a){return a.type>=25?clamp((b.d-a.at)/10,-2.5,2.5)*(a.type==25?1:-1):a.lane}
 function awardFairy(){
  fairyTrials147().melon=true
- b.first=!db.fairyWon
- if(b.first){
- const newGift=!db.meta.flowers&&!owns133('flowers')
+ b.first=!db.meta.flowers&&!owns133('flowers')
  db.fairyWon=db.concertFlowers=db.meta.flowers=true
  if(!db.meta.achievements.includes('fairy'))db.meta.achievements.push('fairy')
- creditCaps(p,melonPrize);db.lives++;save()
- if(newGift)notice134('flowers',true)}
+ if(b.first){creditCaps(p,melonPrize);db.lives++}
+ save()
+ if(b.first)notice134('flowers',true)
  go('gift');tune([523,659,784,1047,1319],.14)}
 function contact(a){
  a.done=true

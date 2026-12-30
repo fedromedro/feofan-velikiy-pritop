@@ -28,16 +28,16 @@ window.pagesVersions={
   26222
  ],
  "market.js": [
-  "4f746ad3ae714f5d5b66",
-  10303
+  "25cf5719a4fd66d30887",
+  10284
  ],
  "work.js": [
   "b00d706ec8882a0bba38",
   41231
  ],
  "bonus.js": [
-  "f1a0614af4ca07cc0c9c",
-  17627
+  "209981a0ea015c7087b9",
+  17598
  ],
  "road.js": [
   "eeff38687f958d12e2e7",
@@ -68,16 +68,16 @@ window.pagesVersions={
   8872
  ],
  "hunt.js": [
-  "3a310955b2f2890d2025",
-  93819
+  "0e7501dbc2abc952cf15",
+  93942
  ],
  "update.js": [
-  "b9ac5de4cec92a8b2a31",
-  34771
+  "87aa406b89320152d36f",
+  34707
  ],
  "story93.js": [
-  "62d1e79ea15600a86c0d",
-  8515
+  "171d7fd36a2653019bca",
+  8546
  ],
  "stage94.js": [
   "7a624c25ee6bbeb4eed5",
@@ -88,12 +88,12 @@ window.pagesVersions={
   56458
  ],
  "keeps133.js": [
-  "515e7a06f2d79e286e83",
-  21544
+  "faad03e04bad3525f722",
+  21688
  ],
  "chronicle-data.js": [
-  "b80cc8e22fb36a8c08a2",
-  28988
+  "e78b1cff8748592edd69",
+  29382
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,8 +120,8 @@ window.pagesVersions={
   25573
  ],
  "game.js": [
-  "ed8cb966c37bcbd04573",
-  45593
+  "2b7bdfef7874bc8e4653",
+  46512
  ],
  "drift.js": [
   "934780d0f06e87e819f3",

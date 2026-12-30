@@ -108,7 +108,7 @@ function finish143(a){
  const firstLights=!db.meta.lights,firstBasket=!owns133("basket")
  db.concertLights=db.meta.lights=true
  if(!db.meta.achievements.includes('sweets'))db.meta.achievements.push('sweets')
- leaveSweet();notify(firstLights?'Открыта светомузыка на главном экране!':'Разноцветные огоньки для концерта!')
+ leaveSweet();if(firstLights)notify('Открыта светомузыка на главном экране!')
  if(firstBasket&&owns133("basket"))notice134("basket",true)
  tune([392,523,659,784])
 }

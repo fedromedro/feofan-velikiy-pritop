@@ -114,8 +114,8 @@ function tickV93(dt){
  if(beat(9.03)){noise(.37,.95,.055);sfx(107,1.4,32,'triangle',.065)}
  if(beat(9.95))say([['НИКОДИМ','Держись, Феофанушка!']],()=>{})
  if(age>11.26){
-  const award=!rehearsal&&!db.complete5
-  if(award)db.complete5=true
+  const award=!rehearsal&&!db.meta.discs.includes(bearDisc204[0])
+  if(!rehearsal)db.complete5=true
   startVI(award)
  }}
 function drawV93(){

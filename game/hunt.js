@@ -5,7 +5,7 @@ const ivTrack='fox_chapter',riderTrack='rider_theme'
 records8.push(record152([ivTrack,'Разборки с лисой',189.231,'#8e4725',null,'Началось всё с пропажи сыра да колбасы, а обернулось целым приключением! Косой тайну поведал, Косолапый лапы размял, Никодимушка драму поддал. А уж сколько всего мы в лесу разведали, пока до Рыжей добрались! Кто бы мог подумать, что с пропавшей колбаски такая история начнётся?'],'За прохождение главы IV'))
 records8.push(yardDisc15)
 const sleeve15=['sleeve',2052,422,'Осмотреть листья',null,'leaves',1]
-function hidden15(){return !db.meta.discs?.includes(yardDisc15[0])&&!rehearsal}
+function hidden15(){return !pickedThisRun('yardDisc')&&!rehearsal}
 function leaves15(layers,visible,cover){
  const x=sleeve15[1],y=R(sleeve15[2]*ivY)
  if(!visible(x,y,54))return
@@ -1142,6 +1142,8 @@ function finishClueIV(){
  if(actIV.a===sleeve15){
   actIV=null
   if(hidden15()){
+   db.adventure.taken.push('yardDisc')
+   if(db.meta.discs.includes(yardDisc15[0])){save();return}
    db.meta.discs.push(yardDisc15[0]);save();tune([659,988,1319],.084)
    notify('Новая пластинка «На дворе»')
   }
@@ -1634,7 +1636,7 @@ function ivDraw(){
  else storyDrawIV()}
 function skipIV(){if(scene==='rider'){iv.seen.rider=true;go('search');save()}else if(scene==='den')go('reckoning');else if(scene==='reckoning')go('homeward');else if(scene==='homeward')endIV()}
 function endIV(){
- let earned=rehearsal||db.complete4?0:8
+ let earned=rehearsal||db.complete4||db.meta.achievements.includes('IV')?0:8
  db.complete4=true;db.balance+=earned;iv.prize=earned
  if(!rehearsal&&ivTrack&&!db.meta.discs.includes(ivTrack))db.meta.discs.push(ivTrack)
  if(!rehearsal&&!db.meta.achievements.includes('IV'))db.meta.achievements.push('IV')

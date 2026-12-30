@@ -22,7 +22,7 @@ const merchantLines=[
 function greetMerchant(){
  // Keep the advice in the existing arrival dialogue. Never gate either option.
  let lines
- if(db.stage===1&&db.cleared&&!db.work&&!db.complete2&&!db.lifeAdvice&&!db.lifePurchases){
+ if(db.stage===1&&db.cleared&&!db.work&&!db.complete2&&!db.lifeAdvice){
   db.lifeAdvice=true
   lines=['Слыхал, к Никодимушке драм варить собрался? Дело сие непростое, да порой и взрывоопасное!',
          'Ты бы жизнями запасся, Феофанушка. Лишними не будут!']

@@ -11,15 +11,17 @@ try{
  if(current&&!localStorage.getItem(storage+'.before08'))try{localStorage.setItem(storage+'.before08',current)}catch{}
  let raw=JSON.parse(current||prev)
  Object.assign(db,raw);delete db.menuVol
+ db.meta??={}
+ db.meta.achievements=[...new Set([...(db.meta.achievements||[]),...(raw.achievements||[]),...db.earned])]
+ db.earned=[...new Set([...db.earned,...db.meta.achievements.filter(id=>/^(barrel\/\d+|all|clean)$/.test(id))])]
  // Older saves record the remaining stock, which can include a bonus life.
  if(!Number.isSafeInteger(db.lifePurchases)||db.lifePurchases<0)db.lifePurchases=0
  if(raw.version!==5){
- db.meta.achievements=[...new Set([...(raw.achievements||[]),...db.earned])]
  db.version=5
  if(db.work){let a=db.work
  a.index=[0,1,1,2,3,4][a.index]||0;a.mode='walk';a.parts=[];a.clock=0;a.delivery=null}
  }
- if(!current){db.album=[...new Set(db.album)];db.balance=db.album.length}
+ if(!current){db.album=[...new Set(db.album)];db.balance=raw.balance??db.album.length}
  if(!current&&db.slot&&db.slot.x>=5576&&db.slot.x<=5760){db.slot.x=5450;db.slot.y=272}}
  else{
  let old=JSON.parse(localStorage.getItem('pritop.01'))
@@ -28,16 +30,26 @@ try{
  db.slot={x:Math.max(175,x),friends:old.slot.friends,got:[],used:[],hp:3}}}}
  normalizeCampaign();if(db.complete4&&db.stage===4&&!db.caseIV)db.stage=5;save()
 }catch{volatile=true}
-function fairyTrials147(){
- const m=db.meta
- const trials=m.fairyTrials??={melon:false,sweets:false,third:false}
- trials.melon=!!(trials.melon||db.fairyWon||db.concertFlowers||m.flowers||m.achievements?.includes('fairy'))
- trials.sweets=!!(trials.sweets||db.concertLights||m.lights||m.achievements?.includes('sweets'))
- trials.third=trials.third===true
- return trials
+function newAdventure(){
+ return {taken:[],finds:{},trials:{melon:false,sweets:false,third:false}}
 }
+function fairyTrials147(){return db.adventure.trials}
 function normalizeCampaign(){
- fairyTrials147()
+ const m=db.meta
+ // Before separate route flags, ownership also meant "gone from the map".
+ // Preserve that map once on Continue, including a half-collected pair.
+ if(!db.adventure){
+  const run=db.adventure=newAdventure()
+  run.taken=[...new Set(m.relics||[])]
+  if(m.discs?.includes(yardDisc15[0]))run.taken.push('yardDisc')
+  run.finds={...m.finds134}
+  delete m.finds134
+  run.trials.melon=!!(db.fairyWon||db.concertFlowers)
+  run.trials.sweets=!!db.concertLights
+  m.flowers=!!(m.flowers||m.fairyTrials?.melon||owns133('flowers'))
+  m.lights=!!(m.lights||m.fairyTrials?.sweets||owns133('basket'))
+  delete m.fairyTrials
+ }
  // Old saves only tracked lights permanently. Never infer a campaign win from meta.
  db.concertFlowers=db.concertFlowers===true||db.fairyWon===true
  db.concertLights=db.concertLights===true
@@ -52,7 +64,7 @@ function normalizeCampaign(){
  if(!db.cleared){db.stage=1;db.work=null;db.camp=null}
  if(db.cleared&&!db.camp)db.camp={hp:3,caps:0,time:0,secrets:0}}
 // Per-attempt statistics belong to the run, never to the spendable wallet.
-// Static pickups count again on replay, but their IDs pay only once.
+// Static pickups pay once per adventure, even across chapter retries.
 // Workshop paid already includes its latest prize.
 function levelCaps(run){
  return (run.got?.length||0)+(run.gathered||0)+(run.paid??run.prize??0)
@@ -403,7 +415,13 @@ function intro(){
  if(a>8.04)rect(0,0,640,360,'rgba(255,248,203,'+clamp((a-8.04)*3,0,1)+')')}
 function newGame(){panel='confirm'}
 function restart(){if(panel=='confirm'){
- let {meta,volume,fx}=db;db={...fresh(),meta,volume,fx};go('menu');save();start()}
+ go('menu')
+ // Carry only the profile, inventory and one-time payout ledgers.
+ const {meta,volume,fx,rhythmLag,balance,legacy,hearts,lives,lifePurchases,earned,roadPaid}=db
+ db={...fresh(),adventure:newAdventure(),meta,volume,fx,rhythmLag,balance,legacy,hearts,lives,lifePurchases,earned,roadPaid}
+ notices134.length=0;tryNo=0;lastQuip134=-1
+ iv=actIV=puzzleIV=w=trip=b=basket=null
+ save();start()}
  else if(scene==='drift')startVI()
  else if(['fifth','forbidden'].includes(scene))fifth93()
  else if(['morning','march','promise'].includes(scene))go('morning')
@@ -494,8 +512,8 @@ function overlay(){
  return}
  if(panel=='confirm'||panel=='restart'){
  let full=panel=='confirm';label(full?'Новая игра?':'Повторить главу?',320,96,23,gold)
- label(full?'Сбросятся главы, покупки, жизни,':'Текущий маршрут заменится.',320,145,16)
- label(full?'находки, награды и баланс.':'Покупки и награды сохранятся.',320,171,16)
+ label(full?'Сюжет и испытания начнутся заново.':'Текущий маршрут заменится.',320,145,16)
+ label(full?'Коллекция, награды и мухоморы сохранятся.':'Покупки и награды сохранятся.',320,171,16)
  button('Начать заново',320,225,222,40,restart,true)
  button('Отмена',320,273,222,40,()=>panel='');return}
  let album=panel=='album',settings=panel=='settings',end=scene=='result'

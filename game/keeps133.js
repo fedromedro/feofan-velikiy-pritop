@@ -13,10 +13,14 @@ function inherit133(){
  m.relics=[...new Set([...(Array.isArray(m.relics)?m.relics:[]),...(db.album.length?['cap']:[]),...(m.flowers?['flowers']:[]),...(m.lights?['basket']:[])])]
 }
 function owns133(id){return !!db.meta.relics?.includes(id)}
+function pickedThisRun(id){return db.adventure.taken.includes(id)}
 function take133(id){
- if(owns133(id))return
- if(!db.meta.relics)db.meta.relics=[]
- db.meta.relics.push(id);save();notice134(id,id==='pair')
+ if(pickedThisRun(id))return
+ db.adventure.taken.push(id)
+ const first=!owns133(id)
+ if(first)(db.meta.relics??=[]).push(id)
+ save()
+ if(first)notice134(id,id==='pair')
 }
 const notices134=[],quips134=["Эх, красота какая! На полочку тебя определю!", "Славная вещица! В избе моей ей местечко сыщется!", "Негоже такой диковинке без присмотра оставаться!", "Приберу до дому. Будет чем взор услаждать!", "Ох, чую, скоро ещё одну полочку мастерить придётся!", "Вот уж находка так находка! Заберу, пожалуй!", "Авось и не пригодится, зато душу порадует!", "Дома разгляжу тебя как следует!", "Не пройти доброму молодцу мимо эдакой красоты!", "Эх, изба-то моя скоро музеем диковинным станет!"]
 let lastQuip134=-1
@@ -151,7 +155,7 @@ function relicCard133(id){
 const musicBox133={s:metre(stops71[families.indexOf(8)]+.87),u:69}
 function roadItem133(put){
  const {s,u}=musicBox133
- if(!owns133('accordion')&&s>trip.s-800&&s<trip.s+1350)
+ if(!pickedThisRun('accordion')&&s>trip.s-800&&s<trip.s+1350)
   put(s,u,(x,y)=>{contact19(x,y,21);item133('accordion',x,y,55,40)})
 }
 function roadPickup133(before,a){
@@ -170,7 +174,7 @@ function prepare133(){
 const axeScale133=.6,log133=-91,tip133=3690,den133=3820,glasses133=3846
 const released133=8.32,buried133=9.14
 function canMole133(){
- return scene==='play'&&!speech&&!p.mountain&&!p.mole&&!owns133('goggles')&&p.on&&p.y===-233&&abs(p.x-tip133)<82
+ return scene==='play'&&!speech&&!p.mountain&&!p.mole&&!pickedThisRun('goggles')&&p.on&&p.y===-233&&abs(p.x-tip133)<82
 }
 function cheer133(){
  if(!canMole133())return
@@ -193,8 +197,8 @@ function moleTick133(dt){
 }
 function pickup133(){
  if(!p.on||p.y!==272)return
- if(abs(p.x-log133)<38*axeScale133&&!owns133('axe'))take133('axe')
- if(p.mole?.time>=released133&&abs(p.x-glasses133)<24&&!owns133('goggles'))take133('goggles')
+ if(abs(p.x-log133)<38*axeScale133&&!pickedThisRun('axe'))take133('axe')
+ if(p.mole?.time>=released133&&abs(p.x-glasses133)<24&&!pickedThisRun('goggles'))take133('goggles')
 }
 function molePath133(s){
  if(s<1.46)return {x:tip133+51*ease85((s-.85)/.61),y:-233}
@@ -210,7 +214,7 @@ function outdoors133(){
  if(cam<log133+60*axeScale133){
   c.save();c.translate(log133,272);c.scale(axeScale133,axeScale133)
   shadow(0,0,32);item133('stump',0,2,62,43)
-  if(!owns133('axe')){
+  if(!pickedThisRun('axe')){
    c.save();c.translate(-4,-32);c.rotate(-1.22)
    item133('axe',21,10,61,44);c.restore()
   }
@@ -219,10 +223,10 @@ function outdoors133(){
  if(cam>den133+90||cam+640<tip133-65)return
  shadow(den133,272,29);item133('hole',den133,276,51,28)
  const s=p.mole?.time
- if(s>=released133&&!owns133('goggles')){
+ if(s>=released133&&!pickedThisRun('goggles')){
   shadow(glasses133,272,17);item133('goggles',glasses133,271,35,22)
  }
- if(s>=buried133||s==null&&owns133('goggles'))return
+ if(s>=buried133||s==null&&pickedThisRun('goggles'))return
  if(s==null){
   if(speech?.mole134)return drawMole133(speech.lines.length===3?4:0,tip133,-233,speech.lines.length!==3)
   if(speech?.nod134!=null){
@@ -295,7 +299,7 @@ function pairCard134(){
  plaque('К предметам',320,325,174,()=>openShelf('items'),31,15)
 }
 function available134(key){
- return iv.seen.rider&&!owns133('pair')&&!db.meta.finds134?.[key]
+ return iv.seen.rider&&!pickedThisRun('pair')&&!db.adventure.finds[key]
 }
 function ground134(layers,visible){
  finds134.forEach(([key,x,v],i)=>{
@@ -338,7 +342,7 @@ function tick134(dt){
   return
  }
  if(a.elapsed<(ring?.85:.55))return
- const found=db.meta.finds134||(db.meta.finds134={})
+ const found=db.adventure.finds
  found[a.find134]=true
  actIV=null;clearInput86()
  if(found.ring&&found.acorn)take133('pair')
