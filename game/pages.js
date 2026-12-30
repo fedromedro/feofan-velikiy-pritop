@@ -32,8 +32,8 @@ window.pagesVersions={
   10255
  ],
  "work.js": [
-  "b03e8ec3a955e170c945",
-  41205
+  "44e1ed2c61d31cc9bb2d",
+  41219
  ],
  "bonus.js": [
   "f1a0614af4ca07cc0c9c",
@@ -56,8 +56,8 @@ window.pagesVersions={
   13551
  ],
  "entry.js": [
-  "68dcf938414d158c8816",
-  1037
+  "db5d84c6f076e920c50f",
+  1132
  ],
  "prologue.js": [
   "3939ebb802092c7c8885",
@@ -92,20 +92,20 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "d6033badacdd6417282b",
-  27964
+  "2e7c378860a7c6ad1efb",
+  28439
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "concert-map.js": [
-  "97fb3d167d2d488cc221",
-  13839
+  "acca2e31be93f7e5affd",
+  32076
  ],
  "concert.js": [
-  "26d32ae7d82a90918c65",
-  4631
+  "7d585ce2c7e1b94a3939",
+  10101
  ],
  "bear-map.js": [
   "e721579b5599882a0b4e",
@@ -120,8 +120,8 @@ window.pagesVersions={
   25573
  ],
  "game.js": [
-  "176081b2289c7f92e085",
-  44773
+  "6912dd38523c30b08a3c",
+  44846
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",

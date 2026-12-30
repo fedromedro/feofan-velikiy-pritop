@@ -1,6 +1,7 @@
 // Home screen input gate. Keep the first gesture out of menu selection.
 let gate=true,veil=1
 function welcomeInput(e){
+ if(e.target?.closest?.('#concertDebug'))return
  if(scene=='loading'||e.type=='keydown'&&(e.repeat||e.isComposing)||e.type=='pointerdown'&&e.button>0)return
  if(gate||veil>0){
  e.preventDefault();e.stopImmediatePropagation()
@@ -20,6 +21,7 @@ function opening81(){
 }
 
 // A touch is a trusted activation on release in some mobile browsers.
-for(let kind of ['pointerup','touchend','keyup'])window.addEventListener(kind,()=>{
+for(let kind of ['pointerup','touchend','keyup'])window.addEventListener(kind,e=>{
+ if(e.target?.closest?.('#concertDebug'))return
  if(!gate&&scene=='menu'&&(ctx?.state=='suspended'||music.paused&&musicVol()))unlock()
 },true)

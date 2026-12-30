@@ -754,7 +754,7 @@ function bassBoom09(lead){
  // Leave headroom for the mix, retaining the source dynamics and FX slider.
  const peak=Math.max(.35,bassPeak194)
  g.gain.setValueAtTime(0,ctx.currentTime)
- g.gain.linearRampToValueAtTime(.070*db.fx/peak,ctx.currentTime+.012)
+ g.gain.linearRampToValueAtTime(.070*10**(-4.5/20)*db.fx/peak,ctx.currentTime+.012)
  o.connect(g);g.connect(ctx.destination)
  if(workDuck194){
   const now=ctx.currentTime,param=workDuck194.gain

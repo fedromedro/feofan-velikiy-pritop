@@ -205,6 +205,7 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(inspect181)document.getElementById('concertDebug').hidden=k!=='menu'
  if(k==='menu'&&track===menuTheme151)music.loop=true
  if(k==='ivEnd'||k==='fifth')warmFeast()
  if(scene==='interlude'&&k!==scene)feastV.leave()
