@@ -11,7 +11,7 @@ audio = [menu_theme,'Frog_Bass','Neon','Remeslo','chapter_01','forest06','fox_ch
 vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo','kaby_drama','na_dvore_16_bit','bear20') for suffix in ('','_label')]
 versions = {}
 feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith('.png'))
-drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons')]
+drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port')]
 audio.append('my_valim_bokom_na_medvede_16_bit')
 for path in scripts+['drift.js']+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)

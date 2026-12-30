@@ -79,14 +79,30 @@ async function sheetImage(path){
 async function loadSheet(path){
  const [width,height,columns,frames]=sheets[path],img=await sheetImage(path)
  if(img.width!==width*columns||img.height!==height*Math.ceil(frames.length/columns))throw Error('Размер листа '+path)
- frames.forEach((f,i)=>{
- const [key,l,t,w,h]=Array.isArray(f)?f:[f,0,0,width,height]
- if(A[key])throw Error('Повтор кадра '+key)
- if(w===img.width&&h===img.height){A[key]=img;return}
- const frame=document.createElement('canvas');frame.width=w;frame.height=h
- frame.getContext('2d').drawImage(img,i%columns*width+l,Math.floor(i/columns)*height+t,w,h,0,0,w,h)
- A[key]=frame
- })
+ // A restored 2D context is blank. Keep immutable sources for all clips,
+ // including the retouched run/strike frames, never live drawing surfaces.
+ for(const [i,f] of frames.entries()){
+  const [key,l,t,w,h]=Array.isArray(f)?f:[f,0,0,width,height]
+  if(A[key])throw Error('Повтор кадра '+key)
+  if(w===img.width&&h===img.height){A[key]=img;continue}
+  const x=i%columns*width+l,y=Math.floor(i/columns)*height+t
+  const trim=/^(run[0-7]|swing[0-2])$/.test(key)
+  if(!trim&&window.createImageBitmap){
+   try{A[key]=await createImageBitmap(img,x,y,w,h);continue}catch{}
+  }
+  const frame=document.createElement('canvas');frame.width=w;frame.height=h
+  const q=frame.getContext('2d',{willReadFrequently:true})
+  q.drawImage(img,x,y,w,h,0,0,w,h)
+  if(trim)trimEdges86(key,frame)
+  if(q.isContextLost?.())throw Error('Потерян кадр '+key)
+  try{A[key]=await createImageBitmap(frame)}
+  catch{
+   const copy=new Image()
+   await new Promise((ok,fail)=>{copy.onload=ok;copy.onerror=fail;copy.src=frame.toDataURL()})
+   A[key]=copy
+  }
+  frame.width=0
+ }
 }
 async function loadArt(){
  const paths=Object.keys(sheets)
@@ -117,7 +133,7 @@ async function loadArt(){
  const poseBare=document.createElement('canvas');poseBare.width=142;poseBare.height=266
  const inkBare=poseBare.getContext('2d');inkBare.imageSmoothingQuality='high'
  inkBare.drawImage(A.bare,0,0,142,266);A.bare=poseBare
- trimEdges86();prepare133();cutRoom();A.rabbit=A.hop0;errorBox.textContent=''
+ prepare133();cutRoom();A.rabbit=A.hop0;errorBox.textContent=''
 }
 // One resampling from the supplied source at each final screen size.
 const fairyCache=new Map()
@@ -156,7 +172,11 @@ function syncPixels(){
  const width=Math.max(640,R(box.width*displayDpr)),height=Math.max(360,R(box.height*displayDpr))
  if(canvas.width===width&&canvas.height===height)return
  canvas.width=width;canvas.height=height
- walkCache92.clear();fairyCache.clear();scaled7.clear();resetBands94();campBackdrop=dawnBlend93=bouquets=null
+ resetPaint213()
+}
+function resetPaint213(){
+ walkCache92.clear();fairyCache.clear();scaled7.clear();resetBands94();tilesIV.clear()
+ campBackdrop=dawnBlend93=bouquets=null
 }
 function fit(){
  let v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight
@@ -165,8 +185,16 @@ function fit(){
  document.body.style.height=h+'px';displayDpr=0}
 for(let e of ['resize','orientationchange','pageshow'])addEventListener(e,fit)
 window.visualViewport?.addEventListener('resize',fit)
-canvas.addEventListener('contextrestored',()=>{c.imageSmoothingEnabled=false;fit()})
+canvas.addEventListener('contextrestored',()=>{c.imageSmoothingEnabled=false;resetPaint213();fit()})
 fit()
+// A backgrounded WebView can discard an auxiliary surface independently.
+function surface213(){
+ const g=document.createElement('canvas')
+ const invalidate=()=>{if(!g.stale213){g.stale213=true;resetPaint213()}}
+ g.addEventListener('contextlost',invalidate)
+ g.addEventListener('contextrestored',invalidate)
+ return g
+}
 function sprite(k,x,y,h,dir=1,angle=0,w=h*(A[k]?.width||1)/(A[k]?.height||1)){
  if(k=="cap")return prop(0,x,y,h);if(k=="bough")return prop(3,x,y,h)
  c.save();c.translate(R(x),R(y));c.scale(dir,1);if(angle)c.rotate(angle);
@@ -182,7 +210,7 @@ function walkFrame92(key,x,y,h,native,dir){
  let res=canvas.width/640,height=R(h*448/native*res),id=key+'/'+height
  let g=walkCache92.get(id)
  if(!g){
- g=document.createElement('canvas');g.width=R(height*320/448);g.height=height
+ g=surface213();g.width=R(height*320/448);g.height=height
  let q=g.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(A[key],0,0,g.width,height)
  if(walkCache92.size>125)walkCache92.clear()
  walkCache92.set(id,g)}

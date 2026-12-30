@@ -110,9 +110,8 @@ function restParty(z,fire){
  let k=(z*1.36+i/6)%1;oval(181+S(k*7+z)*3,231-sip*13-k*21,1+k*2,2,'rgba(255,235,192,'+(.35*(1-k))+')')}
 }
 // Clean only matte adjacent to transparency and detached fragments. Keep the in-game animated strike trail.
-function trimEdges86(){
- for(let key of ['swing0','swing1','swing2',...Array.from({length:8},(_,j)=>'run'+j)]){
- let a=A[key],w=a.width,h=a.height,q=a.getContext('2d'),im=q.getImageData(0,0,w,h),d=im.data
+function trimEdges86(key,a){
+ let w=a.width,h=a.height,q=a.getContext('2d'),im=q.getImageData(0,0,w,h),d=im.data
  let done=new Uint8Array(w*h),adj=[-w-1,-w,-w+1,-1,1,w-1,w,w+1]
  for(let j=0;j<w*h;j++)if(d[j*4+3]<55)d[j*4+3]=0
  for(let j=0;j<w*h;j++){
@@ -130,7 +129,7 @@ function trimEdges86(){
  for(let dx of adj){let k=n+4*dx;if(!alpha[k+3])blank++;else if(alpha[k]+alpha[k+1]+alpha[k+2]<208)dark++}
  if(blank>=2&&dark>=2&&d[n]>153&&d[n+1]>146&&d[n+2]>133&&Math.max(d[n],d[n+1],d[n+2])-Math.min(d[n],d[n+1],d[n+2])<40){
  d[n]=38;d[n+1]=24;d[n+2]=36;d[n+3]=Math.min(190,d[n+3])}}
- q.putImageData(im,0,0)}
+ q.putImageData(im,0,0)
 }
 
 // Two simultaneous views: preserve the wide camp and uncover only the paw.

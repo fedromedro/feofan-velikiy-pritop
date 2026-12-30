@@ -460,11 +460,14 @@ function shade136(q,x,y){
 function terrainIV(X,Y){
  let id=X+','+Y,g=tilesIV.get(id)
  if(g)return g
- g=document.createElement('canvas');g.width=g.height=320
- let q=g.getContext('2d'),r=rngIV(471*X+8911*Y+930),x=X*320,y=Y*320
+ g=surface213();g.width=g.height=320
+ let q=g.getContext('2d',{alpha:false,willReadFrequently:true}),r=rngIV(471*X+8911*Y+930),x=X*320,y=Y*320
  floor136(q,x,y);shade136(q,x,y)
  bed136(q,x,y)
- if(tilesIV.size>=25)tilesIV.delete(tilesIV.keys().next().value)
+ if(tilesIV.size>=16){
+  const first=tilesIV.keys().next().value
+  tilesIV.get(first).width=0;tilesIV.delete(first)
+ }
  tilesIV.set(id,g);return g}
 function walkIV(dt){
  let previousNik=partyIV()[2]
@@ -1289,12 +1292,18 @@ function paintTerrainIV(X,Y,prepare=false){
  const sx=canvas.width/640,sy=canvas.height/360
  let cache=terrainWindowIV
  const tx=Math.floor(X/320),ty=Math.floor(Y/320)
- if(sx<=1||sx*sy>20){
+ // Touch devices compose native tiles directly. Shared rounded edges avoid
+ // fractional seams, and no opaque full-screen intermediary can go black.
+ if(sx<=1||sx*sy>20||navigator.maxTouchPoints>0){
  if(prepare)return
- for(let x=tx;x<=Math.floor((X+639)/320);x++)for(let y=ty;y<=Math.floor((Y+359)/320);y++)c.drawImage(terrainIV(x,y),x*320,y*320)
+ for(let x=tx;x<=Math.floor((X+639)/320);x++)for(let y=ty;y<=Math.floor((Y+359)/320);y++){
+  const left=X+R((x*320-X)*sx)/sx,top=Y+R((y*320-Y)*sy)/sy
+  const right=X+R(((x+1)*320-X)*sx)/sx,bottom=Y+R(((y+1)*320-Y)*sy)/sy
+  c.drawImage(terrainIV(x,y),left,top,right-left,bottom-top)
+ }
  return}
  if(!cache||cache.sx!==sx||cache.sy!==sy||X<cache.x||X+640>cache.x+768||Y<cache.y||Y+360>cache.y+456){
- const x=X-64,y=Y-48,g=cache?.g||document.createElement('canvas')
+ const x=X-64,y=Y-48,g=cache?.g||surface213()
  const W=Math.ceil(768*sx),H=Math.ceil(456*sy)
  if(g.width!==W||g.height!==H){g.width=W;g.height=H}
  const q=g.getContext('2d',{alpha:false})
@@ -1544,7 +1553,7 @@ function buildLayersIV(X,Y,actors,warm=false){
 }
 function prepareShadeIV(){
  if(!shadeIV||shadeIV.width!==canvas.width||shadeIV.height!==canvas.height){
- shadeIV=document.createElement('canvas')
+ shadeIV=surface213()
  shadeIV.width=canvas.width;shadeIV.height=canvas.height
  const q=shadeIV.getContext('2d')
  q.scale(canvas.width/640,canvas.height/360)

@@ -136,7 +136,7 @@ function stamp(name,n,x,y,h,d=1){
    const key='ride/'+name+n+'/'+dw+'/'+dh
    image=scaled7.get(key)
    if(!image){
-    image=document.createElement('canvas');image.width=dw;image.height=dh
+    image=surface213();image.width=dw;image.height=dh
     const pen=image.getContext('2d');pen.imageSmoothingQuality='high'
     pen.drawImage(srcFrame,0,0,dw,dh);scaled7.set(key,image)
    }
@@ -146,7 +146,7 @@ function stamp(name,n,x,y,h,d=1){
  c.drawImage(image,-R(width/2),-h,width,h);c.restore();return}
  let id=name+n+'/'+h,g=scaled7.get(id)
  if(!g){
- let src=A[name+n];g=document.createElement('canvas');g.width=R(h*src.width/src.height);g.height=h
+ let src=A[name+n];g=surface213();g.width=R(h*src.width/src.height);g.height=h
  let b=g.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(src,0,0,g.width,h)
  let im=b.getImageData(0,0,g.width,h),v=im.data
  for(let i=3;i<v.length;i+=4)v[i]=v[i]>108?255:0

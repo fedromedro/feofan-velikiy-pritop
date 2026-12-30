@@ -50,7 +50,7 @@ function* nearby94(X,Y){
 function crown136(a){
  const key=a.asset+'/'+a.layer
  if(crowns136.has(key))return crowns136.get(key)
- const src=A[a.asset],g=document.createElement('canvas')
+ const src=A[a.asset],g=surface213()
  // Limit only the distant haze. Near crowns keep source detail up to display scale.
  const limit=a.layer==='deep'?424:Math.max(424,Math.ceil(288*canvas.height/360))
  g.height=Math.min(limit,src.height);g.width=R(g.height*src.width/src.height)
@@ -71,13 +71,13 @@ function foliage94(a,x,y,q94=c){
  const W=Math.ceil(w*canvas.width/640),H=Math.ceil(h*canvas.height/360)
  if(!g&&q94===c&&W*H<1500000&&paintBudget94>0){
  paintBudget94--
- g=document.createElement('canvas');g.width=W;g.height=H
+ g=surface213();g.width=W;g.height=H
  const q=g.getContext('2d');q.imageSmoothingQuality='medium'
  if(crop)q.drawImage(src,...crop,0,0,W,H)
  else q.drawImage(src,0,0,W,H)
  while(paintPixels94+W*H>4000000){
  const oldest=paint94.keys().next().value,prev=paint94.get(oldest)
- paintPixels94-=prev.width*prev.height;paint94.delete(oldest)}
+ paintPixels94-=prev.width*prev.height;prev.width=0;paint94.delete(oldest)}
  paint94.set(id,g);paintPixels94+=W*H}
  if(g)q94.drawImage(g,left,top,w,h)
  else if(crop)q94.drawImage(src,...crop,left,top,w,h)
@@ -248,7 +248,7 @@ function resetBands94(){
 }
 function paintLayers94(layers,warm=false){
  paintBudget94=8
- const sx=canvas.width/640,sy=canvas.height/360,limit=16000000
+ const sx=canvas.width/640,sy=canvas.height/360,limit=navigator.maxTouchPoints?4000000:16000000
  const groups=[],keep=new Set()
  for(let i=0,end;i<layers.length;i=end){
  const l=layers[i];end=i+1
@@ -272,12 +272,12 @@ function paintLayers94(layers,warm=false){
  if(usedPixels94+pixels>limit){
  for(const [key,old] of bands94){
  if(keep.has(key))continue
- usedPixels94-=old.g.width*old.g.height;bands94.delete(key)
+ usedPixels94-=old.g.width*old.g.height;old.g.width=0;bands94.delete(key)
  if(usedPixels94+pixels<=limit)break}}
  if(usedPixels94+pixels>limit||W>8192||H>8192){
  if(!warm)for(let j=i;j<end;j++)layers[j].paint()
  continue}
- const g=document.createElement('canvas');g.width=W;g.height=H
+ const g=surface213();g.width=W;g.height=H
  const q=g.getContext('2d');q.scale(W/w,H/h)
  q.imageSmoothingQuality='medium'
  for(let j=i;j<end;j++){

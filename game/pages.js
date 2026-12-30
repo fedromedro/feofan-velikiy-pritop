@@ -4,8 +4,8 @@ window.pagesVersions={
   15156
  ],
  "art.js": [
-  "499c11c223205191b10e",
-  8425
+  "89e9a73bd20bae55261b",
+  9471
  ],
  "cells.js": [
   "3ad9fda6c2d0f1c4990a",
@@ -40,8 +40,8 @@ window.pagesVersions={
   17598
  ],
  "road.js": [
-  "eeff38687f958d12e2e7",
-  38604
+  "bff7886cdee4bfd3b49e",
+  38564
  ],
  "room.js": [
   "d918b5e43eb951ae3f9e",
@@ -64,12 +64,12 @@ window.pagesVersions={
   13707
  ],
  "story.js": [
-  "3dddcf7920b5f74baec5",
-  8872
+  "14dac362c1dfd75344df",
+  8779
  ],
  "hunt.js": [
-  "0e7501dbc2abc952cf15",
-  93942
+  "cd7721c2e929e8161f05",
+  94309
  ],
  "update.js": [
   "87aa406b89320152d36f",
@@ -80,7 +80,7 @@ window.pagesVersions={
   9688
  ],
  "stage94.js": [
-  "7a624c25ee6bbeb4eed5",
+  "96ae3d67c3b98fd3c2c8",
   13078
  ],
  "pass.js": [
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "41f199ba4c731f492643",
-  30113
+  "5ee713e687728121e078",
+  30898
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -124,8 +124,8 @@ window.pagesVersions={
   46512
  ],
  "drift.js": [
-  "e8db8834526e8b8e4bdc",
-  23687
+  "9d13834bc7c689e83b4c",
+  26874
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -146,6 +146,18 @@ window.pagesVersions={
  "art/drift/seasons.png": [
   "3968806834566ba0b91b",
   3520127
+ ],
+ "art/drift/stride.png": [
+  "6bf69f1ed486f322e493",
+  1899092
+ ],
+ "art/drift/carve.png": [
+  "8c5a4a9bf063b7dad5b9",
+  2328920
+ ],
+ "art/drift/port.png": [
+  "6b2d5604e5cbddee1cd3",
+  2314847
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
