@@ -123,6 +123,7 @@ function marchCue194(){
 }
 function audio(){
  forestAudio()
+ if(scene==='drift')return soundVI()
  target=scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(flare193A>0)target=''
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
@@ -168,7 +169,7 @@ function setLevel(v){
 function fade(dt){
  if(paused||sleeping||!unlocked)return
  let vol=track==target?musicVol()*clamp((music.duration-music.currentTime||3)/2,0,1):0
- if(track===menuTheme151&&target===track)vol=musicVol()
+ if((track===menuTheme151||scene==='drift')&&target===track)vol=musicVol()
  if(scene=='hut'&&hut?.disc&&!hut.playing)vol=0
  if(scene==='ride'&&track=='Neon'&&target=='Neon'&&db.volume){
  vol=musicVol()*clamp(Math.min(.36+trip.q*2.7,(travel-trip.q)/3),0,1)
@@ -205,6 +206,10 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='drift'){
+  music.pause();setLevel(0);track=target=''
+  if(k!=='drift')driftVI=null
+ }
  if(inspect181)document.getElementById('concertDebug').hidden=k!=='menu'
  if(k==='menu'&&track===menuTheme151)music.loop=true
  if(k==='ivEnd'||k==='fifth')warmFeast()
@@ -251,7 +256,7 @@ function start(resume=false){if(!resume)db.forestTime=0;
  restore135()
  seedTrail();go('play')}
  else go('dawn')}
-function pause(){arrows93="";if(scene=='hut')return;if(!['interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
+function pause(){arrows93="";if(scene=='hut')return;if(!['dawn','morning','march','promise','drift','fifth','forbidden','interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
  hush();if(scene=='work'){w.held=null;w.grace=['fox','ready','alarm','blast','cool'].includes(w.mode)?0:.75;w.to=null}quietStop();focusIndex=0;paused=!paused;buttons=[];clearInput86();panel='';save();audio()
  if(scene==='interlude')feastV.suspend(paused,db.volume/10,db.rhythmLag||0)}
 function label(s,x,y,size=14,color=white,align='center',family='sans-serif',line=3){
@@ -399,6 +404,9 @@ function intro(){
 function newGame(){panel='confirm'}
 function restart(){if(panel=='confirm'){
  let {meta,volume,fx}=db;db={...fresh(),meta,volume,fx};go('menu');save();start()}
+ else if(scene==='drift')startVI()
+ else if(['fifth','forbidden'].includes(scene))fifth93()
+ else if(['morning','march','promise'].includes(scene))go('morning')
  else if(scene==='interlude')feast204()
  else if(ivScenes.includes(scene))startIV(false)
  else if(scene=='ride')beginRoad()
@@ -471,6 +479,7 @@ function hud(){
 function knock(){if(scene=='play'&&p.x>chapter.end-70&&p.on){quietStop();p.duck=false;p.dir=1;p.v=p.immune=p.attack=p.stun=0;save();go('meet');sfx(120,.15,60)}}
 function overlay(){
  buttons=[];rect(0,0,640,360,'#0e061a99');box(132,49,376,263)
+ if(panel==='secretVI')return chooseVI()
  if(panel=='chapters'){
  label('Выбор главы',320,70,22,gold)
  button('I   Под драм легко',320,103,330,32,()=>start())
@@ -478,7 +487,11 @@ function overlay(){
  button(db.cleared&&db.complete2?'III   Драм для Ивана':'III   Пройди вторую',320,177,330,32,()=>{if(db.cleared&&db.complete2)beginRoad(!!db.road)})
  button(ivOpen()?'IV   Разборки с лисой':'IV   Пройди третью',320,214,330,32,()=>{if(ivOpen())go('morning')})
  button(unlockV()?'V   А теперь поёт Медведь':'V   Пройди четвёртую',320,251,330,32,fifth93,false,13)
- button('Назад',320,291,180,32,()=>panel='');return}
+ if(db.complete5){
+  button('VI   На Медведе',235,289,155,32,startVI,false,13)
+  button('Назад',405,289,140,32,()=>panel='')
+ }else button('Назад',320,291,180,32,()=>panel='')
+ return}
  if(panel=='confirm'||panel=='restart'){
  let full=panel=='confirm';label(full?'Новая игра?':'Повторить главу?',320,96,23,gold)
  label(full?'Сбросятся главы, покупки, жизни,':'Текущий маршрут заменится.',320,145,16)
@@ -535,7 +548,7 @@ function draw(){
  buttons=[]
  if(scene=='hut')return drawHut()
  const speaking=speech&&!paused
- if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
+ if(scene==='drift')drawVI();else if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
  else if(cuts86[scene]||scene=='promise')cutDraw()
  else if(scene=='ride'||scene=='roadEnd')drawRoad()
  else if(bonusScenes.includes(scene))drawBonus()
@@ -562,7 +575,7 @@ function draw(){
  let {x,y,w,h}=buttons[focusIndex];c.strokeStyle='#fffab0';c.lineWidth=2;c.strokeRect(x-w/2+4,y-h/2+4,w-8,h-8)}
  if(scene=='menu'&&veil)opening81()
  if(scene=='menu'&&!gate&&muted)label('Нажмите для звука',465,333,14)
- if(rehearsal)label('ТЕСТ · без сохранения',540,11,11,gold)
+ if(rehearsal&&paused&&!panel)label('Без сохранения',320,30,12,gold)
  if(volatile)label('Сохранение недоступно • только этот сеанс',320,scene=='play'?102:348,12,gold)}
 function tick(dt){
  if(paused||sleeping)return
@@ -572,6 +585,7 @@ function tick(dt){
  }
  if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();noticeTick134(dt);t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
+ if(scene==='drift'){if(driftVI.ready)window.courseVI.tick(driftVI,dt);return}
  if(chapterVScenes.includes(scene))return tickV93(dt)
  if(ivScenes.includes(scene))return ivTick(dt)
  if(cuts86[scene]||scene=='promise')return cutTick(dt)
@@ -609,7 +623,7 @@ function unlock(){
  if(ctx&&ctx.state!='running')ctx.resume().catch(()=>{})
  }catch{}
  if(retry)audio()}
-function inMenu(){return paused||!!panel||!speech&&(scene=='search'&&!!puzzleIV||['endV','interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
+function inMenu(){return paused||!!panel||scene==='drift'&&!!(driftVI.finish||driftVI.blocked||driftVI.error||music.error)||!speech&&(scene=='search'&&!!puzzleIV||['interlude','ivEnd','promise','roadEnd','menu','result','shop','done'].includes(scene)||scene=='arrival'&&choice)}
 let cardUntil134=0
 function activate(b){
  if(b?.card){
@@ -623,7 +637,7 @@ function activate(b){
 function action(k){
  if(scene=='loading')return
  unlock()
- if(!paused&&scene!=='interlude'&&chapterVScenes.includes(scene)&&k==='pause')return go('menu')
+
  if(scene=='hut')return hutKey(k)
  if(scene=='ride'&&trip.finished&&!speech&&!paused&&['enter','space','use','attack','jump'].includes(k))return go('night')
  if(!paused&&!speech&&cuts86[scene]&&['enter','space','use','attack','jump'].includes(k))return nextCut()
@@ -647,6 +661,7 @@ function action(k){
  if(scene=='shop'&&!vinylShop&&focusIndex>0&&focusIndex<=6){selected=focusIndex-1;ttl=0}
  return}
  if(scene=='intro'&&['enter','space','use'].includes(k)){go('exit');return}
+ if(scene==='drift'){keys[k]=true;return}
  if(ivScenes.includes(scene)){ivKey(k);return}
  if(scene=='ride'){if(trip.started&&!trip.finished)roadKey(k);return}
  if(bonusScenes.includes(scene)){rollKey(k);return}
@@ -676,7 +691,7 @@ function pauseDirection(e){
 // Keep physical aliases independent. Releasing W must not cancel ArrowUp.
 const held147=new Map()
 function input147(code){
- if(code==='KeyW'&&(scene==='sweet'||scene==='search'))return 'jump'
+ if(code==='KeyW'&&['drift','sweet','search'].includes(scene))return 'jump'
  return map[code]
 }
 window.onkeydown=e=>{
@@ -695,14 +710,14 @@ window.onkeydown=e=>{
  if(!k||e.code==='KeyQ'&&scene!=='ride')return
  e.preventDefault()
  if(e.repeat)return
- if(scene==='sweet'&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
+ if((scene==='sweet'||scene==='drift')&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
  action(scene==='ride'&&e.code==='KeyE'?'castR':k)
 }
 function release(k,cancel=false){if(k=='space'&&scene=='play')keys.jump=false;keys[k]=false;if(!paused&&scene=='work')workUp(k,cancel)}
 window.onkeyup=e=>{
  const k=input147(e.code)
  if(!k)return
- if(scene==='sweet'){
+ if(scene==='sweet'||scene==='drift'){
   held147.delete(e.code)
   for(const v of held147.values())if(v===k)return
  }

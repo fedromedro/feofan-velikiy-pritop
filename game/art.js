@@ -5,7 +5,7 @@ c.imageSmoothingEnabled=false
 const errorBox=document.querySelector('#error')
 function url(k){
  if(window.pack?.[k])return window.pack[k]
- const path='art/'+k+(k in sheets?'.png':'.mp3'),v=window.pagesVersions?.[path]
+ const path='art/'+k+(k in sheets||k.startsWith('drift/')?'.png':'.mp3'),v=window.pagesVersions?.[path]
  return path.split('/').map(encodeURIComponent).join('/')+(v&&location.protocol.startsWith('http')?'?v='+v[0]:'')
 }
 async function fetchSheet(src,name,attempt){

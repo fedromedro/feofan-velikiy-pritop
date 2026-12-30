@@ -9,7 +9,7 @@ let w
 function beginWork(resume=false){
  settled194=ventUntil194=stepBack194=0
  preloadBass134()
- if(!db.cleared)return
+ if(!rehearsal&&!db.cleared)return
  db.stage=2
  let old=resume&&db.work
  w=old||{index:1,parts:[],paid:0,errors:0,blasts:0,time:0,hp:db.camp?.hp||maxHP(),x:81,mode:'walk',clock:0,immune:0,soot:0,dir:1}

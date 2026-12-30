@@ -4,8 +4,8 @@ window.pagesVersions={
   15156
  ],
  "art.js": [
-  "85053ed7a5412adc5644",
-  8401
+  "499c11c223205191b10e",
+  8425
  ],
  "cells.js": [
   "3ad9fda6c2d0f1c4990a",
@@ -28,20 +28,20 @@ window.pagesVersions={
   26222
  ],
  "market.js": [
-  "1656c6f665c5a6d4a22a",
-  10255
+  "4f746ad3ae714f5d5b66",
+  10303
  ],
  "work.js": [
-  "44e1ed2c61d31cc9bb2d",
-  41219
+  "b00d706ec8882a0bba38",
+  41231
  ],
  "bonus.js": [
   "f1a0614af4ca07cc0c9c",
   17627
  ],
  "road.js": [
-  "183f01c2166cc79d9605",
-  38590
+  "eeff38687f958d12e2e7",
+  38604
  ],
  "room.js": [
   "46957383abe038800cfa",
@@ -68,16 +68,16 @@ window.pagesVersions={
   8872
  ],
  "hunt.js": [
-  "afee8fbd0b41d2610b47",
-  93806
+  "3a310955b2f2890d2025",
+  93819
  ],
  "update.js": [
   "b9ac5de4cec92a8b2a31",
   34771
  ],
  "story93.js": [
-  "4971d876edaff695d4ab",
-  7861
+  "62d1e79ea15600a86c0d",
+  8515
  ],
  "stage94.js": [
   "7a624c25ee6bbeb4eed5",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21544
  ],
  "chronicle-data.js": [
-  "2e7c378860a7c6ad1efb",
-  28439
+  "b80cc8e22fb36a8c08a2",
+  28988
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,8 +120,24 @@ window.pagesVersions={
   25573
  ],
  "game.js": [
-  "6912dd38523c30b08a3c",
-  44846
+  "ed8cb966c37bcbd04573",
+  45593
+ ],
+ "drift.js": [
+  "934780d0f06e87e819f3",
+  14970
+ ],
+ "art/drift/woods.png": [
+  "1c6f9a9bf7dd6cf2724f",
+  2521385
+ ],
+ "art/drift/riders.png": [
+  "db41109899838a105728",
+  1998126
+ ],
+ "art/drift/range.png": [
+  "d8895cfcb67d198a6847",
+  3155212
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
@@ -1378,12 +1394,16 @@ window.pagesVersions={
  "art/a_teper_poet_medved_16_bit.mp3": [
   "5b77dbb23635a270a286",
   4495771
+ ],
+ "art/my_valim_bokom_na_medvede_16_bit.mp3": [
+  "82e28a4a825d23b76abf",
+  4409948
  ]
 };
 {
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')).map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&k!=='drift.js').map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag

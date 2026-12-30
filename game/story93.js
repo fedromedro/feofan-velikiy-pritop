@@ -1,29 +1,5 @@
 // Rehearsal state exists only until the player returns to the title screen.
-let rehearsal=null,arrows93='',chapterVScenes=['fifth','interlude','forbidden','endV']
-function arrive93(){
- reset(chapter.end-26,272);p.elapsed=0;p.friends=names.map((_,i)=>i);p.metHare=true
- trail=[];seedTrail();p.friends.forEach((i,j)=>flock[i]={...trail[(j+1)*21],born:t-2})
- cam=9100;cy=0;db.stage=1;go('meet')}
-function load93(){
- Object.assign(w,{index:5,invit:false,mode:'final',delivery:null,parts:[],clock:0,grace:0,v:0,to:null})
- db.work=w;go('loadCart')}
-function arriveCamp93(){
- if(trip.finished)return go('night')
- Object.assign(trip,{started:true,s:metre(travel),q:travel,u:0,v:0,air:[],tanya:0,joy:0,miss:0,slip:0,immune:0,splash:0})
- age=travel;stopRoad()}
-function den93(){actIV=puzzleIV=null;iv.go=false;go('den')}
-function prep93(stage){
- db.cleared=true;db.camp=db.camp||{hp:maxHP(),caps:0,time:0,secrets:0}
- if(stage>=3)db.complete2=true
- if(stage>=4)db.complete3=true
- if(stage===2){beginWork();w.invit=false;go('work')}
- if(stage===3)beginRoad()
- if(stage===4)startIV(false)}
-const jumps93={
- intro:arrive93,exit:arrive93,play:arrive93,meet:()=>prep93(2),enterCabin:()=>prep93(2),
- invite:load93,work:load93,loadCart:()=>prep93(3),ride:arriveCamp93,
- search:den93,rider:den93,den:()=>go('reckoning'),reckoning:()=>go('homeward'),homeward:()=>endIV(),
- sweet:()=>leaveSweet(),...Object.fromEntries(bonusScenes.map(s=>[s,()=>go('play')]))}
+let rehearsal=null,arrows93='',chapterVScenes=['fifth','interlude','forbidden']
 function arrow93(up){
  if(!paused||panel)return false
  arrows93+=up?'U':'D'
@@ -31,11 +7,72 @@ function arrow93(up){
  while(!code.startsWith(arrows93))arrows93=arrows93.slice(1)
  if(arrows93!==code)return false
  arrows93=''
- let next=jumps93[scene];if(!next)return true
+ panel='secretVI';focusIndex=0;buttons=[];return true}
+function chooseVI(){
+ label('Выбор главы',320,73,21,gold)
+ const titles=['I   Под драм легко','II   Ремесло','III   Везде пляшу','IV   Глухая чаща','V   А теперь поёт Медведь','VI   На Медведе','VII   Холодно в лесу','VIII   Древнерусская душа','IX   Леший','X   Притоптать']
+ titles.forEach((name,i)=>{
+  const x=i<5?230:410,y=106+33*(i%5)
+  if(i<6)button(name,x,y,172,30,()=>visitVI(i+1),false,i===4?11:13)
+  else label(name,x,y,11,'#b19e88')
+ })
+ label('Без наград и сохранения',320,258,12,gold)
+ button('Назад',320,286,166,32,()=>{panel='';buttons=[];focusIndex=0})
+}
+function visitVI(n){
+ // Isolate even nested album, purchases and route state. Do not unlock chapters.
  if(!rehearsal)rehearsal=JSON.stringify(db)
- hush();clearInput86();music.pause();setLevel(0);track=target='';paused=false
- next();clearInput86();audio();return true}
-function unlockV(){return !!db.complete4}
+ db=JSON.parse(rehearsal);db.stage=n
+ db.caseIV=db.work=db.road=db.slot=null
+ delete db.finished94
+ hush();clearInput86();music.pause();setLevel(0);track=target='';paused=false;panel=''
+ if(n===1)start()
+ if(n===2)beginWork()
+ if(n===3)beginRoad()
+ if(n===4)go('morning')
+ if(n===5)fifth93()
+ if(n===6)startVI()
+}
+const driftTrack='my_valim_bokom_na_medvede_16_bit'
+let driftVI,loadVI
+function startVI(award=false){
+ if(!rehearsal&&!db.complete5)return
+ db.stage=6
+ driftVI={time:0,award:award===true}
+ go('drift');save()
+ if(!loadVI)loadVI=new Promise((ok,fail)=>{
+  const tag=document.createElement('script')
+  tag.onload=ok;tag.onerror=fail
+  tag.src='drift.js?v='+window.pagesVersions['drift.js'][0]
+  document.head.appendChild(tag)
+ }).catch(e=>{loadVI=null;throw e})
+ const run=driftVI
+ loadVI.then(()=>window.courseVI.prepare()).then(()=>{
+  if(scene!=='drift'||run!==driftVI)return
+  window.courseVI.begin(run);run.ready=true;audio()
+ }).catch(e=>{run.error=true;console.warn('VI',e)})
+}
+function soundVI(){
+ const r=driftVI
+ target=driftTrack
+ if(track!==target){cue(target);music.loop=false}
+ if(paused||sleeping||!r.ready||r.finish||music.ended){music.pause();return}
+ setLevel(musicVol())
+ if(music.paused&&!r.pending){
+  r.pending=true
+  music.play().then(()=>{r.blocked=false}).catch(e=>{
+   if(!paused&&scene==='drift'&&e.name!=='AbortError')r.blocked=true
+  }).finally(()=>{r.pending=false})
+ }
+}
+function drawVI(){
+ const r=driftVI
+ if(r.ready)window.courseVI.draw(r)
+ if(r.error||music.error||r.blocked){
+  button('Повторить запуск',320,170,215,42,()=>{track='';startVI()})
+ }else if(!r.ready||!r.time)label('Медведь набирает ход…',320,160,20,gold)
+}
+function unlockV(){return !!rehearsal||!!db.complete4}
 function fifth93(){if(!unlockV())return;db.stage=5;go('fifth');save()}
 function roar93(){
  if(!ctx||!db.fx)return
@@ -77,20 +114,13 @@ function tickV93(dt){
  if(beat(9.03)){noise(.37,.95,.055);sfx(107,1.4,32,'triangle',.065)}
  if(beat(9.95))say([['НИКОДИМ','Держись, Феофанушка!']],()=>{})
  if(age>11.26){
-  if(!rehearsal&&!db.complete5){db.complete5=true;save()}
-  go('endV')
+  const award=!rehearsal&&!db.complete5
+  if(award)db.complete5=true
+  startVI(award)
  }}
 function drawV93(){
  if(scene==='fifth'||scene==='forbidden'&&age<2.88){storyDrawIV(scene==='forbidden');return}
  if(scene==='interlude'){rect(0,0,640,360,'#101912');return}
- if(scene==='endV'){
- vistaPixels(440,0,640,360,0,0,640,360)
- rect(0,0,640,360,'#140c2aba')
- label('Глава V пройдена',320,89,29,gold,'center','serif')
- if(!rehearsal)label('В коллекции · «А теперь поёт Медведь»',320,136,17)
- label('Далее · VI. Мы валим боком на медведе',320,194,17)
- label('Продолжение следует',320,219,14,gold)
- button('В главное меню',320,278,205,45,()=>go('menu'),true,17);return}
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  if(age<4.64){let z=reduce?0:ease85((age-2.88)/1.76)
  c.drawImage(A.rush93,-31*z,-11*z,640+62*z,360+35*z);c.restore();return}

@@ -33,7 +33,7 @@ function project(s,u){
  a[0]-=R(.576*trip.s);a[1]+=R(.27*trip.s);return a
 }
 function beginRoad(resume=false){
- if(!db.cleared||!db.complete2)return
+ if(!rehearsal&&(!db.cleared||!db.complete2))return
  trip=resume&&db.road||{s:0,u:0,q:0,v:0,hp:clamp(db.camp?.hp||maxHP(),1,maxHP()),pace:1}
  delete db.finished94
  if(!trip.yards)populate(trip)
