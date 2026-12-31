@@ -44,8 +44,8 @@ window.pagesVersions={
   38564
  ],
  "room.js": [
-  "a309f1cef7ceed125289",
-  31530
+  "89736c98a55778562b76",
+  32734
  ],
  "hearth.js": [
   "8db0d87fb629e8787c03",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "123cc7d4e9967ba8ce6d",
-  35511
+  "ad4837ae5c788b3d8f34",
+  36127
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -128,8 +128,8 @@ window.pagesVersions={
   35565
  ],
  "frost.js": [
-  "11ef79f702c0e2220a62",
-  58840
+  "572080b5290fa57974a2",
+  59978
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -210,6 +210,14 @@ window.pagesVersions={
  "art/frost/little.png": [
   "cce06160153e6cfcaf80",
   616597
+ ],
+ "art/frost/rampart.png": [
+  "3d321c345572c8c1b323",
+  3257393
+ ],
+ "art/frost/spoor.png": [
+  "478c699fde04ce550fbc",
+  2056942
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -510,6 +518,14 @@ window.pagesVersions={
  "art/vinyl/shards_label.png": [
   "de7dc1202c303a72e35b",
   665207
+ ],
+ "art/vinyl/cold.png": [
+  "c21991e6ad51f5253a8a",
+  1009539
+ ],
+ "art/vinyl/cold_label.png": [
+  "960f04b6a95fb6da7b46",
+  921011
  ],
  "art/bonus/carry194.png": [
   "432e6b79d088c85d0a62",

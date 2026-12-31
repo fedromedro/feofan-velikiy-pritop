@@ -204,7 +204,14 @@ const shards223=record152(['shards','Осколки',198.11265,'#5981b7',null,`�
 С тех пор любим мы с Михаилом Драмодеем перед особо могучими песнопениями сию мелодию наигрывать. Силушки она прибавляет — будь здоров!
 
 Знать, не всякое пламя согревает, да не всякий лёд от мороза рождается. Иной раз надобно разбить оковы ледяные, дабы душа вновь оттаяла`],'VII · Тайны чащи','[AMATORY]','shards')
-records8.push(bearDisc204,driftDisc221,peace223,shards223)
+const winterDisc224=record152(['holodno_v_lesu_16_bit','Холодно в лесу',164.741333,'#51759b',null,`Эх, братцы! Доводилось мне и прежде по лесу студёному хаживать, да чтоб посреди лета борода инеем покрылась — такого ещё не видывал!
+
+Никодим зубами стучит, Косолапый лапы отогревает, а я всё думаю, как бы балалаечка от мороза не треснула.
+
+Да сколько ни лютуй, стужа окаянная, а супротив доброго Драма тебе не выстоять! Главное — братиев своих в беде не бросать да костерок вовремя разжигать.
+
+А уж коли даже Медведь замёрз, стало быть, совсем неладное в лесу родимом творится!`],'За прохождение главы VII','Нейромонах Феофан','cold')
+records8.push(bearDisc204,driftDisc221,peace223,shards223,winterDisc224)
 function inherit8(){
  let m=db.meta
  if(!m)return
@@ -216,6 +223,7 @@ function inherit8(){
  if(db.complete4||m.achievements.includes("IV"))m.discs.push(ivTrack)
  if(db.complete5)m.discs.push(bearDisc204[0])
  if(db.complete6)m.discs.push(driftDisc221[0])
+ if((db.complete7||db.winter?.arrived)&&!m.discs.includes(winterDisc224[0]))m.discs.push(winterDisc224[0])
  m.discs=[...new Set(m.discs)]}
 function owned(){return records8.filter(r=>r===dramaDisc151||db.meta.discs?.includes(r[0]))}
 function closeDisc(){
@@ -332,10 +340,10 @@ function songs8(){
  hutWood(456,106,354,192)
  if(!rows.length){label('На полке пока пусто',456,88,17);label('Заверши главу или загляни в лавку',456,118,14)}
  rows.forEach((r,j)=>{
-  const step=rows.length>11?14:rows.length>10?16:rows.length>9?18:rows.length>8?20:rows.length>7?22:25,y=(rows.length>11?21:rows.length>9?26:rows.length>8?28:30)+j*step
+  const step=rows.length>13?13:rows.length>11?14:rows.length>10?16:rows.length>9?18:rows.length>8?20:rows.length>7?22:25,y=(rows.length>11?21:rows.length>9?26:rows.length>8?28:30)+j*step
   rect(288,y-Math.floor(step/2),336,step-1,r===a.disc?'#331821':'#34131894')
   cover152(r,292,y-Math.min(10,step/2),Math.min(20,step))
-  label(r[1],323,y,step===14?13:15,r===a.disc?gold:white,'left')
+  label(r[1],323,y,step<=14?13:15,r===a.disc?gold:white,'left')
   label(Number.isFinite(r[2])?clock8(r[2]):'–:––',615,y,14,white,'right')
   hitArea(456,y,336,step,()=>chooseDisc(r))
  })

@@ -78,11 +78,13 @@ window.frostVII=(()=>{
   [12950,13370,1],[14236,14357,.72],[15390,15620,.93],[15700,16050,.86]]
  function depth(x,a){
   if(!a?.solid||x<a[0])return 0
+  // Share one world-space contour across the old ice/snow boundary.
+  const tongue=between(x,15285,15427,35)
   for(const [l,h,k] of drifts)if(x>=l&&x<h){
    const w=Math.min(96,(h-l)*.31)
-   return k*between(x,l+w,h-w,w)*(.82+.13*S(x*.027)+.05*S(x*.095))
+   return Math.max(tongue,k*between(x,l+w,h-w,w)*(.82+.13*S(x*.027)+.05*S(x*.095)))
   }
-  return 0
+  return tongue
  }
  // One encounter clock per creature. Wind-up is always visible before contact.
  const encounters=[[907,'root'],[2260,'boar'],[4580,'thorn'],[6260,'root'],
@@ -345,7 +347,7 @@ window.frostVII=(()=>{
  }
  function prepare(){
   if(!pending)pending=(async()=>{
-   const jobs=[['alcoves',1,2,'alcove'],['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
+   const jobs=[['rampart',1,1,'rampart'],['spoor',2,1,'spoor'],['alcoves',1,2,'alcove'],['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
     ['crags',2,2,'crag'],['rock',1,1,'stone'],['glass',4,2,'ice'],['nik',4,2,'nik']]
    const worker=async()=>{while(jobs.length)await atlas(...jobs.shift())}
    await Promise.all([worker(),worker()])
@@ -759,11 +761,6 @@ window.frostVII=(()=>{
   }
  }
  function hazards(r,dt){
-  if(r.x>15020&&!r.avalanche){r.avalanche=r.time;noise(.44,1.3,.04)}
-  if(r.avalanche&&r.time-r.avalanche<1.6&&r.dust.length<42){
-   const f=1-mix(0,1.2,r.time-r.avalanche)
-   burst(r,15340+173*f,-316-296*f,5)
-  }
   for(const x of spikes){
    if(Math.abs(x-r.x)>(r.ice?157:115)||r.drops.some(d=>d.x===x))continue
    r.drops.push({x,y:at(base(x),x)-157,t:0,hit:false})
@@ -808,8 +805,7 @@ window.frostVII=(()=>{
   r.duck=!!(r.on&&(keys.down||root))
   r.ice=r.on&&r.floor?.[3]==='ice'
   const slope=r.ice&&r.floor[4]
-  const drift=r.avalanche&&r.time-r.avalanche>1?between(r.x,15285,15388,35):0
-  r.depth=r.on?Math.max(drift,depth(r.x,r.floor)):0
+  r.depth=r.on?depth(r.x,r.floor):0
   const deep=r.depth
   if(!r.frozen){
    moveVII(r,dir,slope,deep,root,dt)
@@ -885,8 +881,20 @@ window.frostVII=(()=>{
   if(!r.roar&&r.x>16122){
    r.roar=true;r.listen=r.time+2.35;roar93();storeRun(r)
   }
-  if(!r.wall&&r.x>=sites.wall-563){r.wall=true;r.line=r.time+5.8;storeRun(r)}
-  if(r.x>=end&&r.on&&r.fox&&!(r.listen>r.time)){r.end=true;clearInput86();focusIndex=0;buttons=[];storeRun(r)}
+  if(!r.wall){
+   // Wait for the opening itself, including camera follow lag on jumps.
+   const visible=Math.abs(r.cam+320-sites.wall)<144
+   r.lookout=visible?(r.lookout||0)+dt:0
+   if(r.lookout>=.52){r.wall=true;r.line=r.time+5.8;storeRun(r)}
+  }
+  if(r.x>=end&&r.on&&r.fox&&!(r.listen>r.time)){
+   const first=!rehearsal&&!db.meta.discs?.includes(winterDisc224[0])
+   r.end=true;clearInput86();focusIndex=0;buttons=[];storeRun(r)
+   if(first){
+    notify('Новая пластинка «'+winterDisc224[1]+'»')
+    image152(winterDisc224.coverPath)
+   }
+  }
  }
  function rescue(r,dt){
   const before=r.rescue
@@ -1039,20 +1047,32 @@ window.frostVII=(()=>{
    if(img)c.drawImage(img,4,0,length224*2+1,img.height,part.left+2,part.top,length224+.5,img.height/2)
   }
  }
+ const spoorTrail=[[16056,0,107],[16226,1,119],[16399,0,111],[16546,1,125],[16708,0,118],[16865,1,108]]
  function land(r){
   const x=r.cam,y=r.top,ice=between(r.x,3100,6400,410)
   c.drawImage(art.sky,-158*x/end,-21-(y+248)*.027,800,400)
-  const wx=368+(sites.wall-r.x)*.64
+  const offset=x+320-sites.wall
+  const opening=1-mix(235,604,Math.abs(offset))
   // The rock faces are behind the tree line and anchored below the lowest ledge.
   for(const [u,v,h,id] of [[6880,76,480,0],[7780,-92,620,0],[8920,-28,454,1],[10340,-89,357,1],[11902,-167,449,2],[15660,-173,495,0]]){
    const dx=320+(u-x-320)*.86
    if(dx>-h*.62&&dx<640+h*.62)paint(art['crag'+id],dx,v-y,h)
   }
-  if(wx>-190&&wx<848)paint(art.bank5,wx,193,118)
+  if(opening>0){
+   // A continuous valley from sky to forest floor, well beyond both screen edges.
+   const h=352,w=h*art.rampart.width/art.rampart.height
+   const left=320-w/2-offset*.19,top=22-(y+600)*.055
+   c.save();c.globalAlpha=opening
+   c.drawImage(art.rampart,left,top,w,h)
+   if(top>0)c.drawImage(art.rampart,0,0,art.rampart.width,8,left,0,w,top+.4)
+   c.restore()
+  }
   c.globalAlpha=.78-.64*ice
   for(const [u,h,id] of distant){
    const dx=u-x*.55
-   if(dx< -90||dx>730||Math.abs(dx-wx)<143)continue
+   if(dx< -90||dx>730)continue
+   const margin=Math.abs(u-(sites.wall-320)*.55-320)
+   c.globalAlpha=(.78-.64*ice)*(1-opening*(1-mix(90,222,margin)))
    paint(art['tree'+id],dx,257+15*S(u)-.035*(y+248),h)
   }
   c.globalAlpha=1
@@ -1062,6 +1082,8 @@ window.frostVII=(()=>{
   flakes(r,false)
   c.save();c.translate(-x,-y)
   const inView=(u,p=150)=>u>x-p&&u<x+640+p
+  for(const [u,id,h] of [[13656,10,366],[13742,1,306],[14256,9,325],[14345,2,393]])
+   if(inView(u,250))paint(art['tree'+id],u,lip(u)+9,h)
   for(const [u,v,id,h,d] of trees){
    if(!inView(u,214))continue
    paint(art['tree'+id],u,v+14,h,d,S(u+r.time*1.7)*.006*r.wind)
@@ -1098,14 +1120,19 @@ window.frostVII=(()=>{
   }
   relief(x,'bed')
   for(const [u,d] of iceEdges)if(inView(u,190)){
+   if(u===15390)continue // the continuous snow lip already covers this seam
    const h=35+13*(1+S(u*.045))
    paint(art.shore1,u-17*d,lip(u)+14,h,d)
    paint(art.bank7,u+41*d,lip(u+41*d)+6,21+6*S(u),-d)
   }
   terrainB(r,inView,false)
-  if(inView(15340,440)&&r.avalanche){
-   const q=mix(0,1.2,r.time-r.avalanche)
-   paint(art.bank0,15340+173*(1-q),-304-296*(1-q),91,-1)
+  // Press the alternating prints into the walking plane before drawing the party.
+  if(inView(16300,470))for(const [u,foot,w] of spoorTrail){
+   if(!inView(u,76))continue
+   const img=art['spoor'+foot],h=w*.38
+   c.save();c.translate(u,lip(u)+(foot?13:7))
+   c.transform(1,(lip(u+w/2)-lip(u-w/2))/w,0,1,0,0)
+   c.drawImage(img,-w/2,-h/2,w,h);c.restore()
   }
   for(const [u,v,d,slide,depth] of r.prints)if(inView(u,30)){
    if(slide){
@@ -1131,11 +1158,6 @@ window.frostVII=(()=>{
   for(const i of [5,1])actor(r,r.party[i],i)
   actor(r,r,0)
   if(inView(sites.fox,390))drawFox(r)
-  if(inView(16100,480))for(let i=0;i<5;i++){
-   const u=15994+i*103,v=at(base(u),u)
-   c.save();c.translate(u,v+8);c.scale(1,i%2?1:-1)
-   oval(0,0,19,6,'#637ba6');for(let j=-1;j<2;j++)oval(20-3*Math.abs(j),j*5,10,2.4,'#62759c');c.restore()
-  }
   terrainB(r,inView,true)
   if(r.rest)fire(r,r.rest.fire,fireY(r.rest.fire))
   relief(x,'snow')
@@ -1290,17 +1312,23 @@ window.frostVII=(()=>{
   notice(r)
   let note=''
   if(r.frozen)note='Разбей лёд!   '+(touch?'Нажимай ↑':'Жми пробел')+'   '+r.cracks+' / 6'
-  else if(r.avalanche&&r.time-r.avalanche<1.1)note='Снег срывается со склона!'
   else if(r.x>705&&r.x<908&&!r.cleared.includes(907))note=touch?'Ударь по корню или перепрыгни!':'Удар балалайкой — E   •   Прыжок — пробел'
   else if(r.listen>r.time)note='Из-за перевала доносится рёв…'
   else if(r.y>-310&&r.x>8040&&r.x<8460)note='Перепрыгни завалы на спуске!'
-  else if(r.line>r.time)note=r.line-r.time>2.9?'Никодим   Зима близко, Феофанушка…':'Феофан   Да куда уж ближе-то!'
+  else if(r.line>r.time){
+   box(122,249,396,36)
+   fit(r.line-r.time>2.9?'Никодим   Зима близко, Феофанушка…':'Феофан   Да куда уж ближе-то!',320,267,15,374)
+  }
   else if(r.time<3.6)note='Акт III   •   Морозная напасть'
   else if(r.time<8&&r.x<1000)note='Остановись у костра, чтобы согреться'
   else if(r.x<1030&&r.x>825)note=touch?'Нажми ↑, чтобы прыгнуть':'Пробел или ↑ — прыжок'
   else if(r.ice&&r.x<3550)note='Лёд скользит! Прыгай через трещины'
   if(note){box(122,53,396,36);fit(note,320,71,15,374)}
   if(r.end){
+   if(ttl>0&&toast==='Новая пластинка «'+winterDisc224[1]+'»'){
+    box(145,48,350,44);cover152(winterDisc224,157,54,32)
+    fit(toast,337,70,15,287,gold)
+   }
    box(129,94,382,156)
    fit('У горной тропы   •   Мухоморы '+levelCaps(r),320,123,18,358,gold)
    label('Дальше путь лежит в забытую чащу.',320,157,15)
