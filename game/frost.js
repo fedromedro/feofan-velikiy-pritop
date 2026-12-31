@@ -66,7 +66,7 @@ window.frostVII=(()=>{
  const sites={fox:12420,glade:11902,grotto:8925,wall:14000,pass:end}
  const fires=[615,3110,5360,8010,10835,sites.glade,12810,14452,16320]
  const fireY=x=>x===sites.glade?-380:at(base(x),x)
- const arches=[1530,7310,10232,12690]
+ const arches=[1530,7310,10232,11010,11930,12597,14108]
  const caves=[2710,5250,7950,10460,15520]
  const drifts=[[0,488,1],[763,1360,.9],[1930,2300,.78],[2380,2780,.9],[2810,3010,.7],
   [7216,7520,.88],[9130,9345,.7],[9790,10320,.92],[10380,10730,1],
@@ -80,8 +80,226 @@ window.frostVII=(()=>{
   }
   return 0
  }
- const hurdles=[8490,8920]
- const spikes=[3490,4530,6100,6630,7680,8300,9020,11540,13100,13760,14740,16035]
+ // One encounter clock per creature. Wind-up is always visible before contact.
+ const encounters=[[907,'root'],[2260,'boar'],[4580,'thorn'],[6260,'root'],
+  [6930,'stump'],[9610,'thorn'],[9950,'root'],[10570,'stump'],[11212,'boar'],
+  [11550,'root'],[12180,'thorn'],[13204,'stump'],[13700,'root'],[15176,'thorn'],[15901,'boar']]
+ const obstacles=[[1752,29],[2600,28],[3390,25],[4340,22],[5600,23],
+  [8490,26],[8920,27],[10690,29],[13084,28],[14734,25],[15760,31],
+  [2110,22,-93],[7490,19,-365],[10110,20,-276],[13595,22,-423]]
+ const floorOf=(u,h)=>h??lip(u)
+ function initFoes(r){
+  r.foes=encounters.map(([home,type])=>({home,type,x:home,dir:-1,stage:r.cleared.includes(home)?'clear':'sleep',clock:0}))
+  r.pushOff=0;r.braking=false;r.rest=null;r.driftJump=false
+ }
+ function foes(r,dt){
+  for(const a of r.foes){
+   const {type,home}=a,animal=type==='boar',moving=animal||type==='stump'
+   if(Math.abs(r.x-home)>390)continue
+   const dx=r.x-a.x,d=Math.abs(dx),y=lip(a.x),dy=y-r.y
+   const change=stage=>{a.stage=stage;a.clock=0}
+   a.clock+=dt
+   if(a.stage==='clear')continue
+   if(a.stage==='hit'){
+    if(a.clock>.45)change('clear')
+    continue
+   }
+   if(a.stage==='sleep'){
+    if(d>(type==='thorn'?212:163)||Math.abs(dy)>113)continue
+    a.dir=Math.sign(dx)||1;change('watch')
+   }
+   if(r.swing>.094&&r.swing<=.322&&d<80&&dy<47&&dy>-51&&(d<19||dx*r.dir<0)){
+    change('hit');r.cleared.push(home);burst(r,a.x,y-27,19,true)
+    sfx(animal?350:590,.2,animal?840:148,'triangle',.023)
+    if(animal){a.dir=-a.dir;r.until=r.time+1.6;r.notice='Лозы отпустили кабана!'}
+    storeRun(r);continue
+   }
+   if(a.stage==='watch'){
+    if(moving&&d>55)a.x+=a.dir*22*dt
+    if(a.clock>.25){change('warn');burst(r,a.x,y-13,8);noise(.81,.17,.022)}
+   }else if(a.stage==='warn'){
+    if(a.clock>(animal?.69:type==='thorn'?.78:.54))change('lash')
+   }else if(a.stage==='lash'){
+    if(moving)a.x=clamp(a.x+dt*a.dir*(animal?186:64),home-79,home+79)
+    if(d<(type==='root'?34:25)&&dy>=-15&&dy<(animal?36:43)&&!r.frozen&&!r.fire&&!r.immune){
+     hurt(r);change('rest');continue
+    }
+    if(a.clock>(type==='thorn'?1.06:animal?.56:.69))change('rest')
+   }else if(a.stage==='rest'){
+    if(moving)a.x+=clamp(home-a.x,-36*dt,36*dt)
+    if(a.clock>1.31)change('sleep')
+   }
+  }
+ }
+ function danger(r,a){
+  const {x,type,stage,clock,dir}=a,y=lip(x),animal=type==='boar'
+  const warning=stage==='warn',attack=stage==='lash',hit=stage==='hit',done=stage==='clear'
+  if(done&&!animal)return
+  const charge=warning||stage==='watch',motion=attack||charge||hit
+  const j=hit?Math.floor(clock*6):attack?2:charge?1:0
+  c.save();c.translate(x,y)
+  oval(0,0,20,3,'#2b3b6480')
+  if(warning){
+   haze(0,-16,34,'#f77a278c')
+   label('!',0,-76+2*S(clock*19),21,'#ffd680')
+  }
+  if(hit){c.translate(-dir*9*S(clock*7),-6*S(clock*7));if(!animal)c.globalAlpha=1-mix(.21,.45,clock)}
+  if(animal){
+   const f=attack?Math.floor(clock*15)%5:charge?1+Math.floor(clock*6)%2:stage==='rest'?Math.floor(clock*7)%5:0
+   paint(A['crew1_'+f],0,1,48,stage==='rest'?-dir:dir,done?.039*S(r.time*2):warning?.10:0)
+   if(!done&&!hit)paint(art.knot2,-4*dir,-10,21,dir)
+  }else if(type==='stump'){
+   const k=attack&&clock<.27?2:warning?1:motion||stage==='rest'?Math.floor(clock*6)%2:0
+   paint(art['foe'+(6+k)],0,2,57,-dir,warning?.054*S(clock*24):attack?-.1:0)
+  }else{
+   const k=hit?Math.max(0,2-j):j
+   const h=[22,41,57][k]
+   paint(art['foe'+(type==='thorn'?3+k:k)],0,3,h,-dir,warning?.07*S(clock*25):0)
+  }
+  c.restore()
+ }
+ // A queued ice push survives the last few pixels of a lip. Only the
+ // launch phase is delayed, with the same vertical impulse as on foot.
+ function moveVII(r,dir,slope,deep,root,dt){
+  const ice=r.ice,charge=r.pushOff>0
+  const incline=slope||0
+  const speed=(incline?330:ice?227:r.floor?.solid?166:186)*(1-deep*.48)*(r.heat<26?.82:1)*(r.duck?.6:1)
+  r.braking=!!(ice&&dir&&dir*r.v<0)
+  if(dir&&(!ice||dir*r.v>=0)&&(!r.driftJump||dir*r.v>=0))r.dir=dir
+  const gust=dir||!r.on?r.wind*9:0
+  if(ice){
+   const pull=incline*628
+   if(dir){
+    const force=r.braking?264:297
+    r.v+=clamp(dir*speed-gust-r.v,(-force+pull)*dt,(force+pull)*dt)
+   }else if(incline)r.v+=clamp(Math.sign(incline)*speed-r.v,-Math.abs(pull)*dt,Math.abs(pull)*dt)
+   else r.v-=clamp(r.v,-104*dt,104*dt)
+  }else if(!r.on&&r.driftJump){
+   const steer=dt*(dir*r.v<0?300:Math.abs(r.v)<165?380:24)
+   if(dir)r.v+=clamp(dir*166-r.v,-steer,steer)
+  }else{
+   const aim=!r.on&&!dir?r.v:dir*speed-gust
+   const force=r.on?1620:Math.abs(r.v)>185&&dir*r.v>0?34:880
+   r.v+=clamp(aim-r.v,-force*dt,force*dt)
+  }
+  r.grace=r.on?.105:Math.max(0,r.grace-dt)
+  if(r.buffer>0&&r.grace>0&&!root&&!r.duck&&!charge){
+   r.pushOff=ice?7/120:dt;r.driftJump=ice;r.buffer=0
+  }
+  if(r.pushOff>0){
+   if(charge)r.pushOff=Math.max(0,r.pushOff-dt)
+   else if(!ice)r.pushOff=0
+   if(r.pushOff<1e-6){
+    r.vy=-395;r.grace=r.buffer=r.pushOff=0;r.on=false
+    burst(r,r.x,r.y,ice?9:6,ice);sfx(244,.09,422,'triangle',.009)
+   }
+  }
+  r.buffer=Math.max(0,r.buffer-dt)
+ }
+ // Small solid barriers have a top and two faces. A high route never
+ // blocks someone walking underneath it.
+ function barrier(r,ox,oy){
+  let perch
+  for(const a of obstacles){
+   const [u,h,z]=a
+   if(Math.abs(r.x-u)>30)continue
+   const bottom=floorOf(u,z),top=bottom-h
+   if(z!=null&&oy>bottom+3)continue
+   if(oy<=top+.01&&r.y>=top&&r.vy>=0){
+    perch=a.surface??=[u-30,u+30,top];continue
+   }
+   if(oy>top&&Math.abs(ox-u)>=30&&r.y>top){
+    r.x=u+Math.sign(ox-u)*30;r.v=0
+   }
+  }
+  return perch
+ }
+ function under(x,y,pad=0){
+  return arches.some(u=>Math.abs(x-u)<53+pad&&Math.abs(y-lip(x))<51)
+ }
+ function campParty(r,dir,dt){
+  const ready=r.fire&&!dir&&!r.frozen&&!r.duck&&!r.swing&&!r.pushOff&&!r.buffer&&Math.abs(r.v)<3
+  if(!ready){r.rest=null;return false}
+  const fire=fires.find(u=>Math.abs(r.x-u)<78&&Math.abs(fireY(u)-r.y)<38)
+  if(fire===undefined||fire===sites.glade&&!r.visiting&&r.rounds.length<3)return false
+  if(!r.rest){
+   const side=fire===sites.glade?1:r.x>fire+6?1:-1
+   r.rest={fire,side}
+  }
+  const b=r.rest
+  const tight=fire===sites.glade
+  for(const [a,offset,speed] of [[r,tight?37:50*b.side,102],[r.party[1],tight?-39:-52*b.side,156],[r.party[5],tight?-92:-118*b.side,181]]){
+   const tx=fire+offset
+   a.x+=clamp(tx-a.x,-speed*dt,speed*dt)
+   const ty=(fire===sites.glade?fireY(fire):lip(a.x))-(a===r?0:20*between(a.x,fire-30,fire+30,22))
+   a.y+=clamp(ty-a.y,-dt*264,dt*264)
+   a.move=Math.abs(tx-a.x)>1
+   if(a===r){r.dir=-b.side;r.safeY=r.y}
+   else a.d=a.move?Math.sign(tx-a.x):b.side
+  }
+  // Seed the return path from the actual resting places.
+  r.trail.length=64
+  for(let i=0;i<64;i++){
+   const k=i<31?r:r.party[1],l=i<31?r.party[1]:r.party[5],f=Math.min(1,(i<31?i:i-31)/31)
+   const node=r.trail[i]??={}
+   node.x=k.x+(l.x-k.x)*f;node.y=k.y+(l.y-k.y)*f;node.d=r.dir
+  }
+  return true
+ }
+ function winterPose(r,a,i,dir){
+  if(!i&&(r.frozen||r.rescue||r.strike||r.swing||r.secret))return false
+  const t=r.time,phase=Math.floor(r.travel/13),hill=lip(a.x)
+  const deep=Math.abs(a.y-hill)<6?depth(a.x,base(a.x)):0
+  let frame,h,angle=0
+  if(r.rest&&!a.move&&!r.secret){
+   const f=Math.floor(t*2.35+i)%6
+   frame=i===5?'pal'+(f<4?3:4):i?'pal'+(f<3?0:1):'glide'+[6,6,7,8,7,6][f]
+   h=i===5?67:i?54:63
+   angle=.024*S(3*t+i)
+  }else if(under(a.x,a.y,i===5?29:19)||!i&&r.duck){
+   frame=i===5?'pal5':i?'pal2':'glide5';h=i===5?39:i?37:41
+   angle=.025*S(r.travel*.23+i)
+  }else if(!i&&r.on&&r.floor?.[3]==='ice'&&(Math.abs(r.v)>.5||r.pushOff)){
+   const k=r.pushOff?3:r.braking?2:Math.abs(r.v)<72?1:[0,0,1,1,0,2,1,0][Math.floor(t*3)%8]
+   frame='glide'+k;h=[69,78,66,61][k]
+   angle=.036*S(t*4.4)
+  }else if(deep>.32&&(i?a.move:r.on&&Math.abs(r.v)>3)){
+   if(i===5){frame='pal'+(6+phase%2);h=59}
+   else if(phase%3===1){frame=i?'pal8':'glide4';h=i?66:76}
+   else return false
+   angle=.045*S(r.phase*3)
+  }else return false
+  paint(art[frame],0,0,h,dir,angle)
+  if(r.rest){
+   const chill=1-r.heat/100
+   c.save();c.globalAlpha=.42+.14*S(t*6)
+   haze(dir*15,-22,42,'#ffb03a99')
+   c.globalAlpha=chill*.76
+   for(let j=0;j<12;j++)oval((j*11)%23-11,-h+6+j%4,1.3,1,'#e5faff')
+   c.restore()
+  }
+  return true
+ }
+ function terrainB(r,inView,front){
+  for(const u of arches)if(inView(u)){
+   const y=lip(u)
+   if(!front){
+    paint(art.knot1,u+18,y+6,117,-1)
+   }else{
+    paint(art.knot0,u,y-48,45)
+    // The near end crosses the upper edge only. The clear aperture
+    // remains taller than the largest crawling silhouette.
+   }
+  }
+  if(front)return
+  for(const [u,h,z] of obstacles)if(inView(u)){
+   const ice=z==null&&base(u)[3]==='ice'
+   paint(art[ice?'knot3':'knot2'],u,floorOf(u,z)+3,h+3,u%3?1:-1)
+  }
+  for(const a of r.foes)if(inView(a.x))danger(r,a)
+ }
+
+ const spikes=[3490,4530,6100,6630,7680,8300,9020,11402,13456,13874,14614,16172]
  const finds=[782,1180,2090,3020,3950,4460,5040,5780,6670,7050,7860,8650,9480,10060,10500,11560,12460,13130,13890,14480,15265,16000].map(x=>{
   const surface=floors.find(a=>x>=a[0]&&x<a[1])
   return {x,y:at(surface,x),id:'frost/'+x}
@@ -92,9 +310,9 @@ window.frostVII=(()=>{
   const img=await sheetImage('frost/'+name)
   if(cols===1){art[tag]=img;return}
   const el=document.createElement('canvas'),q=el.getContext('2d',{willReadFrequently:true})
-  const ys=rows===1?[0,img.height]:name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
+  const ys=rows===3?[0,409,808,1254]:name==='bind'?[0,650,1254]:rows===1?[0,img.height]:name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
   for(let row=0;row<rows;row++){
-   const xs=Array.from({length:cols+1},(_,i)=>R(i*img.width/cols))
+   const xs=name==='bind'?[0,row?624:770,1254]:rows===3?[0,411,810,1254]:Array.from({length:cols+1},(_,i)=>R(i*img.width/cols))
    for(let j=0;j<cols;j++){
     const w=el.width=xs[j+1]-xs[j],h=el.height=ys[row+1]-ys[row]
     q.drawImage(img,-xs[j],-ys[row])
@@ -102,6 +320,8 @@ window.frostVII=(()=>{
     let l=w,r=0,u=h,b=0
     for(let i=3;i<a.length;i+=4){
      if(name==='pines')a[i]=clamp((a[i]-130)*2.1,0,255)
+     if(name==='bind'&&!row&&((i>>2)%w+xs[j]<(450-Math.floor((i>>2)/w))*.39+784)!==!j){a[i]=0;continue}
+     if(rows===3||name==='bind')a[i]=clamp((a[i]-131)*2.1,0,255)
      if(name==='nik')a[i]=clamp((a[i]-174)*5,0,255)
      if(a[i]<54){a[i]=0;continue}
      const x=(i>>2)%w,y=Math.floor((i>>2)/w)
@@ -121,7 +341,7 @@ window.frostVII=(()=>{
  }
  function prepare(){
   if(!pending)pending=(async()=>{
-   const jobs=[['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
+   const jobs=[['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
     ['crags',2,2,'crag'],['rock',1,1,'stone'],['glass',4,2,'ice'],['nik',4,2,'nik']]
    const worker=async()=>{while(jobs.length)await atlas(...jobs.shift())}
    await Promise.all([worker(),worker()])
@@ -144,10 +364,11 @@ window.frostVII=(()=>{
  function storeRun(r){
   if(rehearsal)return
   if(r.end)db.complete7=true
-  db.winter={rounds:r.rounds.slice(),free:r.free,left:r.left,fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
+  db.winter={cleared:r.cleared.slice(),rounds:r.rounds.slice(),free:r.free,left:r.left,fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
   save()
  }
  function spawn(r){
+  initFoes(r)
   const x=r.camp,y=fireY(x)
   Object.assign(r,{x,y,v:0,vy:0,dir:1,on:true,rescue:0,depth:0,floor:floors.find(a=>at(a,x)===y&&x>=a[0]&&x<a[1]),safeY:y,heat:100,immune:2.4,
    frozen:false,cracks:0,buffer:0,grace:.09,ice:false,fire:false,shelter:false,
@@ -160,7 +381,7 @@ window.frostVII=(()=>{
   r.stopped=r.time-.4;r.shatter=0;r.swing=0;r.duck=false
  }
  function begin(r,data){
-  Object.assign(r,{rounds:data?.rounds?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
+  Object.assign(r,{cleared:data?.cleared?.slice()||[],rounds:data?.rounds?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
    wall:!!data?.wall,line:0,wind:0,travel:0,step:0,breeze:0,end:false,lastFall:-2,phase:0})
   spawn(r);storeRun(r)
  }
@@ -457,7 +678,7 @@ window.frostVII=(()=>{
     noise(1.7,.27,.046);burst(r,r.x,r.y-37,32,true)
    }
   }else if(!r.shatter){
-   if(k==='jump'||k==='space')r.buffer=.14
+   if((k==='jump'||k==='space')&&!r.pushOff)r.buffer=.14
    else if(k==='attack'&&!r.swing&&!r.duck){r.swing=.42;sfx(1020,.14,132)}
    // F is contextual. Offers, conversation and the grotto handle it above.
   }
@@ -477,21 +698,23 @@ window.frostVII=(()=>{
    return
   }
   if(r.fire&&r.camp!==camp){r.camp=camp;storeRun(r)}
-  const rate=r.shelter?.48:2.18+exposure*1.41+r.wind*2
+  const gust=between(x,13200,16300,570)*mix(.46,.93,S(r.time*1.28))
+  r.wind+=gust*dt*1.12
+  const rate=r.shelter?.43:1.89+exposure*1.07+r.wind*1.45
   r.heat=clamp(r.heat+(r.fire?29:r.shatter?0:-rate)*dt,0,100)
   if(!r.heat&&r.on){
-   r.frozen=true;r.v=r.buffer=r.cracks=0;r.harm=r.time+4;r.lastTap=r.time
+   r.frozen=true;r.driftJump=false;r.v=r.swing=r.pushOff=r.buffer=r.cracks=0;r.harm=r.time+4;r.lastTap=r.time
    noise(.68,.27,.036)
   }
  }
  function hazards(r,dt){
-  if(r.x>15110&&!r.avalanche){r.avalanche=r.time;noise(.44,1.3,.04)}
+  if(r.x>15020&&!r.avalanche){r.avalanche=r.time;noise(.44,1.3,.04)}
   if(r.avalanche&&r.time-r.avalanche<1.6&&r.dust.length<42){
    const f=1-mix(0,1.2,r.time-r.avalanche)
    burst(r,15340+173*f,-316-296*f,5)
   }
   for(const x of spikes){
-   if(Math.abs(x-r.x)>100||r.drops.some(d=>d.x===x))continue
+   if(Math.abs(x-r.x)>(r.ice?157:115)||r.drops.some(d=>d.x===x))continue
    r.drops.push({x,y:at(base(x),x)-157,t:0,hit:false})
   }
   for(const d of r.drops){
@@ -530,28 +753,24 @@ window.frostVII=(()=>{
   if(r.rescue){rescue(r,dt);return}
   climate(r,dt);hazards(r,dt)
   const oldX=r.x,oldY=r.y,dir=+!!keys.right-!!keys.left
-  const root=arches.find(x=>Math.abs(x-r.x)<69&&Math.abs(at(base(x),x)-r.y)<92)
-  r.duck=!!(r.on&&(keys.down||root!==undefined&&Math.abs(root-r.x)<57))
+  const root=under(r.x,r.y,20)
+  r.duck=!!(r.on&&(keys.down||root))
   r.ice=r.on&&r.floor?.[3]==='ice'
   const slope=r.ice&&r.floor[4]
   const drift=r.avalanche&&r.time-r.avalanche>1?between(r.x,15285,15388,35):0
   r.depth=r.on?Math.max(drift,depth(r.x,r.floor)):0
   const deep=r.depth
   if(!r.frozen){
-   const speed=(slope?328:r.ice?217:166)*(1-deep*.48)*(r.heat<26?.82:1)*(r.duck?.65:1)
-   if(dir)r.dir=dir
-   const target=(!r.on&&!dir?r.v:slope&&!dir?speed*.74:dir*speed)-(dir||!r.on?r.wind*9:0)
-   const change=dt*(r.ice?(dir*r.v<0?295:slope?358:dir?342:132):r.on?1620:Math.abs(r.v)>185&&dir*r.v>0?34:880)
-   r.v+=clamp(target-r.v,-change,change)
-   r.grace=r.on?.105:Math.max(0,r.grace-dt)
-   if(r.buffer>0&&r.grace>0&&!root&&!r.duck){
-    r.vy=-395;r.grace=r.buffer=0;r.on=false;burst(r,r.x,r.y,6);sfx(244,.09,422,'triangle',.009)
-   }
-   r.buffer=Math.max(0,r.buffer-dt)
+   moveVII(r,dir,slope,deep,root,dt)
    r.x=clamp(r.x+r.v*dt,12,end)
    r.vy+=890*dt;r.y+=r.vy*dt
    // Compare the feet with the terrain at their own abscissa on each
    // side of a seam. Only an actual lake gap may be entered from above.
+   for(const u of arches){
+    if(Math.abs(r.x-u)>=68||Math.abs(oldX-u)<68||oldY<=lip(u)-92)continue
+    if(!r.on&&oldY<lip(u)-4){r.v=0;r.x=oldX}
+   }
+   const perch=barrier(r,oldX,oldY)
    const bed=base(r.x),here=r.x>=bed[0]&&r.x<bed[1]
    if(here&&oldX<base(oldX)[0]&&oldY>at(bed,r.x)+.05){
     r.x=oldX;r.v=0
@@ -563,15 +782,15 @@ window.frostVII=(()=>{
     if(r.x<a[0]||r.x>=a[1]||oldY>a[2]+.01||r.y<a[2])continue
     if(!floor||a[2]<at(floor,r.x))floor=a
    }
+   if(perch&&(!floor||perch[2]<at(floor,r.x)))floor=perch
    if(floor){
+    if(!r.pushOff)r.driftJump=false
     if(!r.on&&r.vy>136){burst(r,r.x,at(floor,r.x),12);noise(.64,.13,.017)}
     r.y=at(floor,r.x);r.vy=0;r.on=true;r.safeY=r.y;r.floor=floor
    }else r.on=false
    // The camera is not a death plane. Test only below the bottom of the map.
    if(!floor&&r.y>236){hurt(r,true);return}
-   if(slope&&r.on)for(const u of hurdles)if(oldX<u&&r.x>=u){
-    r.v*=.42;burst(r,r.x,r.y,16,true);noise(1,.18,.024)
-   }
+   foes(r,dt)
    const dist=Math.abs(r.x-oldX)
    r.travel+=dist;r.phase+=dist/12
    if(r.on&&r.travel>r.step){
@@ -587,7 +806,21 @@ window.frostVII=(()=>{
    if(rehearsal){db.foundCaps.push(item.id);r.gathered++}
    else{collectExtra(item.id,r);storeRun(r)}
   }
-  followParty(r,r.trail,r.party,ground,31,r.on&&distIdle(r)?restPoint:null)
+  if(!campParty(r,dir,dt)){
+   followParty(r,r.trail,r.party,ground,31,r.on&&distIdle(r)?restPoint:null)
+   for(const i of [1,5]){
+    const a=r.party[i],bed=base(a.x),y=at(bed,a.x)
+    if(a.x>=bed[0]&&a.y>y)a.y=y
+    if(under(a.x,a.y,i===5?29:19))a.y=y
+    for(const [u,h,z] of obstacles){
+     const surface=floorOf(u,z)
+     if(Math.abs(a.x-u)<30&&a.y<=surface+3&&a.y>surface-h)a.y=surface-h
+    }
+    if(a.move&&Math.abs(a.y-y)<7&&depth(a.x,bed)>.32&&r.time>(a.kick||0)){
+     burst(r,a.x,a.y-18,i===5?8:3);a.kick=r.time+(i===5?.21:.28)
+    }
+   }
+  }
   r.cam+=(clamp(r.x-219+r.v*.24,0,end-400)-r.cam)*dt*5
   const aim=r.on?r.y:Math.max(r.safeY-58,r.y+clamp(r.vy*.09,-35,68))
   r.top=clamp(r.top+(aim-233-r.top)*Math.min(1,dt*7),r.y-312,r.y-94)
@@ -793,7 +1026,7 @@ window.frostVII=(()=>{
   }
   for(const [u,id,h] of [[443,2,67],[2175,3,111],[2715,2,60],[6640,3,84],[7380,2,98],[9750,3,120],[11050,2,80],[12754,3,76],[14170,2,83],[15465,3,109],[16525,2,86]])
    if(inView(u,230))paint(art['shore'+id],u,lip(u)+11,h,u%2?-1:1)
-  for(const u of arches)if(inView(u))paint(art.bank4,u,at(base(u),u)+7,124)
+
   for(const u of [810,1980,2910,6410,10120,11120,12298,13210,14790,16280])
    if(inView(u))paint(art.bank1,u,at(base(u),u)+6,61+17*S(u),u%3?1:-1)
   // Overhanging branches are rooted in the bank behind the trail.
@@ -818,8 +1051,8 @@ window.frostVII=(()=>{
    paint(art.shore1,u-17*d,lip(u)+14,h,d)
    paint(art.bank7,u+41*d,lip(u+41*d)+6,21+6*S(u),-d)
   }
-  for(const u of hurdles)if(inView(u))paint(art.bank1,u,at(base(u),u)+4,40)
-  if(inView(15340,240)&&r.avalanche){
+  terrainB(r,inView,false)
+  if(inView(15340,440)&&r.avalanche){
    const q=mix(0,1.2,r.time-r.avalanche)
    paint(art.bank0,15340+173*(1-q),-304-296*(1-q),91,-1)
   }
@@ -832,7 +1065,7 @@ window.frostVII=(()=>{
    oval(u,v+1,6,1.9,'#516e9c99');oval(u+d*3,v+2,4,1,'#9cc1e4')
   }
   sideArt(r,inView)
-  for(const u of fires)if(inView(u,126))fire(r,u,fireY(u))
+  for(const u of fires)if(inView(u,126)&&r.rest?.fire!==u)fire(r,u,fireY(u))
   for(const item of finds)if(inView(item.x,30)&&!db.foundCaps.includes(item.id))prop(0,item.x,item.y,25)
   for(const x of spikes)if(inView(x,85)){
    const v=at(base(x),x)-157
@@ -852,7 +1085,13 @@ window.frostVII=(()=>{
    c.save();c.translate(u,v+8);c.scale(1,i%2?1:-1)
    oval(0,0,19,6,'#637ba6');for(let j=-1;j<2;j++)oval(20-3*Math.abs(j),j*5,10,2.4,'#62759c');c.restore()
   }
+  terrainB(r,inView,true)
+  if(r.rest)fire(r,r.rest.fire,fireY(r.rest.fire))
   relief(x,'snow')
+  for(const [u,v,d,slide,amount] of r.prints)if(amount>.34&&inView(u,35)){
+   const h=v-amount*17
+   oval(u,h,7,2.4,'#516caa94');oval(u,h+2,6,1,'#eefaffaa')
+  }
   for(const d of r.dust)oval(d.x,d.y,d.ice?3.5:2,2,d.ice?'#83e3ff':'#fff')
   c.restore()
   c.fillStyle='rgba(16,25,72,'+(.23*between(r.x,9850,13260,600))+')';c.fillRect(0,0,640,360)
@@ -915,7 +1154,9 @@ window.frostVII=(()=>{
   if(Math.abs(at(base(x),x)-y)<4)oval(0,0,i===5?32:17,3,'#21345875')
   if(!i&&r.immune>.1&&r.immune<1.6&&S(r.time*32)>0)c.globalAlpha=.74
   const phase=Math.floor(r.travel/12)
-  if(i===5){
+  if(winterPose(r,a,i,dir)){
+   // Shared breath and rim frost below remain on every pose.
+  }else if(i===5){
    if(walk)paint(A['wildbear'+phase%4],jitter,0,62,dir,lean*.4)
    else bearIV(near?1:0,jitter,0,82,dir)
   }else if(i===1){
@@ -944,8 +1185,8 @@ window.frostVII=(()=>{
    }
   }
   if(!r.frozen||i){
-   const nose=i===5?36:20,high=i===5?34:!i&&r.duck?20:49
-   if(cold>.17||i)for(let k=0;k<4;k++){
+   const nose=i===5?36:20,high=under(x,y,24)?24:r.rest?39:i===5?34:!i&&r.duck?20:49
+   if(cold>.17||i||r.rest)for(let k=0;k<4;k++){
     const u=(r.time*.81+i*.2+k*.061)%1
     c.globalAlpha=(1-u)*(.18+cold*.41)
     oval(dir*(nose+u*24)-r.wind*13*u,-high-19*u,2+u*7,2+u*5,'#efffff')
@@ -998,6 +1239,8 @@ window.frostVII=(()=>{
   notice(r)
   let note=''
   if(r.frozen)note='Разбей лёд!   '+(touch?'Нажимай ↑':'Жми пробел')+'   '+r.cracks+' / 6'
+  else if(r.avalanche&&r.time-r.avalanche<1.1)note='Снег срывается со склона!'
+  else if(r.x>705&&r.x<908&&!r.cleared.includes(907))note=touch?'Ударь по корню или перепрыгни!':'Удар балалайкой — E   •   Прыжок — пробел'
   else if(r.listen>r.time)note='Из-за перевала доносится рёв…'
   else if(r.x>8040&&r.x<8460)note='Перепрыгни завалы на спуске!'
   else if(r.line>r.time)note=r.line-r.time>2.9?'Никодим   Зима близко, Феофанушка…':'Феофан   Да куда уж ближе-то!'

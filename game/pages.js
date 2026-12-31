@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "ba4c68cbf6b4fc0c52b5",
-  34503
+  "6358a8e06dd66ee65a00",
+  35004
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -128,8 +128,8 @@ window.pagesVersions={
   35565
  ],
  "frost.js": [
-  "6521c5e1548df35ef4bb",
-  46342
+  "ecfa1f7ee761e77db05e",
+  56251
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -186,6 +186,22 @@ window.pagesVersions={
  "art/frost/powder.png": [
   "f0f29ad114c194bb1361",
   2533375
+ ],
+ "art/frost/skate.png": [
+  "f49979677a717456cb72",
+  1840749
+ ],
+ "art/frost/party.png": [
+  "4acb1ff8656ac0b980b5",
+  2227282
+ ],
+ "art/frost/bind.png": [
+  "209f543134a8dccc14ed",
+  1502594
+ ],
+ "art/frost/rime.png": [
+  "f471414b69050cada75f",
+  2059954
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
