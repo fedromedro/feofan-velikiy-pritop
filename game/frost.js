@@ -61,11 +61,15 @@ window.frostVII=(()=>{
  for(const a of ground){
   a.solid=true;a.folds=folds.filter(([lo,hi])=>lo<a[1]&&hi>a[0])
  }
+ // Switchbacks above the old traverse. Keep the lower mushroom route.
+ const upper=[[8700,8860,-459],[8540,8680,-517],[8000,8515,-571],
+  [11670,11850,-439],[11510,11655,-493],[10990,11480,-550]]
+ ledges.unshift(...upper)
  const floors=[...ground,...ledges].sort((a,b)=>a[2]-b[2])
  const base=x=>ground.find(a=>x>=a[0]&&x<a[1])||ground.find(a=>a[0]>x)||ground.at(-1)
- const sites={fox:12420,glade:11902,grotto:8925,wall:14000,pass:end}
+ const sites={fox:12420,glade:11230,grotto:8238,wall:14000,pass:end}
  const fires=[615,3110,5360,8010,10835,sites.glade,12810,14452,16320]
- const fireY=x=>x===sites.glade?-380:at(base(x),x)
+ const fireY=x=>x===sites.glade?fireTop:at(base(x),x)
  const arches=[1530,7310,10232,11010,11930,12597,14108]
  const caves=[2710,5250,7950,10460,15520]
  const drifts=[[0,488,1],[763,1360,.9],[1930,2300,.78],[2380,2780,.9],[2810,3010,.7],
@@ -221,14 +225,14 @@ window.frostVII=(()=>{
   const ready=r.fire&&!dir&&!r.frozen&&!r.duck&&!r.swing&&!r.pushOff&&!r.buffer&&Math.abs(r.v)<3
   if(!ready){r.rest=null;return false}
   const fire=fires.find(u=>Math.abs(r.x-u)<78&&Math.abs(fireY(u)-r.y)<38)
-  if(fire===undefined||fire===sites.glade&&!r.visiting&&r.rounds.length<3)return false
+  if(fire===undefined||fire===sites.glade&&!r.visiting)return false
   if(!r.rest){
    const side=fire===sites.glade?1:r.x>fire+6?1:-1
    r.rest={fire,side}
   }
   const b=r.rest
   const tight=fire===sites.glade
-  for(const [a,offset,speed] of [[r,tight?37:50*b.side,102],[r.party[1],tight?-39:-52*b.side,156],[r.party[5],tight?-92:-118*b.side,181]]){
+  for(const [a,offset,speed] of [[r,tight?37:50*b.side,102],[r.party[1],tight?-27:-52*b.side,156],[r.party[5],tight?108:-118*b.side,181]]){
    const tx=fire+offset
    a.x+=clamp(tx-a.x,-speed*dt,speed*dt)
    const ty=(fire===sites.glade?fireY(fire):lip(a.x))-(a===r?0:20*between(a.x,fire-30,fire+30,22))
@@ -247,7 +251,7 @@ window.frostVII=(()=>{
   return true
  }
  function winterPose(r,a,i,dir){
-  if(!i&&(r.frozen||r.rescue||r.strike||r.swing||r.secret))return false
+  if(!i&&(r.frozen||r.rescue||r.swing||r.secret))return false
   const t=r.time,phase=Math.floor(r.travel/13),hill=lip(a.x)
   const deep=Math.abs(a.y-hill)<6?depth(a.x,base(a.x)):0
   let frame,h,angle=0
@@ -301,14 +305,14 @@ window.frostVII=(()=>{
 
  const spikes=[3490,4530,6100,6630,7680,8300,9020,11402,13456,13874,14614,16172]
  const finds=[782,1180,2090,3020,3950,4460,5040,5780,6670,7050,7860,8650,9480,10060,10500,11560,12460,13130,13890,14480,15265,16000].map(x=>{
-  const surface=floors.find(a=>x>=a[0]&&x<a[1])
+  const surface=floors.find(a=>!upper.includes(a)&&x>=a[0]&&x<a[1])
   return {x,y:at(surface,x),id:'frost/'+x}
  })
  const trees=[],distant=[]
  let pending
  async function atlas(name,cols,rows,tag){
   const img=await sheetImage('frost/'+name)
-  if(cols===1){art[tag]=img;return}
+  if(cols===1&&rows===1){art[tag]=img;return}
   const el=document.createElement('canvas'),q=el.getContext('2d',{willReadFrequently:true})
   const ys=rows===3?[0,409,808,1254]:name==='bind'?[0,650,1254]:rows===1?[0,img.height]:name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
   for(let row=0;row<rows;row++){
@@ -341,7 +345,7 @@ window.frostVII=(()=>{
  }
  function prepare(){
   if(!pending)pending=(async()=>{
-   const jobs=[['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
+   const jobs=[['alcoves',1,2,'alcove'],['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
     ['crags',2,2,'crag'],['rock',1,1,'stone'],['glass',4,2,'ice'],['nik',4,2,'nik']]
    const worker=async()=>{while(jobs.length)await atlas(...jobs.shift())}
    await Promise.all([worker(),worker()])
@@ -364,7 +368,8 @@ window.frostVII=(()=>{
  function storeRun(r){
   if(rehearsal)return
   if(r.end)db.complete7=true
-  db.winter={cleared:r.cleared.slice(),rounds:r.rounds.slice(),free:r.free,left:r.left,fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
+  db.winter={cleared:r.cleared.slice(),games:r.games,streak:r.streak,wonBefore:r.wonBefore,met:r.met,rules:r.rules,
+   consoled:r.consoled,twigs:r.twigs?.slice(),hits:r.hits,inspected:r.inspected,pendingDisc:r.pendingDisc,free:r.free,left:r.left,fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
   save()
  }
  function spawn(r){
@@ -381,7 +386,13 @@ window.frostVII=(()=>{
   r.stopped=r.time-.4;r.shatter=0;r.swing=0;r.duck=false
  }
  function begin(r,data){
-  Object.assign(r,{cleared:data?.cleared?.slice()||[],rounds:data?.rounds?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
+  const past=data?.rounds||[]
+  Object.assign(r,{games:data?.games??past.length,streak:data?.streak??(past.length-past.lastIndexOf(false)-1),
+   wonBefore:data?.wonBefore??past.includes(true),met:!!(data?.met||past.length||data?.left),
+   rules:!!(data?.rules||past.length||data?.left),consoled:!!data?.consoled,twigs:data?.twigs?.slice(),
+   hits:data?.hits??(data?.free?6:0),impact:-100,inspected:!!data?.inspected,
+   pendingDisc:!!data?.pendingDisc,releaseLine:!!data?.pendingDisc})
+  Object.assign(r,{cleared:data?.cleared?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp===11902?sites.glade:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
    wall:!!data?.wall,line:0,wind:0,travel:0,step:0,breeze:0,end:false,lastFall:-2,phase:0})
   spawn(r);storeRun(r)
  }
@@ -395,7 +406,7 @@ window.frostVII=(()=>{
   if(fall)spawn(r)
   storeRun(r)
  }
- const [greet,yes,won,lost,heard,freed]=[[["ФЕОФАН", "Здрав будь, путница! Не замёрзла ли одна средь такой стужи?"], ["Drummatix", "Покуда огонь горит, да в душе покой живёт — никакая стужа не страшна"], ["ФЕОФАН", "Мудрёно молвишь. А чем занимаешься?"], ["Drummatix", "Сижу, огонь берегу, да палочки перебираю. Не желаешь ли со мною сыграть?"]], ["ФЕОФАН", "Отчего ж не сыграть? Отогреюсь малость, да и уму-разуму поучусь!"], [["Drummatix", "Вижу, Феофан, не одной лишь балалайкой ты горазд управляться"], ["ФЕОФАН", "Эх, хитрая наука! Тут иной раз надобно хорошенько подумать, прежде чем руку протянуть"], ["Drummatix", "Вот и запомни: всему своё время. И действию, и покою. Возьми на память"]], [["Drummatix", "Иной раз полезно и проиграть. Посиди малость, отогрейся, да ступай с миром"], ["ФЕОФАН", "Благодарствую за тепло да за науку добрую!"]], "Эвон как лёд звенит! Будто песнопение могучее внутри него заточено", "Вот это силушка! Эдаким песнопением и горы ледяные сокрушить можно!"]
+ const [greet,yes,won,lost,heard,freed]=[[["ФЕОФАН", "Здрава будь, путница! Не замёрзла ли одна средь такой стужи?"], ["Drummatix", "Покуда огонь горит, да в душе покой живёт — никакая стужа не страшна"], ["ФЕОФАН", "Мудрёно молвишь. А чем занимаешься?"], ["Drummatix", "Сижу, огонь берегу, да палочки перебираю. Не желаешь ли со мною сыграть?"]], ["ФЕОФАН", "Отчего ж не сыграть? Отогреюсь малость, да и уму-разуму поучусь!"], [["Drummatix", "Вижу, Феофан, не одной лишь балалайкой ты горазд управляться"], ["ФЕОФАН", "Эх, хитрая наука! Тут иной раз надобно хорошенько подумать, прежде чем руку протянуть"], ["Drummatix", "Вот и запомни: всему своё время. И действию, и покою. Возьми на память"]], [["Drummatix", "Иной раз полезно и проиграть. Посиди малость, отогрейся, да ступай с миром"], ["ФЕОФАН", "Благодарствую за тепло да за науку добрую!"]], "Эвон как лёд звенит! Будто песнопение могучее внутри него заточено", "Вот это силушка! Эдаким песнопением и горы ледяные сокрушить можно!"]
  // A completed hand is committed together with rewards. A voluntary break
  // saves the position only when control belongs to the player.
  function award(r,group,id,title){
@@ -410,29 +421,71 @@ window.frostVII=(()=>{
  function leave(r){
   mode(r,'');r.song='';r.immune=1.6;audio()
  }
- function nearSecrets(r){
-  const warm=Math.abs(r.x-sites.glade)<70&&r.y===-380
-  const cold=r.x>=8845&&r.x<=8910&&r.y===-399
-  if(Math.abs(r.x-sites.glade)>100&&Math.abs(r.x-8893)>64&&r.on)r.visiting=false
-  if(r.song==='shards'&&r.free&&Math.abs(r.x-sites.grotto)>210){r.song='';audio()}
-  if(!r.on||r.frozen||r.visiting)return
-  if(warm&&r.rounds.length<3){
-   prepareBoard();r.visiting=true;r.dir=1;r.heat=100;r.camp=sites.glade
-   mode(r,'offer');storeRun(r)
-   if(!r.rounds.length&&!r.left)say(greet.slice(),()=>{})
-  }else if(cold&&!r.free){
-   r.visiting=true;r.dir=1;r.impact=-10;r.hits=0;r.strike=0;r.song='shards'
-   mode(r,'approach');audio()
+ const blockX=8238,caveY=-571,fireTop=-550
+ function canInspect(r){
+  return !r.free&&!r.inspected&&r.on&&!r.frozen&&!r.swing&&r.y===caveY&&Math.abs(r.x-blockX)<105
+ }
+ function inspect(r){
+  if(!canInspect(r)||paused||speech)return
+  r.inspected=true;r.dir=Math.sign(blockX-r.x)||1
+  storeRun(r);say([['ФЕОФАН',heard]],()=>{})
+ }
+ function crystal(r){
+  const gap=blockX-r.x
+  // Only the active sweep of a fresh normal attack can touch the ice.
+  if(r.inspected&&!r.free&&!r.tapped&&r.swing<=.30&&r.swing>.16&&
+     gap*r.dir>=0&&Math.abs(gap)<81&&r.y>=caveY-83&&r.y<=caveY+29){
+   r.tapped=true;r.impact=r.time;r.hits++
+   burst(r,blockX-r.dir*22,caveY-38,10,true)
+   sfx(455+r.hits*132,.36,1540,'triangle',.026);noise(1.7,.24,.048)
+   if(r.hits===6){
+    r.free=true;r.pendingDisc=true;r.releaseLine=true
+    tune([760,1240,1680])
+    burst(r,blockX,caveY-56,32,true)
+   }
+   storeRun(r)
   }
+  if(r.releaseLine&&r.time-r.impact>1.3&&!speech&&!r.frozen){
+   r.releaseLine=false
+   say([['ФЕОФАН',freed]],()=>{
+    award(r,'discs','shards','Пластинка  •  Осколки')
+    r.pendingDisc=false;storeRun(r)
+   })
+  }
+ }
+ function nearSecrets(r){
+  const warm=Math.abs(r.x-sites.glade)<72&&r.y===fireTop&&r.on
+  const cold=Math.abs(r.x-blockX)<251&&r.y<=caveY+50
+  if(Math.abs(r.x-sites.glade)>112||r.y>fireTop+34)r.visiting=false
+  if(cold&&(!r.free||r.releaseLine)&&r.song!=='shards'){r.song='shards';audio()}
+  if(!cold&&r.song==='shards'&&!r.releaseLine){r.song='';audio()}
+  crystal(r)
+  if(!warm||r.frozen||r.visiting||speech)return
+  prepareBoard();r.visiting=true;r.dir=-1;r.heat=100;r.camp=sites.glade
+  r.song='zamir';audio();mode(r,'offer')
+  if(!r.met){r.met=true;say(greet.slice(),()=>{})}
+  storeRun(r)
  }
  let boardReady
  function prepareBoard(){
-  if(!boardReady)boardReady=Promise.all([atlas('ground',1,1,'ground'),atlas('hands',3,2,'hand'),atlas('sticks',6,1,'twig')])
+  if(!boardReady)boardReady=Promise.all([atlas('ground',1,1,'ground'),atlas('hands',3,2,'hand'),atlas('sticks',6,1,'twig'),atlas('little',4,1,'small')])
    .then(()=>true).catch(()=>{boardReady=null;return false})
   return boardReady
  }
+ function choose(r,n){
+  r.selected=r.twigs.slice(-Math.min(r.left,n))
+  r.point=r.selected.at(0)
+ }
+ function toggleTwig(r,id){
+  if(r.secret!=='pick')return
+  const set=r.selected,i=set.indexOf(id)
+  if(i>=0)set.splice(i,1)
+  else if(set.length<3)set.push(id)
+  else set[set.length-1]=id
+  r.point=set.includes(id)?id:set.at(-1)
+ }
  function deal(r){
-  if(!art.ground||!art.hand5||!art.twig5){
+  if(!art.ground||!art.hand5||!art.twig5||!art.small3){
    mode(r,'loading')
    prepareBoard().then(ok=>{
     if(winterVII!==r||r.secret!=='loading')return
@@ -441,73 +494,72 @@ window.frostVII=(()=>{
    })
    return
   }
-  r.left=r.left||20;r.count=1;r.ai=false;r.heat=100
-  mode(r,'pick');r.song='zamir';audio()
+  r.left=r.left||20;r.ai=false;r.heat=100
+  r.bugs??=[{u:.15,d:1},{u:-.31,d:1}]
+  if(r.twigs?.length!==r.left)r.twigs=Array.from({length:r.left},(_,i)=>i)
+  r.selected=[];r.point=null
+  r.wrists=Array.from({length:4},(_,i)=>({x:320+(i%2?35:-35),reach:0}))
+  mode(r,'pick')
  }
  function respond(r,exit){
-  if(r.secret==='score'&&r.rounds.length===3){
-   const ok=r.rounds.includes(true)
-   mode(r,'farewell')
-   say((ok?won:lost).slice(),()=>leave(r));return
+  if(exit){
+   if(r.secret==='score'&&!r.lastWin&&!r.streak&&!r.consoled){
+    r.consoled=true;mode(r,'farewell')
+    say(lost.slice(),()=>{storeRun(r);leave(r)})
+   }else{storeRun(r);leave(r)}
+   return
   }
-  if(exit){storeRun(r);leave(r);return}
-  if(r.secret==='offer'&&!r.rounds.length&&!r.left){
+  if(!r.rules){
+   r.rules=true
    mode(r,'rules')
-   say([yes,['Drummatix','Вот двадцать палочек. Бери по одной, по две аль по три. Кто последнюю возьмёт, тот и проиграл. Тебе начинать!']],()=>deal(r))
+   say([yes,['Drummatix','Вот двадцать палочек. Бери по одной, по две аль по три. Кто последнюю возьмёт, тот и проиграл. Тебе начинать!']],()=>{storeRun(r);deal(r)})
   }else deal(r)
  }
  function take(r){
-  if(r.secret!=='pick')return
-  r.ai=false;mode(r,'reach');noise(.65,.32,.022)
+  if(r.secret!=='pick'||!r.selected.length)return
+  r.ai=false;mode(r,'reach');noise(.65,.23,.015)
  }
  function sticksAI(n){return (n-1)%4||Math.min(n,1+Math.floor(Math.random()*3))}
  function secretTick(r,dt){
-  r.clock+=dt
-  if(r.secret==='approach'){
-   const step=clamp(8892-r.x,-dt*95,dt*95)
-   r.x+=step;r.v=step/dt||0;r.travel+=Math.abs(step);r.cam+=(r.x-219-r.cam)*dt*5
-   if(Math.abs(r.x-8892)<.01){
-    mode(r,'ice');say([['ФЕОФАН',heard]],()=>{})
-   }
-   return
+  r.clock+=dt;r.heat=100
+  // Follow each new indication from the previous pose, including cancellations.
+  if(r.wrists){
+   const target=139+19*(r.point??10),index=(r.ai?2:0)+(target<320?0:1)
+   const ease=1-Math.exp(-dt*15)
+   r.wrists.forEach((w,i)=>{
+    const point=i===index&&r.point!=null&&(r.secret!=='reach'||r.clock<.42)
+    w.x+=((point?target:320+(i%2?35:-35))-w.x)*ease
+    w.reach+=(Number(point)-w.reach)*ease
+   })
   }
-  if(r.secret==='ice'){
-   if(r.strike>0){
-    const was=r.strike;r.strike=Math.max(0,was-dt)
-    if(was>.28&&r.strike<=.28){
-     r.hits++;r.impact=r.time
-     sfx(455+r.hits*132,.36,1540,'triangle',.026);noise(1.7,.24,.048)
-     if(r.hits===3){
-      r.free=true;award(r,'discs','shards','Пластинка  •  Осколки');storeRun(r)
-      tune([760,1240,1680])
-     }
-    }
-   }
-   if(r.free&&r.time-r.impact>1.65){
-    mode(r,'');r.immune=2
-    say([['ФЕОФАН',freed]],()=>{})
-   }
-   return
+  for(const b of r.bugs||[]){
+   b.u+=b.d*dt*(r.time<b.run?.23:.067)
+   if(b.u>1||b.d<0&&b.u<0){b.u=-.25-Math.random()*.4;b.d=1}
   }
-  r.heat=100
   if(r.time>(r.ember||0)){
    noise(.34,1.3,.014);noise(1.6,.044,.035)
    r.ember=r.time+.38+Math.random()*.56
   }
   if(r.secret==='think'&&r.clock>=r.wait){
-   r.count=sticksAI(r.left);mode(r,'reach');noise(.74,.37,.017)
+   choose(r,sticksAI(r.left));mode(r,'reach');noise(.74,.37,.017)
   }
   if(r.secret!=='reach')return
-  if(r.clock-dt<.48&&r.clock>=.48)sfx(286,.088,119,'triangle',.022)
-  if(r.clock<1.04)return
-  r.left-=r.count
+  if(r.clock-dt<.39&&r.clock>=.39)sfx(286,.088,119,'triangle',.022)
+  if(r.clock<.86)return
+  r.twigs=r.twigs.filter(k=>!r.selected.includes(k))
+  r.left=r.twigs.length;r.selected=[];r.point=null
   if(!r.left){
-   r.rounds.push(r.ai)
-   if(r.ai)award(r,'discs','zamir','Пластинка  •  Замиренье')
-   if(r.rounds.filter(Boolean).length===3)award(r,'achievements','sticks','Достижение  •  Палочки ведают')
-   storeRun(r);mode(r,'score')
+   r.games++;r.lastWin=r.ai;r.streak=r.ai?r.streak+1:0
+   const first=r.ai&&!r.wonBefore
+   if(first){r.wonBefore=true;award(r,'discs','zamir','Пластинка  •  Замиренье')}
+   if(r.streak===3)award(r,'achievements','sticks','Достижение  •  Палочки ведают')
+   storeRun(r)
+   if(first){
+    mode(r,'gift')
+    say(won.slice(),()=>mode(r,'score'))
+   }else mode(r,'score')
   }else if(r.ai){
-   r.ai=false;r.count=1;mode(r,'pick');storeRun(r)
+   r.ai=false;mode(r,'pick');storeRun(r)
   }else{
    r.ai=true;r.wait=.47+Math.random()*.43;mode(r,'think')
   }
@@ -519,107 +571,109 @@ window.frostVII=(()=>{
    if(shift)r.alt=shift>0
    if(go)respond(r,r.alt)
   }else if(r.secret==='pick'){
-   if(shift)r.count=clamp(r.count+shift,1,Math.min(3,r.left))
+   if(shift)choose(r,clamp(r.selected.length+shift,0,Math.min(3,r.left)))
    if(go)take(r)
    if(k==='down')respond(r,true)
-  }else if(r.secret==='ice'&&!r.free){
-   if(go&&!r.strike)r.strike=.53
-   if(k==='down'&&!r.strike)leave(r)
   }
  }
  function notice(r){
-  if(r.until>r.time){box(187,55,266,31);label(r.notice,320,70,14,gold)}
+  if(r.until>r.time){box(187,55,266,31);fit(r.notice,320,70,14,244,gold)}
  }
  function options(r){
-  const result=r.secret==='score',final=result&&r.rounds.length===3
+  const result=r.secret==='score'
   box(115,210,410,111)
-  label(result?(r.rounds.at(-1)?'Победа':'Поражение')+'   •   Выиграно '+r.rounds.filter(Boolean).length+' из '+r.rounds.length:'Сыграть с путницей?',320,236,18,gold)
-  button(final?'Завершить встречу':result?'Ещё партию':'Сыграть',final?320:223,282,181,43,()=>respond(r,false),final||!r.alt)
-  if(!final)button('В путь',416,282,177,43,()=>respond(r,true),r.alt)
+  fit(result?(r.lastWin?'Победа':'Поражение')+'   •   Побед подряд '+r.streak:'Сыграть с путницей?',320,236,18,376,gold)
+  button(result?'Ещё партию':'Сыграть',223,282,181,43,()=>respond(r,false),!r.alt)
+  button('В путь',416,282,177,43,()=>respond(r,true),r.alt)
+ }
+ function clearing(r){
+  const t=r.time,flare=1-mix(0,1.3,t-(r.flare??-5))
+  const hot=(x,y,w,h,fn)=>{if(!paused)hitArea(x,y,w,h,fn)}
+  c.drawImage(art.ground,0,0,640,360)
+  haze(50,181,125+7*S(11*t)+flare*55,'#ff931656')
+  hot(50,177,96,121,()=>{r.flare=t;noise(.57,.4,.026)})
+  for(let i=0;i<26+42*flare;i++){
+   const h=(i*.373+t*.8)%1
+   oval(52+S(i*9+h*3)*(15+flare*10),177-h*(94+70*flare),1-h,2-h,'#ffd991')
+   if(i<8)haze(48+S(i*17+h)*13,173-h*(35+flare*45),14-h*8+9*flare,'#ffb31496')
+  }
+  const roll=mix(0,.68,t-(r.roll??-4)),x=547+34*(r.rightCone?roll:1-roll)
+  paint(art.small2,x,227-5*S(roll*Math.PI),21,1,x/12)
+  hot(x,222,48,44,()=>{if(roll===1){r.rightCone=!r.rightCone;r.roll=t}})
+  const fall=t-(r.fall??-6)
+  paint(art.small3,587,109,48,1,.22*S(26*fall)*(1-mix(0,.8,fall)))
+  hot(587,85,74,57,()=>{r.fall=t})
+  if(fall<1.4)for(let i=0;i<28;i++){
+   const a=fall-i*.013
+   if(a>0&&a<1)oval(587+S(i*7)*(21+13*a),87+120*a*a,1.8-a,1.6-a,'#edfaffcb')
+  }
+  for(const [j,bug] of r.bugs.entries()){
+   const u=bug.u
+   if(u<0||u>1)continue
+   const x=j?668-u*705:-28+u*695,y=(j?118:244)+9*S(15*u)+5*S(23*u)+.5*S(t*24)
+   if(x<101&&j){c.save();c.globalAlpha=mix(52,101,x)}
+   paint(art['small'+(Math.floor(t*13)%2)],x,y+6,13,(j?-1:1)*bug.d,.23*S(15*u))
+   if(x<101&&j)c.restore()
+   hot(x,y,36,32,()=>{bug.d*=-1;bug.run=t+.66})
+  }
+  const m=t%18
+  if(m<4){
+   const x=175*m-17,y=105+12*S(t*3)
+   oval(x,y,1.6,.7,'#2e1818');oval(x-1,y-1,2,1.5+S(t*72),'#ffedcd88')
+  }
+ }
+ function hands(r){
+  // Place the fingertip first. The whole sleeve turns about it at a fixed scale.
+  for(const d of [1,-1])for(const side of [-1,1]){
+   const {x,reach:a}=r.wrists[(d<0?2:0)+(side>0?1:0)]
+   const h=177,theta=.56*a*clamp((x-320)/165,-1,1)
+   const y=180+d*(85-47*a+S(r.time*1.6+side)*.65)
+   c.save();c.translate(x,y);c.scale(1,d);c.rotate(theta);c.scale(side,1)
+   const phase=a<.22?0:a<.72?1:2
+   const img=art['hand'+((d<0?0:3)+phase)],w=h*img.width/img.height
+   c.drawImage(img,-w*.5,0,w,h)
+   c.restore()
+  }
  }
  function board(r){
-  const t=r.time,moving=r.secret==='reach',ai=r.ai,d=ai?-1:1
-  const p=moving?r.clock:0,back=mix(.52,1.04,p),reach=mix(0,.42,p)-back
-  const grab=moving&&p>=.46
-  c.save()
-  c.drawImage(art.ground,0,0,640,360)
-  // Cloth breathing at the outside edges, clear of the playing surface.
-  for(const y of [0,280]){
-   c.save();c.beginPath();c.rect(170,y,300,80);c.clip()
-   c.drawImage(art.ground,0,.68*S(t*2+y),640,360);c.restore()
-  }
-  haze(49,178,132+8*S(11*t),'#ff93164c')
-  for(let i=0;i<34;i++){
-   const h=(i*.373+t*.64)%1
-   oval(52+S(i*9+h*3)*14,177-h*94,1-h,2-h,'#ffd991')
-   if(i<7){
-    haze(48+S(i*17+h)*13,172-h*36,13-h*9,'#ffb31496')
-    haze(54+16*S(i+h*2),136-h*100,9+h*12,'#ddd4c11c')
+  const moving=r.secret==='reach',fly=moving?mix(.39,.8,r.clock):0
+  clearing(r)
+  for(const id of r.twigs){
+   const selected=r.selected.includes(id),x=139+19*id,y=180+(selected?fly*263*(r.ai?-1:1):0)
+   if(selected){
+    c.save();c.translate(x,y);c.scale(1,2.7);haze(0,0,18,'#ffb535a0');c.restore()
    }
-   oval(i%2?i*3:635-i*3,(i*45+t*21)%360,1,1,'#e1efffbb')
-  }
-  for(let i=0;i<3;i++){
-   const x=143+24*S(t*.81+i*3),y=230+10*S(i+t*2)
-   oval(x,y,2,1.4,'#291619');oval(x+2,y,1,1,'#140c09')
-  }
-  const bug=(t%17)*60
-  oval(bug,119+6*S(t*6),1,1,ink);oval(bug,117+6*S(t*6),2,.7,'#eee9')
-  const target=139+(r.left-(r.count+1)/2)*19
-  const palm=ai?254:385,xx=palm+(target-palm)*reach,yy=180+d*(98-98*reach+130*back)
-  for(let j=0;j<r.left;j++){
-   const chosen=j>=r.left-r.count&&(moving||r.secret==='pick')
-   const x=139+19*j
-   c.save();c.translate(x,180)
-   if(chosen&&grab)c.translate(xx-target,yy-180)
-   const img=art['twig'+[0,2,4,1,3,5,0][j%7]]
-   c.globalAlpha=.44;c.transform(1,0,-.08,1,3+S(t*4),4);paint(img,0,34,69)
+   c.save();c.shadowColor='#210d09aa';c.shadowBlur=3;c.shadowOffsetX=1.6;c.shadowOffsetY=.8
+   paint(art['twig'+id%6],x,y+34,68,id%2?1:-1,selected?fly*.46:0)
    c.restore()
-   c.save();c.translate(x,180)
-   if(chosen&&grab)c.translate(xx-target,yy-180)
-   if(chosen){haze(0,0,45,'#ffbd2991');c.shadowColor='#ffbc23';c.shadowBlur=9}
-   paint(img,0,34,69,j%2?-1:1)
-   if(chosen){c.globalCompositeOperation='lighter';paint(img,0,34,69);oval(0,39,3,2,gold)}
-   c.restore()
+   if(selected)oval(x,y+38,2.5,1.6,'#ffe0a0')
+   if(!paused&&r.secret==='pick')hitArea(x,180,19,80,()=>toggleTwig(r,id))
   }
-  for(const side of [-1,1]){
-   const active=moving&&side===d
-   const x=active?xx:side===1?385:254,y=active?yy:180+side*(98+S(t*2))
-   const a=active?Math.atan2(side*((side===1?385:254)-x),190)*.66:0
-   c.save();c.translate(x,y);c.rotate((side===1?0:Math.PI)-a)
-   const frame=active?(grab?2:p>.29?1:0):0
-   const hand=art['hand'+(frame+(side<0?3:0))]
-   // Extend the dark sleeve past the edge without scaling the fingers.
-   const w=226*hand.width/hand.height
-   c.drawImage(hand,0,hand.height*.8,hand.width,hand.height*.2,-w/2,191,w,90)
-   paint(hand,0,192,226)
-   c.restore()
-  }
-  c.restore()
-  box(9,8,189,37);label('Партия '+Math.min(3,r.rounds.length+(r.secret==='score'?0:1))+' / 3    •    Осталось '+r.left,104,26,13)
+  hands(r)
+  box(8,7,212,37)
+  fit('Партия '+(r.games+(r.secret==='score'?0:1))+'  •  Осталось '+r.left,114,25,14,190,gold)
   notice(r)
   if(paused)return
   button('Ⅱ',610,24,46,41,pause)
   if(r.secret==='score')return options(r)
   if(r.secret==='pick'){
    button('В путь ↓',59,331,100,41,()=>respond(r,true))
-   for(let j=1;j<=Math.min(r.left,3);j++){
-    button(String(j),410+(j-1)*46,331,42,45,()=>{r.count=j},r.count===j,19)
-    hitArea(139+(r.left-j)*19,180,19,80,()=>{r.count=j})
-   }
-   button('Подтвердить',575,331,119,45,()=>take(r),false,14)
-   if(!touch)label('← →   выбрать     Enter   взять',246,333,14)
-  }else label(ai?'Ход путницы':'Ход Феофана',493,333,16,gold)
+   for(let j=1;j<=Math.min(r.left,3);j++)
+    button(String(j),389+(j-1)*48,331,43,45,()=>choose(r,r.selected.length===j?0:j),r.selected.length===j,19)
+   button('Подтвердить',574,331,120,45,()=>take(r),!!r.selected.length,12)
+   if(!touch)fit('← →  выбрать    Enter  взять',237,332,13,233)
+  }else label(r.ai?'Ход путницы':'Ход Феофана',493,333,16,gold)
  }
  function portrait(){paint(art.guest1,59,344,60)}
  function sideArt(r,inView){
   if(inView(sites.glade,200)){
    const talking=speech?.lines[0][0]==='Drummatix'
-   const gift=r.secret==='farewell'&&r.rounds.includes(true)&&speech?.lines.length===1
-   oval(11983,-380,37,5,'#18284299')
-   paint(art['guest'+(gift?2:talking?1:0)],11983,-379,76,1,.014*S(r.time*2))
+   const gift=r.secret==='gift'&&speech?.lines.length===1
+   oval(11154,fireTop,26,5,'#18284299')
+   paint(art['guest'+(gift?2:talking?1:0)],11154,fireTop+1,54,-1,.014*S(r.time*2))
   }
   if(!inView(sites.grotto,250))return
-  const age=r.time-(r.impact??-10),x=8950,y=-399
+  const age=r.time-(r.impact??-10),x=blockX,y=caveY
   c.save();c.translate(x,y)
   for(const [u,v,d] of [[-111,-65,1],[57,-31,-1],[-38,-115,-1]]){
    c.save();c.translate(u,v);c.beginPath();c.moveTo(-26,-98);c.lineTo(26,-54);c.lineTo(8,0);c.lineTo(-29,-18);c.closePath()
@@ -637,10 +691,10 @@ window.frostVII=(()=>{
    if(img)c.drawImage(img,-10,-10,20,20)
    c.restore()
    if(!r.free){
-    c.save();c.globalAlpha=.66;paint(art['ice'+(r.hits||0)],0,3,118);c.restore()
+    c.save();c.globalAlpha=.66;paint(art['ice'+Math.floor(r.hits/2)],0,3,118);c.restore()
     for(let i=0;i<r.hits;i++){
-     c.save();c.translate(-30,-41-i*13)
-     c.scale(mix(0,.29,i===r.hits-1?age:1),i?-1:1)
+     c.save();c.translate(-6,-56);c.rotate(i*1.26);c.scale(.79,.79)
+     c.scale(mix(0,.29,i===r.hits-1?age:1),1)
      c.strokeStyle='#f1ffff';c.beginPath();c.moveTo(0,0);c.lineTo(19,-17);c.lineTo(24,-11);c.lineTo(47,-38);c.moveTo(23,-13);c.lineTo(35,-20);c.lineTo(49,-18);c.stroke();c.restore()
     }
    }
@@ -659,14 +713,11 @@ window.frostVII=(()=>{
   if(paused||speech)return
   if(r.secret==='loading')label('Раскладываем палочки…',320,264,16,gold)
   if(r.secret==='offer')options(r)
-  if(r.secret==='ice'&&!r.free){
-   button('В путь ↓',73,321,121,52,()=>secretKey(r,'down'))
-   button(touch?'Ударить':'Ударить  •  E',534,321,180,52,()=>secretKey(r,'attack'),!!r.strike,17)
-  }
   button('Ⅱ',610,24,46,41,pause)
  }
  function key(r,k){
   if(r.secret)return secretKey(r,k)
+  if(k==='use'&&canInspect(r))return inspect(r)
   if(r.rescue||r.end)return
   if(k==='left'||k==='right'||k==='down'){keys[k]=true;return}
   if(!['jump','space','attack','use'].includes(k))return
@@ -679,7 +730,7 @@ window.frostVII=(()=>{
    }
   }else if(!r.shatter){
    if((k==='jump'||k==='space')&&!r.pushOff)r.buffer=.14
-   else if(k==='attack'&&!r.swing&&!r.duck){r.swing=.42;sfx(1020,.14,132)}
+   else if(k==='attack'&&!r.swing&&!r.duck){r.tapped=false;r.swing=.42;sfx(1020,.14,132)}
    // F is contextual. Offers, conversation and the grotto handle it above.
   }
  }
@@ -687,7 +738,7 @@ window.frostVII=(()=>{
   const x=r.x
   const camp=fires.find(u=>Math.abs(u-x)<78&&Math.abs(fireY(u)-r.y)<38)
   r.fire=!!camp&&r.on
-  r.shelter=caves.some(u=>Math.abs(x-u)<81)||arches.some(u=>Math.abs(x-u)<73)||x>8760&&x<9040&&r.y<-282||x>11760&&x<12165&&r.y<-321||x>10060&&x<10710
+  r.shelter=(x>8000&&x<8515&&r.y<-525)||(x>10990&&x<11480&&r.y<-520)||caves.some(u=>Math.abs(x-u)<81)||arches.some(u=>Math.abs(x-u)<73)||x>8760&&x<9040&&r.y<-282||x>11760&&x<12165&&r.y<-321||x>10060&&x<10710
   const breeze=.54+.29*S(r.time*1.6)+.17*S(r.time*3.1)
   const exposure=between(x,3230,6250)+.64*between(x,6520,9600)+mix(12800,14100,x)*1.24
   r.wind+=((r.shelter?.05:.09+exposure*breeze)-r.wind)*dt*2
@@ -763,6 +814,9 @@ window.frostVII=(()=>{
   if(!r.frozen){
    moveVII(r,dir,slope,deep,root,dt)
    r.x=clamp(r.x+r.v*dt,12,end)
+   if(!r.free&&oldY<=caveY+2&&oldY>caveY-108&&Math.abs(r.x-blockX)<36){
+    r.x=blockX+36*(Math.sign(oldX-blockX)||1);r.v=0
+   }
    r.vy+=890*dt;r.y+=r.vy*dt
    // Compare the feet with the terrain at their own abscissa on each
    // side of a seam. Only an actual lake gap may be entered from above.
@@ -1014,16 +1068,8 @@ window.frostVII=(()=>{
   }
   for(const u of [6690,9460,15850])if(inView(u))paint(art.tree4,u,at(base(u),u)+87,382)
   for(const u of caves)if(u!==10460&&inView(u,210))paint(art.tree5,u,at(base(u),u)+6,279,u===sites.glade?-1:1)
-  if(inView(sites.grotto,260)){
-   paint(art.tree7,sites.grotto+33,-76,396)
-   paint(art.crag1,sites.grotto,-381,251)
-  }
   if(inView(sites.fox,255))paint(art.crag3,sites.fox,-169,241)
   if(inView(10410,290)){paint(art.tree5,10410,lip(10410)+12,385);haze(10410,-210,148,'#67deff8c')}
-  if(inView(sites.glade,250)){
-   paint(art.tree7,sites.glade+76,lip(sites.glade+76)+16,265,-1)
-   paint(art.crag2,sites.glade,-368,246)
-  }
   for(const [u,id,h] of [[443,2,67],[2175,3,111],[2715,2,60],[6640,3,84],[7380,2,98],[9750,3,120],[11050,2,80],[12754,3,76],[14170,2,83],[15465,3,109],[16525,2,86]])
    if(inView(u,230))paint(art['shore'+id],u,lip(u)+11,h,u%2?-1:1)
 
@@ -1035,13 +1081,18 @@ window.frostVII=(()=>{
    paint(art['tree'+[3,10,2,8][i%4]],anchor,lip(anchor)+9,268+17*S(u),d)
   }
   // The ledges sit against rock or fallen timber behind the lower path.
-  for(const [a,b,v] of ledges)if(inView((a+b)/2,(b-a)/2+80)){
+  for(const [a,b,v] of ledges)if(inView((a+b)/2,v<=-439?675:(b-a)/2+80)){
    const mid=(a+b)/2,w=b-a,baseY=lip(mid)
    const shelf=a%3||a===11805?art.bank2:art.shore2
    const h=w*shelf.height/shelf.width
    if(baseY-v>h*.64&&baseY-v>51){
     const height=baseY-v+30
     paint(art.crag0,mid,baseY+19,height,a%2?-1:1)
+   }
+   if(v===fireTop||v===caveY){
+    const warm=v===fireTop
+    paint(art[warm?'alcove1':'alcove0'],mid,v+18,249)
+    if(warm)haze(sites.glade,v-42,121,'#ffc05666')
    }
    paint(shelf,mid,v+h*(shelf===art.bank2?.92:.78),h,a%2?1:-1)
   }
@@ -1165,8 +1216,7 @@ window.frostVII=(()=>{
    c.restore()
   }else{
    c.save();c.translate(jitter,0);c.rotate(lean)
-   if(r.strike>0)paint(A['swing'+(r.strike>.3?0:r.strike>.14?1:2)],15,0,81,1)
-   else if(r.rescue&&r.rescue<2.1)paint(A['swing'+[0,1,2][Math.floor(r.rescue/.7%1*3)]],13,0,80,1)
+   if(r.rescue&&r.rescue<2.1)paint(A['swing'+[0,1,2][Math.floor(r.rescue/.7%1*3)]],13,0,80,1)
    else if(r.frozen)pose('strum',1,0,0,79,dir)
    else if(r.swing){
     const j=r.swing>.30?0:r.swing>.16?1:2
@@ -1236,13 +1286,14 @@ window.frostVII=(()=>{
   for(let j=0;j<maxHP();j++)label('♥',375+j*19,22,17,j<r.hp?'#ff635c':'#59405b')
   box(509,5,71,34);prop(0,526,33,22);label(levelCaps(r),556,22,14,gold)
   if(r.secret)return sideHud(r)
+  if(canInspect(r)&&!speech&&!paused)button(touch?'Осмотреть':'F  •  Осмотреть',320,105,154,42,()=>inspect(r))
   notice(r)
   let note=''
   if(r.frozen)note='Разбей лёд!   '+(touch?'Нажимай ↑':'Жми пробел')+'   '+r.cracks+' / 6'
   else if(r.avalanche&&r.time-r.avalanche<1.1)note='Снег срывается со склона!'
   else if(r.x>705&&r.x<908&&!r.cleared.includes(907))note=touch?'Ударь по корню или перепрыгни!':'Удар балалайкой — E   •   Прыжок — пробел'
   else if(r.listen>r.time)note='Из-за перевала доносится рёв…'
-  else if(r.x>8040&&r.x<8460)note='Перепрыгни завалы на спуске!'
+  else if(r.y>-310&&r.x>8040&&r.x<8460)note='Перепрыгни завалы на спуске!'
   else if(r.line>r.time)note=r.line-r.time>2.9?'Никодим   Зима близко, Феофанушка…':'Феофан   Да куда уж ближе-то!'
   else if(r.time<3.6)note='Акт III   •   Морозная напасть'
   else if(r.time<8&&r.x<1000)note='Остановись у костра, чтобы согреться'

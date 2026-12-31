@@ -188,7 +188,7 @@ function fade(dt){
  if(music.readyState>=2&&abs(music.currentTime-trip.q)>.68&&!music.seeking)music.currentTime=trip.q}
  if(scene==='forbidden')vol*=.43*(1-ease85((age-3.46)/1.16))
  if(track==='steel08'&&target===track)vol=musicVol()*.82
- if(scene==='winter'&&track==='shards'&&(winterVII?.secret==='ice'||winterVII?.secret==='approach'))vol*=[.14,.36,.66,1][winterVII.hits]
+ if(scene==='winter'&&track==='shards'&&winterVII)vol*=[.14,.24,.36,.5,.66,.82,1][winterVII.hits||0]
  if(track===riderTrack)vol*=.62
  if(track===ivTrack&&scene==='search'){
  let pos=music.currentTime
