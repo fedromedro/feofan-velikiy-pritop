@@ -226,6 +226,7 @@ function go(k){hush();
  if(inspect181)document.getElementById('concertDebug').hidden=k!=='menu'
  if(k==='menu'&&track===menuTheme151)music.loop=true
  if(k==='ivEnd'||k==='fifth')warmFeast()
+ if(workScenes.includes(k)||k==='ride'||k==='hut')image152('art/feast/star.png')
  if(scene==='interlude'&&k!==scene)feastV.leave()
  if(k==='result')approach194=0
  if(k==='arrival'&&db.stage===2)approach194=scene==='result'?age*90:0

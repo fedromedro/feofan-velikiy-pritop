@@ -383,11 +383,15 @@ function challenge(){
  button((touch?'':'F   ')+(i==2?w.held?'Отпусти':'Держи':i==3?'Удар':'Пуск'),528,325,194,54,'use',true,18)}
 
 function keg(x,y,id,h=39){
+ if(id===4){
+  const img=image152('art/feast/star.png')
+  if(img){
+   const width=h*img.naturalWidth/img.naturalHeight
+   c.drawImage(img,x-width/2,y-h,width,h)
+   return
+  }
+ }
  prop(1,x,y,h)
- if(id==4){
- let pts=[]
- for(let j=0;j<10;j++){let r=h*(j%2?.119:.286),a=Math.PI*j/5;pts.push(x+r*S(a),y-h*.48-r*Math.cos(a))}
- poly(pts,'#ffe64c','#82191c',1.4)}
  if(id<0)oval(x,y-35,12,3,'#452133')}
 function shipping(x,scare,hot){
  let d=w.delivery,z=d?.z||0,k=Math.floor(t*9)%4

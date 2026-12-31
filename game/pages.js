@@ -32,8 +32,8 @@ window.pagesVersions={
   10388
  ],
  "work.js": [
-  "b00d706ec8882a0bba38",
-  41231
+  "2589db785bc96388ef5c",
+  41246
  ],
  "bonus.js": [
   "209981a0ea015c7087b9",
@@ -76,8 +76,8 @@ window.pagesVersions={
   34707
  ],
  "story93.js": [
-  "8c9a8d08b74395309995",
-  10911
+  "1212715daff47649433d",
+  9403
  ],
  "stage94.js": [
   "96ae3d67c3b98fd3c2c8",
@@ -92,20 +92,20 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "04f4588b8443777b53a2",
-  32478
+  "006453e18c408ad1eee4",
+  33305
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
   10263
  ],
  "concert-map.js": [
-  "acca2e31be93f7e5affd",
-  32076
+  "ee528fb37741478c3c04",
+  31987
  ],
  "concert.js": [
-  "7d585ce2c7e1b94a3939",
-  10101
+  "3cf772d721fdce034e60",
+  10149
  ],
  "bear-map.js": [
   "e721579b5599882a0b4e",
@@ -116,20 +116,20 @@ window.pagesVersions={
   3025
  ],
  "bear20.js": [
-  "8812de70eedb3ca36d6f",
-  27416
+  "d75bcfc967753560130d",
+  27893
  ],
  "game.js": [
-  "7d1199b65e5fbdc702ed",
-  47289
+  "d502a3b51466092b2b8d",
+  47370
  ],
  "drift.js": [
-  "3798a6579ca633d1b943",
-  34050
+  "173b8d01109936363635",
+  35565
  ],
  "frost.js": [
-  "9b90b436d3acdc6c170f",
-  21306
+  "2f3e9433e7bd01ec0f9d",
+  27537
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -154,6 +154,10 @@ window.pagesVersions={
  "art/frost/rock.png": [
   "b93b227ba5d2dec1d361",
   3671831
+ ],
+ "art/frost/crags.png": [
+  "5ecc33eb52aa357fc195",
+  3782683
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -203,6 +207,10 @@ window.pagesVersions={
   "f69615d92550f9f34cb7",
   3685983
  ],
+ "art/drift/paws.png": [
+  "5c94d9438bd557f98937",
+  1732821
+ ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",
   241963
@@ -230,6 +238,10 @@ window.pagesVersions={
  "art/feast/canopy.png": [
   "44968a2bb688ffc83852",
   531958
+ ],
+ "art/feast/clap.png": [
+  "7518cdf7f2421eab19b1",
+  1983183
  ],
  "art/feast/clearing.png": [
   "839557c5e37f009b8fdd",

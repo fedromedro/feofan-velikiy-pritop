@@ -127,6 +127,8 @@ place('closed',1430,613,186,true)
 // Fixed foot anchors in source pixels, including the outstretched hands.
 // Only the viewport changes between cels. No pose is split at a joint.
 const sheets={
+ clap:[1254,1254,.75,[[26,60,283,520,194],[345,60,258,520,489],[650,60,253,520,790],[954,60,259,520,1093],
+ [12,690,305,510,194],[348,690,262,510,489],[653,690,260,510,790],[959,690,263,510,1093]]],
  walk:[1246,1263,1,[[39,33,349,390],[448,35,347,388],[857,32,349,391],[36,487,352,315],[435,480,361,322],[846,477,380,325],[7,892,401,290],[429,895,378,287],[824,892,410,290]]],
  seek:[1262,1246,1,[[25,75,383,306],[425,68,385,313],[834,41,405,340],[27,468,366,281],[429,467,398,282],[848,472,394,277],[34,861,357,294],[415,845,391,310],[838,822,399,333]]],
  strum:[1254,1254,1.076,[[33,0,350,396],[451,0,350,396],[869,0,350,396],[33,409,350,405],[451,409,350,405],[869,409,350,405],[33,830,350,403],[451,830,350,403],[869,830,350,403]]],
@@ -234,8 +236,14 @@ function choreography(t,r,answer,rest){
     }
     return
   }
-  const phase=r&&!rest?(answer?t-r.conduct[beat]:delta):Infinity
-  host('host',phase<120?1:phase<300?2:0)
+  // Lead the beat with open palms. The contact cel straddles the chart accent.
+  if(r&&!rest&&!finished){
+    const accents=answer?r.conduct:r.notes.map(n=>n[1])
+    const i=lastBefore(accents,t)
+    const gap=Math.min(t-(accents[i]??-Infinity),(accents[i+1]??Infinity)-t)
+    const pose=gap<46?3:gap<91?2:gap<152?1:0
+    host('clap',pose+(answer?4:0))
+  }else host('host',0)
   if(finished||t>=rounds.at(-1).end&&portions>=12)bear('eat',8)
   else if(!won&&elapsed<720)bear('vocals',8)
   else if(answer&&!rest){
@@ -559,7 +567,7 @@ function load(){
  ready=false
  // Decode the first poses before entry. Later meals and the epilogue have
  // their own lead time and cannot block the first audible beat.
- const critical=['strum','vocals','host',...decor]
+ const critical=['strum','vocals','host','clap',...decor]
  if(!$('clearing').naturalWidth&&$('clearing').complete)$('clearing').src=asset('clearing')
  Promise.all([$('clearing').decode(),...critical.map(texture)]).then(()=>{
   ready=true

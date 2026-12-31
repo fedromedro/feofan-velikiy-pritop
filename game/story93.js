@@ -135,7 +135,12 @@ function warmFeast(){
   }
   if(event==='pause')pause()
   if(event==='purr')rumble91(1.2)
-  if(event==='star')go('forbidden')
+  if(event==='star'){
+   // Paint before the browser composites the newly uncovered canvas.
+   go('forbidden')
+   c.save();c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0)
+   drawV93();c.restore()
+  }
  })
  return feastV
 }
@@ -151,6 +156,7 @@ function tickV93(dt){
  if(beat(2.12))say([['ФЕОФАН','А сперва Косолапого накормим. Вишь, как живот урчит!']],()=>{})
  if(age>2.95)feast204()}
  if(scene!=='forbidden')return
+ if(!barrelArt?.naturalWidth){age=0;return}
  if(beat(2.45))say([['НИКОДИМ','Феофан... А где бочка-то особенная?'],['ФЕОФАН','Какая бочка?'],['НИКОДИМ','Та самая!'],['ФЕОФАН','Ох...']],()=>{})
  if(beat(3.43))say([['НИКОДИМ','Косолапый! Эту не трожь!']],()=>{})
  if(beat(4.64))audio()
@@ -178,37 +184,14 @@ function barrelPanels(){
  c.restore()
 }
 function drawV93(){
+ if(scene==='fifth')return storyDrawIV(false)
  if(scene==='forbidden'&&barrelArt?.naturalWidth)return barrelPanels()
- if(scene==='fifth'||scene==='forbidden'&&age<2.88){storyDrawIV(scene==='forbidden');return}
- if(scene==='interlude'){rect(0,0,640,360,'#101912');return}
- c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
- if(age<4.64){let z=reduce?0:ease85((age-2.88)/1.76)
- c.drawImage(A.rush93,-31*z,-11*z,640+62*z,360+35*z);c.restore();return}
- let burst=age-8.61,force=reduce?0:ease85(burst*10)*(1-ease85((burst-1.42)/.76))
- c.translate(320+force*3*S(t*61),180+force*3*S(82*t));c.scale(1.02,1.02);c.translate(-320,-180)
- let panel=(i,a)=>{c.globalAlpha=a
- let recoil=reduce||i!==3?0:ease85(burst/.24)*8
- c.drawImage(A.bear93,2+836*(i%2),2+471*(i>>1),832,466,2-recoil,2,636+recoil*2,356);c.globalAlpha=1}
- panel(0,1);if(age>5.99)panel(1,ease85((age-5.99)/.35));if(age>6.81)panel(2,ease85((age-6.81)/.33))
- if(burst>=0)panel(3,1)
- if(age>7.12){
- let g=ease85((age-7.12)/1.28)
- c.globalCompositeOperation='lighter'
- for(let [x,y] of burst<0?[[292,94],[352,94]]:[[292,77],[351,76]]){
- if(!reduce&&burst>=0)x+=(x-320)*ease85(burst/.24)*8/318
- let aura=c.createRadialGradient(x,y,0,x,y,32)
- for(let [s,col] of [[0,'#caffc9'],[.25,'#25ff43'],[1,'#12f54400']])aura.addColorStop(s,col)
- c.globalAlpha=g;rect(x-32,y-32,64,64,aura)
- if(burst>=0)for(let w of [11,5,2]){
- let h=100*ease85(burst/.084)
- poly([x-w*.54,y,x+w*.54,y,x+w*1.6+(x-320)*h/290,y-h,x-w*1.6+(x-320)*h/290,y-h],w===2?'#ffffff':w===5?'#39ff45':'#00ff3654',null)}}
- c.globalAlpha=1;c.globalCompositeOperation='source-over'}
- if(burst>0){
- if(!reduce&&burst>.42&&burst<.63){poly([508,-6,474,33,486,33,434,93,468,40,458,41,497,-6],'white',null);c.globalAlpha=.54*(1-ease85((burst-.42)/.21));rect(0,0,640,360,'#dcfff6');c.globalAlpha=1}
- let rnd=rngIV(371)
- for(let i=0;i<42;i++){let x=rnd()*640,y=380+rnd()*105-burst*(142+rnd()*246)
- c.save();c.translate(x+28*S(i+4*burst),y);c.rotate(i+burst*6);oval(0,0,6,2,i%2?'#98bf1b':'#447922');c.restore()}}
- c.restore();if(age>10.23){c.save();c.globalAlpha=ease85(age-10.23);rect(0,0,640,360,'#100923');c.restore()}}
+ rect(0,0,640,360,'#101912')
+ if(scene==='forbidden'){
+  if(barrelArt?.complete)button('Загрузить заставку',320,186,225,44,()=>{barrelArt=null;warmFeast()})
+  else label('Загружаем заставку…',320,184,15)
+ }
+}
 function talk93(x,y,h,d=1,force=null){
  let a=speech?.lines[0],speaking=a?.[0]==='ФЕОФАН',i=0
  if(speaking){

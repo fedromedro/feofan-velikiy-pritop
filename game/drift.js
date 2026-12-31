@@ -45,7 +45,8 @@ window.courseVI=(()=>{
   cell.width=0
  }
  function prepare(){
-  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call])=>{
+  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call','paws'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call,paws])=>{
+   await split(paws,3,[0,paws.height],'g')
    assets.call=call
    await split(crew,3,[0,410,806,crew.height],'r')
    await split(wood,4,[0,R(wood.height/2),wood.height],'w')
@@ -66,13 +67,13 @@ window.courseVI=(()=>{
  function buildRoute(){
   // Signed curved segments with smooth entry, apex and exit. Integrating
   // twice yields a fixed world road independent of the rider and camera.
-  const bends=[[3,8,.49],[8,12,-.72],[12,16,.47],[16,20,-.61],[24,28,.76],[28,32,-.8],
-   [33,36,.87],[36,40,-.76],[40,45,.62],[45,49,-.91],[49,52,.97],[52,55,-1.05],[55,59,.95],
-   [59,62,-1.06],[62,66,.96],[66,69,-.8],[70,74,.86],[74,77,-1],[77,80,1.08],[80,83,-1],[83,86,.88],
-   [86,91,-.56],[92,97,.52],[97,101,-.73],[101,104,1],[104,107,-1],[107,111,.93],[111,114,-.99],
-   [114,117,.81],[117,121,-.78],[122,126,.66],[126,130,-.91],[130,134,.86],[134,138,-.88],
-   [138,141,.79],[141,144,-.68],[144,148,.84],[148,152,-.83],[152,155,.97],[155,158,-.97],
-   [158,162,.71],[162,166,-.77],[166,169,.81],[169,173,-.88],[173,177,.71],[177,180,-.64]]
+  const bends=[[3,10,.45],[11,14,.77],[15,20,-.81],[24,32,-.52],
+   [32,35,.95],[36,41,.63],[43,51,-.89],[51,54,1.08],[54,59,-.76],
+   [60,64,1.04],[64,67,-1.07],[69,76,1.06],[76,79,-.88],[79,82,-1.04],
+   [82,86,.74],[87,95,.56],[97,100,-.86],[101,108,-1.04],
+   [108,111,1.06],[111,115,-.9],[116,122,.78],[122,126,.81],[128,137,-.92],
+   [138,141,.86],[141,144,-.68],[144,151,.84],[152,157,-.97],
+   [157,160,.91],[161,168,-.77],[168,171,-.62],[171,175,.75]]
   world=new Float64Array(200*rate);heading=world.slice();curve=world.slice()
   for(let i=1;i<world.length;i++){
    const t=i/rate
@@ -119,6 +120,15 @@ window.courseVI=(()=>{
    }
   }
   for(let i=decor.length-1;i>=0;i--)if(onBridge(decor[i].t,.2))decor.splice(i,1)
+  // Extra ridges live in world space. Keep the obstacle RNG independent.
+  const bankRand=random(222)
+  for(const sign of [-1,1])for(let t=0;t<190;t+=.42+bankRand()*.52){
+   if(onBridge(t,.3)||Math.abs(t-marks.jump)<.32)continue
+   const scar=t>85&&t<101, win=t>103+bankRand()*37
+   const k=scar?['s2','w4','w7','s3','w5'][Math.floor(bankRand()*5)]:win?'w6':bankRand()<.5?'s5':'w5'
+   decor.push({t,x:sign*(1.67+bankRand()*.94),k,h:scar?93+bankRand()*109:44+bankRand()*49,dir:sign})
+   if(scar||t>102)decor.push({t:t+.15,x:sign*(3.1+bankRand()*1.7),k:scar?'w7':win?'w3':'w2',h:150+bankRand()*124,dir:-sign})
+  }
   const traps=['garden12','garden13','puddle19','w4']
   for(let t=8,i=0;t<178;t+=2.65+rng()*2.2,i++){
    if(onBridge(t,1.7)||Math.abs(t-marks.jump)<1||Math.abs(t-marks.fall)<.9)continue
@@ -151,9 +161,9 @@ window.courseVI=(()=>{
   const airborne=Math.abs(t-marks.jump)<.37
   const side=steer&&steer*r.turn>.77&&!airborne?steer:0
   r.plant+=(side-r.plant)*(1-Math.exp(-dt*(side?10:15)))
-  r.slide+=(r.plant-r.slide)*(1-Math.exp(-dt*(side?6:3.75)))
-  const traction=r.wet>t?1.6:4.6-1.6*Math.abs(r.slide)-ice*1.1
-  const desired=1.06*r.turn+.63*r.plant+.17*r.slide-.92*bend
+  r.slide+=(r.plant-r.slide)*(1-Math.exp(-dt*(side?4.7:1.75)))
+  const traction=r.wet>t?1.6:4.6-2.15*Math.abs(r.slide)-ice*.86
+  const desired=1.02*r.turn+.52*r.plant+.33*r.slide-bend*(.96+.34*Math.abs(r.slide))
   r.v+=(desired-r.v)*(1-Math.exp(-traction*dt))
   r.x+=r.v*dt
   if(Math.abs(r.x)>.98){
@@ -290,7 +300,9 @@ window.courseVI=(()=>{
  function collision(r){
   const gap=Math.max(0,music.duration-r.time),s=scale(gap)
   const x=project(r,gap,s),y=horizon+span*s
-  blit(assets.s0,x,y+20*s,216*s,1)
+  const rise=smooth(cues.reveal,cues.reveal+1.4,r.time)
+  if(rise>0)for(const d of [-1,1])blit(assets.w6,x+d*255*s,y+14*s,126*s*rise,d)
+  if(rise>0)blit(assets.s0,x,y+20*s,257*s*rise,1)
   crew(r)
   if(assets.impact&&r.time>=cues.close-.18){
    const u=smooth(cues.close-.18,cues.close+.14,r.time)
@@ -415,6 +427,17 @@ window.courseVI=(()=>{
    }
    c.drawImage(turf,0,v,1024,slice,u,y,w,2)
   }
+  // Two irregular skyline bands bridge the distant terrain and projected verge.
+  const lane=clamp(project(r,6,scale(6)),0,640)
+  for(let j=0;j<2;j++)for(let i=-1;i<17;i++){
+   const scroll=r.yaw*(j?13:7),index=i-Math.floor(scroll/45)
+   const u=index*45+scroll
+   if(Math.abs(u-lane)<32)continue
+   const h=(j?20:36)+9*S(index*47+j)
+   const threshold=.5+.36*S(index*65.6)
+   const img=j?(frost>threshold?assets.w6:assets.w5):assets['w'+(winter>threshold?3:2)]
+   blit(img,u,129+7*j+3*S(index*6.66),h,1)
+  }
   const glow=c.createLinearGradient(0,126,0,184)
   const chill=smooth(cues.call,cues.quiet,t)
   glow.addColorStop(0,'rgba('+R(230-50*chill)+',211,'+R(172+64*chill)+',.74)');glow.addColorStop(1,'#e1edee00')
@@ -537,10 +560,17 @@ window.courseVI=(()=>{
   else if(t-r.swap<.095)frame=7
   else if(r.plant*side>.35){
    bank=true
-   frame=phase+(force>.84&&Math.abs(r.v)>.92?6:3)
+   frame=phase+(force>.79&&(Math.abs(r.v)>.75||Math.abs(sample(curve,t))>.57)?6:3)
   }else if(Math.max(Math.abs(r.turn),force)>.44){
    bank=true;frame=phase
   }else if(Math.abs(r.turn)>.12||force>.14)frame=8
+  if(!bank&&frame<3){
+   // Asymmetric push, gathering and forepaw support between the original poses.
+   const k=Math.floor(t*15)%6
+   const img=assets[['g0','g1','r2','g2','r1','r0'][k]]
+   const h=[148,139,130,148,139,144][k]
+   return {frame,side,bank,img,h,w:h*img.width/img.height,tip:0,lift:0}
+  }
   const img=assets[(bank?side>0?'b':'l':'r')+frame]
   const h=(bank?bankHeight:strideHeight)[frame],w=h*img.width/img.height
   const tip=bank&&frame>=3?side*w*(frame===3?.402:.414):0
@@ -552,7 +582,7 @@ window.courseVI=(()=>{
   const time=r.time,x=320+half*(r.x-r.cam*.79),y=pivot+15
   const j=time-marks.jump,leap=58*Math.max(0,1-(j/.37)**2)
   const force=Math.abs(r.slide),landing=j>=.37&&j<.52
-  const bob=tip||leap||landing?0:2.6*S(time*3.55*2*Math.PI)
+  const bob=tip||leap||landing?0:[0,1,1,0,-3,-2][Math.floor(time*15)%6]
   const base=y+bob-leap+lift*.48
   shadow(x,y-2,45-leap*.25)
   if(tip)shadow(x+tip,base-lift,12)
@@ -644,7 +674,7 @@ window.courseVI=(()=>{
  // Spectral flux peaks in the supplied game recording, seconds.
  const cues={first:38.272,call:86.682,answer:92.497,quiet:96.257,
   birds:105.157,cold:110.632,white:119.527,ice:142.902,
-  gusts:[147.462,166.362,174.727,179.602],reveal:179.602,close:181.692}
+  gusts:[147.462,166.362,174.727,179.602],reveal:175.1,close:181.692}
  function pulse(t,beat,decay=1.5){
   const age=t-beat
   return smooth(-.24,0,age)*(1-smooth(0,decay,age))

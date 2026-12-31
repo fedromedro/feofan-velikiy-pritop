@@ -17,7 +17,7 @@ function concert181(ms,map=concertMap181){
  const i=floor181(beats,ms),section=floor181(parts,ms,true)
  if(i<0||section<0||ms>=map.duration||parts[section][1]==='tail')return rests181
  const part=parts[section][1],q={...rests181}
- const phase=(ms-beats[i])/((beats[i+1]||150200)-beats[i])
+ const phase=clamp((ms-beats[i])/Math.max(1,(beats[i+1]||150200)-beats[i]),0,1)
  const j=floor181(drums,ms+map.lookAhead,true)
  let contact=-Infinity,lead=Infinity,after=Infinity
  for(let k=j;k>=0&&ms-drums[k][0]<map.lookBack;k--){
@@ -67,7 +67,7 @@ function concert181(ms,map=concertMap181){
  if(dance&&!q.beam&&ms-beats[i]<b.hold&&i%8===0)q.paws=b.accent
 
  const n=timing.keys,kt=ms-n.offset,ki=floor181(keys,kt,true),group=keys[ki]
- const playing=group&&kt<group[1],solo=playing&&['solo','run'].includes(group[3])
+ const playing=group&&kt>=group[4][0][0]&&kt<group[1],solo=playing&&['solo','run'].includes(group[3])
  if(playing){
   const [start,end,art,style,notes]=group
   const idx=floor181(notes,kt,true),[at,pitch]=notes[idx]
@@ -88,7 +88,7 @@ function concert181(ms,map=concertMap181){
   if(vt-start<65)q.voice=0
   else if(a>=0&&age<v.hold)q.voice=kind==='short'?1:[1,3,v.accent,4,1,5][(vi+a)%6]
   else q.voice=kind==='held'&&end-vt>300?1:0
- }else if(next<v.prepare||line&&(vt-line[1]<v.release||next+vt-line[1]<490))q.voice=0
+ }else if(next<v.prepare&&vi>=0||line&&(vt-line[1]<v.release||next+vt-line[1]<490))q.voice=0
  else if(quiet)q.voice=7
  else if(solo)q.voice=phase<.38?8:6
  else q.voice=dance?[6,8,6,7,8,6,7,6][move%8]:[7,6,7,8][(move>>1)%4]
