@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "ad4837ae5c788b3d8f34",
-  36127
+  "59834f5eef32f2274aeb",
+  36736
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,12 +120,12 @@ window.pagesVersions={
   27893
  ],
  "game.js": [
-  "93962b4fe34d5b924a39",
-  47489
+  "8d3df507c49a5e209b9e",
+  47584
  ],
  "drift.js": [
-  "173b8d01109936363635",
-  35565
+  "3cc758d68bede98c72bd",
+  41515
  ],
  "frost.js": [
   "572080b5290fa57974a2",
@@ -270,6 +270,18 @@ window.pagesVersions={
  "art/drift/paws.png": [
   "5c94d9438bd557f98937",
   1732821
+ ],
+ "art/drift/taiga.png": [
+  "4a1037fee2fb1a436605",
+  3905317
+ ],
+ "art/drift/thicket.png": [
+  "4f63284e8defaf1d8a44",
+  3098408
+ ],
+ "art/drift/trunks.png": [
+  "02cab187c89260ec2c53",
+  3195621
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",

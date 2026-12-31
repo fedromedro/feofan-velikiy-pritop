@@ -11,7 +11,7 @@ audio = [menu_theme,'Frog_Bass','Neon','Remeslo','chapter_01','forest06','fox_ch
 vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo','kaby_drama','na_dvore_16_bit','bear20','drift','zamir','shards','cold') for suffix in ('','_label')]
 versions = {}
 feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith('.png'))
-drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw','paws')]
+drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw','paws','taiga','thicket','trunks')]
 audio.extend(['my_valim_bokom_na_medvede_16_bit','holodno_v_lesu_16_bit','zamir','shards'])
 frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock','crags','guest','ground','hands','sticks','pines','boulders','powder','skate','party','bind','rime','alcoves','little','rampart','spoor')]
 for path in scripts+['drift.js','frost.js']+frost+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:

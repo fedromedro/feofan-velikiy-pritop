@@ -689,7 +689,9 @@ function action(k){
  return}
  if(scene=='intro'&&['enter','space','use'].includes(k)){go('exit');return}
  if(scene==='winter'){if(winterVII.ready)window.frostVII.key(winterVII,k);return}
- if(scene==='drift'){keys[k]=true;return}
+ if(scene==='drift'){
+ if(driftVI?.ready&&!driftVI.finish&&(k==='jump'||k==='space'))courseVI.requestJump(driftVI)
+ keys[k]=true;return}
  if(ivScenes.includes(scene)){ivKey(k);return}
  if(scene=='ride'){if(trip.started&&!trip.finished)roadKey(k);return}
  if(bonusScenes.includes(scene)){rollKey(k);return}

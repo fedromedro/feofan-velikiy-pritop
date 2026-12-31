@@ -22,9 +22,9 @@ window.courseVI=(()=>{
    g.clearRect(0,0,cell.width,cell.height)
    g.drawImage(img,x,lines[j],w,h,0,0,w,h)
    const pixels=g.getImageData(0,0,w,h),buf=pixels.data
-   if(prefix==='s'){
+   if(['s','p','v','canopy'].includes(prefix)){
     // Discard the translucent matte in the atlas gutters.
-    const min=135
+    const min=prefix==="s"?135:46
     for(let n=3;n<buf.length;n+=4)buf[n]=clamp((buf[n]-min)*255/(231-min),0,255)
     g.putImageData(pixels,0,0)
    }
@@ -45,7 +45,10 @@ window.courseVI=(()=>{
   cell.width=0
  }
  function prepare(){
-  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call','paws'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call,paws])=>{
+  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call','paws','taiga','trunks','thicket'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call,paws,grove,trees,roots])=>{
+   await split(grove,1,[0,500,grove.height],'canopy')
+   await split(trees,3,[0,582,trees.height],'p',[[0,402,852,trees.width],[0,414,825,trees.width]])
+   await split(roots,2,[0,346,676,roots.height],'v')
    await split(paws,3,[0,paws.height],'g')
    assets.call=call
    await split(crew,3,[0,410,806,crew.height],'r')
@@ -64,6 +67,20 @@ window.courseVI=(()=>{
   }).catch(e=>{pending=null;throw e})
   return pending
  }
+ // Seconds of sustained pressure. Shoulders ease into the adjoining bends.
+ const sweeps=[[45.18,-1],[70.03,1],[130.56,-1],[146.15,1]]
+ const hurdles=[57.48,84.94,113.12,140.12,166.9]
+ function jumpAge(r){
+  return r.time-(r.time<marks.jump+1?marks.jump:r.apex??-5)
+ }
+ function requestJump(r){
+  const at=hurdles.find(t=>t>r.time&&t-r.time<=1.05)
+  if(at&&at!==r.jumped){
+   r.jumped=at
+   // A slightly early press is held until the last stride before takeoff.
+   r.apex=Math.max(at-.19,r.time+.37)
+  }
+ }
  function buildRoute(){
   // Signed curved segments with smooth entry, apex and exit. Integrating
   // twice yields a fixed world road independent of the rider and camera.
@@ -78,6 +95,10 @@ window.courseVI=(()=>{
   for(let i=1;i<world.length;i++){
    const t=i/rate
    for(const [a,b,k] of bends)if(t>a&&t<b)curve[i]=k*S(Math.PI*(t-a)/(b-a))
+   for(const [start,sign] of sweeps){
+    const w=smooth(start-.36,start+.15,t)*smooth(start+3.34,start+2.78,t)
+    curve[i]+=(sign*1.41-curve[i])*w
+   }
    heading[i]=heading[i-1]+pace*curve[i]/rate
    world[i]=world[i-1]+(heading[i]+heading[i-1])/(2*rate)
   }
@@ -129,6 +150,7 @@ window.courseVI=(()=>{
    decor.push({t,x:sign*(1.67+bankRand()*.94),k,h:scar?93+bankRand()*109:44+bankRand()*49,dir:sign})
    if(scar||t>102)decor.push({t:t+.15,x:sign*(3.1+bankRand()*1.7),k:scar?'w7':win?'w3':'w2',h:150+bankRand()*124,dir:-sign})
   }
+  plantForest()
   const traps=['garden12','garden13','puddle19','w4']
   for(let t=8,i=0;t<178;t+=2.65+rng()*2.2,i++){
    if(onBridge(t,1.7)||Math.abs(t-marks.jump)<1||Math.abs(t-marks.fall)<.9)continue
@@ -137,7 +159,84 @@ window.courseVI=(()=>{
    if(i%2===0)for(let j=0;j<3;j++)
     objects.push({t:t-1.42+j*.47,x:(x>0?-.43:.43)+.08*j,k:'prop0',h:43,width:.32,id:'drift/'+i+'/'+j})
   }
+  // Leave the long apex clear without renumbering gathered mushrooms.
+  for(const o of objects)if(!o.id){
+   if(Math.abs(o.t-47.4)<.05)o.t=49.36
+   if(Math.abs(o.t-73.55)<.05)o.t=74.54
+   if(Math.abs(o.t-149.02)<.05)o.t=150.23
+  }
+  for(const t of hurdles)objects.push({t,x:0,k:t<125?'v0':'v1',vine:true,width:1.13})
   for(const list of [objects,decor])list.sort((a,b)=>a.t-b.t)
+ }
+ // Shape the seeded placements separately so the original obstacle and
+ // collectible sequence stays stable when a stand of trees changes.
+ function plantForest(){
+  const roll=random(2245),previous=new Map(),placed=[]
+  function pick(side,group,options){
+   const key=side+group,old=previous.get(key)
+   const choices=options.filter(k=>k!==old)
+   const id=choices.length?choices[Math.floor(roll()*choices.length)]:options[0]
+   previous.set(key,id);return id
+  }
+  for(const o of decor.sort((a,b)=>a.t-b.t)){
+   const t=o.t,side=Math.sign(o.x)
+   if(o.fall||o.mob||t>=86&&t<=100){placed.push(o);continue}
+   const win=smooth(97,139,t)>roll(),sick=smooth(34,84,t)*.68>roll()
+   if(side<0&&t<36&&t%15<9&&o.h>110)continue
+   if(o.h>=200&&Math.abs(o.x)<3.4){
+    const choices=win?(sick?['w3','p5','w2']:['w2','w3']):sick?['p3','p4','p1']:['p0','p1','p2','w1','w0']
+    o.k=pick(side,'tree',choices)
+    if(o.k==='p4')o.h*=.74
+    o.x=side*Math.max(1.48+o.h*.001,Math.abs(o.x))
+   }else if(o.h<200){
+    if(roll()<.28)continue
+    const shrubs=win?['w6','v5','w6']:['v2','garden7','garden4','garden10','v2']
+    const outcrop=win?['v5','s3','w6']:sick?['w7','s3','v4','w5']:['v3','v4','s5','w4','w5']
+    const small=Math.abs(o.x)<1.62
+    o.k=pick(side,'bank',small?shrubs:outcrop)
+    o.h=small?20+roll()*26:40+roll()*55
+    o.x=side*Math.max(1.09+o.h*.009,Math.abs(o.x))
+   }else continue
+   placed.push(o)
+  }
+  decor.length=0;decor.push(...placed)
+  // Each clump represents a complete second stand. Keep its inside
+  // edge outside the verge even at the sharpest part of the bend.
+  for(const sign of [-1,1])for(let t=-1;t<191;t+=.67+roll()*.5){
+   if(onBridge(t,.48)||t>84&&t<101||sign<0&&t<36&&t%15<9)continue
+   const k=roll()<smooth(97,133,t)?'canopy1':'canopy0',img=assets[k]
+   const h=(t>49&&t<84?180:250)+roll()*78
+   const x=sign*(2.45+roll()*.65+h*img.width/(2*half*img.height))
+   decor.push({t,x,k,h,dir:sign,stand:true})
+  }
+  for(const [at,bird] of [[10.4,false],[62.7,true],[116.3,false],[155.4,true]]){
+   for(let i=0;i<5;i++){
+    const dir=i%2?1:-1
+    decor.push({t:at+i*.11,x:dir*(.12+roll()*.5),dir,mob:bird?'festival':i%2?'hop':'vixen',h:bird?26:44})
+   }
+  }
+ }
+ // The skyline recedes behind the clearing and the mountain pass.
+ // Two opaque belts follow different ridges as the snow line descends.
+ function woodland(r){
+  const t=r.time,pass=smooth(42,64,t)*smooth(108,96,t)
+  const open=smooth(80,87,t)*smooth(103,98,t)
+  const lake=t<36?smooth(0,1.2,t%15)*smooth(10,8,t%15):0
+  for(let j=1;j>=0;j--){
+   const img=assets['canopy'+j]
+   const width=j?386:329,h=width*img.height/img.width
+   const season=j?smooth(95,124,t):1-smooth(100,127,t)
+   if(!season)continue
+   const scroll=(j?20:14)*r.yaw-r.cam*4
+   const top=126-(h-28-32*pass-21*open)*season
+   c.save();c.beginPath();c.rect(0,0,640,127);c.clip()
+   for(let i=Math.floor(-scroll/width);i*width+scroll<640;i++){
+    const u=i*width+scroll
+    c.save();c.translate(u,top+lake*10);if(i&1){c.translate(width,0);c.scale(-1,1)}
+    c.drawImage(img,0,0,width+1,h);c.restore()
+   }
+   c.restore()
+  }
  }
  function sample(table,t){
   const a=clamp(t*rate,0,table.length-2),i=Math.floor(a)
@@ -146,7 +245,7 @@ window.courseVI=(()=>{
  function begin(r){
   prefetchEnd()
   for(const o of objects)o.picked=false
-  Object.assign(r,{hand:1,swap:-1,grooves:[],plant:0,x:0,v:0,turn:0,slide:0,cam:0,yaw:0,hit:0,hp:maxHP(),gathered:0,next:0,out:0,edge:0,wet:0})
+  Object.assign(r,{hand:1,skid:0,apex:-5,jumped:0,swap:-1,grooves:[],plant:0,x:0,v:0,turn:0,slide:0,cam:0,yaw:0,hit:0,hp:maxHP(),gathered:0,next:0,out:0,edge:0,wet:0})
   if(r.resumeEnd){
    const result=r.resumeEnd
    Object.assign(r,{finish:'snow',time:result.duration,hp:result.hp,gathered:result.gathered,
@@ -158,14 +257,17 @@ window.courseVI=(()=>{
   const bend=sample(curve,t),ice=smooth(111,marks.ice,t)
   // Torque from the dragging instrument leads the lateral velocity.
   r.turn+=(steer-r.turn)*(1-Math.exp(-dt*11))
-  const airborne=Math.abs(t-marks.jump)<.37
+  const airborne=Math.abs(jumpAge(r))<.37
   const side=steer&&steer*r.turn>.77&&!airborne?steer:0
   r.plant+=(side-r.plant)*(1-Math.exp(-dt*(side?10:15)))
   r.slide+=(r.plant-r.slide)*(1-Math.exp(-dt*(side?4.7:1.75)))
-  const traction=r.wet>t?1.6:4.6-2.15*Math.abs(r.slide)-ice*.86
+  // Lateral momentum of the hindquarters lags the planted side.
+  const loading=smooth(.98,1.39,Math.abs(bend))*Math.max(0,Math.sign(bend)*r.slide)
+  r.skid+=((loading*r.slide)-r.skid)*(1-Math.exp(-dt*(loading>Math.abs(r.skid)?1.8:3.6)))
+  const traction=r.wet>t?1.6:4.6-2.15*Math.abs(r.slide)-ice*.86-.37*Math.abs(r.skid)
   const desired=1.02*r.turn+.52*r.plant+.33*r.slide-bend*(.96+.34*Math.abs(r.slide))
   r.v+=(desired-r.v)*(1-Math.exp(-traction*dt))
-  r.x+=r.v*dt
+  r.x+=(r.v-.085*r.skid)*dt
   if(Math.abs(r.x)>.98){
    r.x=Math.sign(r.x)*.98
    if(r.v*r.x>0)r.v*=.42
@@ -180,11 +282,12 @@ window.courseVI=(()=>{
   }
   if(!airborne&&(!r.grooves.length||t-r.grooves.at(-1).t>.024)){
    const contact=stance(r)
-   r.grooves.push({t,x:r.x,tip:contact.tip,offset:contact.lift*.52,slip:r.slide,step:Math.floor(t*13)})
+   r.grooves.push({t,x:r.x-.08*r.skid,tip:contact.tip,offset:contact.lift*.52,slip:r.slide,step:Math.floor(t*13)})
    if(r.grooves.length>18)r.grooves.shift()
   }
   while(objects[r.next]?.t<=t){
    const o=objects[r.next++]
+   if(o.vine&&Math.abs(jumpAge(r))<.295)continue
    if(o.k==='garden12'&&Math.abs(o.x-r.x-Math.sign(r.plant)*.33)<o.width+.08)r.stone=t+.22
    if(Math.abs(o.x-r.x)>o.width)continue
    if(o.id){
@@ -277,7 +380,7 @@ window.courseVI=(()=>{
    const col=z.t>113?'#557299':'#58341f'
    if(z.tip){
     const u=x+z.tip*s,v=y-z.offset*s
-    c.strokeStyle=col;c.lineWidth=s*3
+    c.strokeStyle=col;c.lineWidth=s*(3+1.6*Math.abs(z.slip))
     c.beginPath();c.moveTo(u,v);c.lineTo(u-z.slip*6,v+12*s*s);c.stroke()
     c.strokeStyle=z.t>113?'#edfaff':'#f1ba70';c.lineWidth=s
     c.beginPath();c.moveTo(u+2*s,v);c.lineTo(u+2*s-z.slip*6,v+11*s*s);c.stroke()
@@ -285,7 +388,7 @@ window.courseVI=(()=>{
    if(Math.abs(z.slip)>.28){
     for(const i of [-1,1]){
      const u=x+(i*18-z.slip*24)*s
-     c.strokeStyle=col;c.lineWidth=10*s;c.lineCap='round'
+     c.strokeStyle=col;c.lineWidth=(8+5*Math.abs(z.slip))*s;c.lineCap='round'
      c.beginPath();c.moveTo(u,y);c.lineTo(u-z.slip*11*s,y+13*s*s);c.stroke()
     }
    }else if(z.step!==r.lastPrint){
@@ -303,7 +406,7 @@ window.courseVI=(()=>{
   const rise=smooth(cues.reveal,cues.reveal+1.4,r.time)
   if(rise>0)for(const d of [-1,1])blit(assets.w6,x+d*255*s,y+14*s,126*s*rise,d)
   if(rise>0)blit(assets.s0,x,y+20*s,257*s*rise,1)
-  crew(r)
+  crew(r);scenery(r,true)
   if(assets.impact&&r.time>=cues.close-.18){
    const u=smooth(cues.close-.18,cues.close+.14,r.time)
    plate(0,u,1.05+.048*smooth(cues.close,music.duration,r.time),-r.x*13)
@@ -427,17 +530,7 @@ window.courseVI=(()=>{
    }
    c.drawImage(turf,0,v,1024,slice,u,y,w,2)
   }
-  // Two irregular skyline bands bridge the distant terrain and projected verge.
-  const lane=clamp(project(r,6,scale(6)),0,640)
-  for(let j=0;j<2;j++)for(let i=-1;i<17;i++){
-   const scroll=r.yaw*(j?13:7),index=i-Math.floor(scroll/45)
-   const u=index*45+scroll
-   if(Math.abs(u-lane)<32)continue
-   const h=(j?20:36)+9*S(index*47+j)
-   const threshold=.5+.36*S(index*65.6)
-   const img=j?(frost>threshold?assets.w6:assets.w5):assets['w'+(winter>threshold?3:2)]
-   blit(img,u,129+7*j+3*S(index*6.66),h,1)
-  }
+  woodland(r)
   const glow=c.createLinearGradient(0,126,0,184)
   const chill=smooth(cues.call,cues.quiet,t)
   glow.addColorStop(0,'rgba('+R(230-50*chill)+',211,'+R(172+64*chill)+',.74)');glow.addColorStop(1,'#e1edee00')
@@ -468,8 +561,22 @@ window.courseVI=(()=>{
  function item(r,o,play){
   const d=o.t-r.time,s=scale(d),x=project(r,d,s)+o.x*half*s,y=horizon+span*s
   let h=o.h*s
-  if(x< -h*2||x>640+h*2)return
-  if(d>6.2)c.globalAlpha=clamp((8-d)/1.8,0,1)
+  if(o.vine){
+   const w=2*half*s*o.width
+   c.drawImage(assets[o.k],x-w/2,y-w*.116,w,w*.138)
+   return
+  }
+  if(o.stand){
+   const img=assets[o.k],w=h*img.width/img.height
+   if(x+w*.5<0||x-w*.5>640)return
+   // The inward edge follows the contours of smaller foreground pines.
+   c.save();c.translate(x,y);c.scale(o.dir,1)
+   c.beginPath();c.moveTo(-w*.5,0)
+   for(let j=1;j<=9;j++)c.lineTo(w*(-.5+.012*j+.018*S(21*j)), -h*j/9)
+   c.lineTo(w*.5,-h);c.lineTo(w*.5,0);c.closePath();c.clip()
+   blit(img,0,0,h,1);c.restore();return
+  }
+  if(!o.fall&&!o.mob&&(x< -h*2||x>640+h*2))return
   if(o.mob){
    const f=smooth(1.58+.18*S(o.t*23),.04,d),bird=o.mob==='festival'
    const index=Math.floor(r.time*10+o.t*5)
@@ -478,12 +585,12 @@ window.courseVI=(()=>{
    c.globalAlpha=1;return
   }
   if(o.fall){
-   c.save();c.translate(x,y);c.rotate(1.12*smooth(1.28,-.35,d));blit(assets.w1,0,0,h,1);c.restore()
+   c.save();c.translate(x,y);c.rotate(1.26*smooth(1.36,-.16,d));blit(assets.w1,0,0,h,1);c.restore()
    c.globalAlpha=1;return
   }
   const img=assets[o.k]||A[o.k]
   if(o.id){
-   if(o.picked){c.globalAlpha=1;return}
+   if(o.picked)return
    const halo=c.createRadialGradient(x,y-h/2,1,x,y-h/2,h*.85)
    halo.addColorStop(0,'#ffff81ef');halo.addColorStop(1,'#ffd05500')
    c.fillStyle=halo;c.fillRect(x-h,y-1.5*h,h*2,h*2)
@@ -503,20 +610,29 @@ window.courseVI=(()=>{
   while(a<b){const m=(a+b)>>1;if(list[m].t<=t)a=m+1;else b=m}
   return a-1
  }
- function scenery(r){
-  const from=r.time-.39
-  let i=last(decor,r.time+8),j=last(objects,r.time+8)
+ function scenery(r,near){
+  // The runner's feet sit 15 px below the road pivot. Split the merge
+  // at that exact depth. Preserve the same order within each half.
+  const cut=r.time+(span/(span+15)-1)/perspective
+  const from=near?r.time-.52:cut,until=near?cut:r.time+8
+  let i=last(decor,until),j=last(objects,until)
   while(i>=0||j>=0){
    const obj=i<0||j>=0&&objects[j].t>decor[i].t
    const o=obj?objects[j--]:decor[i--]
-   if(o.t<from)break
-   item(r,o,obj)
+   if(o.t<=from)break
+   const d=o.t-r.time
+   if(d>6.7){
+    // Occlude the distant base behind the crest instead of fading the tree.
+    const s=scale(d),height=(o.h||65)*s
+    c.save();c.beginPath();c.rect(0,0,640,horizon+span*s-height*smooth(6.7,8,d));c.clip()
+    item(r,o,obj);c.restore()
+   }else item(r,o,obj)
   }
  }
  function sparks(r,x,y,count,side,tool=false){
-  const snow=r.time>111+9*S(r.time*.9)
+  const snow=r.time>113
   const wet=r.wet>r.time||Math.abs(r.time-marks.jump-.41)<.1
-  const slip=r.slide*25+r.v*7
+  const slip=r.slide*25+r.skid*18+r.v*7
   for(let i=0;i<count;i++){
    const a=(r.time*(tool?4.7:3.45)+i*.618+(side>0?.27:0))%1
    const px=x+a*(side*(13+(i*29%49))-slip),py=y+a*42-4*a*(1-a)*(i%26+(wet?41:snow?20:9))
@@ -524,7 +640,7 @@ window.courseVI=(()=>{
    const col=snow?'#f7ffff':wet?'#a0dcff':i%6===0?'#99ac38':i%3?'#dda861':'#875531'
    const l=1+a*(i%9)
    const gravel=i%7===0
-   const scrape=tool&&i%4===0&&!snow&&!wet&&!onBridge(r.time)&&(r.stone>r.time||r.edge>r.time||S(22*r.time)>.85&&r.time>45)
+   const scrape=tool&&i%4===0&&!snow&&!wet&&!onBridge(r.time)&&(r.stone>r.time||r.edge>r.time&&r.time>45)
    if(scrape){c.strokeStyle='#ffdc78';c.lineWidth=1.3;c.beginPath();c.moveTo(px,py);c.lineTo(px+side*l,py+l*.6);c.stroke()}
    else if(wet&&!snow){
     oval(px,py,l*.31,l*.63,i%2?'#afeaff':'#f4fcff')
@@ -552,23 +668,26 @@ window.courseVI=(()=>{
  const bankHeight=[140,136,129,133,128,127,132,129,126]
  const beat=[0,1,2,1]
  function stance(r){
-  const t=r.time,j=t-marks.jump,phase=beat[Math.floor(t*14.2)%4]
+  const t=r.time,j=jumpAge(r),phase=beat[Math.floor(t*14.2)%4]
   const side=r.hand,force=Math.abs(r.slide)
   let frame=phase,bank=false
   if(j>-.51&&j<.52)frame=j<-.37?3:j<.37?4:5
   else if(r.hit-t>1.17)frame=r.hit-t>1.27?6:5
   else if(t-r.swap<.095)frame=7
-  else if(r.plant*side>.35){
+  else if(r.plant*side>.35||r.slide*side>.55&&t-r.swap>.18){
    bank=true
-   frame=phase+(force>.79&&(Math.abs(r.v)>.75||Math.abs(sample(curve,t))>.57)?6:3)
+   frame=phase+(force>.79&&(Math.abs(r.skid)>.29||Math.abs(r.v)>.75||Math.abs(sample(curve,t))>.57)?6:3)
   }else if(Math.max(Math.abs(r.turn),force)>.44){
    bank=true;frame=phase
   }else if(Math.abs(r.turn)>.12||force>.14)frame=8
   if(!bank&&frame<3){
    // Asymmetric push, gathering and forepaw support between the original poses.
-   const k=Math.floor(t*15)%6
-   const img=assets[['g0','g1','r2','g2','r1','r0'][k]]
-   const h=[148,139,130,148,139,144][k]
+   // Keep the 400 ms stride. Weight the left and right support phases,
+   // with just one 40 ms gathered interval between them.
+   const u=t*2.5%1
+   const k=u<.24?0:u<.37?1:u<.47?2:u<.72?3:u<.88?4:5
+   const img=assets[['g0','g1','r2','g2','g1','r0'][k]]
+   const h=[148,142,137,148,142,145][k]
    return {frame,side,bank,img,h,w:h*img.width/img.height,tip:0,lift:0}
   }
   const img=assets[(bank?side>0?'b':'l':'r')+frame]
@@ -579,14 +698,15 @@ window.courseVI=(()=>{
  }
  function crew(r){
   const {frame,side,bank,img,h,w,tip,lift}=stance(r)
-  const time=r.time,x=320+half*(r.x-r.cam*.79),y=pivot+15
-  const j=time-marks.jump,leap=58*Math.max(0,1-(j/.37)**2)
+  const time=r.time,x=320+half*(r.x-.08*r.skid-r.cam*.79),y=pivot+15
+  const j=jumpAge(r),leap=58*Math.max(0,1-(j/.37)**2)
   const force=Math.abs(r.slide),landing=j>=.37&&j<.52
-  const bob=tip||leap||landing?0:[0,1,1,0,-3,-2][Math.floor(time*15)%6]
+  const u=time*2.5%1
+  const bob=tip||leap?0:landing?2:1-3*smooth(.28,.4,u)*smooth(.51,.43,u)
   const base=y+bob-leap+lift*.48
   shadow(x,y-2,45-leap*.25)
   if(tip)shadow(x+tip,base-lift,12)
-  if(r.hit>time&&S(time*29)>0)c.globalAlpha=.72
+  if(r.hit>time&&S(time*29)>0)oval(x,y-3,49,7,"#ff794766")
   blit(img,x,base,h,bank||frame!==8?1:side);c.globalAlpha=1
   if(bank){
    const ex=x+side*w*(side>0?eyesR:eyesL)[frame],ey=base-h*(side>0?highR:highL)[frame]
@@ -602,8 +722,8 @@ window.courseVI=(()=>{
    c.restore()
   }
   if(leap||onBridge(time))return
-  const spray=r.wet>time||landing
-  const count=spray?23:r.edge>time?20:8+9*force+4*Math.abs(r.v)
+  const spray=r.wet>time||landing&&Math.abs(time-marks.jump)<.55
+  const count=spray?23:r.edge>time?20:8+9*force+4*Math.abs(r.v)+6*Math.abs(r.skid)
   for(const d of [-1,1]){
    const u=x+d*19-r.slide*24
    sparks(r,u,y-5,count,d)
@@ -648,6 +768,13 @@ window.courseVI=(()=>{
   if(!paused&&!r.finish){
    if(r.award&&r.time>0&&r.time<4)label('В коллекции · «А теперь поёт Медведь»',321,49,12,gold)
    button('Ⅱ',610,24,46,41,pause)
+   const next=hurdles.find(t=>t>r.time&&t-r.time<2.35)
+   if(next&&next!==r.jumped){
+    const ready=next-r.time<=1.05
+    box(205,39,230,30)
+    label(ready?(touch?'Прыгай!':'Прыгай!   ↑ / W'):'Лоза поперёк дороги!',320,54,14,ready?gold:white)
+    if(touch)button('',509,299,64,68,'jump',ready)
+   }
    if(touch){
     button('',53,310,88,78,'left',keys.left);button('',587,310,88,78,'right',keys.right)
    }else{
@@ -823,9 +950,9 @@ window.courseVI=(()=>{
   if(r.finish==='snow'){finale(r);return}
   r.origin=sample(world,r.time)
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low'
-  landscape(r);bridge(r);tracks(r);scenery(r)
+  landscape(r);bridge(r);tracks(r);scenery(r,false)
   if(r.time>=cues.reveal&&Number.isFinite(music.duration))collision(r)
-  else crew(r)
+  else{crew(r);scenery(r,true)}
   snow(r)
   c.restore();hud(r);exchange(r)
   if(r.finish==='lost'){
@@ -838,5 +965,5 @@ window.courseVI=(()=>{
  function leave(){
   for(const k of plates)delete assets[k]
  }
- return {prepare,begin,tick,draw,marks,leave}
+ return {prepare,begin,tick,draw,marks,leave,requestJump}
 })()
