@@ -53,7 +53,7 @@ window.frostVII=(()=>{
   const img=await sheetImage('frost/'+name)
   if(cols===1){art[tag]=img;return}
   const el=document.createElement('canvas'),q=el.getContext('2d',{willReadFrequently:true})
-  const ys=name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
+  const ys=rows===1?[0,img.height]:name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
   for(let row=0;row<rows;row++){
    const xs=Array.from({length:cols+1},(_,i)=>R(i*img.width/cols))
    for(let j=0;j<cols;j++){
@@ -81,7 +81,7 @@ window.frostVII=(()=>{
  }
  function prepare(){
   if(!pending)pending=(async()=>{
-   const jobs=[['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
+   const jobs=[['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
     ['crags',2,2,'crag'],['rock',1,1,'stone'],['glass',4,2,'ice'],['nik',4,2,'nik']]
    const worker=async()=>{while(jobs.length)await atlas(...jobs.shift())}
    await Promise.all([worker(),worker()])
@@ -100,7 +100,7 @@ window.frostVII=(()=>{
  function storeRun(r){
   if(rehearsal)return
   if(r.end)db.complete7=true
-  db.winter={fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
+  db.winter={rounds:r.rounds.slice(),free:r.free,left:r.left,fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
   save()
  }
  function spawn(r){
@@ -116,7 +116,7 @@ window.frostVII=(()=>{
   r.stopped=r.time-.4;r.shatter=0;r.duck=false
  }
  function begin(r,data){
-  Object.assign(r,{gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
+  Object.assign(r,{rounds:data?.rounds?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
    wall:!!data?.wall,line:0,wind:0,travel:0,step:0,breeze:0,end:false,lastFall:-2,phase:0})
   spawn(r);storeRun(r)
  }
@@ -130,7 +130,278 @@ window.frostVII=(()=>{
   if(fall)spawn(r)
   storeRun(r)
  }
+ const [greet,yes,won,lost,heard,freed]=[[["ФЕОФАН", "Здрав будь, путница! Не замёрзла ли одна средь такой стужи?"], ["Drummatix", "Покуда огонь горит, да в душе покой живёт — никакая стужа не страшна"], ["ФЕОФАН", "Мудрёно молвишь. А чем занимаешься?"], ["Drummatix", "Сижу, огонь берегу, да палочки перебираю. Не желаешь ли со мною сыграть?"]], ["ФЕОФАН", "Отчего ж не сыграть? Отогреюсь малость, да и уму-разуму поучусь!"], [["Drummatix", "Вижу, Феофан, не одной лишь балалайкой ты горазд управляться"], ["ФЕОФАН", "Эх, хитрая наука! Тут иной раз надобно хорошенько подумать, прежде чем руку протянуть"], ["Drummatix", "Вот и запомни: всему своё время. И действию, и покою. Возьми на память"]], [["Drummatix", "Иной раз полезно и проиграть. Посиди малость, отогрейся, да ступай с миром"], ["ФЕОФАН", "Благодарствую за тепло да за науку добрую!"]], "Эвон как лёд звенит! Будто песнопение могучее внутри него заточено", "Вот это силушка! Эдаким песнопением и горы ледяные сокрушить можно!"]
+ // A completed hand is committed together with rewards. A voluntary break
+ // saves the position only when control belongs to the player.
+ function award(r,group,id,title){
+  if(rehearsal)return
+  const list=db.meta[group]??=[]
+  if(list.includes(id))return
+  list.push(id);r.notice=title;r.until=r.time+4
+ }
+ function mode(r,s){
+  clearInput86();buttons=[];r.secret=s;r.alt=false;r.clock=0;r.buffer=r.v=0
+ }
+ function leave(r){
+  mode(r,'');r.song='';r.immune=1.6;audio()
+ }
+ function nearSecrets(r){
+  const warm=Math.abs(r.x-sites.glade)<70&&r.y===-380
+  const cold=r.x>=8845&&r.x<=8910&&r.y===-399
+  if(Math.abs(r.x-sites.glade)>100&&Math.abs(r.x-8893)>64&&r.on)r.visiting=false
+  if(r.song==='shards'&&r.free&&Math.abs(r.x-sites.grotto)>210){r.song='';audio()}
+  if(!r.on||r.frozen||r.visiting)return
+  if(warm&&r.rounds.length<3){
+   prepareBoard();r.visiting=true;r.dir=1;r.heat=100;r.camp=sites.glade
+   mode(r,'offer');storeRun(r)
+   if(!r.rounds.length&&!r.left)say(greet.slice(),()=>{})
+  }else if(cold&&!r.free){
+   r.visiting=true;r.dir=1;r.impact=-10;r.hits=0;r.strike=0;r.song='shards'
+   mode(r,'approach');audio()
+  }
+ }
+ let boardReady
+ function prepareBoard(){
+  if(!boardReady)boardReady=Promise.all([atlas('ground',1,1,'ground'),atlas('hands',3,2,'hand'),atlas('sticks',6,1,'twig')])
+   .then(()=>true).catch(()=>{boardReady=null;return false})
+  return boardReady
+ }
+ function deal(r){
+  if(!art.ground||!art.hand5||!art.twig5){
+   mode(r,'loading')
+   prepareBoard().then(ok=>{
+    if(winterVII!==r||r.secret!=='loading')return
+    if(ok)deal(r)
+    else{mode(r,'offer');r.notice='Повтори загрузку или иди дальше';r.until=r.time+5}
+   })
+   return
+  }
+  r.left=r.left||20;r.count=1;r.ai=false;r.heat=100
+  mode(r,'pick');r.song='zamir';audio()
+ }
+ function respond(r,exit){
+  if(r.secret==='score'&&r.rounds.length===3){
+   const ok=r.rounds.includes(true)
+   mode(r,'farewell')
+   say((ok?won:lost).slice(),()=>leave(r));return
+  }
+  if(exit){storeRun(r);leave(r);return}
+  if(r.secret==='offer'&&!r.rounds.length&&!r.left){
+   mode(r,'rules')
+   say([yes,['Drummatix','Вот двадцать палочек. Бери по одной, по две аль по три. Кто последнюю возьмёт, тот и проиграл. Тебе начинать!']],()=>deal(r))
+  }else deal(r)
+ }
+ function take(r){
+  if(r.secret!=='pick')return
+  r.ai=false;mode(r,'reach');noise(.65,.32,.022)
+ }
+ function sticksAI(n){return (n-1)%4||Math.min(n,1+Math.floor(Math.random()*3))}
+ function secretTick(r,dt){
+  r.clock+=dt
+  if(r.secret==='approach'){
+   const step=clamp(8892-r.x,-dt*95,dt*95)
+   r.x+=step;r.v=step/dt||0;r.travel+=Math.abs(step);r.cam+=(r.x-219-r.cam)*dt*5
+   if(Math.abs(r.x-8892)<.01){
+    mode(r,'ice');say([['ФЕОФАН',heard]],()=>{})
+   }
+   return
+  }
+  if(r.secret==='ice'){
+   if(r.strike>0){
+    const was=r.strike;r.strike=Math.max(0,was-dt)
+    if(was>.28&&r.strike<=.28){
+     r.hits++;r.impact=r.time
+     sfx(455+r.hits*132,.36,1540,'triangle',.026);noise(1.7,.24,.048)
+     if(r.hits===3){
+      r.free=true;award(r,'discs','shards','Пластинка  •  Осколки');storeRun(r)
+      tune([760,1240,1680])
+     }
+    }
+   }
+   if(r.free&&r.time-r.impact>1.65){
+    mode(r,'');r.immune=2
+    say([['ФЕОФАН',freed]],()=>{})
+   }
+   return
+  }
+  r.heat=100
+  if(r.time>(r.ember||0)){
+   noise(.34,1.3,.014);noise(1.6,.044,.035)
+   r.ember=r.time+.38+Math.random()*.56
+  }
+  if(r.secret==='think'&&r.clock>=r.wait){
+   r.count=sticksAI(r.left);mode(r,'reach');noise(.74,.37,.017)
+  }
+  if(r.secret!=='reach')return
+  if(r.clock-dt<.48&&r.clock>=.48)sfx(286,.088,119,'triangle',.022)
+  if(r.clock<1.04)return
+  r.left-=r.count
+  if(!r.left){
+   r.rounds.push(r.ai)
+   if(r.ai)award(r,'discs','zamir','Пластинка  •  Замиренье')
+   if(r.rounds.filter(Boolean).length===3)award(r,'achievements','sticks','Достижение  •  Палочки ведают')
+   storeRun(r);mode(r,'score')
+  }else if(r.ai){
+   r.ai=false;r.count=1;mode(r,'pick');storeRun(r)
+  }else{
+   r.ai=true;r.wait=.47+Math.random()*.43;mode(r,'think')
+  }
+ }
+ function secretKey(r,k){
+  const shift=k==='right'?1:k==='left'?-1:0
+  const go=['enter','space','attack','use','jump'].includes(k)
+  if(r.secret==='offer'||r.secret==='score'){
+   if(shift)r.alt=shift>0
+   if(go)respond(r,r.alt)
+  }else if(r.secret==='pick'){
+   if(shift)r.count=clamp(r.count+shift,1,Math.min(3,r.left))
+   if(go)take(r)
+   if(k==='down')respond(r,true)
+  }else if(r.secret==='ice'&&!r.free){
+   if(go&&!r.strike)r.strike=.53
+   if(k==='down'&&!r.strike)leave(r)
+  }
+ }
+ function notice(r){
+  if(r.until>r.time){box(187,55,266,31);label(r.notice,320,70,14,gold)}
+ }
+ function options(r){
+  const result=r.secret==='score',final=result&&r.rounds.length===3
+  box(115,210,410,111)
+  label(result?(r.rounds.at(-1)?'Победа':'Поражение')+'   •   Выиграно '+r.rounds.filter(Boolean).length+' из '+r.rounds.length:'Сыграть с путницей?',320,236,18,gold)
+  button(final?'Завершить встречу':result?'Ещё партию':'Сыграть',final?320:223,282,181,43,()=>respond(r,false),final||!r.alt)
+  if(!final)button('В путь',416,282,177,43,()=>respond(r,true),r.alt)
+ }
+ function board(r){
+  const t=r.time,moving=r.secret==='reach',ai=r.ai,d=ai?-1:1
+  const p=moving?r.clock:0,back=mix(.52,1.04,p),reach=mix(0,.42,p)-back
+  const grab=moving&&p>=.46
+  c.save()
+  c.drawImage(art.ground,0,0,640,360)
+  // Cloth breathing at the outside edges, clear of the playing surface.
+  for(const y of [0,280]){
+   c.save();c.beginPath();c.rect(170,y,300,80);c.clip()
+   c.drawImage(art.ground,0,.68*S(t*2+y),640,360);c.restore()
+  }
+  haze(49,178,132+8*S(11*t),'#ff93164c')
+  for(let i=0;i<34;i++){
+   const h=(i*.373+t*.64)%1
+   oval(52+S(i*9+h*3)*14,177-h*94,1-h,2-h,'#ffd991')
+   if(i<7){
+    haze(48+S(i*17+h)*13,172-h*36,13-h*9,'#ffb31496')
+    haze(54+16*S(i+h*2),136-h*100,9+h*12,'#ddd4c11c')
+   }
+   oval(i%2?i*3:635-i*3,(i*45+t*21)%360,1,1,'#e1efffbb')
+  }
+  for(let i=0;i<3;i++){
+   const x=143+24*S(t*.81+i*3),y=230+10*S(i+t*2)
+   oval(x,y,2,1.4,'#291619');oval(x+2,y,1,1,'#140c09')
+  }
+  const bug=(t%17)*60
+  oval(bug,119+6*S(t*6),1,1,ink);oval(bug,117+6*S(t*6),2,.7,'#eee9')
+  const target=139+(r.left-(r.count+1)/2)*19
+  const palm=ai?254:385,xx=palm+(target-palm)*reach,yy=180+d*(98-98*reach+130*back)
+  for(let j=0;j<r.left;j++){
+   const chosen=j>=r.left-r.count&&(moving||r.secret==='pick')
+   const x=139+19*j
+   c.save();c.translate(x,180)
+   if(chosen&&grab)c.translate(xx-target,yy-180)
+   const img=art['twig'+[0,2,4,1,3,5,0][j%7]]
+   c.globalAlpha=.44;c.transform(1,0,-.08,1,3+S(t*4),4);paint(img,0,34,69)
+   c.restore()
+   c.save();c.translate(x,180)
+   if(chosen&&grab)c.translate(xx-target,yy-180)
+   if(chosen){haze(0,0,45,'#ffbd2991');c.shadowColor='#ffbc23';c.shadowBlur=9}
+   paint(img,0,34,69,j%2?-1:1)
+   if(chosen){c.globalCompositeOperation='lighter';paint(img,0,34,69);oval(0,39,3,2,gold)}
+   c.restore()
+  }
+  for(const side of [-1,1]){
+   const active=moving&&side===d
+   const x=active?xx:side===1?385:254,y=active?yy:180+side*(98+S(t*2))
+   const a=active?Math.atan2(side*((side===1?385:254)-x),190)*.66:0
+   c.save();c.translate(x,y);c.rotate((side===1?0:Math.PI)-a)
+   const frame=active?(grab?2:p>.29?1:0):0
+   const hand=art['hand'+(frame+(side<0?3:0))]
+   // Extend the dark sleeve past the edge without scaling the fingers.
+   const w=226*hand.width/hand.height
+   c.drawImage(hand,0,hand.height*.8,hand.width,hand.height*.2,-w/2,191,w,90)
+   paint(hand,0,192,226)
+   c.restore()
+  }
+  c.restore()
+  box(9,8,189,37);label('Партия '+Math.min(3,r.rounds.length+(r.secret==='score'?0:1))+' / 3    •    Осталось '+r.left,104,26,13)
+  notice(r)
+  if(paused)return
+  button('Ⅱ',610,24,46,41,pause)
+  if(r.secret==='score')return options(r)
+  if(r.secret==='pick'){
+   button('В путь ↓',59,331,100,41,()=>respond(r,true))
+   for(let j=1;j<=Math.min(r.left,3);j++){
+    button(String(j),410+(j-1)*46,331,42,45,()=>{r.count=j},r.count===j,19)
+    hitArea(139+(r.left-j)*19,180,19,80,()=>{r.count=j})
+   }
+   button('Подтвердить',575,331,119,45,()=>take(r),false,14)
+   if(!touch)label('← →   выбрать     Enter   взять',246,333,14)
+  }else label(ai?'Ход путницы':'Ход Феофана',493,333,16,gold)
+ }
+ function portrait(){paint(art.guest1,59,344,60)}
+ function sideArt(r,inView){
+  if(inView(sites.glade,200)){
+   const talking=speech?.lines[0][0]==='Drummatix'
+   const gift=r.secret==='farewell'&&r.rounds.includes(true)&&speech?.lines.length===1
+   oval(11983,-380,37,5,'#18284299')
+   paint(art['guest'+(gift?2:talking?1:0)],11983,-379,76,1,.014*S(r.time*2))
+  }
+  if(!inView(sites.grotto,250))return
+  const age=r.time-(r.impact??-10),x=8950,y=-399
+  c.save();c.translate(x,y)
+  for(const [u,v,d] of [[-111,-65,1],[57,-31,-1],[-38,-115,-1]]){
+   c.save();c.translate(u,v);c.beginPath();c.moveTo(-26,-98);c.lineTo(26,-54);c.lineTo(8,0);c.lineTo(-29,-18);c.closePath()
+   c.fillStyle='#98e6ff41';c.fill();c.strokeStyle='#d5faff9e';c.stroke();c.clip()
+   c.globalAlpha=.35;paint(A.strum1,(r.x-x+58)*.28*d,-7,77,-r.dir)
+   c.restore();haze(u,v-53,21,'#ad132f45')
+  }
+  if(!r.free||age<1.6){
+   c.save();c.translate(0,-54-(r.free?mix(0,1.5,age)*65:0))
+   if(r.free)c.globalAlpha=1-mix(1,1.6,age)
+   haze(0,0,49,r.free?'#ff3656':'#67edff')
+   oval(0,0,23,23,'#0e1225')
+   for(let j=12;j<23;j+=3){c.beginPath();c.arc(0,0,j,.5,2);c.strokeStyle='#636d84';c.stroke()}
+   const img=image152(shards223.labelPath)
+   if(img)c.drawImage(img,-10,-10,20,20)
+   c.restore()
+   if(!r.free){
+    c.save();c.globalAlpha=.66;paint(art['ice'+(r.hits||0)],0,3,118);c.restore()
+    for(let i=0;i<r.hits;i++){
+     c.save();c.translate(-30,-41-i*13)
+     c.scale(mix(0,.29,i===r.hits-1?age:1),i?-1:1)
+     c.strokeStyle='#f1ffff';c.beginPath();c.moveTo(0,0);c.lineTo(19,-17);c.lineTo(24,-11);c.lineTo(47,-38);c.moveTo(23,-13);c.lineTo(35,-20);c.lineTo(49,-18);c.stroke();c.restore()
+    }
+   }
+  }
+  if(age<.87){
+   c.globalAlpha=1-mix(.46,.87,age)
+   for(let j=0;j<(r.free?39:9);j++){
+    const u=-19+S(j*92)*age*154,v=-50-age*(83+j%7*24)+290*age*age
+    if(v<0)paint(art['ice'+(4+j%4)],u,v,7+j%12,1,age*12+j)
+   }
+  }
+  c.restore()
+ }
+ function sideHud(r){
+  notice(r)
+  if(paused||speech)return
+  if(r.secret==='loading')label('Раскладываем палочки…',320,264,16,gold)
+  if(r.secret==='offer')options(r)
+  if(r.secret==='ice'&&!r.free){
+   button('В путь ↓',73,321,121,52,()=>secretKey(r,'down'))
+   button(touch?'Ударить':'Ударить  •  E',534,321,180,52,()=>secretKey(r,'attack'),!!r.strike,17)
+  }
+  button('Ⅱ',610,24,46,41,pause)
+ }
  function key(r,k){
+  if(r.secret)return secretKey(r,k)
   if(r.rescue||r.end)return
   if(k==='left'||k==='right'||k==='down'){keys[k]=true;return}
   if(!['jump','space','attack','use'].includes(k))return
@@ -205,6 +476,7 @@ window.frostVII=(()=>{
  function tick(r,dt){
   if(r.end)return
   r.time+=dt;r.immune=Math.max(0,r.immune-dt);r.shatter=Math.max(0,(r.shatter||0)-dt)
+  if(r.secret)return secretTick(r,dt)
   if(r.rescue){rescue(r,dt);return}
   climate(r,dt);hazards(r,dt)
   const oldX=r.x,oldY=r.y,dir=+!!keys.right-!!keys.left
@@ -261,6 +533,7 @@ window.frostVII=(()=>{
   r.cam+=(clamp(r.x-219+r.v*.24,0,end-400)-r.cam)*dt*5
   const aim=r.on?r.y:Math.max(r.safeY-58,r.y+clamp(r.vy*.09,-35,68))
   r.top=clamp(r.top+(aim-233-r.top)*Math.min(1,dt*7),r.y-312,r.y-94)
+  nearSecrets(r)
   if(!r.fox&&r.x>=sites.fox-76&&r.on&&!r.frozen){
    r.rescue=.001;r.v=0;r.dir=1;clearInput86()
   }
@@ -409,6 +682,7 @@ window.frostVII=(()=>{
    if(depth)oval(u,v,10,3+depth*2,'#869bb7')
    oval(u,v+1,6,1.9,'#516e9c99');oval(u+d*3,v+2,4,1,'#9cc1e4')
   }
+  sideArt(r,inView)
   for(const u of fires)if(inView(u,126))fire(r,u,fireY(u))
   for(const item of finds)if(inView(item.x,30)&&!db.foundCaps.includes(item.id))prop(0,item.x,item.y,25)
   for(const x of spikes)if(inView(x,85)){
@@ -510,7 +784,8 @@ window.frostVII=(()=>{
    c.restore()
   }else{
    c.save();c.translate(jitter,0);c.rotate(lean)
-   if(r.rescue&&r.rescue<2.1)paint(A['swing'+[0,1,2][Math.floor(r.rescue/.7%1*3)]],13,0,80,1)
+   if(r.strike>0)paint(A['swing'+(r.strike>.3?0:r.strike>.14?1:2)],15,0,81,1)
+   else if(r.rescue&&r.rescue<2.1)paint(A['swing'+[0,1,2][Math.floor(r.rescue/.7%1*3)]],13,0,80,1)
    else if(r.frozen)pose('strum',1,0,0,79,dir)
    else if(r.duck)framePose(7,1,0,0,64,dir)
    else if(!r.on)run(0,0,r.vy<0?4:7,dir,88)
@@ -544,6 +819,7 @@ window.frostVII=(()=>{
   c.restore()
  }
  function draw(r){
+  if(['pick','think','reach','score'].includes(r.secret))return board(r)
   c.save();land(r)
   if(r.heat<50){
    const strength=mix(50,0,r.heat)
@@ -568,6 +844,8 @@ window.frostVII=(()=>{
   box(357,5,148,34)
   for(let j=0;j<maxHP();j++)label('♥',375+j*19,22,17,j<r.hp?'#ff635c':'#59405b')
   box(509,5,71,34);prop(0,526,33,22);label(levelCaps(r),556,22,14,gold)
+  if(r.secret)return sideHud(r)
+  notice(r)
   let note=''
   if(r.frozen)note='Разбей лёд!   '+(touch?'Нажимай ↑':'Жми пробел')+'   '+r.cracks+' / 6'
   else if(r.listen>r.time)note='Из-за перевала доносится рёв…'
@@ -592,5 +870,5 @@ window.frostVII=(()=>{
    }
   }
  }
- return {prepare,begin,tick,key,draw}
+ return {prepare,begin,tick,key,draw,portrait}
 })()

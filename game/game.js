@@ -136,7 +136,7 @@ function marchCue194(){
 function audio(){
  forestAudio()
  if(scene==='drift')return soundVI()
- target=scene==='winter'?(winterVII.ready?'holodno_v_lesu_16_bit':''):scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='winter'?(winterVII.ready?(winterVII.song||'holodno_v_lesu_16_bit'):''):scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(flare193A>0)target=''
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
@@ -188,6 +188,7 @@ function fade(dt){
  if(music.readyState>=2&&abs(music.currentTime-trip.q)>.68&&!music.seeking)music.currentTime=trip.q}
  if(scene==='forbidden')vol*=.43*(1-ease85((age-3.46)/1.16))
  if(track==='steel08'&&target===track)vol=musicVol()*.82
+ if(scene==='winter'&&track==='shards'&&(winterVII?.secret==='ice'||winterVII?.secret==='approach'))vol*=[.14,.36,.66,1][winterVII.hits]
  if(track===riderTrack)vol*=.62
  if(track===ivTrack&&scene==='search'){
  let pos=music.currentTime

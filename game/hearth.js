@@ -163,7 +163,7 @@ function vinyl81(){
  rect(497,267,65,33,'#28141cc9')
  hutWood(530,299,74,7)
  for(let i=0;i<6;i++)rect(501+10*i,271,1,25,'#79431e')
- records.slice(6).forEach((r,i)=>spine8(r,502+i*10,270,8,25))
+ records.slice(6).forEach((r,i)=>spine8(r,502+i*(records.length>12?8:10),270,8,25))
  records.slice(0,6).forEach((r,j)=>{
  c.save();c.translate(495+j*(records.length>5?9:11),93);c.transform(1,0,[.18,.06,0,-.08,-.12,-.16][j],1,0,0)
  let w=j==Math.min(records.length,6)-1?28:20

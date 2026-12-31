@@ -22,6 +22,7 @@ function drawStick(){
  let x=85+stick91.x*36,y=284+stick91.y*36
  oval(x,y+2,24,24,'#170e2f');oval(x,y,22,22,gold);oval(x,y,19,19,'#9b4d2b');oval(x,y-3,16,15,'#d48738');oval(x-5,y-10,7,3,'#ffec9e');c.restore()}
 function portrait91(who){
+ if(who==='Drummatix'&&window.frostVII){window.frostVII.portrait();return true}
  if(scene==='search'&&(who==='ЛОСЬ'||who==='КАБАН')){
   sprite(who==='ЛОСЬ'?'seat12':'crew1_0',59,342,53)
   return true

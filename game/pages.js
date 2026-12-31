@@ -44,12 +44,12 @@ window.pagesVersions={
   38564
  ],
  "room.js": [
-  "e40042208bb63aa68566",
-  29463
+  "a309f1cef7ceed125289",
+  31530
  ],
  "hearth.js": [
-  "82653fe78382b075ff90",
-  13855
+  "8db0d87fb629e8787c03",
+  13877
  ],
  "nature10.js": [
   "c2bd288b1da9a5222646",
@@ -72,8 +72,8 @@ window.pagesVersions={
   94309
  ],
  "update.js": [
-  "87aa406b89320152d36f",
-  34707
+  "2e9c82942ca435d47985",
+  34787
  ],
  "story93.js": [
   "1212715daff47649433d",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "006453e18c408ad1eee4",
-  33305
+  "473d8155d1b289e51614",
+  33786
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,16 +120,16 @@ window.pagesVersions={
   27893
  ],
  "game.js": [
-  "d502a3b51466092b2b8d",
-  47370
+  "ec044aa84174a45e2691",
+  47525
  ],
  "drift.js": [
   "173b8d01109936363635",
   35565
  ],
  "frost.js": [
-  "2f3e9433e7bd01ec0f9d",
-  27537
+  "815bed619daaef64d640",
+  40451
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -158,6 +158,22 @@ window.pagesVersions={
  "art/frost/crags.png": [
   "5ecc33eb52aa357fc195",
   3782683
+ ],
+ "art/frost/guest.png": [
+  "07616b50c73451d4842d",
+  1997829
+ ],
+ "art/frost/ground.png": [
+  "f329b15b718199d3580c",
+  2887063
+ ],
+ "art/frost/hands.png": [
+  "de2218dc0534114ab20d",
+  1390088
+ ],
+ "art/frost/sticks.png": [
+  "8dbc70daf5f9849767f6",
+  30139
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -442,6 +458,22 @@ window.pagesVersions={
  "art/vinyl/drift_label.png": [
   "e8284a2c8b424b0d4807",
   793540
+ ],
+ "art/vinyl/zamir.png": [
+  "2bbd4a7108f14a42cf11",
+  822273
+ ],
+ "art/vinyl/zamir_label.png": [
+  "35e95df0a3fe320df324",
+  720588
+ ],
+ "art/vinyl/shards.png": [
+  "ce75af2ef3adbc9e850a",
+  842772
+ ],
+ "art/vinyl/shards_label.png": [
+  "de7dc1202c303a72e35b",
+  665207
  ],
  "art/bonus/carry194.png": [
   "432e6b79d088c85d0a62",
@@ -1490,6 +1522,14 @@ window.pagesVersions={
  "art/holodno_v_lesu_16_bit.mp3": [
   "655794ecc482d8fc3290",
   3962396
+ ],
+ "art/zamir.mp3": [
+  "99802a7a78ce336a423c",
+  5191011
+ ],
+ "art/shards.mp3": [
+  "fee02ad0b57e4ee9ba24",
+  7924654
  ]
 };
 {
