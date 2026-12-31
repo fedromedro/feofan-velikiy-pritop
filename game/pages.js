@@ -44,8 +44,8 @@ window.pagesVersions={
   38564
  ],
  "room.js": [
-  "d918b5e43eb951ae3f9e",
-  28021
+  "e40042208bb63aa68566",
+  29463
  ],
  "hearth.js": [
   "82653fe78382b075ff90",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "087ed40636bc52d315f1",
-  32076
+  "04f4588b8443777b53a2",
+  32478
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -124,8 +124,8 @@ window.pagesVersions={
   47289
  ],
  "drift.js": [
-  "9bc53433ea44077aeb69",
-  33581
+  "3798a6579ca633d1b943",
+  34050
  ],
  "frost.js": [
   "9b90b436d3acdc6c170f",
@@ -422,6 +422,14 @@ window.pagesVersions={
  "art/vinyl/bear20_label.png": [
   "616da056b47e42f0a25b",
   814822
+ ],
+ "art/vinyl/drift.png": [
+  "9dbe335fc01e2673eba4",
+  1000216
+ ],
+ "art/vinyl/drift_label.png": [
+  "e8284a2c8b424b0d4807",
+  793540
  ],
  "art/bonus/carry194.png": [
   "432e6b79d088c85d0a62",

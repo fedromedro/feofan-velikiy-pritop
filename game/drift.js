@@ -692,15 +692,27 @@ window.courseVI=(()=>{
   const state={location:'snowyForest',nearMountains:true,travel:'foot',bearCalm:true,
    coldCauseKnown:false,clearingBehind:true,next:7}
   if(!rehearsal){
+   const first=!db.meta.discs?.includes(driftDisc221[0])
    db.complete6=true
    db.afterVI={...state,hp:r.hp,gathered:r.gathered,duration:r.time}
    delete db.snowVI
    save()
    window.dispatchEvent(new CustomEvent('drift:footpath',{detail:state}))
+   if(first){
+    notify('Новая пластинка «'+driftDisc221[1]+'»')
+    r.discNotice=ttl
+    image152(driftDisc221.coverPath)
+    return
+   }
   }
   if(scene==='drift'&&driftVI===r)startVII()
  }
  function advanceEnd(r,dt){
+  if(r.discNotice){
+   r.discNotice=Math.max(0,r.discNotice-dt)
+   if(!r.discNotice&&scene==='drift'&&driftVI===r)startVII()
+   return
+  }
   r.endError=failedEnd
   if(!plates.every(k=>assets[k]))return
   const old=r.out
@@ -765,7 +777,11 @@ window.courseVI=(()=>{
    c.save();c.globalAlpha=smooth(start,start+.15,z)*smooth(lines[i+1]?.[0]??exitAt,(lines[i+1]?.[0]??exitAt)-.14,z)
    box(136,284,368,66);label(name,320,303,13,gold);label(text,320,328,18);c.restore()
   }
-  if(r.done){
+  if(r.discNotice){
+   box(99,276,442,68)
+   cover152(driftDisc221,107,284,52)
+   label(toast,347,310,15,gold)
+  }else if(r.done){
    box(103,14,434,62)
    label('VI глава пройдена',320,34,19,gold)
    label('Знатно навалились!   •   Мухоморы   '+r.gathered,320,57,15)

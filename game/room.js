@@ -184,7 +184,15 @@ const bearDisc204=record152(['bear20','А теперь поёт Медведь',
 Думали мы, накормим Медведя досыта да отдохнём малость. Ан нет! У Косолапого, видать, для каждого угощения в животе особое местечко припасено.
 
 Знатный из него певец вышел. Да вот прокормить такого певца — дело непростое!`],'За прохождение главы V','Нейромонах Феофан','bear20')
-records8.push(bearDisc204)
+const driftDisc221=record152(['my_valim_bokom_na_medvede_16_bit','Мы валим боком на Медведе',183.389333,'#287d68',null,
+`Эх, братцы! Кто ж ведал, что в одном Косолапом столько лошадиной силы сокрыто? Стоило ему запретного Драма отведать, как любой резвый скакун супротив него черепахой сделался!
+
+Пыль столбом, зверьё врассыпную, Никодим за шерсть держится, а я балалайкой дорогу бороздю. Вот уж воистину навалишная вышла!
+
+Так прытко наваливали, что выехали летом, а приехали зимой. Благо, сугроб мягкий попался — и кости целы, и ноги на месте, и балалаечка уцелела.
+
+Посему, люд честной, коли завидите Косолапого на дороге — уступайте ему путь заблаговременно. Ибо разогнать Медведя — дело нехитрое, а вот остановить — целая наука!`],'За прохождение главы VI','Нейромонах Феофан','drift')
+records8.push(bearDisc204,driftDisc221)
 function inherit8(){
  let m=db.meta
  if(!m)return
@@ -195,6 +203,7 @@ function inherit8(){
  if(db.complete3||m.achievements.includes('III'))m.discs.push('Neon')
  if(db.complete4||m.achievements.includes("IV"))m.discs.push(ivTrack)
  if(db.complete5)m.discs.push(bearDisc204[0])
+ if(db.complete6)m.discs.push(driftDisc221[0])
  m.discs=[...new Set(m.discs)]}
 function owned(){return records8.filter(r=>r===dramaDisc151||db.meta.discs?.includes(r[0]))}
 function closeDisc(){
@@ -297,7 +306,7 @@ function info152(r){
  const top=story?24:35,base=top+side
  rect(139-side/2-2,top-2,side+4,side+4,ink)
  cover152(r,139-side/2,top,side)
- label(r[1],139,base+19,r===dramaDisc151?16:20,gold,'center','serif')
+ label(r[1],139,base+19,r===driftDisc221?15:r===dramaDisc151?16:20,gold,'center','serif')
  label(r.artist,139,base+41,15,white)
  label(r.source,139,base+62,14,'#ffd397')
  c.save();c.font='normal '+size+'px sans-serif';c.textAlign='left';c.fillStyle=white
@@ -311,7 +320,7 @@ function songs8(){
  hutWood(456,106,354,192)
  if(!rows.length){label('На полке пока пусто',456,88,17);label('Заверши главу или загляни в лавку',456,118,14)}
  rows.forEach((r,j)=>{
-  const step=rows.length>9?18:rows.length>8?20:rows.length>7?22:25,y=(rows.length>9?26:rows.length>8?28:30)+j*step
+  const step=rows.length>10?16:rows.length>9?18:rows.length>8?20:rows.length>7?22:25,y=(rows.length>9?26:rows.length>8?28:30)+j*step
   rect(288,y-Math.floor(step/2),336,step-1,r===a.disc?'#331821':'#34131894')
   cover152(r,292,y-Math.min(10,step/2),Math.min(20,step))
   label(r[1],323,y,15,r===a.disc?gold:white,'left')
