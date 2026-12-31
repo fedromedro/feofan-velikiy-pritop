@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "473d8155d1b289e51614",
-  33786
+  "ba4c68cbf6b4fc0c52b5",
+  34503
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -128,8 +128,8 @@ window.pagesVersions={
   35565
  ],
  "frost.js": [
-  "815bed619daaef64d640",
-  40451
+  "6521c5e1548df35ef4bb",
+  46342
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -174,6 +174,18 @@ window.pagesVersions={
  "art/frost/sticks.png": [
   "8dbc70daf5f9849767f6",
   30139
+ ],
+ "art/frost/pines.png": [
+  "36b64e8a1221d83838f9",
+  2925062
+ ],
+ "art/frost/boulders.png": [
+  "613cb5c333c7069b02f6",
+  1574541
+ ],
+ "art/frost/powder.png": [
+  "f0f29ad114c194bb1361",
+  2533375
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
