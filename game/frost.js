@@ -8,25 +8,25 @@ window.frostVII=(()=>{
  // Left, right, walkable surface, material. Short top ledges are one-way.
  const ground=[
  [0,930,0],[930,1360,0,'deep'],[1360,1670,-38],[1670,1870,-82],[1870,2380,-36],
- [2380,2800,0,'deep'],[2800,3240,0],[3240,3600,32,'ice'],[3652,4140,32,'ice'],
- [4140,4370,7],[4370,4740,32,'ice'],[4802,5220,32,'ice'],[5220,5530,0],
- [5530,5810,32,'ice'],[5868,6190,32,'ice'],[6190,6520,0],
+ [2380,2800,0,'deep'],[2800,3240,0],[3240,3560,32,'ice'],[3612,3776,32,'ice'],[3834,4008,32,'ice'],[4053,4140,32,'ice'],
+ [4140,4370,7],[4370,4740,32,'ice'],[4802,4984,32,'ice'],[5034,5220,32,'ice'],[5220,5530,0],
+ [5530,5810,32,'ice'],[5868,6024,32,'ice'],[6071,6190,32,'ice'],[6190,6520,0],
  [6548,6770,-48],[6800,6970,-104],[7006,7180,-155],[7216,7520,-204],
  [7552,7800,-253],[7835,8130,-307],[8160,9130,-307,'ice',244/970],
  [9130,9330,-63],[9362,9580,-119],
  [9615,9800,-174],[9800,10380,-174],[10380,10730,-132,'deep'],[10730,11200,-132],
  [11200,11460,-168],[11460,11720,-218],[11720,12160,-218],[12160,12550,-183,'deep'],
  [12550,12950,-183],[12950,13370,-221],[13400,13640,-269],[13672,13900,-318],
- [13932,14210,-368],[14236,14600,-315],[14600,14950,-315,'ice'],[15005,15390,-315,'ice'],
+ [13932,14210,-368],[14236,14600,-315],[14600,14950,-315,'ice'],[15005,15202,-315,'ice'],[15262,15390,-315,'ice'],
  [15390,15620,-357],[15650,15920,-408],[15955,16120,-457],[16148,16980,-503]]
- const ledges=[[1090,1260,-55],[2000,2210,-93],[3900,4050,-20],[4990,5130,-18],
+ const ledges=[[1090,1260,-55],[2000,2210,-93],
  [8370,8550,-323],[8580,8770,-367],[8805,9030,-399],[9060,9220,-350],[9250,9390,-292],[9415,9540,-229],
- [10430,10600,-185],[11960,12120,-279],[13830,13980,-384],[14370,14560,-379]]
- // Only the three crevasses in the lake have no floor. The cuts in
+ [11960,12120,-279],[13830,13980,-384],[14370,14560,-379]]
+ // Only the open leads in the lake have no floor. The cuts in
  // granite used to be gaps even where the painted snow joined the steps.
  for(let i=1;i<ground.length;i++){
   const a=ground[i-1],b=ground[i]
-  if(a[1]>6400)a[1]=b[0]
+  if(a[1]>6400&&a[3]!=='ice')a[1]=b[0]
  }
  for(const a of ground)if([0,1870,2800,7216,9130,9800,11720,12950,14236,15390].includes(a[0]))a[3]='deep'
  ledges.push([6550,6690,-75],[6730,6895,-143],[6900,7050,-219],[7080,7225,-268],
@@ -34,8 +34,8 @@ window.frostVII=(()=>{
   [11240,11400,-202],[11428,11593,-262],[11625,11780,-322],[11805,12145,-380])
  // Additional shelves form continuous climbing lines above the hollows.
  ledges.push([1290,1440,-103],[1480,1650,-144],[1690,1840,-177],[1870,1990,-137],
-  [2530,2670,-54],[2700,2860,-104],[2890,3020,-59],
-  [9820,9970,-228],[9990,10170,-276],[10200,10370,-236],
+  
+  
   [13000,13135,-272],[13164,13330,-323],[13362,13530,-378],[13560,13794,-423],
   [15450,15604,-409],[15637,15820,-465],[15855,16020,-521],[16055,16220,-561])
  // Independent one-way ledges stay flat. Round only contiguous bedrock joins.
@@ -62,13 +62,14 @@ window.frostVII=(()=>{
   a.solid=true;a.folds=folds.filter(([lo,hi])=>lo<a[1]&&hi>a[0])
  }
  // Switchbacks above the old traverse. Keep the lower mushroom route.
- const upper=[[8700,8860,-459],[8540,8680,-517],[8000,8515,-571],
+ const upper=[
   [11670,11850,-439],[11510,11655,-493],[10990,11480,-550]]
  ledges.unshift(...upper)
  const floors=[...ground,...ledges].sort((a,b)=>a[2]-b[2])
  const base=x=>ground.find(a=>x>=a[0]&&x<a[1])||ground.find(a=>a[0]>x)||ground.at(-1)
- const sites={fox:12420,glade:11230,grotto:0,wall:14000,pass:end}
- const fires=[615,3110,5360,8010,10835,sites.glade,12810,14452,16320]
+ const sites={fox:12420,glade:11230,wall:14000,pass:end}
+ const fires=[3110,5360,8010,10835,sites.glade,12810,14452]
+ const leads=ground.slice(1).flatMap((b,i)=>ground[i][1]<b[0]?[[ground[i][1],b[0],b[2]]]:[])
  const fireY=x=>x===sites.glade?fireTop:at(base(x),x)
  const arches=[1530,7310,10232,11010,11930,12597,14108]
  const caves=[2710,5250,7950,10460,15520]
@@ -92,10 +93,10 @@ window.frostVII=(()=>{
   [11550,'root'],[12180,'thorn'],[13204,'stump'],[13700,'root'],[15176,'thorn'],[15901,'boar']]
  const obstacles=[[1752,29],[2600,28],[3390,25],[4340,22],[5600,23],
   [8490,26],[8920,27],[10690,29],[13084,28],[14734,25],[15760,31],
-  [2110,22,-93],[7490,19,-365],[10110,20,-276],[13595,22,-423]]
+  [2110,22,-93],[7490,19,-365],[13595,22,-423]]
  const floorOf=(u,h)=>h??lip(u)
  function initFoes(r){
-  r.foes=encounters.map(([home,type])=>({home,type,x:home,dir:-1,stage:r.cleared.includes(home)?'clear':'sleep',clock:0}))
+  r.foes=encounters.map(([home,type])=>({home,type,x:home,dir:-1,bonds:3,stage:r.cleared.includes(home)?'clear':'sleep',clock:0}))
   r.pushOff=0;r.braking=false;r.rest=null;r.driftJump=false
  }
  const contact=r=>r.swing<=.30&&r.swing>.16
@@ -121,7 +122,16 @@ window.frostVII=(()=>{
     if(d>(type==='thorn'?212:163)||Math.abs(dy)>113)continue
     a.dir=Math.sign(dx)||1;change('watch')
    }
-   if(contact(r)&&d<81&&dy<55&&dy>-51&&dx*r.dir<=0){
+   if(animal&&a.stage==='recoil'&&a.clock>.56)change('watch')
+   if(contact(r)&&(!animal||!r.tapped)&&d<81&&dy<55&&dy>-51&&dx*r.dir<=0){
+    if(animal){
+     r.tapped=true
+     if(--a.bonds){
+      a.plan=null;change('recoil')
+      burst(r,a.x,y-22,9,true);noise(.81,.13,.024)
+      continue
+     }
+    }
     change('hit');r.cleared.push(home);burst(r,a.x,y-27,19,true)
     sfx(animal?350:590,.2,animal?840:148,'triangle',.023)
     if(animal){a.plan=null;a.dir=Math.sign(a.x-r.x)||1;a.retreat=Math.max(0,Math.min(49,120-(a.x-home)*a.dir));r.until=r.time+1.6;r.notice='Лозы отпустили кабана!'}
@@ -146,7 +156,7 @@ window.frostVII=(()=>{
     }else if(a.stage==='warn'){
      if(a.clock>.63)change('lash')
     }else if(a.stage==='lash'){
-     a.x=clamp(a.x+a.dir*221*dt,home-120,home+120)
+     a.x=clamp(a.x+a.dir*(66+201*mix(0,.18,a.clock))*dt,home-120,home+120)
      if(d<31&&dy>=-15&&dy<36&&!r.frozen&&!r.fire&&!r.immune){hurt(r);change('rest')}
      else if(a.clock>.53||Math.abs(a.x-home)>=120)change('rest')
     }
@@ -183,11 +193,24 @@ window.frostVII=(()=>{
   }
   if(hit){const recoil=S(Math.PI*Math.min(1,clock/.45));c.translate(-dir*9*recoil,-6*recoil);if(!animal)c.globalAlpha=1-mix(.21,.45,clock)}
   if(animal){
-   const running=attack||a.plan==='bolt'
-   const f=done?(a.retreat&&Math.floor(clock*6)%2?8:7):hit?(clock<.38?6:7):warning?2:running?3+Math.floor(clock*(attack?14:9))%3:a.plan==='shake'?Math.floor(clock*7)%2:0
-   const twist=done?.012*S(r.time*2):hit?.065*S(clock*15)*(1-clock):warning?.024*S(clock*21):a.plan==='shake'?.08*S(clock*17):0
+   const recoil=stage==='recoil',kick=warning?mix(.38,.63,clock):0
+   let f=0,tilt=0,dx=0,dy=0
+   if(done){
+    f=a.retreat?7+Math.floor(clock*6)%2:clock%4.3>3.1?8:7
+    tilt=.017*S(clock*2.7)
+   }else if(hit)f=clock<.38?6:7
+   else if(recoil){
+    f=clock<.2?1:0;dx=-6*S(Math.PI*clock/.56);tilt=-.12*S(9*clock)
+   }else if(warning){
+    f=clock<.16?1:2;dx=-6*kick;tilt=.09*kick+.022*S(clock*27)
+   }else if(attack||a.plan==='bolt'){
+    const stride=attack?clock*4.3-.21:clock*3
+    const u=stride-Math.floor(stride)
+    f=stride<0?2:[3,5,4,5][Math.floor(u*4)]
+    dy=-4*Math.max(0,S(6.283*u));tilt=.043*S(6.283*u-1)
+   }else if(a.plan==='shake'){f=Math.floor(clock*7)%2;tilt=.08*S(clock*17)}
    const img=art['hog'+f]
-   paint(img,0,1,86*img.height/img.width,-dir,twist)
+   paint(img,dx*dir,dy+1,76*img.height/img.width,-dir,tilt*dir)
   }else if(type==='stump'){
    const k=attack&&clock<.27?2:warning?1:motion||stage==='rest'?Math.floor(clock*6)%2:0
    paint(art['foe'+(6+k)],0,2,57,-dir,warning?.054*S(clock*24):attack?-.1:0)
@@ -268,10 +291,10 @@ window.frostVII=(()=>{
   }
   const b=r.rest
   const tight=fire===sites.glade
-  for(const [a,offset,speed] of [[r,tight?37:50*b.side,102],[r.party[1],tight?-27:-52*b.side,156],[r.party[5],tight?108:-118*b.side,181]]){
+  for(const [a,offset,speed] of [[r,tight?37:50*b.side,102],[r.party[1],tight?-27:-52*b.side,156],[r.party[5],tight?108:-17*b.side,181]]){
    const tx=fire+offset
    a.x+=clamp(tx-a.x,-speed*dt,speed*dt)
-   const ty=(fire===sites.glade?fireY(fire):lip(a.x))-(a===r?0:20*between(a.x,fire-30,fire+30,22))
+   const ty=(fire===sites.glade?fireY(fire):lip(a.x))-(!tight&&a===r.party[5]?22:a===r?0:20*between(a.x,fire-30,fire+30,22))
    a.y+=clamp(ty-a.y,-dt*264,dt*264)
    a.move=Math.abs(tx-a.x)>1
    if(a===r){r.dir=-b.side;r.safeY=r.y}
@@ -413,7 +436,7 @@ window.frostVII=(()=>{
      const x=u,a=base(x)
      u+=57+rand()*74
      if(x<a[0]||a[3]==='ice'||Math.abs(x-sites.wall)<382||
-       [...fires,...caves,...spikes,sites.fox].some(k=>Math.abs(k-x)<77)||
+       [615,...fires,16320,...caves,...spikes,sites.fox].some(k=>Math.abs(k-x)<77)||
        between(x,6550,8160)&&rand()<.58)continue
      const id=species(x,trees)
      trees.push([x,at(a,x),id,(i?168:263)+rand()*109,1])
@@ -455,7 +478,7 @@ window.frostVII=(()=>{
    rules:!!(data?.rules||past.length||data?.left),consoled:!!data?.consoled,twigs:data?.twigs?.slice(),
    hits:data?.hits??(data?.free?6:0),impact:-100,inspected:!!data?.inspected,
    pendingDisc:!!data?.pendingDisc,releaseLine:!!data?.pendingDisc})
-  Object.assign(r,{cleared:data?.cleared?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp===11902?sites.glade:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
+  Object.assign(r,{cleared:data?.cleared?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp===615||data?.camp===16320&&data?.fox?data.camp:data?.camp===11902?sites.glade:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
    wall:!!data?.wall,line:0,wind:0,travel:0,step:0,breeze:0,end:false,lastFall:-2,phase:0})
   const saved=data?.vault
   r.station=stations[saved?.station]?saved.station:-1
@@ -820,7 +843,7 @@ window.frostVII=(()=>{
   const x=r.x
   const camp=fires.find(u=>Math.abs(u-x)<78&&Math.abs(fireY(u)-r.y)<38)
   r.fire=!!camp&&r.on
-  r.shelter=(x>8000&&x<8515&&r.y<-525)||(x>10990&&x<11480&&r.y<-520)||caves.some(u=>Math.abs(x-u)<81)||arches.some(u=>Math.abs(x-u)<73)||x>8760&&x<9040&&r.y<-282||x>11760&&x<12165&&r.y<-321||x>10060&&x<10710
+  r.shelter=(x>10990&&x<11480&&r.y<-520)||caves.some(u=>Math.abs(x-u)<81)||arches.some(u=>Math.abs(x-u)<73)||x>8760&&x<9040&&r.y<-282||x>11760&&x<12165&&r.y<-321||x>10060&&x<10710
   const breeze=.54+.29*S(r.time*1.6)+.17*S(r.time*3.1)
   const exposure=between(x,3230,6250)+.64*between(x,6520,9600)+mix(12800,14100,x)*1.24
   r.wind+=((r.shelter?.05:.09+exposure*breeze)-r.wind)*dt*2
@@ -833,7 +856,7 @@ window.frostVII=(()=>{
   if(r.fire&&r.camp!==camp){r.camp=camp;storeRun(r)}
   const gust=between(x,13200,16300,570)*mix(.46,.93,S(r.time*1.28))
   r.wind+=gust*dt*1.12
-  const rate=r.shelter?.43:1.89+exposure*1.07+r.wind*1.45
+  const rate=(r.shelter?.68:2.85+exposure*1.41+r.wind*1.9)+2.05*(r.on?depth(x,r.floor):0)
   r.heat=clamp(r.heat+(r.fire?29:r.shatter?0:-rate)*dt,0,100)
   if(!r.heat&&r.on){
    r.frozen=true;r.driftJump=false;r.v=r.swing=r.pushOff=r.buffer=r.cracks=0;r.harm=r.time+4;r.lastTap=r.time-.4
@@ -923,7 +946,10 @@ window.frostVII=(()=>{
     r.y=at(floor,r.x);r.vy=0;r.on=true;r.safeY=r.y;r.floor=floor
    }else r.on=false
    // The camera is not a death plane. Test only below the bottom of the map.
-   if(!floor&&r.y>236){hurt(r,true);return}
+   if(!over&&oldY<=lip(r.x)+10&&r.y>lip(r.x)+10){
+    burst(r,r.x,lip(r.x)+8,26,true);noise(1.7,.26,.049)
+   }
+   if(!floor&&(r.y>236||!over&&r.y>lip(r.x)+121)){hurt(r,true);return}
    foes(r,dt)
    const dist=Math.abs(r.x-oldX)
    r.travel+=dist;r.phase+=dist/12
@@ -967,10 +993,7 @@ window.frostVII=(()=>{
    r.roar=true;r.listen=r.time+2.35;roar93();storeRun(r)
   }
   if(!r.wall){
-   // Wait for the opening itself, including camera follow lag on jumps.
-   const visible=Math.abs(r.cam+320-sites.wall)<144
-   r.lookout=visible?(r.lookout||0)+dt:0
-   if(r.lookout>=.52){r.wall=true;r.line=r.time+5.8;storeRun(r)}
+   if(vista(r,false)){r.wall=true;r.line=r.time+5.8;storeRun(r)}
   }
   if(r.x>=end&&r.on&&r.fox&&!(r.listen>r.time)){
    const first=!rehearsal&&!db.meta.discs?.includes(winterDisc224[0])
@@ -1094,7 +1117,7 @@ window.frostVII=(()=>{
  }
  // A small rolling cache of world-space relief, independent of the party.
  // Each chunk has a bleed on both sides. Sample the identical height field
- // used by collision, including the downhill grade and the three lake holes.
+ // used by collision, including the downhill grade and the lake openings.
  const chunks=new Map(),length224=352
  const iceEdges=ground.slice(1).flatMap((a,i)=>{
   const l=ground[i]
@@ -1262,12 +1285,81 @@ window.frostVII=(()=>{
   c.drawImage(el,a-48,v-4,el.width/2,el.height/2)
  }
  const spoorTrail=[[16056,0,107],[16226,1,119],[16399,0,111],[16546,1,125],[16708,0,118],[16865,1,108]]
+ // The gap belongs to the middle forest. Only a smaller part of the distant
+ // ridge projects through it. Test the lookout against the same sight lines.
+ function vista(r,draw){
+  const shift=sites.wall-320-r.cam
+  const gap=320+.83*shift,watch=320+.18*shift
+  if(!draw)return Math.abs(watch-gap)<75&&watch>35&&watch<605
+  if(Math.abs(shift)>820)return
+  const top=81-(r.top+600)*.09,h=123,w=h*art.rampart.width/art.rampart.height
+  c.save();c.beginPath()
+  for(let i=0;i<2;i++){
+   const sign=i?1:-1
+   for(let j=0;j<=32;j++){
+    const v=i?32-j:j
+    c.lineTo(gap+sign*(98-v*.83+6*S(v*4+sign)+3*S(v)),top+v*4)
+   }
+  }
+  c.closePath();c.clip()
+  // Cut along the skyline in the existing illustration. Keep
+  // the lookout and roofs, with the chapter sky visible above the parapet.
+  c.translate(watch-w/2,top);c.scale(w/660,w/660)
+  c.beginPath()
+  for(const [x,y] of [[0,33],[130,36],[251,40],[251,26],[268,19],[287,25],[287,40],
+    [324,40],[324,27],[340,27],[340,40],[349,40],[349,33],[363,25],[388,34],
+    [388,29],[404,23],[421,28],[421,43],[457,45],[660,57],[660,246],[0,246]])c.lineTo(x,y)
+  c.closePath();c.clip()
+  c.drawImage(art.rampart,0,0,660,660*h/w)
+  const mist=c.createLinearGradient(0,20,0,246)
+  mist.addColorStop(0,'#a4bdd627');mist.addColorStop(.52,'#bad0e44a');mist.addColorStop(1,'#c4ddf6')
+  c.fillStyle=mist;c.fillRect(0,0,660,246)
+  c.restore()
+  // Interrupted rows of firs mask both flanks and the foot of the ridge.
+  for(const [u,id,size] of [[-143,2,218],[139,8,207],[-82,10,117],[76,12,109],[0,9,83]])
+   paint(art['tree'+id],gap+u,top+166,size)
+ }
+ function openWater(r,inView){
+  for(const [a,b,y] of leads){
+   if(!inView(a,112))continue
+   const tide=r.time*2.7,w=b-a
+   const crest=u=>y+9+1.1*S(u*.25+tide)+.65*S(u*.61-tide)
+   const thick=u=>23+8*S(.017*u)+3*S(.25*u)
+   c.save();c.beginPath()
+   for(let x=a;x<=b;x+=2)c.lineTo(x,crest(x))
+   c.lineTo(b,crest(b))
+   for(let v=10;v<275;v+=5)c.lineTo(b+Math.min(11,v*.26)+2*S(v*.4),y+v)
+   for(let v=275;v>=10;v-=5)c.lineTo(a-Math.min(11,v*.26)+2*S(v*.32),y+v)
+   c.closePath();c.clip()
+   const g=c.createLinearGradient(0,y+7,0,y+161)
+   g.addColorStop(0,'#90c7dc');g.addColorStop(.09,'#285579');g.addColorStop(.35,'#163d61');g.addColorStop(1,'#071e3c')
+   c.fillStyle=g;c.fillRect(a-15,y,w+30,280)
+   c.save();c.translate(a,y+9);c.scale(1,-1);c.globalAlpha=.38
+   paint(art['tree'+(a%3)],w*.44+1.3*S(tide),0,58)
+   c.restore()
+   for(let i=0;i<14;i++){
+    const x=a+w*(.5+.43*S(i*63+a)) + 2*S(tide+i)
+    oval(x,crest(x)+i*1.14,3+2*S(i+tide),.46,i%3?'#efffff91':'#09294fc7')
+   }
+   c.restore()
+   for(const [x,side] of [[a,1],[b,-1]]){
+    const t=thick(x)
+    c.save();c.translate(x,y);c.scale(side,1)
+    c.beginPath();c.moveTo(-8,0);c.lineTo(1,-2);c.lineTo(4,4);c.lineTo(1,8)
+    c.lineTo(3,t*.62);c.lineTo(-2,t);c.lineTo(-9,t+4);c.closePath()
+    const rim=c.createLinearGradient(0,0,0,t)
+    rim.addColorStop(0,'#fff');rim.addColorStop(.28,'#95dff4');rim.addColorStop(1,'#164169')
+    c.fillStyle=rim;c.fill()
+    for(let i=0;i<6;i++)oval(-i*2,-.4+S(i+x),3,1+.6*S(x+i),'#effaff')
+    c.restore()
+   }
+  }
+ }
  function land(r){
   const x=r.cam,y=r.top,ice=between(r.x,3100,6400,410)
   const rise=mix(9100,16600,x),sw=804+rise*216
   c.drawImage(art.sky,-158*x/end-rise*96,-21-(y+248)*.027-rise*24,sw,sw/2)
-  const offset=x+320-sites.wall
-  const opening=1-mix(235,604,Math.abs(offset))
+
   // The rock faces are behind the tree line and anchored below the lowest ledge.
   for(const [u,h,id] of [[1680,292,2],[6450,363,1],[7040,532,0],[7740,527,1],
     [8530,565,2],[9180,418,1],[10220,383,2],[11870,435,3],[13180,401,3],[15890,449,1]]){
@@ -1276,20 +1368,13 @@ window.frostVII=(()=>{
    const foot=lip(u)+h*.19
    paint(art['fall'+id],dx,foot-y,h)
   }
-  if(opening>0){
-   // A continuous valley from sky to forest floor, well beyond both screen edges.
-   const h=352,w=h*art.rampart.width/art.rampart.height
-   const left=320-w/2-offset*.19,top=22-(y+600)*.055
-   c.save();c.globalAlpha=opening
-   c.drawImage(art.rampart,left,top,w,h)
-   if(top>0)c.drawImage(art.rampart,0,0,art.rampart.width,8,left,0,w,top+.4)
-   c.restore()
-  }
+  vista(r,true)
   for(const [u,h,id] of distant){
    const dx=u-x*.55
    if(dx< -145||dx>785)continue
    const margin=Math.abs(u-(sites.wall-320)*.55-320)
-   c.globalAlpha=(.78-.64*ice)*(1-opening*(1-mix(90,222,margin)))
+   if(margin<133)continue
+   c.globalAlpha=.78-.64*ice
    paint(art['tree'+id],dx,298+19*S(u*.037)-.12*(y+248),h)
   }
   c.globalAlpha=1
@@ -1300,7 +1385,7 @@ window.frostVII=(()=>{
   c.save();c.translate(-x,-y)
   const inView=(u,p=150)=>u>x-p&&u<x+640+p
   wildlife(r,inView)
-  for(const [u,id,h] of [[13656,10,366],[13742,1,306],[14256,9,325],[14345,2,393]])
+  for(const [u,id,h] of [[13656,10,366],[13815,1,317],[14190,9,325],[14345,2,393]])
    if(inView(u,250))paint(art['tree'+id],u,lip(u)+9,h)
   for(const [u,v,id,h,d] of trees){
    if(!inView(u,h*.5*art['tree'+id].width/art['tree'+id].height+12))continue
@@ -1320,7 +1405,7 @@ window.frostVII=(()=>{
    if(inView(u,174))paint(art['verge'+id],u,lip(u)+h*.19,h,1,id===3?.009*S(1.7*r.time):0)
   // Overhanging branches are rooted in the bank behind the trail.
   for(const [i,u] of spikes.entries())if(inView(u,220)){
-   const d=i%2?1:-1,anchor=u+32*d
+   const d=i%2?1:-1,anchor=u===13874?u-38:u+32*d
    paint(art['tree'+[3,10,2,8][i%4]],anchor,lip(anchor)+9,268+17*S(u),d)
   }
   // The ledges sit against rock or fallen timber behind the lower path.
@@ -1333,7 +1418,13 @@ window.frostVII=(()=>{
    }
    shelf(a,b,v)
   }
+  if(inView(8310,300)){
+   paint(art.wood3,8240,lip(8240)+14,242)
+   paint(art.shore3,8330,lip(8330)+3,101)
+   paint(art.verge4,8210,lip(8210)+9,57)
+  }
   relief(x,'bed')
+  openWater(r,inView)
   frostEdge(r,inView)
   terrainB(r,inView,false)
   // Press the alternating prints into the walking plane before drawing the party.
@@ -1353,7 +1444,8 @@ window.frostVII=(()=>{
    oval(u,v+1,6,1.9,'#516e9c99');oval(u+d*3,v+2,4,1,'#9cc1e4')
   }
   sideArt(r,inView)
-  for(const u of fires)if(inView(u,126))fire(r,u,fireY(u))
+  const behind=r.rest&&r.rest.fire!==sites.glade
+  for(const u of fires)if(inView(u,126))fire(r,u,fireY(u),behind&&r.rest.fire===u)
   for(const item of finds)if(inView(item.x,30)&&!db.foundCaps.includes(item.id))prop(0,item.x,item.y,25)
   for(const x of spikes)if(inView(x,85)){
    const v=at(base(x),x)-157
@@ -1365,7 +1457,8 @@ window.frostVII=(()=>{
    if(d&&d.t<.74)label('!',0,31,21+3*S(25*d.t),'#ffbd50')
    c.restore()
   }
-  for(const i of [5,1])actor(r,r.party[i],i)
+  if(!behind)actor(r,r.party[5],5)
+  actor(r,r.party[1],1)
   actor(r,r,0)
   if(inView(sites.fox,390))drawFox(r)
   terrainB(r,inView,true)
@@ -1385,9 +1478,10 @@ window.frostVII=(()=>{
   }
   flakes(r,true)
  }
- function fire(r,x,y){
+ function fire(r,x,y,bear=false){
   c.save();c.translate(x,y)
   paint(art.shore0,0,24,64+4*S(x),x%3?1:-1)
+  if(bear){c.translate(-x,-y);actor(r,r.party[5],5);c.translate(x,y);haze(0,-39,49,'#ffb76268')}
   haze(0,-3,75,'#ff99456e')
   haze(0,-22,103+5*S(r.time*9),'#ff9716bc')
   paint(art.bank6,0,8,49)
@@ -1555,7 +1649,7 @@ window.frostVII=(()=>{
    fit(r.line-r.time>2.9?'Никодим   Зима близко, Феофанушка…':'Феофан   Да куда уж ближе-то!',320,267,15,374)
   }
   else if(r.time<3.6)note='Акт III   •   Морозная напасть'
-  else if(r.time<8&&r.x<1000)note='Остановись у костра, чтобы согреться'
+  else if(r.x>2780&&r.x<3100&&r.heat<65)note='Остановись у костра, чтобы согреться'
   else if(r.x<1030&&r.x>825)note=touch?'Нажми ↑, чтобы прыгнуть':'Пробел или ↑ — прыжок'
   else if(r.ice&&r.x<3550)note='Лёд скользит! Прыгай через трещины'
   if(note&&r.echo>r.time&&!r.frozen){box(66,242,508,35);fit(note,320,260,14,488)}
