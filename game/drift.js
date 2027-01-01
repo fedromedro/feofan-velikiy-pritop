@@ -45,7 +45,8 @@ window.courseVI=(()=>{
   cell.width=0
  }
  function prepare(){
-  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call','paws','taiga','trunks','thicket'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call,paws,grove,trees,roots])=>{
+  if(!pending)pending=Promise.all(['stride','woods','range','carve','seasons','port','call','paws','taiga','trunks','thicket','verge'].map(k=>sheetImage('drift/'+k))).then(async ([crew,wood,range,bank,seasons,port,call,paws,grove,trees,roots,fauna])=>{
+   await split(fauna,3,[0,144,288,432,576,720,864,1008,1152],'idle')
    await split(grove,1,[0,500,grove.height],'canopy')
    await split(trees,3,[0,582,trees.height],'p',[[0,402,852,trees.width],[0,414,825,trees.width]])
    await split(roots,2,[0,346,676,roots.height],'v')
@@ -562,6 +563,23 @@ window.courseVI=(()=>{
   if(dir<0){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(img,-w/2,-h,w,h);c.restore()}
   else c.drawImage(img,x-w/2,y-h,w,h)
  }
+ // Individual time offsets do not consume the route generator’s random stream.
+ const habits={
+  hop:[0,1.31,.88,.84,1.14],
+  festival:[3,.86,.82,.57,.86],
+  vixen:[6,1.84,1.13,1.08,1.02],
+  crew1_:[9,1.53,.81,.86,.9]
+ }
+ function waiting(o,time,d){
+  const [base,period]=habits[o.mob]
+  const phase=.5+.5*S(o.t*95+o.dir*7)
+  const cycle=time/(period*(.87+.28*phase))+phase*5
+  const u=cycle%1,watch=1.58+.18*S(o.t*23)
+  // Listen or rise before the existing escape cue. All feet share the same baseline.
+  const pose=d<watch+.36+phase*.31?2:u<(base===3?.24:base===9?.65:.47)?1:0
+  const breath=S(cycle*6.283+phase*4)>0
+  return base+pose+(breath?12:0)
+ }
  function item(r,o,play){
   const d=o.t-r.time,s=scale(d),x=project(r,d,s)+o.x*half*s,y=horizon+span*s
   let h=o.h*s
@@ -583,6 +601,12 @@ window.courseVI=(()=>{
   if(!o.fall&&!o.mob&&(x< -h*2||x>640+h*2))return
   if(o.mob){
    const f=smooth(1.58+.18*S(o.t*23),.04,d),bird=o.mob==='festival'
+   if(!f){
+    const pose=waiting(o,r.time,d)
+    blit(assets['idle'+pose],x,y,h*habits[o.mob][2+pose%3],o.dir)
+    c.globalAlpha=1
+    return
+   }
    const index=Math.floor(r.time*10+o.t*5)
    const frame=bird?28+index%4:o.mob==='vixen'?index%3:index%4
    blit(A[o.mob+frame],x+o.dir*s*f*(bird?355:501),y-(bird?f*(239+44*S(o.t*5))+7*S(index):Math.abs(S(r.time*14+o.t))*f*26)*s,h,o.dir)
@@ -776,7 +800,7 @@ window.courseVI=(()=>{
    if(next&&next!==r.jumped){
     const ready=next-r.time<=1.05
     box(205,39,230,30)
-    label(ready?(touch?'Прыгай!':'Прыгай!   ↑ / W'):'Лоза поперёк дороги!',320,54,14,ready?gold:white)
+    label(ready?(touch?'Прыгай!':'ПРОБЕЛ — прыжок'):'Лоза поперёк дороги!',320,54,14,ready?gold:white)
     if(touch)button('',509,299,64,68,'jump',ready)
    }
    if(touch){

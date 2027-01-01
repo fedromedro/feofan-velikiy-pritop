@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "bb1523b09fed2f56577f",
-  39555
+  "6d1c63a94ac1a94754cc",
+  40010
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -124,8 +124,8 @@ window.pagesVersions={
   47839
  ],
  "drift.js": [
-  "04c13b84874c02ad7a78",
-  41900
+  "be957766cc7cf98bf6ee",
+  42796
  ],
  "frost.js": [
   "4421d78e802073af5f77",
@@ -314,6 +314,10 @@ window.pagesVersions={
  "art/drift/trunks.png": [
   "02cab187c89260ec2c53",
   3195621
+ ],
+ "art/drift/verge.png": [
+  "c5c6b4a1f601d1bc9bb3",
+  376884
  ],
  "art/feast/barrel1.webp": [
   "e0cb7a958301b18446e0",
