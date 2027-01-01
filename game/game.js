@@ -725,6 +725,7 @@ function pauseDirection(e){
 // Keep physical aliases independent. Releasing W must not cancel ArrowUp.
 const held147=new Map()
 function input147(code){
+ if(scene==='winter'&&code==='KeyE')return 'use'
  if(code==='KeyW'&&['drift','winter','sweet','search'].includes(scene))return 'jump'
  return map[code]
 }
@@ -780,6 +781,7 @@ canvas.onpointerdown=e=>{
  if(a){if(typeof a.fn=='string'){endPointer86(e);down[e.pointerId]=a.fn;held86[e.pointerId]={a,type:e.pointerType,x:e.clientX,y:e.clientY};action(a.fn)}else activate(a)}
  else if(ivScenes.includes(scene)&&!paused&&!panel&&scene!='search'&&scene!='sweet'&&scene!='ivEnd')ivKey('enter')
  else if(scene=='work'&&!paused&&!panel)workTap(e)
+ else if(scene==='winter'&&winterVII?.ready&&!paused&&!panel&&e.pointerType==='mouse'&&e.button===0)action('attack')
  else if(scene=='play'&&e.pointerType=='mouse'&&e.button==0&&!paused&&!panel)action('attack')}
 let held86={}
 function clearInput86(){

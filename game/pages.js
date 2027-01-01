@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "2c64d6dc64029502f509",
-  37373
+  "af7be072d61f6f5edc93",
+  37974
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,16 +120,16 @@ window.pagesVersions={
   28663
  ],
  "game.js": [
-  "d521d478e4c70df7711e",
-  47638
+  "942495255ec37bd87bfa",
+  47804
  ],
  "drift.js": [
   "3cc758d68bede98c72bd",
   41515
  ],
  "frost.js": [
-  "572080b5290fa57974a2",
-  59978
+  "1b8b4188260bdff89fac",
+  63687
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -218,6 +218,14 @@ window.pagesVersions={
  "art/frost/spoor.png": [
   "478c699fde04ce550fbc",
   2056942
+ ],
+ "art/frost/right.png": [
+  "76cf417223374bdeb604",
+  1465828
+ ],
+ "art/frost/hog.png": [
+  "999ac51c7852f7e8f4cd",
+  2883084
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
