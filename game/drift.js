@@ -184,19 +184,23 @@ window.courseVI=(()=>{
    const win=smooth(97,139,t)>roll(),sick=smooth(34,84,t)*.68>roll()
    if(side<0&&t<36&&t%15<9&&o.h>110)continue
    if(o.h>=200&&Math.abs(o.x)<3.4){
-    const choices=win?(sick?['w3','p5','w2']:['w2','w3']):sick?['p3','p4','p1']:['p0','p1','p2','w1','w0']
+    const choices=win?(sick?['w3','p5','w2']:['w2','w3']):sick?['p3','p4','p1']:['p0','p1','p2','w1','w0','oak192']
     o.k=pick(side,'tree',choices)
     if(o.k==='p4')o.h*=.74
     o.x=side*Math.max(1.48+o.h*.001,Math.abs(o.x))
    }else if(o.h<200){
     if(roll()<.28)continue
-    const shrubs=win?['w6','v5','w6']:['v2','garden7','garden4','garden10','v2']
-    const outcrop=win?['v5','s3','w6']:sick?['w7','s3','v4','w5']:['v3','v4','s5','w4','w5']
+    const shrubs=win?['w6','v5','v1']:['v2','garden7','garden4','garden10','garden5','garden6','prop3']
+    const outcrop=win?['v5','s3','w6','v1','s2']:sick?['w7','s3','v4','w5','tangle193','logs193','garden14','granite193']:['v3','v4','s5','w4','w5','garden13','logs193','granite193']
     const small=Math.abs(o.x)<1.62
     o.k=pick(side,'bank',small?shrubs:outcrop)
     o.h=small?20+roll()*26:40+roll()*55
     o.x=side*Math.max(1.09+o.h*.009,Math.abs(o.x))
+    if(o.k==='logs193'||o.k==='tangle193'||o.k==='garden14')o.h*=.65
    }else continue
+   // Keep the entire footprint of wide root fans and windfalls off the track.
+   const img=assets[o.k]||A[o.k]
+   if(img)o.x=side*Math.max(Math.abs(o.x),1.12+o.h*img.width/(2*half*img.height))
    placed.push(o)
   }
   decor.length=0;decor.push(...placed)

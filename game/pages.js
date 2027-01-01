@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "38f9af21babb2656e8da",
-  38660
+  "bb1523b09fed2f56577f",
+  39555
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,16 +120,16 @@ window.pagesVersions={
   28663
  ],
  "game.js": [
-  "942495255ec37bd87bfa",
-  47804
+  "5fcea7793df1f7877a7c",
+  47839
  ],
  "drift.js": [
-  "3cc758d68bede98c72bd",
-  41515
+  "04c13b84874c02ad7a78",
+  41900
  ],
  "frost.js": [
-  "c192ccb685fae7ddad3f",
-  69973
+  "4421d78e802073af5f77",
+  91581
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -238,6 +238,18 @@ window.pagesVersions={
  "art/frost/verge.png": [
   "3d5b50c6915f65d80f51",
   3942609
+ ],
+ "art/frost/vault.png": [
+  "2fdbcfb4eab33278d8e0",
+  3408767
+ ],
+ "art/frost/karst.png": [
+  "b5324f9cac75fc6d1552",
+  3910627
+ ],
+ "art/frost/scarab.png": [
+  "acefb0546f84088dab92",
+  2474302
  ],
  "art/drift/woods.png": [
   "1c6f9a9bf7dd6cf2724f",
@@ -1634,6 +1646,10 @@ window.pagesVersions={
  "art/shards.mp3": [
   "fee02ad0b57e4ee9ba24",
   7924654
+ ],
+ "art/drevnerusskiy_duh_16_bit.mp3": [
+  "ee7c27359717681fc12e",
+  5340188
  ]
 };
 {
