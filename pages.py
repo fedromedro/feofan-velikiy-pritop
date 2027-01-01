@@ -13,7 +13,7 @@ versions = {}
 feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith(('.png','.webp')))
 drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw','paws','taiga','thicket','trunks')]
 audio.extend(['my_valim_bokom_na_medvede_16_bit','holodno_v_lesu_16_bit','zamir','shards'])
-frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock','crags','guest','ground','hands','sticks','pines','boulders','powder','skate','party','bind','rime','alcoves','little','rampart','spoor','right','hog')]
+frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock','crags','guest','ground','hands','sticks','pines','boulders','powder','skate','party','bind','rime','alcoves','little','rampart','spoor','right','hog','groves','falls','verge')]
 for path in scripts+['drift.js','frost.js']+frost+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
     data = files[path].read_bytes()

@@ -359,9 +359,9 @@ window.frostVII=(()=>{
   const img=await sheetImage('frost/'+name)
   if(cols===1&&rows===1){art[tag]=img;return}
   const el=document.createElement('canvas'),q=el.getContext('2d',{willReadFrequently:true})
-  const ys=name==='hog'?[0,341,663,img.height]:rows===3?[0,409,808,1254]:name==='bind'?[0,650,1254]:rows===1?[0,img.height]:name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
+  const ys=name==='verge'?[0,296,565,img.height]:name==='hog'?[0,341,663,img.height]:rows===3?[0,409,808,1254]:name==='bind'?[0,650,1254]:rows===1?[0,img.height]:name==='banks'?[0,314,619,941,1254]:[0,R(img.height/2),img.height]
   for(let row=0;row<rows;row++){
-   const xs=name==='hog'?[0,row===1?515:512,1024,img.width]:name==='bind'?[0,row?624:770,1254]:rows===3?[0,411,810,1254]:Array.from({length:cols+1},(_,i)=>R(i*img.width/cols))
+   const xs=name==='groves'?[0,row?508:512,1024,img.width]:name==='verge'?[0,887,img.width]:name==='hog'?[0,row===1?515:512,1024,img.width]:name==='bind'?[0,row?624:770,1254]:rows===3?[0,411,810,1254]:Array.from({length:cols+1},(_,i)=>R(i*img.width/cols))
    for(let j=0;j<cols;j++){
     const w=el.width=xs[j+1]-xs[j],h=el.height=ys[row+1]-ys[row]
     q.drawImage(img,-xs[j],-ys[row])
@@ -390,23 +390,36 @@ window.frostVII=(()=>{
  }
  function prepare(){
   if(!pending)pending=(async()=>{
-   const jobs=[['hog',3,3,'hog'],['rampart',1,1,'rampart'],['spoor',2,1,'spoor'],['alcoves',1,2,'alcove'],['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
+   const jobs=[['groves',3,2,'wood'],['falls',2,2,'fall'],['verge',2,3,'verge'],['hog',3,3,'hog'],['rampart',1,1,'rampart'],['spoor',2,1,'spoor'],['alcoves',1,2,'alcove'],['skate',3,3,'glide'],['party',3,3,'pal'],['bind',2,2,'knot'],['rime',3,3,'foe'],['pines',4,1,'pine'],['boulders',2,2,'shore'],['powder',1,1,'powder'],['guest',3,1,'guest'],['horizon',1,1,'sky'],['north',4,2,'tree'],['banks',2,4,'bank'],
     ['crags',2,2,'crag'],['rock',1,1,'stone'],['glass',4,2,'ice'],['nik',4,2,'nik']]
    const worker=async()=>{while(jobs.length)await atlas(...jobs.shift())}
    await Promise.all([worker(),worker()])
    let seed=21701
    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
    for(let j=0;j<4;j++)art['tree'+(j+8)]=art['pine'+j]
-   function species(z,group){
-    const choices=(z===3?[6,8,2,7,9,10,11,0]:z===4?[7,11,2,9,10,6]:[0,1,2,8,9,10,11]).filter(k=>!group.slice(-3).some(a=>a[2]===k))
+   // Group by habitat. Do not mirror the previous stand at the next bend.
+   for(let j=0;j<6;j++)art['tree'+(j+12)]=art['wood'+j]
+   function species(x,group,far=false){
+    const sick=!far&&rand()<.72*mix(6950,13700,x)
+    const pool=sick?[6,7,15,16,17]:far?[0,1,2,8,9,10,12,13,14]:[0,1,2,8,9,10,11,12,13,14]
+    const choices=pool.filter(k=>!group.slice(-4).some(a=>a[2]===k))
     return choices[Math.floor(rand()*choices.length)]
    }
-   for(let x=-80;x<end+640;x+=68+rand()*93){
-    const z=zone(x),a=base(x)
-    if(x<a[0]||a[3]==='ice'||z===4&&rand()<.31||Math.abs(x-sites.wall)<240)continue
-    trees.push([x,at(a,x),species(z,trees),200+rand()*186,rand()<.5?-1:1])
+   for(let u=-80;u<end+640;){
+    const count=zone(u)===0||zone(u)===3?3:2
+    for(let i=0;i<count;i++){
+     const x=u,a=base(x)
+     u+=57+rand()*74
+     if(x<a[0]||a[3]==='ice'||Math.abs(x-sites.wall)<382||
+       [...fires,...caves,...spikes,sites.fox].some(k=>Math.abs(k-x)<77)||
+       between(x,6550,8160)&&rand()<.58)continue
+     const id=species(x,trees)
+     trees.push([x,at(a,x),id,(i?168:263)+rand()*109,1])
+    }
+    u+=35+rand()*(u>14500?235:92)
    }
-   for(let x=-130;x<end*.55+740;x+=35+rand()*64)distant.push([x,104+rand()*133,species(0,distant)])
+   for(let x=-130;x<end*.55+740;x+=48+rand()*77)
+    distant.push([x,106+rand()*144,species(x,distant,true)])
   })().catch(e=>{pending=null;throw e})
   return pending
  }
@@ -999,8 +1012,66 @@ window.frostVII=(()=>{
   g.addColorStop(0,color);g.addColorStop(1,'#b1daff00')
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
+ function exposure(r){
+  return (.16+.7*between(r.x,3220,6200,450)+.55*between(r.x,8040,9320,440)+.74*mix(13250,16350,r.x))*(1-.83*(r.fire||r.shelter?1:0))
+ }
+ function spindrift(r,inView){
+  const wind=exposure(r)*(.54+.46*S(.96*r.time))
+  c.save()
+  c.lineCap='round'
+  for(let i=0;i<24&&wind>.09;i++){
+   const u=r.cam+(i*137+7000000-r.breeze*98)%720-32
+   if(u<base(u)[0])continue
+   const y=lip(u)-6-(i%6)*2+3*S(i+r.time*3)
+   c.globalAlpha=wind*(.19+.13*S(i+4*r.time))
+   c.strokeStyle='#f6ffff';c.lineWidth=1+i%3
+   c.beginPath();c.moveTo(u,y);c.quadraticCurveTo(u+14,y-3,u+31*wind,y-1);c.stroke()
+  }
+  c.restore()
+  // Wind shakes powder off the outer branches in brief, staggered bursts.
+  for(const [u,v,id,h] of trees){
+   const t=(r.time+u)%9
+   if(t>1.3||!inView(u,90))continue
+   c.save();c.globalAlpha=.72*(1-t/1.3)
+   for(let j=0;j<9;j++)oval(u+h*.09-14*t+7*S(j*8),v-h*.51+47*t*t+j*2,1.3+j%2,1.1,'#fafcff')
+   c.restore()
+  }
+ }
+ function wildlife(r,inView){
+  for(const x of [344,2282,4175,5750,9760,12920,15590]){
+   if(!inView(x,310))continue
+   const t=(r.time+x)%15
+   if(t<5)for(let i=0;i<3;i++){
+    const u=x-203+t*85-i*21,v=lip(x)-110-13*i-32*S(t*.6+i*.4)
+    const dy=5*S(t*15+i)
+    c.beginPath();c.moveTo(u-7,v+dy);c.quadraticCurveTo(u-3,v-3,u,v)
+    c.quadraticCurveTo(u+2,v-3,u+6,v+dy);c.strokeStyle='#344364';c.lineWidth=1.5;c.stroke()
+   }
+  }
+ }
+ function frostEdge(r,inView){
+  for(const u of [743,2080,2998,6372,9710,10819,12890,14549,15598]){
+   if(!inView(u))continue
+   for(let j=0;j<4;j++)for(let i=0;i<3;i++){
+    const x=u+j*19+(i===2?0:7),y=lip(x)+6+2*S(j)+i*2
+    oval(x,y+1,2.4,1.25,'#effaff');oval(x,y,2,1,'#6984a6b0')
+   }
+  }
+  for(const [u,d] of iceEdges){
+   if(!inView(u,220))continue
+   const k=R(u/10)%3,anchor=u-d*29,h=27+8*k
+   paint(art['verge'+(u>=14500?4:k)],anchor,lip(anchor)+7,h)
+  }
+  for(const u of [3280,4040,4700,5200,6035,8644,14902,15283]){
+   if(!inView(u,100))continue
+   c.save();c.translate(u,lip(u));c.rotate(Math.atan(base(u)[4]||0))
+   c.globalAlpha=.31+.16*S(r.time*1.6+u)
+   for(let i=0;i<4;i++)oval(5*S(i)+2*S(i+r.time),3+i*2,38-i*7,.65,'#fffada')
+   c.restore()
+  }
+ }
  function flakes(r,near){
-  const density=.18+.24*between(r.x,6600,11200,900)+.54*mix(12880,16200,r.x)+r.wind*.32
+  const density=.13+.46*exposure(r)+.14*between(r.x,6600,11200,900)+r.wind*.24
   const size=near?2.3:1.15,n=(near?65:108)*density
   c.fillStyle=near?'#f8fcffcc':'#dff3ffc2'
   for(let i=0;i<n;i++){
@@ -1036,51 +1107,80 @@ window.frostVII=(()=>{
    return q
   }
   const q=layer(bottom-top+254),front=snow?layer(bottom-top+30):null
-  // Continuous granite below the banks. A serrated diagonal boundary
-  // runs down into the ice beneath each lip, independent of sprite edges.
+  // Distances are measured into each ice field. A short isthmus
+  // has two independent banks. Neither shore owns the other side.
+  const shore=x=>Math.min(...iceEdges.map(([u])=>Math.abs(x-u)))
+  const intact=x=>x>=0&&x>=base(x)[0]
+  const edge=x=>lip(x)-1.4+(base(x)[3]==='ice'?.42:1.04)*S(.087*x)+.33*S(.35*x)
   function strata(lake){
    q.save();q.beginPath()
-   for(let x=left;x<right;x++){
-    const a=base(x)
-    if(x<a[0])continue
-    const y=lip(x)
-    let wet=a[3]==='ice',start=0,stop=260
-    for(const [u,d] of iceEdges){
-     const dist=(x-u)*d
-     if(Math.abs(dist)>175)continue
-     const bank=dist+11*S(x*.09)+4*S(x*.29)
-     start=clamp(245-bank*1.72,0,260)
-     wet=true
-     break
-    }
-    if(!wet&&lake)continue
-    const h=y-2+(wet?.6:1.55)*S(x*.067)+.65*S(x*.25)
-    if(!lake)q.rect(x,h,1,stop+4)
-    else if(start<stop)q.rect(x,h,1,stop-start)
-   }
-   q.clip()
-   // World-locked texture strips wrap at mirrored source edges.
-   const img=art.stone,w=1024
+   const visible=u=>intact(u)&&(!lake||base(u)[3]==='ice')
+   let paths=0
    for(let x=left;x<right;){
-    const u=((x%w)+w)%w,n=Math.min(6,w-u,right-x)
+    if(!visible(x)){x++;continue}
+    const start=x
+    paths++;q.moveTo(x,edge(x))
+    while(x<right&&visible(x)) {x++;q.lineTo(x,edge(x))}
+    for(let i=x;i>=start;i--){
+     const d=shore(i)
+     const h=lake?Math.min(262,3+d*(1.38+.16*S(.08*i))+(6*S(.17*i)+3*S(.49*i))*mix(0,40,d)):262
+     q.lineTo(i,edge(i)+h)
+    }
+    q.closePath()
+   }
+   if(!paths){q.restore();return}
+   q.clip()
+   // World-locked strips follow the actual grade. A continuous warp
+   // breaks up repetitions without stretching either lip of a crevasse.
+   const img=art.stone,w=1016
+   q.fillStyle=lake?'#497fa5':'#374565';q.fillRect(left,top,right-left,bottom-top+254)
+   for(let x=left;x<right;){
+    const u=((x%w)+w)%w,n=Math.min(4,w-u,right-x)
     const mirror=Math.floor(x/w)&1
     const y=lip(x),dy=(lip(x+n)-y)/n
-    q.save();q.translate(x,y-6);q.transform(1,dy,0,1,0,0)
+    const inset=lake?0:8+6*S(x*.016)+2*S(x*.057)
+    q.save();q.translate(x,y-5-inset);q.transform(1,dy,0,1,0,0)
     if(mirror){q.translate(n,0);q.scale(-1,1)}
-    q.drawImage(img,(mirror?w-u-n:u)*img.width/w,lake?449:1,(n+.5)*img.width/w,436,0,0,n+.5,252)
+    q.drawImage(img,(mirror?w-u-n:u)*img.width/w,lake?449:1,n*img.width/w,436,-.12,0,n+.24,258)
     q.restore();x+=n
+   }
+   if(lake){
+    for(let k=Math.floor((left-90)/51);k*51<right+80;k++){
+     const x=k*51+14*S(k*3),y=lip(x)
+     const glow=q.createRadialGradient(x,y+21,0,x,y+21,77)
+     glow.addColorStop(0,k%3?'#d9faff49':'#23579550');glow.addColorStop(1,'#a8f4ff00')
+     q.fillStyle=glow;q.fillRect(x-77,y-56,154,154)
+     q.fillStyle='#defbff99'
+     for(let i=0;i<8;i++){
+      q.beginPath();q.arc(x+5*S(i+k),y+32+7*i+17*S(k),.5+.32*(i%4),0,7);q.fill()
+     }
+     if(k%2){
+      q.beginPath();q.moveTo(x,y+4);q.lineTo(x-11,y+17);q.lineTo(x+2,y+20)
+      q.lineTo(x+24*S(k),y+51);q.lineTo(x+39*S(k),y+72)
+      q.strokeStyle='#ccffff98';q.lineWidth=.85;q.stroke()
+     }
+    }
+   }
+   // A narrow rim and a band of wind-deposited powder at the waterline.
+   for(let x=left;x<right;x++){
+    const y=edge(x)
+    q.fillStyle=lake?'#ecffffce':'#fff9eacd';q.fillRect(x,y,1,1.45)
+    if(lake){
+     q.fillStyle='#eff6ff9e'
+     q.fillRect(x,y,1,(1-mix(0,54,shore(x)))*(8+4*S(x*.27)+2*S(x*.7)))
+    }
    }
    q.restore()
   }
   strata(false);strata(true)
   if(front){
-   const rim=u=>lip(u)-depth(u,base(u))*(25+3*S(.12*u)+1.4*S(.44*u))
+   const rim=u=>lip(u)-depth(u,base(u))*(24+5*S(.023*u)+2*S(.12*u)+1.25*S(.44*u))
    front.beginPath()
    for(let u=left;u<=right;u++){
     const y=rim(u)
     if(u===left)front.moveTo(u,y);else front.lineTo(u,y)
    }
-   for(let u=right;u>=left;u--)front.lineTo(u,lip(u)+14*depth(u,base(u)))
+   for(let u=right;u>=left;u--)front.lineTo(u,lip(u)+(17+6*S(u*.042))*depth(u,base(u)))
    front.closePath();front.clip()
    const img=art.powder,unit=768
    for(let x=left;x<right;){
@@ -1108,16 +1208,62 @@ window.frostVII=(()=>{
    if(img)c.drawImage(img,4,0,length224*2+1,img.height,part.left+2,part.top,length224+.5,img.height/2)
   }
  }
+ // Solid granite behind the lower trail. Only the snow cornice is walkable.
+ // Cache the outcrop, never the moving characters or their shadows.
+ const shelves=new Map()
+ function shelf(a,b,v){
+  if(!shelves.has(a)){
+   if(shelves.size>=10)shelves.delete(shelves.keys().next().value)
+   const w=b-a,h=Math.max(42,...Array.from({length:w+1},(_,i)=>lip(a+i)-v+31))
+   const el=document.createElement('canvas')
+   el.width=2*(w+96);el.height=Math.ceil(h+4)*2
+   const q=el.getContext('2d')
+   q.scale(2,2);q.translate(48,4)
+   const side=(y,d)=>d*(mix(0,58,y)*(23+9*S(a+d*y*.087)+6*S(.31*y)+2*S(y)))
+   q.beginPath()
+   for(let i=0;i<=w;i++)q.lineTo(i,.8*S(.16*(i+a))+.48*S(i*.43))
+   for(let y=0;y<h;y+=2)q.lineTo(w+side(y,1),y)
+   for(let y=h;y>=0;y-=2)q.lineTo(side(y,-1),y)
+   q.closePath();q.clip()
+   const rock=art.stone,ox=90+(a*13%540)
+   q.fillStyle='#30435d';q.fillRect(-48,-2,w+96,h+4)
+   for(let j=0;j<h;j+=156){
+    q.drawImage(rock,(ox+j)%580,139,(w+96)*1.75,300,-48,j,w+96,158)
+   }
+   const img=art['fall'+(a>=10990?(a%3?3:2):a>=6500&&a<9000?1:2)]
+   const hh=(w+88)*img.height/img.width
+   // Bury the base of each rock face in the granite.
+   if(hh*.64>154)q.drawImage(img,-44,-hh*.36,w+88,hh)
+   else q.drawImage(img,-44,-hh*.25,w+88,hh)
+   const shade=q.createLinearGradient(0,10,0,h)
+   shade.addColorStop(0,'#21355b66');shade.addColorStop(1,'#7795bb88')
+   q.fillStyle=shade;q.fillRect(-48,0,w+96,h)
+   // Individually broken overhangs along the exact one-way collision edge.
+   q.beginPath()
+   for(let i=-48;i<=w+48;i++)q.lineTo(i,15+3*S(i*.24)+4*S((i+a)*.07)+2*S(i*.62))
+   q.lineTo(w+48,-3);q.lineTo(-48,-3);q.closePath()
+   q.strokeStyle='#223457bc';q.lineWidth=4;q.stroke();q.clip()
+   q.drawImage(rock,ox,8,(w+96)*1.8,53,-48,-2,w+96,30)
+   q.fillStyle='#fffbecb5';q.fillRect(0,-1,w,2.4)
+   shelves.set(a,el)
+  }
+  const el=shelves.get(a)
+  c.drawImage(el,a-48,v-4,el.width/2,el.height/2)
+ }
  const spoorTrail=[[16056,0,107],[16226,1,119],[16399,0,111],[16546,1,125],[16708,0,118],[16865,1,108]]
  function land(r){
   const x=r.cam,y=r.top,ice=between(r.x,3100,6400,410)
-  c.drawImage(art.sky,-158*x/end,-21-(y+248)*.027,800,400)
+  const rise=mix(9100,16600,x),sw=804+rise*216
+  c.drawImage(art.sky,-158*x/end-rise*96,-21-(y+248)*.027-rise*24,sw,sw/2)
   const offset=x+320-sites.wall
   const opening=1-mix(235,604,Math.abs(offset))
   // The rock faces are behind the tree line and anchored below the lowest ledge.
-  for(const [u,v,h,id] of [[6880,76,480,0],[7780,-92,620,0],[8920,-28,454,1],[10340,-89,357,1],[11902,-167,449,2],[15660,-173,495,0]]){
+  for(const [u,h,id] of [[1680,292,2],[6450,363,1],[7040,532,0],[7740,527,1],
+    [8530,565,2],[9180,418,1],[10220,383,2],[11870,435,3],[13180,401,3],[15890,449,1]]){
    const dx=320+(u-x-320)*.86
-   if(dx>-h*.62&&dx<640+h*.62)paint(art['crag'+id],dx,v-y,h)
+   if(dx< -h||dx>640+h)continue
+   const foot=lip(u)+h*.19
+   paint(art['fall'+id],dx,foot-y,h)
   }
   if(opening>0){
    // A continuous valley from sky to forest floor, well beyond both screen edges.
@@ -1128,13 +1274,12 @@ window.frostVII=(()=>{
    if(top>0)c.drawImage(art.rampart,0,0,art.rampart.width,8,left,0,w,top+.4)
    c.restore()
   }
-  c.globalAlpha=.78-.64*ice
   for(const [u,h,id] of distant){
    const dx=u-x*.55
-   if(dx< -90||dx>730)continue
+   if(dx< -145||dx>785)continue
    const margin=Math.abs(u-(sites.wall-320)*.55-320)
    c.globalAlpha=(.78-.64*ice)*(1-opening*(1-mix(90,222,margin)))
-   paint(art['tree'+id],dx,257+15*S(u)-.035*(y+248),h)
+   paint(art['tree'+id],dx,298+19*S(u*.037)-.12*(y+248),h)
   }
   c.globalAlpha=1
   const tint=c.createLinearGradient(0,20,0,295)
@@ -1143,49 +1288,42 @@ window.frostVII=(()=>{
   flakes(r,false)
   c.save();c.translate(-x,-y)
   const inView=(u,p=150)=>u>x-p&&u<x+640+p
+  wildlife(r,inView)
   for(const [u,id,h] of [[13656,10,366],[13742,1,306],[14256,9,325],[14345,2,393]])
    if(inView(u,250))paint(art['tree'+id],u,lip(u)+9,h)
   for(const [u,v,id,h,d] of trees){
-   if(!inView(u,214))continue
+   if(!inView(u,h*.5*art['tree'+id].width/art['tree'+id].height+12))continue
    paint(art['tree'+id],u,v+14,h,d,S(u+r.time*1.7)*.006*r.wind)
   }
-  for(const u of [6690,9460,15850])if(inView(u))paint(art.tree4,u,at(base(u),u)+87,382)
-  for(const u of caves)if(u!==10460&&inView(u,210))paint(art.tree5,u,at(base(u),u)+6,279,u===sites.glade?-1:1)
+  for(const [i,u] of caves.entries())if(u!==10460&&inView(u,312))
+   paint([art.tree5,art.fall2,art.fall1,null,art.fall3][i],u,lip(u)+23,[261,169,318,0,292][i])
   if(inView(sites.fox,255))paint(art.crag3,sites.fox,-169,241)
   if(inView(10410,290)){paint(art.tree5,10410,lip(10410)+12,385);haze(10410,-210,148,'#67deff8c')}
   for(const [u,id,h] of [[443,2,67],[2175,3,111],[2715,2,60],[6640,3,84],[7380,2,98],[9750,3,120],[11050,2,80],[12754,3,76],[14170,2,83],[15465,3,109],[16525,2,86]])
    if(inView(u,230))paint(art['shore'+id],u,lip(u)+11,h,u%2?-1:1)
 
-  for(const u of [810,1980,2910,6410,10120,11120,12298,13210,14790,16280])
-   if(inView(u))paint(art.bank1,u,at(base(u),u)+6,61+17*S(u),u%3?1:-1)
+  for(const [u,id,h] of [[235,3,44],[830,2,49],[1450,4,43],[2044,3,36],[2910,2,59],
+   [4250,1,44],[6440,2,57],[7210,4,53],[8080,3,36],[9300,5,72],[9890,4,53],[10298,5,71],
+   [10933,3,48],[11735,4,73],[12227,5,54],[12712,2,43],[13176,4,67],[13611,5,50],
+   [14250,4,47],[15444,5,69],[15905,4,60],[16460,5,53]])
+   if(inView(u,174))paint(art['verge'+id],u,lip(u)+h*.19,h,1,id===3?.009*S(1.7*r.time):0)
   // Overhanging branches are rooted in the bank behind the trail.
   for(const [i,u] of spikes.entries())if(inView(u,220)){
    const d=i%2?1:-1,anchor=u+32*d
    paint(art['tree'+[3,10,2,8][i%4]],anchor,lip(anchor)+9,268+17*S(u),d)
   }
   // The ledges sit against rock or fallen timber behind the lower path.
-  for(const [a,b,v] of ledges)if(inView((a+b)/2,v<=-439?675:(b-a)/2+80)){
-   const mid=(a+b)/2,w=b-a,baseY=lip(mid)
-   const shelf=a%3||a===11805?art.bank2:art.shore2
-   const h=w*shelf.height/shelf.width
-   if(baseY-v>h*.64&&baseY-v>51){
-    const height=baseY-v+30
-    paint(art.crag0,mid,baseY+19,height,a%2?-1:1)
-   }
+  for(const [a,b,v] of ledges)if(inView((a+b)/2,v===fireTop||v===caveY?350:(b-a)/2+48)){
+   const mid=(a+b)/2
    if(v===fireTop||v===caveY){
     const warm=v===fireTop
     paint(art[warm?'alcove1':'alcove0'],mid,v+18,249)
     if(warm)haze(sites.glade,v-42,121,'#ffc05666')
    }
-   paint(shelf,mid,v+h*(shelf===art.bank2?.92:.78),h,a%2?1:-1)
+   shelf(a,b,v)
   }
   relief(x,'bed')
-  for(const [u,d] of iceEdges)if(inView(u,190)){
-   if(u===15390)continue // the continuous snow lip already covers this seam
-   const h=35+13*(1+S(u*.045))
-   paint(art.shore1,u-17*d,lip(u)+14,h,d)
-   paint(art.bank7,u+41*d,lip(u+41*d)+6,21+6*S(u),-d)
-  }
+  frostEdge(r,inView)
   terrainB(r,inView,false)
   // Press the alternating prints into the walking plane before drawing the party.
   if(inView(16300,470))for(const [u,foot,w] of spoorTrail){
@@ -1221,6 +1359,7 @@ window.frostVII=(()=>{
   if(inView(sites.fox,390))drawFox(r)
   terrainB(r,inView,true)
   relief(x,'snow')
+  spindrift(r,inView)
   for(const [u,v,d,slide,amount] of r.prints)if(amount>.34&&inView(u,35)){
    const h=v-amount*17
    oval(u,h,7,2.4,'#516caa94');oval(u,h+2,6,1,'#eefaffaa')
@@ -1228,6 +1367,11 @@ window.frostVII=(()=>{
   for(const d of r.dust)oval(d.x,d.y,d.ice?3.5:2,2,d.ice?'#83e3ff':'#fff')
   c.restore()
   c.fillStyle='rgba(16,25,72,'+(.23*between(r.x,9850,13260,600))+')';c.fillRect(0,0,640,360)
+  // Fast near bank below the traversable contour. No foreground over hazards.
+  for(const [u,id,h] of [[496,3,55],[2480,2,68],[3180,0,54],[5390,1,45],[9720,2,51],[12735,4,53],[15630,5,61]]){
+   const dx=320+1.14*(u-x-320)
+   if(dx>-170&&dx<810)paint(art['verge'+id],dx,lip(u)-y+h+54,h)
+  }
   flakes(r,true)
  }
  function fire(r,x,y){
