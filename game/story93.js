@@ -118,11 +118,16 @@ function roar93(){
  let o=ctx.createBufferSource();o.buffer=b;voice(o,3.8,.051)}
 let feastV
 let barrelArt
+function prepareBarrel(){
+ const batch=barrelArt={images:[]}
+ Promise.all([1,2,3,4,5].map(i=>{
+  const img=new Image(),path='art/feast/barrel'+i+'.webp'
+  batch.images.push(img)
+  img.src=path+'?v='+window.pagesVersions[path][0]
+  return img.decode()
+ })).then(()=>batch.ready=true,()=>batch.failed=true)
+}
 function warmFeast(){
- if(!barrelArt){
-  barrelArt=new Image()
-  barrelArt.src='art/feast/forbidden.png?v='+window.pagesVersions['art/feast/forbidden.png'][0]
- }
  if(!feastV)feastV=createFeast204a(canvas,(event,id)=>{
   if(scene!=='interlude')return
   if(event==='phrase'&&!rehearsal){
@@ -133,10 +138,20 @@ function warmFeast(){
   if(event==='duet'&&!rehearsal&&!db.meta.achievements.includes('duet')){
    db.meta.achievements.push('duet');save();return true
   }
+  if(event==='line'){
+   // Reuse the game's idle music element for the first illustrated shot.
+   if(db.volume&&music.getAttribute('src')!==url('chapter_01'))cue('chapter_01')
+   say([[id.who.toUpperCase(),id.words]],id.done);return}
+  if(event==='reload'){if(barrelArt.failed)prepareBarrel();return}
+  if(event==='advance'){
+   if(speech){advance();return true}
+  }
   if(event==='pause')pause()
   if(event==='purr')rumble91(1.2)
   if(event==='star'){
+   if(!barrelArt.ready)return barrelArt.failed?'retry':false
    // Paint before the browser composites the newly uncovered canvas.
+   if(music.getAttribute('src')===url('chapter_01')&&!music.error&&music.paused&&music.currentTime===0)track='chapter_01'
    go('forbidden')
    c.save();c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0)
    drawV93();c.restore()
@@ -145,7 +160,9 @@ function warmFeast(){
  return feastV
 }
 function feast204(){
+ if(!warmFeast().ready){go('fifth');age=3;return}
  go('interlude')
+ if(!barrelArt||barrelArt.failed)prepareBarrel()
  music.pause();setLevel(0);track=''
  warmFeast().begin(db.volume/10,db.rhythmLag||0,touch)
 }
@@ -154,9 +171,9 @@ function tickV93(dt){
  if(scene==='fifth'){
  if(beat(.88))rumble91(1.43)
  if(beat(2.12))say([['ФЕОФАН','А сперва Косолапого накормим. Вишь, как живот урчит!']],()=>{})
- if(age>2.95)feast204()}
+ if(age>2.95&&feastV.ready)feast204()}
  if(scene!=='forbidden')return
- if(!barrelArt?.naturalWidth){age=0;return}
+ if(!barrelArt?.ready){age=0;return}
  if(beat(2.45))say([['НИКОДИМ','Феофан... А где бочка-то особенная?'],['ФЕОФАН','Какая бочка?'],['НИКОДИМ','Та самая!'],['ФЕОФАН','Ох...']],()=>{})
  if(beat(3.43))say([['НИКОДИМ','Косолапый! Эту не трожь!']],()=>{})
  if(beat(4.64))audio()
@@ -164,33 +181,63 @@ function tickV93(dt){
  if(beat(8.61)){roar93();noise(.48,1.66,.038)
  for(let n of [119,61,125])sfx(n,2.1,n*.55,'sawtooth',.012)}
  if(beat(9.03)){noise(.37,.95,.055);sfx(107,1.4,32,'triangle',.065)}
- if(beat(9.95))say([['НИКОДИМ','Держись, Феофанушка!']],()=>{})
- if(age>11.26){
+ if(beat(10.24))say([['НИКОДИМ','Держись, Феофанушка!']],()=>{})
+ if(age>=12.85){
   const award=!rehearsal&&!db.meta.discs.includes(bearDisc204[0])
   if(!rehearsal)db.complete5=true
   startVI(award)
  }}
 function barrelPanels(){
- const cuts=[0,1.26,2.38,2.91,4.64,6.42,7.12,8.61,9.82,11.27]
+ const cuts=[0,1.26,2.38,2.91,4.64,6.06,6.87,7.99,9.03,11.31,12.85]
  let i=0
- while(i<8&&age>=cuts[i+1])i++
- const u=clamp((age-cuts[i])/(cuts[i+1]-cuts[i]),0,1)
- const w=barrelArt.naturalWidth/3,h=barrelArt.naturalHeight/3
- const zoom=reduce?0:(i===7?1-u:u)*.048
- c.save();c.imageSmoothingEnabled=true
- c.drawImage(barrelArt,w*(i%3)+4,h*Math.floor(i/3)+4,w-8,h-8,-320*zoom,-180*zoom,640*(1+zoom),360*(1+zoom))
- if(i===7&&!reduce&&u<.12){c.globalAlpha=.6*(1-u/.12);rect(0,0,640,360,'#efffea')}
- if(age>10.63){c.globalAlpha=ease85((age-10.63)/.63);rect(0,0,640,360,'#100923')}
+ while(i<9&&age>=cuts[i+1])i++
+ const u=ease85(clamp((age-cuts[i])/(cuts[i+1]-cuts[i]),0,1))
+ const img=barrelArt.images[i>>1],h=img.naturalHeight/2
+ const impact=age-8.61
+ const shake=reduce||impact<0?0:Math.max(0,1-impact/1.05)*4
+ const zoom=reduce?0:.026+(i===8?1-u:u)*.048
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ c.translate(-320*zoom+shake*Math.sin(impact*91),-180*zoom+shake*Math.sin(impact*124))
+ c.scale(1+zoom,1+zoom)
+ // Start low on the rim, then travel up the muzzle to reveal the eyes.
+ // Use a single native crop, so face, fur and barrel never separate.
+ const rise=i===6&&!reduce?1-ease85(clamp((age-6.87)/.87,0,1)):0
+ const width=(img.naturalWidth-14)*(1-.34*rise),height=width*9/16
+ c.drawImage(img,(img.naturalWidth-width)/2,h*(i%2+1)-4-height,width,height,0,0,640,360)
+ if(i>=6&&i<=8){
+  const power=i===6?ease85(clamp((age-7.64)/.35,0,1)):1
+  const lift=i===6?-251*.34*rise/(1-.34*rise):0
+  c.save();c.globalCompositeOperation='lighter'
+  for(const [x,y] of i===6?[[278,109],[366,109]]:i===7?[[196,130],[443,130]]:[[350,69],[403,74]]){
+   const radius=(i===7?86:39)*(1+power*.22)
+   const light=c.createRadialGradient(x,y+lift,0,x,y+lift,radius)
+   light.addColorStop(0,'#e4ffb2');light.addColorStop(.24,'#61ff17aa');light.addColorStop(1,'#27ff0000')
+   c.globalAlpha=power*(i===7?.44:.87)
+   c.fillStyle=light;c.fillRect(x-radius,y+lift-radius,2*radius,2*radius)
+  }
+  c.restore()
+ }
+ if(impact>=0&&impact<.29&&!reduce){
+  c.save();c.globalAlpha=1-impact/.29
+  c.strokeStyle='#efffff';c.shadowColor='#69d9ff';c.shadowBlur=14;c.lineWidth=3
+  c.beginPath()
+  for(const [x,y] of [[487,-5],[441,43],[456,39],[420,89],[434,83],[403,150],[417,133],[379,216]])c.lineTo(x,y)
+  c.stroke();c.globalAlpha*=.74;rect(0,0,640,360,'#efffea');c.restore()
+ }
+ if(age>12.22){c.globalAlpha=ease85((age-12.22)/.63);rect(0,0,640,360,'#100923')}
  c.restore()
 }
 function drawV93(){
- if(scene==='fifth')return storyDrawIV(false)
- if(scene==='forbidden'&&barrelArt?.naturalWidth)return barrelPanels()
- rect(0,0,640,360,'#101912')
- if(scene==='forbidden'){
-  if(barrelArt?.complete)button('Загрузить заставку',320,186,225,44,()=>{barrelArt=null;warmFeast()})
-  else label('Загружаем заставку…',320,184,15)
- }
+ if(scene==='fifth'){
+  storyDrawIV(false)
+  if(age>2.95&&!feastV.ready&&!paused){
+   box(140,268,360,56)
+   if(feastV.failed)button('Повторить загрузку',320,296,260,36,feastV.retry)
+   else if(feastV.audio.readyState<3&&feastV.audio.networkState===1)
+    button('Коснитесь для звука',320,296,260,36,()=>feastV.audio.load())
+   else label('Готовим поляну…',320,296,16)
+  }
+ }else if(scene==='forbidden'&&barrelArt?.ready)barrelPanels()
 }
 function talk93(x,y,h,d=1,force=null){
  let a=speech?.lines[0],speaking=a?.[0]==='ФЕОФАН',i=0

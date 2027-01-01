@@ -76,8 +76,8 @@ window.pagesVersions={
   34787
  ],
  "story93.js": [
-  "1212715daff47649433d",
-  9403
+  "bea7247b4e17dcefe380",
+  11738
  ],
  "stage94.js": [
   "96ae3d67c3b98fd3c2c8",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "59834f5eef32f2274aeb",
-  36736
+  "2c64d6dc64029502f509",
+  37373
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -116,12 +116,12 @@ window.pagesVersions={
   3025
  ],
  "bear20.js": [
-  "d75bcfc967753560130d",
-  27893
+  "ef9f12da23ebe396659b",
+  28663
  ],
  "game.js": [
-  "8d3df507c49a5e209b9e",
-  47584
+  "d521d478e4c70df7711e",
+  47638
  ],
  "drift.js": [
   "3cc758d68bede98c72bd",
@@ -282,6 +282,26 @@ window.pagesVersions={
  "art/drift/trunks.png": [
   "02cab187c89260ec2c53",
   3195621
+ ],
+ "art/feast/barrel1.webp": [
+  "e0cb7a958301b18446e0",
+  588606
+ ],
+ "art/feast/barrel2.webp": [
+  "9fcbb6418436dbe7e729",
+  583358
+ ],
+ "art/feast/barrel3.webp": [
+  "a96d42e27a22eba3da34",
+  591306
+ ],
+ "art/feast/barrel4.webp": [
+  "0c46bd3f5baf39ba35e5",
+  500130
+ ],
+ "art/feast/barrel5.webp": [
+  "39c201f89f04d33578d1",
+  633096
  ],
  "art/feast/barrels.png": [
   "0a3ee66ed1b6da2a3329",

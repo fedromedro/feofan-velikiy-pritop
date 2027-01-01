@@ -34,11 +34,9 @@ h2{font:bold 2.7cqw Georgia,serif;width:51%;position:absolute;top:-11%;left:24.5
 .cel{position:absolute;contain:layout paint;will-change:transform;background-repeat:no-repeat;filter:drop-shadow(0 .22cqw .15cqw #26120576)}
 #look,.watching #owl,.watching #blink{visibility:hidden}
 .watching #look{visibility:visible}
-#dialogue{position:absolute;bottom:3%;left:10%;width:80%;background:linear-gradient(170deg,#361e14f7,#1d100ef5);border:.22cqw solid #d8a456;box-shadow:0 0 0 .32cqw #291109,inset 0 0 0 .35cqw #592d17;border-radius:1cqw;text-align:center;padding:1.1cqw 2cqw;font:600 2.1cqw/1.3 Georgia;color:#fff4d2}
-#dialogue strong{display:block;color:#ffce6c;font-size:.84em;letter-spacing:.08em}
 #glade img[hidden], [hidden]{display:none!important}
 
-:host{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;color:#ffefbd;z-index:2;user-select:none;touch-action:none;font-family:Georgia,serif}
+:host{background:#1b191d;display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;color:#ffefbd;z-index:2;user-select:none;touch-action:none;font-family:Georgia,serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 main,section{position:absolute;inset:0;overflow:hidden}
@@ -75,7 +73,6 @@ aside,#meter{transition:opacity .85s}
 <canvas id="lane"></canvas>
 <div id="pads"><button data-k="L">←</button><button data-k="U">↑</button><button data-k="D">↓</button><button data-k="R">→</button></div>
 <div id="score"></div></aside>
-<div id="dialogue" hidden><strong id="who"></strong><span id="words"></span></div>
 <div id="summary" hidden><div id="grade"></div><div id="prize"></div><button id="again">Повторить · Enter</button></div>
 <button id="pause" aria-label="Пауза">Ⅱ</button>
 <canvas hidden id="veil"></canvas></section></main>`
@@ -145,7 +142,7 @@ const textures={}
 // HTTP launcher uses no-store. Decode and paint the very same blob.
 // Bounded to the chapter's shared atlas set, including subsequent replays.
 async function texture(key){
-  if(textures[key]?.naturalWidth)return
+  if(textures[key]?.naturalWidth)return textures[key].decode()
   const img=textures[key]=new Image()
   let src=asset(key)
   if(location.protocol.startsWith('http')){
@@ -306,15 +303,13 @@ const rim=chest.cloneNode()
 rim.id='rim'
 rim.style.clipPath='polygon(0 41%,29% 56%,100% 47%,100% 100%,0 100%)'
 $('star').before(chest,cub,rim)
-let storyTime,lastTime,lineNumber,purred
+$('nik').before($('crate'))
+let storyTime,lastTime,lineNumber,purred,waiting
 function restore(){
- storyTime=0;lastTime=null;lineNumber=-2;purred=false
- $('dialogue').onclick=null
- $('dialogue').style.pointerEvents='none'
+ waiting=false;storyTime=0;lastTime=null;lineNumber=-2;purred=false
  $('monk').style.rotate=$('nik').style.rotate=''
- lid.hidden=chest.hidden=rim.hidden=cub.hidden=$('dialogue').hidden=true
+ lid.hidden=chest.hidden=rim.hidden=cub.hidden=true
  $('closed').hidden=$('bear').hidden=false
- glade.style.opacity=''
 
 }
 const ramp=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))
@@ -323,19 +318,26 @@ function conversation(t){
  const [start,speaker,words]=lines[j]||[0,'','']
  if(j!==lineNumber){
   lineNumber=j
-  write('who',speaker);write('words',words)
-  $('dialogue').hidden=!speaker
+  if(speaker){
+   waiting=true
+   signal('line',{who:speaker,words,done:()=>waiting=false})
+  }
  }
  if(!purred&&t>=3.65){purred=true;signal('purr')}
  const dt=t-start
- const gesture=dt<.24?4:dt<.61?5:dt<1.17?4:3
- monk('strum',speaker==='Феофан'?gesture:3)
- host('host',t<1.6?[0,3,4,4,3,0][Math.floor(t*3.75)]:
-   speaker==='Никодим'&&dt<1.6?[1,2,1,0][Math.floor(dt*2.5)]:0)
- for(const [id,person] of [['monk','Феофан'],['nik','Никодим']]){
-  const el=$(id)
-  el.style.transformOrigin='50% 95%'
-  el.style.rotate=(person===speaker?1.4*Math.sin(dt*5):.55*Math.sin(t*2))+'deg'
+ // Seated poses, keyed to the sense of each line. Keep the listener still.
+ const gestures=[
+  [3,4,5,4,3],[],[6,0,2,0,6],[3,4,8,4,3],
+  [6,0,1,0,6],[3,8,4,8,3],[6,7,7,6,6],[3,4,5,4,3]
+ ]
+ const pose=gestures[j]?.[Math.min(4,Math.floor(dt*3))]
+ const f=speaker==='Феофан',n=speaker==='Никодим'
+ monk('strum',f?pose:3)
+ host('host',t<1.6?[0,3,4,4,3,0][Math.floor(t*3.75)]:n?pose:6)
+ const nod=Math.sin(Math.min(1,dt/1.6)*Math.PI)
+ for(const [id,angle] of [['monk',f?3*nod:.44*Math.sin(t*2)],['nik',n?-4*nod:-.65*Math.sin(t*1.6)]]){
+  $(id).style.transformOrigin='50% 95%'
+  $(id).style.rotate=angle+'deg'
  }
  glade.classList.toggle('watching',t>6&&t<12||t>17&&t<26)
  if(t<1)return
@@ -393,7 +395,6 @@ function searchPath(t){
  const rummage=Math.sin(7*t)*dive*4-12*brace*(1-dive)
  cub.style.transformOrigin='center bottom'
  cub.style.transform='translate('+x/16.72+'cqw,'+y/16.72+'cqw) rotate('+rummage+'deg) scale('+(turn*scale)+','+scale+')'
- glade.style.opacity=1-ease(29.85,30.6)
 }
 
 const lane=canvas
@@ -489,23 +490,39 @@ function frame(time){
   return
  }
  if(!run.passed)return
- if(lastTime!==null)storyTime+=(time-lastTime)/1000
+ // A slow reader can hold a cue, but cannot skip the search by tapping.
+ if(lastTime!==null){
+  storyTime+=Math.min(.1,Math.max(0,time-lastTime)/1000)
+  if(waiting)storyTime=Math.min(storyTime,3+lines[lineNumber+1][0]-.001)
+ }
  lastTime=time
  $('summary').hidden=storyTime>=3
  conversation(Math.max(0,storyTime-3))
 
- if(storyTime>=33.6){live=false;fire('star',{next:'forbidden'});signal('star')}
+ if(storyTime>=33.6){
+  storyTime=33.6
+  const status=signal('star')
+  if(status==='retry'){
+   $('summary').hidden=$('again').hidden=false
+   write('grade','Не удалось загрузить иллюстрации')
+   write('prize','');write('again','Загрузить ещё раз · Enter')
+  }else if(status!==false){live=false;fire('star',{next:'forbidden'})}
+ }
 }
 let paid=0
 function again(){
+ if(!frozen&&live&&finished&&run.passed&&storyTime>=33.6){
+  signal('reload');$('summary').hidden=true
+  return
+ }
  if(!frozen&&live&&finished&&!run.passed)begin(audio.volume,lag,main.classList.contains('touch'))
 }
 $('again').onclick=again
 function begin(volume,offset,touch){
- paid=0;$('summary').hidden=true
+ paid=0;$('summary').hidden=true;write('again','Повторить · Enter')
 
  live=true;finished=false;started=blocked=frozen=false
- audio.pause();audio.currentTime=0;audio.volume=volume
+ audio.pause();if(audio.currentTime)audio.currentTime=0;audio.volume=volume
  lag=offset
  run=new BearSession(chart,event=>{
   if(event.type==='perfect'&&signal('phrase',event.id))paid++
@@ -538,7 +555,7 @@ function key(e){
  if(!keys[e.code]&&e.code!=='Space'&&e.code!=='Escape'&&e.code!=='Enter')return false
  e.preventDefault()
  if(e.repeat||e.isComposing)return true
- if(finished&&!run.passed&&e.code==='Enter')again()
+ if(finished&&!$('again').hidden&&e.code==='Enter')again()
  else if(failed||blocked)retry()
  else if(keys[e.code])press(keys[e.code],e)
  else if(e.code!=='Enter')signal('pause')
@@ -546,6 +563,7 @@ function key(e){
 }
 $('pause').onclick=()=>signal('pause')
 main.addEventListener('pointerdown',e=>{
+ if(finished&&run.passed&&e.target.id!=='pause'&&signal('advance')){e.preventDefault();return}
  if(blocked||failed){retry();return}
  if(e.pointerType==='touch')main.classList.add('touch')
  if(e.target.dataset.k){e.preventDefault();press(e.target.dataset.k,e)}
@@ -563,17 +581,32 @@ audio.onended=()=>{
  fire('end',{hits:run.hits,meals:run.meals,full:run.meals>=12,passed:run.passed,next:run.passed?'forestDiscussion':'retry'})
 }
 audio.onerror=()=>{failed=true}
+function musicReady(){
+ if(audio.error)return Promise.reject(audio.error)
+ if(audio.readyState>=3)return Promise.resolve()
+ return new Promise((resolve,reject)=>{
+  function settle(){
+   audio.removeEventListener('canplay',settle)
+   audio.removeEventListener('error',settle)
+   if(audio.error)reject(audio.error)
+   else resolve()
+  }
+  audio.addEventListener('canplay',settle)
+  audio.addEventListener('error',settle)
+ })
+}
 function load(){
  ready=false
- // Decode the first poses before entry. Later meals and the epilogue have
- // their own lead time and cannot block the first audible beat.
- const critical=['strum','vocals','host','clap',...decor]
- if(!$('clearing').naturalWidth&&$('clearing').complete)$('clearing').src=asset('clearing')
- Promise.all([$('clearing').decode(),...critical.map(texture)]).then(()=>{
-  ready=true
-  for(const id of ['eat','pass','bites','walk','seek'])texture(id).catch(()=>{failed=true})
- }).catch(()=>{failed=true})
+ const sceneImages=Array.from(glade.querySelectorAll('img'),img=>{
+  if(img.complete&&!img.naturalWidth)img.src=img.src
+  return img.decode()
+ })
+ const atlases=[...Object.keys(sheets),'bites',...decor].map(texture)
+ Promise.allSettled([...sceneImages,...atlases,musicReady()]).then(results=>{
+  failed=results.some(r=>r.status==='rejected')||!!audio.error
+  ready=!failed
+ })
 }
 load()
-return {begin,frame,suspend,leave,key,view,audio,get ready(){return ready},get finished(){return finished}}
+return {retry,get failed(){return failed},begin,frame,suspend,leave,key,view,audio,get ready(){return ready},get finished(){return finished}}
 }

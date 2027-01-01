@@ -10,7 +10,7 @@ menu_theme = 'Kabi be ne bilo bi dramu (Version 2)'
 audio = [menu_theme,'Frog_Bass','Neon','Remeslo','chapter_01','forest06','fox_chapter','menu','ne otpuskai menya','nebo','propadom','redvid_io_giant_watermelon_roll','rider_theme','steel08','star-wars-seismic-charge','wilhelm_scream','na_dvore_16_bit','a_teper_poet_medved_16_bit']
 vinyl = ['art/vinyl/'+key+suffix+'.png' for key in ('chapter_01','Remeslo','Neon','fox_chapter','propadom','ne otpuskai menya','nebo','kaby_drama','na_dvore_16_bit','bear20','drift','zamir','shards','cold') for suffix in ('','_label')]
 versions = {}
-feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith('.png'))
+feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith(('.png','.webp')))
 drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw','paws','taiga','thicket','trunks')]
 audio.extend(['my_valim_bokom_na_medvede_16_bit','holodno_v_lesu_16_bit','zamir','shards'])
 frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock','crags','guest','ground','hands','sticks','pines','boulders','powder','skate','party','bind','rime','alcoves','little','rampart','spoor')]
@@ -18,7 +18,9 @@ for path in scripts+['drift.js','frost.js']+frost+drift+feast+['bear20.html','ar
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
     data = files[path].read_bytes()
     if not data or data.startswith(b'version https://git-lfs'): raise SystemExit(path)
-    if path in feast or path in drift or path in frost:
+    if path.endswith('.webp'):
+        if data[:4]!=b'RIFF' or data[8:12]!=b'WEBP' or len(data)!=8+int.from_bytes(data[4:8],'little'): raise SystemExit(path)
+    elif path in feast or path in drift or path in frost:
         if data[:8] != bytes.fromhex('89504e470d0a1a0a') or min(struct.unpack('>II',data[16:24])) < 16: raise SystemExit(path)
     elif path.endswith('.png'):
         w,h,n,frames = (623,623,1,[path]) if path in vinyl else sheets[path[4:-4]]

@@ -555,13 +555,17 @@ function draw(){
  if(displayDpr!==(window.devicePixelRatio||1))syncPixels()
  if(scene==='interlude'){
   buttons=[]
-  if(!paused){feastV.frame(performance.now());return}
-  // Draw the regular pause menu over the same frozen stage, in game coordinates.
+  if(!paused)feastV.frame(performance.now())
+  if(scene!=='interlude')return
+  feastV.view.hidden=!paused&&!speech
+  if(feastV.view.hidden)return
   const original=c,layer=feastV.view
   c=layer.getContext('2d')
   try{
    c.setTransform(layer.width/640,0,0,layer.height/360,0,0)
-   c.clearRect(0,0,640,360);overlay()
+   c.clearRect(0,0,640,360)
+   if(!paused){dialog();return}
+   overlay()
    if(buttons.length){
     focusIndex=clamp(focusIndex,0,buttons.length-1)
     const {x,y,w,h}=buttons[focusIndex];c.strokeStyle='#fffab0';c.lineWidth=2;c.strokeRect(x-w/2+4,y-h/2+4,w-8,h-8)
@@ -725,7 +729,7 @@ function input147(code){
  return map[code]
 }
 window.onkeydown=e=>{
- if(scene==='interlude'&&!paused&&!panel&&feastV.key(e))return
+ if(scene==='interlude'&&!paused&&!panel&&!speech&&feastV.key(e))return
  if(diary18){if(e.code==="Escape"){e.preventDefault();closeChronicle18()}return}
  if(paused&&!panel){
  const dir=pauseDirection(e)

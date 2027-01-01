@@ -57,6 +57,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.headers.get('Host') != '127.0.0.1:8000' or not (
             path == root or path == root/'index.html' or path == root/'bear20.html' or
             (path.parent == root and path.suffix == '.js') or
+            (path.parent == root/'art'/'feast' and path.name in {f'barrel{i}.webp' for i in range(1,6)}) or
             (path.is_relative_to(root/'art') and path.suffix.lower() in ('.png','.mp3'))):
             self.send_error(404)
             return
