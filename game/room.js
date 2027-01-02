@@ -212,6 +212,8 @@ const winterDisc224=record152(['holodno_v_lesu_16_bit','Холодно в лес
 
 А уж коли даже Медведь замёрз, стало быть, совсем неладное в лесу родимом творится!`],'За прохождение главы VII','Нейромонах Феофан','cold')
 records8.push(bearDisc204,driftDisc221,peace223,shards223,winterDisc224)
+// Once the approved row exists in records8, redeem earlier physical pickups.
+const ensembleRecordKey=null
 function inherit8(){
  let m=db.meta
  if(!m)return
@@ -224,6 +226,7 @@ function inherit8(){
  if(db.complete5)m.discs.push(bearDisc204[0])
  if(db.complete6)m.discs.push(driftDisc221[0])
  if((db.complete7||db.winter?.arrived)&&!m.discs.includes(winterDisc224[0]))m.discs.push(winterDisc224[0])
+ if(m.ensembleFound&&ensembleRecordKey&&records8.some(row=>row[0]===ensembleRecordKey))m.discs.push(ensembleRecordKey)
  m.discs=[...new Set(m.discs)]}
 function owned(){return records8.filter(r=>r===dramaDisc151||db.meta.discs?.includes(r[0]))}
 function closeDisc(){

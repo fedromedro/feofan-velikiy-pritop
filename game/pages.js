@@ -44,8 +44,8 @@ window.pagesVersions={
   38564
  ],
  "room.js": [
-  "89736c98a55778562b76",
-  32734
+  "ee5ad75951cf7cd72794",
+  32960
  ],
  "hearth.js": [
   "8db0d87fb629e8787c03",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "858cc4cbcf4f3c76b9f5",
-  43846
+  "decfbbc2f1379d2c95c8",
+  44423
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -147,6 +147,14 @@ window.pagesVersions={
   "ad5b8c0485bacfab3c61",
   1528326
  ],
+ "art/grove/ensemble.webp": [
+  "e8c851294e0f88b5788f",
+  1021676
+ ],
+ "art/grove/glade.webp": [
+  "4133180f756087a2fd73",
+  619018
+ ],
  "drift.js": [
   "c99b938de97e9ca284e2",
   42968
@@ -156,8 +164,8 @@ window.pagesVersions={
   110716
  ],
  "grove.js": [
-  "a479bacc90497f13c0de",
-  42454
+  "bedf9a72573c157688a1",
+  57161
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
