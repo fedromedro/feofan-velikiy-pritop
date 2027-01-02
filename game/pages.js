@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "30059844206d9d55e719",
-  43274
+  "858cc4cbcf4f3c76b9f5",
+  43846
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,8 +120,8 @@ window.pagesVersions={
   28663
  ],
  "game.js": [
-  "3b6d2ea2a6d6702871fd",
-  48428
+  "7e2b6014cafd0ee7ac08",
+  48477
  ],
  "art/grove/woods.webp": [
   "7904011050cde9dddb70",
@@ -135,6 +135,18 @@ window.pagesVersions={
   "35811e003d588450e57a",
   944682
  ],
+ "art/grove/moon.webp": [
+  "58e2d66eb241e5d26b88",
+  338092
+ ],
+ "art/grove/night.webp": [
+  "0ea3b570014f30019b53",
+  895450
+ ],
+ "art/grove/roots.webp": [
+  "ad5b8c0485bacfab3c61",
+  1528326
+ ],
  "drift.js": [
   "c99b938de97e9ca284e2",
   42968
@@ -144,8 +156,8 @@ window.pagesVersions={
   110716
  ],
  "grove.js": [
-  "a939855d20edaeda29fb",
-  24711
+  "a479bacc90497f13c0de",
+  42454
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",

@@ -729,6 +729,7 @@ function pauseDirection(e){
 // Keep physical aliases independent. Releasing W must not cancel ArrowUp.
 const held147=new Map()
 function input147(code){
+ if(scene==='grove'&&code==='KeyC')return 'dram'
  if(scene==='grove'&&code==='KeyW')return 'jump'
  if(scene==='winter'&&code==='KeyE')return 'use'
  if(code==='KeyW'&&['drift','winter','sweet','search'].includes(scene))return 'jump'
