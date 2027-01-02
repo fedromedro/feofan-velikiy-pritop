@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "77cba8e671fe75167ff2",
-  42218
+  "959d211cdf05bb76e4d6",
+  42731
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -124,12 +124,12 @@ window.pagesVersions={
   47839
  ],
  "drift.js": [
-  "be957766cc7cf98bf6ee",
-  42796
+  "c99b938de97e9ca284e2",
+  42968
  ],
  "frost.js": [
-  "9a28fe7bf066a36c6472",
-  110055
+  "6191780f2936da0eae5a",
+  110660
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",

@@ -74,8 +74,9 @@ window.courseVI=(()=>{
  function jumpAge(r){
   return r.time-(r.time<marks.jump+1?marks.jump:r.apex??-5)
  }
+ const jumpReady=(time,at)=>time>=at-1.05&&time<at
  function requestJump(r){
-  const at=hurdles.find(t=>t>r.time&&t-r.time<=1.05)
+  const at=hurdles.find(t=>jumpReady(r.time,t))
   if(at&&at!==r.jumped){
    r.jumped=at
    // A slightly early press is held until the last stride before takeoff.
@@ -292,7 +293,9 @@ window.courseVI=(()=>{
   }
   while(objects[r.next]?.t<=t){
    const o=objects[r.next++]
-   if(o.vine&&Math.abs(jumpAge(r))<.295)continue
+   // requestJump has already validated the cue. A press on the last
+   // stride can still be in the takeoff pose at the crossing.
+   if(o.vine&&r.jumped===o.t)continue
    if(o.k==='garden12'&&Math.abs(o.x-r.x-Math.sign(r.plant)*.33)<o.width+.08)r.stone=t+.22
    if(Math.abs(o.x-r.x)>o.width)continue
    if(o.id){
@@ -798,7 +801,7 @@ window.courseVI=(()=>{
    button('Ⅱ',610,24,46,41,pause)
    const next=hurdles.find(t=>t>r.time&&t-r.time<2.35)
    if(next&&next!==r.jumped){
-    const ready=next-r.time<=1.05
+    const ready=jumpReady(r.time,next)
     box(205,39,230,30)
     label(ready?(touch?'Прыгай!':'ПРОБЕЛ — прыжок'):'Лоза поперёк дороги!',320,54,14,ready?gold:white)
     if(touch)button('',509,299,64,68,'jump',ready)

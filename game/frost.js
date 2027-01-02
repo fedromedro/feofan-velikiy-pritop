@@ -1169,6 +1169,12 @@ window.frostVII=(()=>{
  // A small rolling cache of world-space relief, independent of the party.
  // Each chunk has a bleed on both sides. Sample the identical height field
  // used by collision, including the downhill grade and the lake openings.
+ // A WebView may discard just one offscreen canvas. Drop that entry
+ // immediately, even when the main canvas never loses its own context.
+ function watchLayer(el,drop){
+  el.addEventListener('contextlost',drop)
+  el.addEventListener('contextrestored',drop)
+ }
  const chunks=new Map(),length224=352
  const iceEdges=ground.slice(1).flatMap((a,i)=>{
   const l=ground[i]
@@ -1287,7 +1293,11 @@ window.frostVII=(()=>{
   for(let id=Math.floor(x/length224);id<=Math.floor((x+640)/length224);id++){
    if(!chunks.has(id)){
     if(chunks.size>=6)chunks.delete(chunks.keys().next().value)
-    chunks.set(id,terrainChunk(id))
+    const tile=terrainChunk(id)
+    const drop=()=>{if(chunks.get(id)===tile)chunks.delete(id)}
+    watchLayer(tile.bed,drop)
+    if(tile.snow)watchLayer(tile.snow,drop)
+    chunks.set(id,tile)
    }
    const part=chunks.get(id),img=part[layer]
    if(img)c.drawImage(img,4,0,length224*2+1,img.height,part.left+2,part.top,length224+.5,img.height/2)
@@ -1330,6 +1340,7 @@ window.frostVII=(()=>{
    q.strokeStyle='#223457bc';q.lineWidth=4;q.stroke();q.clip()
    q.drawImage(rock,ox,8,(w+96)*1.8,53,-48,-2,w+96,30)
    q.fillStyle='#fffbecb5';q.fillRect(0,-1,w,2.4)
+   watchLayer(el,()=>{if(shelves.get(a)===el)shelves.delete(a)})
    shelves.set(a,el)
   }
   const el=shelves.get(a)
@@ -1611,12 +1622,12 @@ window.frostVII=(()=>{
  }
  function actor(r,a,i){
   const x=a.x,y=a.y,dir=i?a.d:r.dir,cold=1-r.heat/100
-  const walk=i?a.move:Math.abs(r.v)>4,near=r.inside?r.fire:fires.some(u=>Math.abs(u-x)<98&&Math.abs(at(base(u),u)-y)<30)
+  const walk=i?a.move:Math.abs(r.v)>4,near=r.inside?r.fire:fires.some(u=>Math.abs(u-x)<98&&Math.abs(fireY(u)-y)<30)
   const jitter=cold>.49&&!near?S(r.time*39+i)*cold*1.65:0
   const lean=(r.listen>r.time?-.14:i&&r.rescue?-.08:0)+(r.ice?.12*S(r.phase*.51):r.depth*.09*S(r.phase)) -r.wind*.055+(near?.035*S(4*r.time):0)
   c.save();c.translate(x,y)
   if(Math.abs(at(base(x),x)-y)<4)oval(0,0,i===5?32:17,3,'#21345875')
-  if(!i&&r.immune>.1&&r.immune<1.6&&S(r.time*32)>0)c.globalAlpha=.74
+  if(!i&&r.immune>.1&&r.immune<1.6&&S(r.time*32)>0)c.globalAlpha*=.74
   const phase=Math.floor(r.travel/12)
   if(winterPose(r,a,i,dir)){
    // Shared breath and rim frost below remain on every pose.
@@ -2110,6 +2121,10 @@ window.frostVII=(()=>{
     c.transform(1,-grade,0,1,0,0);c.translate(-x,-y)
     drawFace(a)
    }finally{c=view}
+   watchLayer(el,()=>{
+    if(cliffCache.get(key)!==el)return
+    cliffCache.delete(key);pixelsC-=el.width*el.height
+   })
    pixelsC+=el.width*el.height
    while(pixelsC>(scale===2?7200000:3600000)&&cliffCache.size){
     const [id,old]=cliffCache.entries().next().value
