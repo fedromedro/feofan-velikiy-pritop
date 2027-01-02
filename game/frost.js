@@ -452,7 +452,8 @@ window.frostVII=(()=>{
  function storeRun(r){
   if(rehearsal)return
   if(r.end)db.complete7=true
-  db.winter={vault:{inside:!!r.inside,station:r.station,passed:!!r.passed,fromExit:!!r.fromExit,heat:r.heat},
+  db.winter={vault:{inside:!!r.inside,station:r.station,passed:!!r.passed,fromExit:!!r.fromExit,heat:r.heat,layout:2264,
+   changes:r.inside?r.dangers.filter(a=>a.type!=='chips'&&(a.spent||a.impact!=null||a.clock&&a.parent)).map(a=>[a.x,a.hp,!!a.spent,!!a.clock]):r.vaultChanges},
    cleared:r.cleared.slice(),games:r.games,losses:r.losses,wonBefore:r.wonBefore,met:r.met,rules:r.rules,
    consoled:r.consoled,twigs:r.twigs?.slice(),hits:r.hits,inspected:r.inspected,pendingDisc:r.pendingDisc,free:r.free,left:r.left,fox:!!r.fox,roar:!!r.roar,heading:r.end||db.winter?.arrived?'forgottenForest':null,gathered:levelCaps(r),camp:r.camp,hp:r.hp,wall:r.wall,arrived:r.end||db.winter?.arrived||false}
   save()
@@ -482,7 +483,16 @@ window.frostVII=(()=>{
   Object.assign(r,{cleared:data?.cleared?.slice()||[],free:!!data?.free,left:data?.left||0,gathered:db.foundCaps.filter(id=>String(id).startsWith("frost/")).length,time:0,fox:!!data?.fox,roar:!!data?.roar,camp:data?.camp===615||data?.camp===16320&&data?.fox?data.camp:data?.camp===11902?sites.glade:data?.camp>sites.fox&&!data.fox?10835:fires.includes(data?.camp)?data.camp:fires.filter(u=>u<=data?.camp&&u!==sites.glade).at(-1)||190,hp:clamp(data?.hp||maxHP(),1,maxHP()),
    wall:!!data?.wall,line:0,wind:0,travel:0,step:0,breeze:0,end:false,lastFall:-2,phase:0})
   const saved=data?.vault
-  r.station=stations[saved?.station]?saved.station:-1
+  r.vaultChanges=saved?.changes||[]
+  const old=saved&&saved.layout!==2264
+  const checkpoint=old&&saved.station>=0?[0,0,1,1,2,2,3,4,5,5,6,6,7,7,8][saved.station]:saved?.station
+  if(old){
+   const gates=hazardsC.filter(a=>a.type==='gate')
+   const previous=r.cleared
+   r.cleared=previous.filter(x=>x<slide)
+   ;[66232,70524,74611,80247].forEach((x,i)=>{if(previous.includes(x))r.cleared.push(gates[i].x)})
+  }
+  r.station=stations[checkpoint]?checkpoint:-1
   r.savedHeat=saved?.heat;r.inside=!!saved?.inside;r.fromExit=!!saved?.fromExit
   r.arrivedBelow=r.station>=0
   r.passed=saved?.passed??(data?.camp>=returnX||!!data?.fox)
@@ -517,11 +527,6 @@ window.frostVII=(()=>{
 
  function canInspect(r){
   return r.inside&&!r.free&&!r.inspected&&r.on&&!r.frozen&&!r.swing&&r.y===caveY&&Math.abs(r.x-blockX)<105
- }
- function inspect(r){
-  if(!canInspect(r)||paused||speech)return
-  r.inspected=true;r.dir=Math.sign(blockX-r.x)||1
-  storeRun(r);say([['ФЕОФАН',heard]],()=>{})
  }
  function crystal(r){
   const gap=blockX-r.x
@@ -827,12 +832,6 @@ window.frostVII=(()=>{
   if(!r.inside||!inView(blockX,250))return
   const age=r.time-(r.impact??-10),x=blockX,y=caveY
   c.save();c.translate(x,y)
-  for(const [u,v,d] of [[-111,-65,1],[57,-31,-1],[-38,-115,-1]]){
-   c.save();c.translate(u,v);c.beginPath();c.moveTo(-26,-98);c.lineTo(26,-54);c.lineTo(8,0);c.lineTo(-29,-18);c.closePath()
-   c.fillStyle='#98e6ff41';c.fill();c.strokeStyle='#d5faff9e';c.stroke();c.clip()
-   c.globalAlpha=.35;paint(A.strum1,(r.x-x+58)*.28*d,-7,77,-r.dir)
-   c.restore();haze(u,v-53,21,'#ad132f45')
-  }
   if(!r.free||age<1.6){
    c.save();c.translate(0,-54-(r.free?mix(0,1.5,age)*65:0))
    if(r.free)c.globalAlpha=1-mix(1,1.6,age)
@@ -870,7 +869,6 @@ window.frostVII=(()=>{
  }
  function key(r,k){
   if(r.secret)return secretKey(r,k)
-  if(k==='use'&&canInspect(r))return inspect(r)
   if(r.rescue||r.end||r.landingTime)return
   if(k==='left'||k==='right'||k==='down'){keys[k]=true;return}
   if(!['jump','space','attack','use'].includes(k))return
@@ -1718,7 +1716,6 @@ window.frostVII=(()=>{
   for(let j=0;j<maxHP();j++)label('♥',375+j*19,22,17,j<r.hp?'#ff635c':'#59405b')
   box(509,5,71,34);prop(0,526,33,22);label(levelCaps(r),556,22,14,gold)
   if(r.secret)return sideHud(r)
-  if(canInspect(r)&&!speech&&!paused)button(touch?'Осмотреть':'F  •  Осмотреть',320,105,154,42,()=>inspect(r))
   notice(r)
   let note=''
   if(r.frozen)note='Разбей лёд!   '+(touch?'Нажимай ↑':'Жми пробел')+'   '+r.cracks+' / 16'
@@ -1758,81 +1755,85 @@ window.frostVII=(()=>{
   }
  }
  // Coordinates in this space never alias a surface pickup or encounter.
- const mouth=9210,returnX=9395,slide=20000,cut=21450,landing=23000
+ const mouth=9210,returnX=9395,slide=20000,cut=20000,landing=23000
  const cavernSong='drevnerusskiy_duh_16_bit'
- const chambers=['Нижний грот','Пещера огромных корней','Подземная река','Глубокие расщелины','Гнездо пещерных жуков','Ледяные глубины','Разрушенная чаща']
+ const chambers=['Нижний грот','Пещера огромных корней','Подземная река','Глубокие расщелины','Гнездо пещерных жуков','Зеркальный грот','Подступы к выходу']
  const beds=[],stations=[],hazardsC=[],prizes=[],regions=[],climb=[],streams=[],archesC=[]
  function slab(x,w,y,kind='rock',grade=0){
   const a=[x,x+w,y,kind,grade]
   beds.push(a);return a
  }
  const bedY=(a,x)=>a[2]+a[4]*(x-a[0])
- const prize=(x,y)=>prizes.push({x,y,id:'frost/vault/'+x})
+ const niches=[24231,32332,35453,48205,52181,62209,69091,74235,78124,23956,57332,81992,81847,81702]
+ const prize=(x,y)=>prizes.push({x,y,id:'frost/vault/'+(niches[prizes.length]??('stair/'+prizes.length))})
  const event=(type,x,y)=>hazardsC.push({type,x,y})
- for(const [a,b] of [[0,768],[822,1900],[1952,2800]])slab(slide+a,b-a,-700+.2*a,'ice',.2)
- for(const [i,d] of [355,1140,1800,2440].entries())event(['stone','wood','ridge','vine'][i],slide+d,-700+.2*d)
+ for(const [a,b] of [[0,940],[940,1860],[1860,2800]])slab(slide+a,b-a,-700+.2*a,'ice',.2)
+ for(const [i,d] of [568,1140,1670,2380].entries())event(['stone','wood','ridge','vine'][i],slide+d,-700+.2*d)
  slab(22740,260,0,'snow')
- // Signed steps, not elapsed time. Each hall has its own contour, encounters
- // and return paths. Keep takeoff and landing lanes clear at every lip.
- const plans=[
- [[0,0,-38,0,44,-55,-44,60,33,-50,0,50,0,0],'..b.i.w.b..s..'],
- [[0,-53,-54,46,73,-46,0,-61,64,-50,-44,85,40,0],'r.w.r.h.d.r.w.'],
- [[0,33,45,-54,-35,55,34,-55,0,-48,66,34,-45,0],'..i.b..d.s..i.'],
- [[0,75,103,-54,-58,83,114,-54,-60,-58,79,-57,-54,0],'.s..h.i..s..d.'],
- [[0,-50,0,46,-46,-57,80,54,-58,22,-51,62,0,0],'b.h.d.a.bd.ha.'],
- [[0,-38,-56,30,51,-54,0,0,-58,68,33,-51,52,0],'i.g..i...g.d.i'],
- [[0,80,-53,47,-50,-54,88,-57,63,-56,-49,55,24,0],'r.g.s.d.ah.g.r']]
- const codes={i:'icicle',s:'rockfall',b:'runner',a:'shell',d:'drop',h:'ambush',r:'root',w:'wood',g:'gate'}
+ // Each entry describes a run between two natural breaks:
+ // span, gap, rise (positive down), material, event, pitch.
+ const runs=[],shelvesC=[],mirrors=[]
+ const halls=[
+  [[540,0,0,'rock','runner'],[262,46,-35,'ice'],[482,59,39,'rock','icicle'],[420,0,0,'rock','gate']],
+  [[399,0,0,'rock','root'],[249,53,-50,'wood','ambush'],[214,35,-47,'rock'],[367,52,48,'wood','drop'],[420,35,43,'rock','shell']],
+  [[377,0,0,'rock'],[232,53,28,'ice'],[185,81,-21,'rock'],[343,41,46,'rock','wall'],[246,62,-42,'ice'],[422,71,16,'rock','gate']],
+  [[330],[340,0,0,'ice','',.17],[281,132,22,'ice'],[236,109,17,'ice','',-.09],[312,71,-8],
+   [314,0,0,'ice','',.21],[256,154,12,'ice','',.05],[244,118,-19,'ice'],[361,94,0]],
+  [[447,0,0,'rock','runner'],[335,41,-33,'rock','drop'],[501,36,38,'rock','shell'],[285,51,-42,'wood','ambush'],[442,47,44,'rock','wall']],
+  [[396],[278,46,-25,'ice'],[963,55,18,'ice'],[318,56,35,'rock','icicle'],[424,40,-23,'rock','gate']],
+  [[421,0,0,'rock','rockfall'],[218,41,-54,'ice'],[320,48,-42,'rock','root'],[349,52,-50,'rock','gate'],[239,38,-36,'ice','',-.07],[316,54,-38,'rock','ledge']]
+ ]
  let shaft=landing,altitude=0,blockX,caveY
- for(const [z,[steps,pattern]] of plans.entries()){
+ const restAt=a=>stations.push({x:a[0]+103,y:a[2],a,warm:true})
+ function spur(x,w,y,kind='rock'){
+  const a=slab(x,w,y,kind);shelvesC.push(a);return a
+ }
+ for(const [z,list] of halls.entries()){
   regions.push(shaft)
-  for(const [j,dy] of steps.entries()){
-   const k=(z*13+j*7+j*j)%17
-   const gap=j===0?0:38+k*2
-   const start=shaft+gap,w=380+17*k+((z===3||z===6)&&[2,6,10].includes(j)?323:0)+(j===0||j===7?146:0)
-   // Slabs of fallen timber bridge quiet stretches between the jumps.
-   if(j&&Math.abs(dy)<=55&&[0,1,4,6].includes(z)&&[1,3,8,13].includes(j))
-    slab(shaft,gap,altitude,'wood',dy/gap)
-   altitude+=dy
-   const y=altitude,x=start+Math.floor(w*.53)
-   const kind=z===5&&j%3!==0||z===2&&j%3===2?'ice':z===1||z===6&&j%2?'wood':'rock'
-   const a=slab(start,w,y,kind)
-   shaft=a[1]
-   if(!j||j===7)stations.push({x:start+103,y,a,warm:!j})
-   if(pattern[j]!=='.')event(codes[pattern[j]],x,y+((z===3||z===6)&&[2,6,10].includes(j)?115:0))
-   if(z===2||z===0&&j===1||z===3&&j%4===0)streams.push([start-gap-30,y+(j%3===0?4:24+k),gap+108,j%3===0])
-   if(z===5&&j===7){
-    caveY=y-186;blockX=x+123
-    slab(start+55,135,y-61);slab(start+205,132,y-124,'ice')
-    slab(start+353,317,caveY,'ice');prize(start+260,y-142)
-   }else if(w>=495&&((j+2*z)%4===1||z===1&&j%2||z===4&&j%3===1)){
-    const t=start+131
-    slab(t,128,y-62,kind);slab(t+161,154,y-123,kind)
-    prize(t+245,y-139)
-    if(w>665)slab(t+344,125,y-64)
-   }else if(j%3===2)prize(start+95,y-22)
-   if((z===3||z===6)&&[2,6,10].includes(j)){
-    // Safe split in the floor. Missing the high crossing leads down to
-    // a traversable lower gallery with two steps back to the main level.
-    a[1]=start+165
-    slab(start+165,w-486,y+115)
-    slab(start+w-321,119,y+57)
-    slab(start+w-202,202,y)
-    slab(start+208,w-458,y-36,'wood')
-    prize(start+234,y+98)
+  for(const [j,[w,gap=0,dy=0,kind='rock',type,grade=0]] of list.entries()){
+   const x=shaft+gap,y=altitude+dy
+   const a=slab(x,w,y,kind,grade)
+   runs.push(a);shaft=x+w;altitude=bedY(a,shaft)
+   if(!j||z===3&&j===4)restAt(a)
+   if(type)event(type,x+Math.round(w*(j?.54:type==='runner'?.61:.73)),(!j&&type==='runner')?y-16:y)
+   if(z===2&&j||!z&&j===1)streams.push([x-gap-14,Math.max(y,y-dy)+39,gap+28,j%2===0])
+   if(z===5){
+    if(j===2){
+     caveY=y-171;blockX=x+698
+     spur(x+238,146,y-56);spur(x+410,141,y-114,'ice')
+     spur(x+570,301,caveY,'ice');prize(x+480,y-132)
+     mirrors.push([x+138,y,175,155],[x+425,y,221,158],[x+716,caveY,229,169])
+    }else if(j===1||j===3)mirrors.push([x+128,y,183,172])
    }
-   if((z===1||z===6)&&[3,7,11].includes(j))archesC.push([start+132,y])
+   if((!z&&j===2)||(z===1&&j===3)||(z===4&&j===4)||(z===6&&j===2)){
+    spur(x+23,118,y-55);spur(x+162,129,y-110,'ice');prize(x+218,y-128)
+   }
+   if(z===1&&j===1||z===6&&j===1||z===3&&[2,7].includes(j))prize(x+w*.6,bedY(a,x+w*.6)-18)
+   if(z===1&&j%2===0)archesC.push([x+84,y])
   }
  }
- const baseS=slab(shaft,550,altitude)
- stations.push({x:shaft+104,y:altitude,a:baseS,warm:true})
- for(let i=1;i<=16;i++){
-  const u=shaft+[65,210,355,210][(i-1)%4]
-  const step=slab(u,116,altitude-62*i,i%5?'rock':'ice')
-  climb.push(step)
-  if(i%3===0)prize(u+58,step[2]-16)
+ // A hollow below the crossing, with a stair at either end.
+ for(const a of [runs[0],runs.find(a=>a[0]===regions[4])]){
+  const x=a[0]+151,y=a[2]
+  a[1]=x
+  runs.push(slab(x,67,y+49),slab(x+67,123,y+98),slab(x+190,70,y+49),slab(x+260,a===runs[0]?129:36,y))
+  spur(x+32,197,y-16,'wood');prize(x+124,y+81)
  }
- const summit=slab(shaft+350,260,altitude-62*17,'snow')
+ runs.sort((a,b)=>a[0]-b[0])
+ for(const gate of hazardsC.filter(a=>a.type==='gate')){
+  hazardsC.push({type:'fang',x:gate.x-57,y:gate.y,parent:gate.x})
+ }
+ const baseS=slab(shaft,550,altitude)
+ restAt(baseS)
+ const stairs=[[62,153],[201,137],[344,159],[208,117],[46,161],[191,159],[345,140],[186,167],[48,142],[184,164],[355,130],[212,135],[55,147],[194,151],[342,154],[202,135]]
+ for(const [i,[offset,w]] of stairs.entries()){
+  const u=shaft+offset,g=i===5?.056:i===11?-.058:0
+  const step=slab(u,w,altitude-56*(i+1)-g*w/2,[1,4,5,8,10,11,14].includes(i)?'ice':'rock',g)
+  climb.push(step)
+  if(i%3===2)prize(u+w/2,step[2]-16)
+  if([3,8,13].includes(i))event(i===8?'rockfall':'icicle',u+w*.24,step[2])
+ }
+ const summit=slab(shaft+332,294,altitude-56*17,'snow')
  const exitX=shaft+517
  const chamber=x=>regions.reduce((idx,u,i)=>x>=u?i:idx,0)
  const cTitle=r=>r.x<landing?'Ледяной спуск':r.x>=shaft?'К дневному свету':chambers[chamber(r.x)]
@@ -1850,17 +1851,27 @@ window.frostVII=(()=>{
   const n=stations[r.station],first=!n
   const exit=returning||r.fromExit
   if(exit)r.arrivedBelow=true
-  const speed=r.v
-  r.inside=true;r.fromExit=exit;r.dangers=hazardsC.map(o=>({...o,hp:o.type==='gate'?3:o.type==='shell'?2:1,clock:0}))
+  const speed=r.v,phase=r.phase
+  if(r.inside&&r.dangers&&!load)r.vaultChanges=db.winter?.vault?.changes||r.vaultChanges
+  r.inside=true;r.fromExit=exit;r.dangers=hazardsC.map(o=>({...o,hp:o.type==='gate'?3:o.type==='shell'?3:1,clock:0}))
+  for(const [x,hp,spent,armed] of r.vaultChanges){
+   const a=r.dangers.find(q=>q.x===x)
+   if(a){a.hp=hp;a.spent=spent;if(armed&&a.parent&&!spent)a.clock=.001}
+  }
   partyAt(r,exit?exitX-49:first?slide+116:n.x,exit?summit[2]:first?-676.8:n.y,exit?summit:first?beds[0]:n.a,exit?-1:1)
-  if(first&&!exit)r.v=clamp(speed,173,330)
-  r.song=exit||!first?cavernSong:''
+  if(first&&!exit){
+   r.v=clamp(speed,173,330);r.phase=phase;r.ice=true
+   r.cam=r.x-204+r.v*.23;r.top=r.y-185
+  }
+  r.song=cavernSong
   if(load)r.heat=clamp(r.savedHeat??100,1,100)
   else if(!first&&!returning)r.heat=100
   r.drip=null;r.wind=0;r.nextDrop=r.time+.6;r.lastEcho=0
   if(!load){audio();storeRun(r)}
  }
  function emerge(r){
+  cliffCache.clear();pixelsC=0
+  r.vaultChanges=db.winter?.vault?.changes||r.vaultChanges
   r.inside=false;r.passed=true;r.fromExit=false;r.song='';r.camp=returnX
   initFoes(r);partyAt(r,returnX,lip(returnX),base(returnX),1)
   r.cam=returnX-202;r.exitFade=1;r.v=124;clearInput86();audio();storeRun(r)
@@ -1877,7 +1888,7 @@ window.frostVII=(()=>{
   for(const [i,d] of [[1,57],[5,125]]){
    const a=r.party[i],u=mix(0,i===5?.63:.45,f)
    a.x+=(r.x-d-a.x)*Math.min(1,dt*10)
-   a.y+=(0-a.y)*u;a.move=false
+   a.y+=(0-a.y)*Math.min(1,dt*13*u);a.move=false
   }
   if(f>1.55){
    r.landingTime=0;r.station=0;r.arrivedBelow=true
@@ -1895,9 +1906,12 @@ window.frostVII=(()=>{
   if(r.landingTime){settle(r,dt);return}
   const station=stations.find(s=>Math.abs(s.x-ox)<68&&Math.abs(s.y-oy)<27)
   r.fire=!!station&&r.on;r.shelter=z!==5&&z!==3
-  r.wind=(z===3?.24:.036)*(.6+.4*S(r.time*2))
+  r.wind=(ox>=shaft?.08+.74*mix(altitude,summit[2],oy):z===3?.24:.036)*(.6+.4*S(r.time*2))
+  if(r.fire&&r.time>=(r.popAt||0)){
+   noise(1.33,.12,.021);noise(.44,.67,.011);r.popAt=r.time+.44+Math.random()*.55
+  }
   if(!r.frozen){
-   r.heat=clamp(r.heat+dt*(r.fire?24:ox<landing?0:-[.39,.51,.96,.78,.42,1.32,.57][z]),0,100)
+   r.heat=clamp(r.heat+dt*(r.fire?24:ox<landing?0:ox>=shaft?-1.38:-[1.23,1.42,2.1,2.24,1.43,2.12,1.64][z]),0,100)
    if(!r.heat&&r.on){
     r.frozen=true;r.driftJump=false;r.v=r.swing=r.pushOff=r.buffer=r.cracks=0;r.harm=r.time+4;r.lastTap=r.time-.4
     noise(.68,.27,.036)
@@ -1909,13 +1923,15 @@ window.frostVII=(()=>{
   if(!r.frozen){
    r.duck=r.on&&!!keys.down;r.ice=r.on&&r.floor?.[3]==='ice'
    moveVII(r,dir,r.ice&&r.floor[4],0,false,dt)
-   r.x=clamp(ox+r.v*dt,r.arrivedBelow?landing+10:slide+5,exitX+34)
+   if(ox<slide+455)r.v=Math.max(180,r.v)
+   if(!r.arrivedBelow&&ox>=22718)r.v=Math.max(165,r.v)
+   r.x=clamp(ox+r.v*dt,r.arrivedBelow?landing+10:slide+116,exitX+34)
    r.vy+=890*dt;r.y+=r.vy*dt
    let floor=null,fy=Infinity
    for(const a of beds){
     if(r.x<a[0]||r.x>=a[1])continue
     const y=bedY(a,r.x)
-    if(y<fy&&((r.on&&(r.floor===a||Math.abs(oy-y)<5&&Math.abs(r.x-ox)<5))||(oy<=bedY(a,ox)+.05&&r.y>=y&&r.vy>=0))){floor=a;fy=y}
+    if(y<fy&&((r.on&&(r.floor===a||Math.abs(oy-y)<5&&Math.abs(r.x-ox)<5))||(oy<=bedY(a,ox)+.05&&r.y>=y&&r.y-oy>=(r.x-ox)*a[4]))){floor=a;fy=y}
    }
    if(floor){
     if(!r.on&&r.vy>135){burst(r,r.x,fy,10,true);noise(.61,.13,.021)}
@@ -1925,7 +1941,7 @@ window.frostVII=(()=>{
      r.landedAt=r.x;r.landingTime=.001;r.v=0;clearInput86();burst(r,r.x,0,34,true);noise(.33,.51,.062)
     }
    }else r.on=false
-   if((r.x<shaft&&r.y>r.safeY+315)||r.y>Math.max(altitude+350,1050)){hurt(r,true);return}
+   if((r.x<shaft&&r.y>floorLine(r.x)+318)||r.y>Math.max(altitude+350,1050)){hurt(r,true);return}
    if(r.x>=shaft+532&&r.y>summit[2]+3){r.x=shaft+532;r.v=0}
    if(!r.free&&Math.abs(r.x-blockX)<36&&oy<=caveY+2&&oy>caveY-108){r.x=blockX+36*(Math.sign(ox-blockX)||1);r.v=0}
    if(r.on&&!r.landingTime&&r.x>=landing){
@@ -1947,108 +1963,239 @@ window.frostVII=(()=>{
   const targetY=(r.on?r.y:clamp(r.y,r.safeY-49,r.safeY+160))-(ox<landing?185:ox>shaft?265:221)
   r.top=clamp(r.top+(targetY-r.top)*Math.min(1,dt*7),r.y-315,r.y-87)
   if(r.floor===summit)r.cam+=(r.x-332-r.cam)*Math.min(1,dt*10)
+  if(r.x>=shaft)r.top=Math.min(r.top,altitude-206)
   for(const item of prizes)if(Math.abs(r.x-item.x)<21&&Math.abs(r.y-item.y)<39&&!db.foundCaps.includes(item.id)){
    if(rehearsal){db.foundCaps.push(item.id);r.gathered++}else{collectExtra(item.id,r);storeRun(r)}
   }
   for(const d of r.dust){d.x+=d.v*dt;d.y+=d.dy*dt;d.dy+=455*dt;d.life-=dt}
   r.dust=r.dust.filter(d=>d.life>0)
-  if(!r.arrivedBelow&&r.x>22720)r.v=Math.max(150,r.v)
+
   vaultDanger(r,dt,ox)
   if(canInspect(r)){r.inspected=true;r.echo=r.time+4;storeRun(r)}
   const distance=Math.hypot(r.x-blockX,(r.y-caveY)*1.6)
-  r.resonance=mix(660,95,distance)
-  const tuneKey=distance<653&&(!r.free||r.releaseLine)?'shards':r.x>=cut?cavernSong:''
+  r.resonance=mix(407,95,distance)
+  const tuneKey=distance<407&&r.y<caveY+148&&(!r.free||r.releaseLine)?'shards':r.x>=cut?cavernSong:''
   if(tuneKey!==r.song){r.song=tuneKey;audio()}
   crystal(r)
+ }
+ // One foreground outcrop across the join. At full cover both scenes
+ // draw the same opaque granite core and the same camera-space texture.
+ function underRock(offset,dark){
+  c.save();c.translate(offset*794,0)
+  c.beginPath();c.moveTo(922,-30)
+  for(let i=-35;i<410;i+=5)c.lineTo(-54+23*S(i*.013)+14*S(i*.057)+5*S(i*.32),i)
+  c.lineTo(922,420);c.closePath();c.clip()
+  rect(-110,-42,1040,480,'#16263d')
+  paint(art.fall1,228,536,788)
+  paint(art.karst0,601,527,682)
+  c.restore()
+  rect(0,0,640,360,'rgba(4,13,28,'+.73*dark+')')
  }
  function mountain(r){
   const u=(r.passed?returnX:mouth)-r.cam
   if(u< -620||u>1210)return
   const y=lip(r.passed?returnX:mouth)-r.top
   c.save();c.translate(u,y);c.scale(r.passed?-1:1,1)
-  paint(art.fall1,372,136,722)
-  paint(art.karst0,215,132,463)
+  paint(art.fall1,395,136,722)
+  paint(art.karst0,285,132,463)
   paint(art.tree5,132,16,342)
   c.restore()
+  if(!r.passed){
+   const approach=mix(mouth-410,mouth-14,r.x)
+   if(approach)underRock(1-approach,approach)
+  }
   if(r.exitFade)rect(0,0,640,360,'rgba(9,17,32,'+r.exitFade+')')
  }
- function tunnel(r){
-  const pen=mix(slide+320,cut-15,r.x),inside=r.x>=cut
-  if(!inside){
-   c.drawImage(art.sky,-61,-32,816,408)
-   for(let j=0;j<12;j++){
-    const x=slide-240+j*146
-    paint(art['tree'+[1,8,2,9][j%4]],x-r.cam,-700+.2*(x-slide)-r.top+60,302+j%3*47)
-   }
-   for(let j=0;j<4;j++)paint(art['fall'+(j%3)],slide+644+364*j-r.cam,398,436+j*56)
-  }else{
-   const w=940,off=(r.cam-slide)*.19%w
-   for(let j=0;j<2;j++){
-    c.save();c.translate(j*w-off,-40+19*S(r.top*.008))
-    if((Math.floor((r.cam-slide)*.19/w)+j)%2){c.translate(w,0);c.scale(-1,1)}
-    c.drawImage(art.vault,0,0,w+.6,470);c.restore()
-   }
+ // Keep vertical features anchored to the rock, independent of camera height.
+ function floorLine(x){
+  if(x<landing)return Math.min(0,-700+.2*(x-slide))
+  if(x>=shaft)return altitude
+  let a=runs[0]
+  for(const b of runs){if(b[0]>x)break;a=b}
+  return bedY(a,Math.min(a[1],x))
+ }
+ const vaultProfile=new Map()
+ function roof(x){
+  const i=Math.floor(x/8)*8
+  if(!vaultProfile.has(i))vaultProfile.set(i,profileAt(i))
+  if(!vaultProfile.has(i+8))vaultProfile.set(i+8,profileAt(i+8))
+  return vaultProfile.get(i)+(vaultProfile.get(i+8)-vaultProfile.get(i))*(x-i)/8
+ }
+ function profileAt(x){
+  const z=chamber(x)
+  const h=(floorLine(x-95)+2*floorLine(x)+floorLine(x+95))*.25
+  const side=shelvesC.some(a=>x>a[0]-82&&x<a[1]+82)
+  const high=z===5?mix(641,285,Math.abs(x-blockX))*158:0
+  const profile=h-[233,199,258,275,239,258,228][z]-high-(side?58:0)+19*S(.016*x)+12*S(.037*x)+5*S(.147*x)
+  let limit=h-173
+  for(const a of shelvesC){
+   const out=Math.max(a[0]-x,x-a[1],0)
+   if(out<180)limit=Math.min(limit,a[2]-188+Math.max(0,out-48)*1.3)
   }
-  const z=chamber(r.x)
-  const day=mix(altitude-240,altitude-1000,r.y)*mix(shaft-180,shaft,r.x)
-  const tint=['#102843','#2d1f2c','#09344e','#100f2d','#4c281c','#004578','#29132a']
-  c.save();c.globalAlpha=inside?.41+.12*S(r.x*.002):pen*.7
-  rect(0,0,640,360,tint[z]);c.restore()
-  if(day)haze(396,30,460,'rgba(234,250,255,'+day+')')
-  if(!inside&&!pen)return
-  c.save();c.globalAlpha=inside?1:pen
-  const first=Math.floor(r.cam*.72/205)
+  return Math.min(profile,limit)
+ }
+ function tunnel(r){
+  const z=chamber(r.x),day=mix(altitude-240,summit[2],r.y)*mix(shaft-180,shaft,r.x)
+  const w=1040,dx=(r.cam-slide)*.18,off=dx%w
+  for(let j=0;j<2;j++){
+   c.save();c.translate(j*w-off,-79-clamp(r.top*.065,-68,65))
+   if((Math.floor(dx/w)+j)%2){c.translate(w,0);c.scale(-1,1)}
+   c.drawImage(art.vault,0,0,w+.8,520);c.restore()
+  }
+  const tints=['#102843','#382329','#123b55','#140f35','#411d16','#06437a','#231632']
+  const q=mix(0,320,r.x-regions[z])
+  c.save();c.globalAlpha=.48+.07*S(.004*r.x)
+  rect(0,0,640,360,tints[z]);c.restore()
+  if(z&&q<1){c.save();c.globalAlpha=.48*(1-q);rect(0,0,640,360,tints[z-1]);c.restore()}
+  const first=Math.floor(r.cam*.58/218)
+  c.save();c.globalAlpha=.74
   for(let i=first-1;i<=first+4;i++){
-   const h=267+74*S(i*17),x=i*205-r.cam*.72
-   const id=(z===5||z===2)?2:z===6?5:z===1?1:i%3
-   paint(art['karst'+id],x,406+24*S(i)-17*S(r.top*.006),h)
+   const h=244+67*S(i*17),x=i*218-r.cam*.58+41*S(i)
+   const area=chamber(i*218/.58)
+   const id=[[0,3,2],[5,1,1],[4,2,0],[2,0,4],[1,3,0],[2,4,2],[3,5,0]][area][i%3]
+   paint(art['karst'+id],x,418+21*S(i)-clamp(r.top*.12,-68,44),h+day*75,i%2?1:-1)
   }
   c.restore()
+  if(day)haze(396,30,460,'rgba(234,250,255,'+day+')')
  }
- // Draw connected rock faces behind the one-way shelves. Their irregular
- // silhouette and cap use the same local incline and endpoints as collision.
- function bluff(a){
-  const [x,b,y,kind,grade]=a,w=b-x,ice=kind==='ice',wood=kind==='wood'
-  const high=climb.includes(a),h=high?100:Math.min(390,Math.max(149,w*.83))
-  c.save();c.translate(x,y);c.transform(1,grade,0,1,0,0)
-  c.beginPath();c.moveTo(0,0);c.lineTo(w,0)
-  for(let i=5;i<h;i+=6)c.lineTo(w-5+4*S(i*.19+x)-i*.049,i)
-  c.lineTo(w*.4,h+17)
-  for(let i=h;i>0;i-=6)c.lineTo(6+5*S(i*.11+x)+i*.052,i)
-  c.closePath();c.clip()
-  rect(0,0,w,h+20,'#1b2437')
-  const im=art['karst'+(ice?2:wood?1:0)]
-  const tiles=Math.ceil(w/350),size=w/tiles
-  for(let j=0;j<tiles;j++){
-   c.save();c.translate(j*size,0)
-   if((x+j)%2){c.translate(size,0);c.scale(-1,1)}
-   c.drawImage(im,-size*.18,-size*.22,size*1.36,size*1.36)
+ function canopy(x,y){
+  const start=Math.floor(x/176)*176-176,end=Math.min(shaft+20,x+896)
+  if(start>=end)return
+  c.save();c.beginPath();c.moveTo(start,y-400)
+  for(let u=start;u<=end;u+=6)c.lineTo(u,roof(u))
+  c.lineTo(end-134,y-400);c.closePath();c.clip()
+  rect(start,y-400,end-start,1000,'#1d2b41')
+  for(let u=start;u<end+176;u+=176){
+   const z=chamber(u),h=305+44*S(u),v=roof(u)+53
+   c.save();c.translate(u,v-h+26);c.scale(S(u)>0?1:-1,-1)
+   paint(art['karst'+(z===1?1:z===5?2:u%3===0?3:0)],0,16,h)
    c.restore()
+   const g=c.createLinearGradient(0,v-196,0,v-41)
+   g.addColorStop(0,'#071328b3');g.addColorStop(1,'#111a3000')
+   c.fillStyle=g;c.fillRect(u-88,v-196,176,160)
   }
-  const shade=c.createLinearGradient(0,0,0,Math.min(218,h))
-  shade.addColorStop(0,'#1e2b4600');shade.addColorStop(1,'#0b1528de');c.fillStyle=shade;c.fillRect(0,0,w,h+20)
-  const src=art.stone,ox=x%510
+  c.restore()
+  for(let u=start;u<end;u+=176){
+   const v=roof(u),z=chamber(u)
+   if(z===1||z===6)paint(art.karst5,u,v+46,134,S(u)>0?1:-1)
+   if(z===3||z===5||S(u*3)>.56){
+    for(let i=0;i<5;i++){
+     const a=u+i*10,h=28+16*S(a)
+     paint(art['ice'+(4+i%4)],a,roof(a)+h*.72,h)
+    }
+   }
+   if((z===6||z===2)&&u%3){
+    c.save();c.translate(u,v);c.transform(1,0,-.34,1,0,0);c.scale(.37,1)
+    haze(0,66,156,'#bcf6ff33');c.restore()
+   }
+  }
+ }
+ const cliffCache=new Map()
+ let pixelsC=0
+ function bluff(a){
+  const [x,b,y,,grade]=a,w=b-x
+  const high=climb.includes(a)||shelvesC.includes(a)||a===summit
+  const scale=canvas.width>850?2:1.25
+  const key=x+'/'+y+'/'+scale
+  let el=cliffCache.get(key)
+  if(el)cliffCache.delete(key)
+  else{
+   el=document.createElement('canvas')
+   el.width=Math.ceil((w+106)*scale);el.height=Math.ceil((high?99:493)*scale)
+   if(el.width>4096)return drawFace(a)
+   const view=c,layer=el.getContext('2d')
+   if(!layer||layer.isContextLost?.())return drawFace(a)
+   try{
+    c=layer;c.scale(scale,scale);c.translate(53,5)
+    c.transform(1,-grade,0,1,0,0);c.translate(-x,-y)
+    drawFace(a)
+   }finally{c=view}
+   pixelsC+=el.width*el.height
+   while(pixelsC>(scale===2?7200000:3600000)&&cliffCache.size){
+    const [id,old]=cliffCache.entries().next().value
+    pixelsC-=old.width*old.height;cliffCache.delete(id)
+   }
+  }
+  cliffCache.set(key,el)
+  c.save();c.translate(x,y);c.transform(1,grade,0,1,0,0)
+  c.drawImage(el,-53,-5,el.width/scale,el.height/scale);c.restore()
+ }
+ function drawFace(a){
+  const [x,b,y,kind,grade]=a,w=b-x,ice=kind==='ice',wood=kind==='wood'
+  const high=climb.includes(a)||shelvesC.includes(a)||a===summit
+  const h=high?42+Math.min(39,w*.17):462
+  c.save();c.translate(x,y);c.transform(1,grade,0,1,0,0)
   c.beginPath()
-  for(let i=0;i<w+5;i+=4)c.lineTo(i,13+3*S(i*.14+x)+2*S(i*.35))
-  c.lineTo(w,-1);c.lineTo(0,-1);c.closePath();c.clip()
-  for(let i=0;i<w;i+=480)c.drawImage(src,ox,ice?449:kind==='snow'?0:124,913,47,i,0,481,22)
-  rect(0,0,w,2,ice?'#bbfaff':'#f9daaf')
+  for(let i=0;i<w;i+=4)c.lineTo(i,ice?.52*S(i*.08):1.6*S(i*.1+x)+.8*S(.41*i))
+  c.lineTo(w,0)
+  for(let i=4;i<h;i+=5)c.lineTo(w+Math.min(i*.21,11)*S(i*.117+x)-(high?i*.27:-i*.035),i)
+  if(high)for(let i=w*.8;i>0;i-=6)c.lineTo(i,h*(.41+.5*S(Math.PI*i/w)) +6*S(i*.16))
+  for(let i=h;i>0;i-=5)c.lineTo(Math.min(i*.2,10)*S(i*.105+b)+(high?i*.22:-i*.04),i)
+  c.closePath();c.clip()
+  rect(-50,-4,w+100,h+20,'#203044')
+  const im=art['karst'+(ice?2:wood?1:0)]
+  const n=Math.ceil(w/218),size=w/n
+  for(let j=0;j<n;j++){
+   const u=(j+.5)*size,k=285+33*S(j+x)
+   if(!high)paint(art['karst'+(j%2?0:3)],u,406,k+80)
+   paint(im,u,k*(high?.56:.78),k,(x+j)%2?1:-1)
+  }
+  const g=c.createLinearGradient(0,0,0,high?h:267)
+  g.addColorStop(0,ice?'#83e3ffaa':'#d4d7dc44');g.addColorStop(.24,'#1e2b4633');g.addColorStop(1,'#071023ef')
+  c.fillStyle=g;c.fillRect(-60,0,w+120,h+5)
+  if(ice||kind==='snow'){
+   c.beginPath()
+   for(let i=0;i<=w+6;i+=5)c.lineTo(i,12+5*S(i*.067+x)+3*S(i*.129))
+   c.lineTo(w,-4);c.lineTo(0,-4);c.closePath();c.clip()
+   for(let i=0;i<w;i+=372)c.drawImage(art.stone,(x+i)%420,ice?449:0,731,58,i,-2,373,28)
+  }
+  c.beginPath()
+  for(let i=0;i<=w;i+=3)c.lineTo(i,ice?1:2+1.6*S(i*.1+x)+.8*S(.41*i))
+  c.lineWidth=ice?2:3;c.strokeStyle=ice?'#dcffff':'#ede7d7ac';c.stroke()
   c.restore()
  }
  function waterC(r,u,y,w,wet){
-  const t=r.time
-  const g=c.createLinearGradient(0,y,0,y+62)
-  g.addColorStop(0,'#56e3f698');g.addColorStop(1,'#07354a00')
-  c.fillStyle=g;c.fillRect(u,y,w,wet?8:62)
-  for(let j=0;j<10;j++)oval(u+(t*46+31*j)%w,y+2*S(j+t*4)+j%4,5+j%6,.85,'#d7ffffa9')
+  const t=r.time,m=u+w*.5
+  c.save();c.beginPath()
+  for(let i=0;i<=w;i+=2)c.lineTo(u+i,y+1.2*S(i*.18-t*4))
+  c.quadraticCurveTo(m,y+181,u,y);c.clip()
+  const g=c.createLinearGradient(0,y,0,y+82)
+  g.addColorStop(0,'#75e0efca');g.addColorStop(.2,'#195579de');g.addColorStop(1,'#09162d')
+  c.fillStyle=g;c.fillRect(u,y-2,w,99)
+  for(let j=0;j<20;j++)oval(u+(t*26+37*j)%w,y+3+j*1.6+S(j+t*4),4+j%7,.8,'#d7ffff89')
+  c.restore()
   if(!wet){
-   for(let j=0;j<9;j++){
-    const x=u+32+j*2
-    rect(x,y-236,2,236,'#75edff32')
-    rect(x,y-236+(t*146+j*41)%223,1,13,'#d9ffff91')
+   const v=roof(m)-13
+   for(let j=0;j<12;j++){
+    const x=m-11+j*1.9
+    c.beginPath();c.moveTo(x-7,v);c.quadraticCurveTo(x+4,v+48,x,y)
+    c.strokeStyle='#75edff40';c.lineWidth=2.3;c.stroke()
+    const f=(t*1.22+j*.37)%1
+    oval(x-6*(1-f)**5,v+(y-v)*f,1,8,'#d9ffff91')
     oval(x,y+3*S(j+t*6),3,1.8,'#b8f5ffd9')
    }
+   haze(m,y,48,'#b3ffff43')
   }
+ }
+ function facet(r,x,y,w,h){
+  c.save();c.translate(x,y)
+  c.beginPath()
+  for(const [u,v] of [[-.49,-.13],[-.44,-.78],[-.21,-1],[.38,-.88],[.49,-.38],[.35,0],[-.29,0]])c.lineTo(u*w,v*h)
+  c.closePath();c.fillStyle='#73e2ff43';c.fill()
+  c.strokeStyle='#c1faff91';c.lineWidth=2;c.stroke();c.clip()
+  const skew=.07*S(x)+.013*S(2*r.time+x)
+  c.save();c.transform(-.78,skew*.33,skew,.81,4,-7);c.translate(-x,-y)
+  c.globalAlpha=.37+.08*S(x)
+  for(const i of [5,1,0]){
+   const a=i?r.party[i]:r
+   if(Math.abs(a.x-x)<w*.93&&a.y-y<111&&a.y-y>-h*1.35)actor(r,a,i)
+  }
+  for(const a of r.dangers)if(Math.abs(a.x-x)<w&&Math.abs(a.y-y)<95)drawThreat(r,a)
+  for(const d of r.dust)if(Math.abs(d.x-x)<w)oval(d.x,d.y,2,2,'#d7f8ff')
+  c.restore()
+  const sheen=c.createLinearGradient(-w*.54,-h,w*.5,-.4*h)
+  for(const [s,k] of [[0,'#112d59a4'],[.31,'#defaff46'],[.35,'#84daf918'],[.75,'#20599850'],[1,'#cfffff7b']])sheen.addColorStop(s,k)
+  c.fillStyle=sheen;c.fillRect(-w,-h,2*w,h);c.restore()
  }
  function vaultDraw(r){
   const x=r.cam,y=r.top,z=chamber(r.x),t=r.time
@@ -2056,14 +2203,14 @@ window.frostVII=(()=>{
   tunnel(r)
   c.save();c.translate(-x,-y)
   if(r.x>=cut){
-   for(let i=Math.floor(x/270)-1;i<=(x+900)/270;i++){
-    const u=i*270,h=208+58*S(i*.9)
-    const m=art['karst'+(z===5||i%3===0?4:3)]
-    const ceiling=y-84+27*S(i)+16*S(.009*y)
-    c.drawImage(m,0,0,m.width,m.height*.79,u-184,ceiling,370,h)
-    if(z===1||z===6)paint(art.karst5,u,ceiling+135,235)
-   }
+   canopy(x,y)
    if(x>shaft-650){
+    const open=mix(altitude-310,summit[2],r.y)
+    c.save();c.globalAlpha=open
+    paint(art.tree9,exitX-47,summit[2]+28,310)
+    paint(art.karst1,shaft+38,summit[2]+113,286)
+    for(let i=0;i<36;i++)oval(shaft+(37*i+t*20)%625,y+(i*79+t*43)%360,1.3,1.5,'#ffffffaa')
+    c.restore()
     for(let i=0;i<8;i++){
      if(altitude+141-i*186<y||altitude+141-i*186>y+680)continue
      paint(art['karst'+(i%2)],shaft-64,altitude+141-i*186,302)
@@ -2071,38 +2218,30 @@ window.frostVII=(()=>{
     }
     for(const a of climb){
      if(a[2]<y-160||a[2]>y+370)continue
-     const u=a[0]+58
-     paint(art.karst0,u,a[2]+137,148)
+     const u=(a[0]+a[1])/2
+     paint(art[a[3]==='ice'?'karst2':'karst0'],u,a[2]+122,128)
+     if(a[2]<altitude-677)paint(art.verge4,u+27,a[2]+6,29)
     }
-    paint(art.fall1,exitX+65,summit[2]+36,318)
+    paint(art.fall1,exitX+154,summit[2]+122,318)
     haze(exitX,summit[2]-70,206,'#fffaeaca')
    }
   }
-  // The main cliff faces are continuous down to the abyss. Higher shelves
-  // sit in front of this stratum rather than isolated against open sky.
-  for(const a of beds)if(a[1]-a[0]>300&&a[0]<x+640&&a[1]>x&&a[2]<y+360&&a[2]>y-420){
-   const u=a[0],w=a[1]-u
-   if(a[4])continue
-   c.save();c.beginPath();c.rect(u+12,a[2],w-24,420);c.clip()
-   for(let j=0;j<w;j+=302)paint(art.karst0,u+j+156,a[2]+385,393)
-   c.restore()
-  }
-  for(const a of beds)if(a[0]<x+648&&a[1]>x-8&&a[2]<y+373&&Math.max(a[2],bedY(a,a[1]))>y-420)bluff(a)
   for(const [u,v,w,wet] of streams)if(seen(u,236))waterC(r,u,v,w,wet)
-  for(const [i,s] of stations.entries())if(seen(s.x,245)){
-   haze(s.x,s.y-27,128,s.warm?'#ff8b3166':'#f5c98463')
-   if(s.warm)fire(r,s.x,s.y)
-   else{
-    paint(art.shore0,s.x,s.y+8,31)
-    for(let j=0;j<5;j++)oval(s.x+6*S(j*13+t),s.y-4-(j*11+t*17)%47,5,4,'#ffe2b039')
-   }
+  for(const a of beds)if(a[0]<x+688&&a[1]>x-48&&Math.min(a[2],bedY(a,a[1]))<y+375&&Math.max(a[2],bedY(a,a[1]))>y-485)bluff(a)
+  for(const s of stations)if(seen(s.x,151)){
+   haze(s.x,s.y-27,128+6*S(t*8),'#ff8b3166')
+   fire(r,s.x,s.y)
   }
+  if(seen(blockX,340))paint(art.alcove0,blockX,caveY+14,216)
+  for(const m of mirrors)if(seen(m[0],m[2]/2))facet(r,...m)
   if(seen(blockX,340)){
-   paint(art.alcove0,blockX,caveY+14,216);haze(blockX,caveY-66,112,'#c6476336')
+   haze(blockX,caveY-66,112,'#c6476336')
    sideArt(r,seen)
   }
   for(const q of prizes)if(seen(q.x,32)&&!db.foundCaps.includes(q.id))prop(0,q.x,q.y,24)
-  for(const [u,v] of archesC)if(seen(u))paint(art.karst5,u,v-102,146)
+  for(const [u,v] of archesC)if(seen(u,220)){
+   paint(art.karst1,u,v+10,146);paint(art.karst5,u+22,v+6,76)
+  }
   if(z===4){
    for(let i=0;i<4;i++){
     const u=x+(86000+i*181-x*.88)%860-110,v=y+85+34*S(i+t*.72)
@@ -2113,7 +2252,7 @@ window.frostVII=(()=>{
   if(r.x>=cut){
    if(r.drip&&t-r.drip.t<.75){
     const d=r.drip,m=(t-d.t)/.75
-    oval(d.x,d.y-144*(1-m*m),1.6,3,'#e1fdff')
+    oval(d.x,d.y-(d.y-roof(d.x))*(1-m*m),1.6,3,'#e1fdff')
     if(m>.91)oval(d.x,d.y,57*(m-.91),1,'#a4eefb')
    }
    for(let j=0;j<13;j++){
@@ -2130,18 +2269,78 @@ window.frostVII=(()=>{
    }
    actor(r,a,i);c.restore()
   }
+  for(const [j,a] of runs.entries()){
+   const u=a[0]+37,v=a[2]+79
+   if(!seen(u,180)||v<y-120||v>y+435||j%3===0)continue
+   const z=chamber(u)
+   paint(art[z===1?'karst1':z===3||z===5?'karst2':'karst0'],u+11,v,57+9*S(u),j%2?1:-1)
+   if(z===2)haze(u,v-27,45,'#78cbff36')
+  }
   for(const d of r.dust)oval(d.x,d.y,2,1.6,d.ice?'#92e8ff':'#e9dfc9')
   c.restore()
-  const cover=1-mix(18,134,Math.abs(r.x-cut))
-  if(cover){
-   c.save();c.globalAlpha=cover
-   rect(0,0,640,360,'#0b1522');paint(art.karst0,320,650,963)
-   rect(0,0,640,360,'#071323bc');c.restore()
+  if(r.x<slide+435){
+   const f=mix(slide+124,slide+435,r.x)
+   underRock(-1.32*f,1-f)
   }
   if(r.floor===summit&&r.x>exitX-50)rect(0,0,640,360,'rgba(9,17,32,'+mix(exitX-50,exitX,r.x)+')')
  }
+ const falling=k=>['icicle','rockfall','fang','ledge','chips'].includes(k)
+ function shake(r,a){
+  if(!a||a.spent||a.clock)return
+  a.clock=.001;noise(1.37,.26,.033);sfx(685,.19,166,'triangle',.022)
+ }
+ function fallTick(r,a,dt){
+  if(a.spent)return
+  if(!a.clock&&a.type!=='fang'&&Math.abs(r.x-a.x)<112&&Math.abs(a.y-r.y)<92)shake(r,a)
+  if(!a.clock)return
+  const lag=a.type==='fang'?1.18:.91
+  a.clock+=dt
+  if(a.clock<lag&&Math.floor(a.clock*9)!==Math.floor((a.clock-dt)*9))burst(r,a.x,a.y-150,2,true)
+  a.fall=Math.min(158,580*Math.max(0,a.clock-lag)**2)
+  if(a.fall&&Math.abs(r.x-a.x)<17&&Math.abs(a.y-158+a.fall-r.y+27)<32)hurt(r)
+  if(a.fall>=158){
+   a.spent=true;burst(r,a.x,a.y,17,true);noise(a.type==='rockfall'?.34:1.55,.28,.05)
+   if(a.type!=='chips')storeRun(r)
+  }
+ }
+ function beetle(r,a,dt){
+  const k=a.type,big=k==='shell',d=r.x-a.x
+  const home=k==='wall'||k==='drop'?137:0
+  a.pos??=a.x;a.lift??=home
+  if(a.stun>r.time)return
+  if(!a.clock){
+   const off=k==='runner'?28*S(r.time*1.6+a.x):0
+   a.pos+=clamp(a.x+off-a.pos,-73*dt,73*dt)
+   a.lift+=clamp(home-a.lift,-96*dt,96*dt)
+   a.dir=Math.sign(off+a.x-a.pos)||Math.sign(d)||1
+   if(Math.abs(d)>(k==='ambush'?114:173)||Math.abs(a.y-r.y)>107)return
+   a.clock=.001;a.start=a.pos;a.height=a.lift;a.dir=Math.sign(r.x-a.pos)||1
+   a.cycle=(a.cycle||0)+1
+   a.style=big?(a.x<regions[4]?['rush','claw']:['slam','bite'])[(a.cycle-1)%2]:k==='ambush'?'bite':'rush'
+   a.goal=a.x+clamp(d-a.dir*49,-33,33)
+   noise(1.61,.12,.021)
+  }
+  const t=a.clock+=dt,f=mix(.16,.67,t)
+  const reach={rush:big?94:65,claw:32,bite:47,slam:19}[a.style]
+  const charge=mix(1.19,1.51,t)*(1-mix(1.85,big?2.95:2.33,t))
+  a.pos=a.start+(a.goal-a.start)*f+a.dir*reach*charge
+  if(k==='runner')a.pos=clamp(a.pos,regions[chamber(a.x)]+201,regions[chamber(a.x)]+363)
+  a.lift=a.height*(1-f)+(a.style==='slam'?29:9)*S(Math.PI*mix(1.08,1.46,t))
+  if(t-dt<1.46&&t>=1.46&&a.style==='slam'){
+   noise(.34,.28,.05);burst(r,a.pos,a.y,10,false)
+   const chips={type:'chips',x:a.x+a.dir*81,y:a.y,clock:0}
+   const slot=r.dangers.findIndex(q=>q.type==='chips'&&q.spent)
+   if(slot<0)r.dangers.push(chips)
+   else r.dangers[slot]=chips
+   shake(r,chips)
+  }
+  if(t>1.22&&t<1.69&&!a.struck&&Math.abs(a.pos-r.x)<(big?48:30)&&a.y-r.y>=-13&&a.y-r.y<(big?59:43)){
+   a.struck=true;hurt(r)
+  }
+  if(t>(big?3.06:2.39)){a.clock=0;a.struck=false}
+ }
  function vaultDanger(r,dt,oldX){
-  if(r.x>=cut&&r.time>=r.nextDrop){
+  if(r.x>=cut&&r.x<shaft-150&&r.time>=r.nextDrop){
    const f=beds.find(a=>r.x+122>a[0]&&r.x+122<a[1]&&Math.abs(a[2]-r.y)<130)
    if(f){
     r.drip={x:r.x+122,y:bedY(f,r.x+122),t:r.time}
@@ -2158,22 +2357,19 @@ window.frostVII=(()=>{
    if(Math.abs(d)>384||r.cleared.includes(x))continue
    const gap=y-r.y
    const barrier=['gate','wood','stone','ridge','vine'].includes(k)
-   if(k==='icicle'||k==='rockfall'){
-    if(a.spent)continue
-    if(!a.clock&&Math.abs(d)<145&&Math.abs(gap)<130){a.clock=.001;noise(1,.17,.029)}
-    if(!a.clock)continue
-    a.clock+=dt
-    if(a.clock<.76&&Math.floor(a.clock*9)!==Math.floor((a.clock-dt)*9))burst(r,x,y-153,2,true)
-    a.fall=Math.min(175,530*Math.max(0,a.clock-.76)**2)
-    if(a.fall&&Math.abs(d)<18&&Math.abs(175-a.fall-gap-26)<35)hurt(r)
-    if(a.fall>=175){a.spent=true;burst(r,x,y,14,true);noise(k==='icicle'?1.7:.34,.28,.05)}
-    continue
-   }
+   if(falling(k)){fallTick(r,a,dt);continue}
+   if(!barrier&&k!=='root')beetle(r,a,dt)
    const dx=(a.pos??x)-r.x,high=k==='gate'?115:barrier?28:51
-   if((!barrier||k==='gate')&&contact(r)&&!r.tapped&&dx*r.dir>=-3&&Math.abs(dx)<84&&gap>=-17&&gap<high+23){
+   if((a.lift||0)<65&&(!barrier||k==='gate')&&contact(r)&&!r.tapped&&dx*r.dir>=-3&&Math.abs(dx)<84&&gap>=-17&&gap<high+23){
     r.tapped=true;burst(r,x,y-33,11,true);noise(.78,.15,.035)
-    a.clock=0;a.stun=r.time+.55
-    if(!--a.hp){a.released=r.time;r.cleared.push(x);storeRun(r);continue}
+    a.clock=0;a.stun=r.time+.55;a.impact=r.time
+    if(k==='gate'){
+     shake(r,r.dangers.find(f=>f.parent===x))
+     sfx(420+a.hp*110,.27,1300,'triangle',.031)
+     burst(r,x,y-64,a.hp===1?29:9,true)
+    }
+    if(!--a.hp){a.released=r.time;r.cleared.push(x)}
+    storeRun(r);continue
    }
    if(barrier){
     if(Math.abs(d)<31&&gap>=-7&&gap<high){
@@ -2181,7 +2377,7 @@ window.frostVII=(()=>{
     }
     continue
    }
-   if(a.stun>r.time)continue
+   if(k!=='root'||a.stun>r.time)continue
    if(!a.clock&&Math.abs(d)<127&&Math.abs(gap)<100){
     a.clock=.001;a.dir=Math.sign(d)||-1;noise(k==='root'?.52:1.75,.12,.021)
    }
@@ -2198,21 +2394,36 @@ window.frostVII=(()=>{
   const {type:k,x,y,clock:t}=a,free=r.cleared.includes(x),age=r.time-a.released
   if(a.spent||free&&!(age<1.25))return
   const warn=t>0&&t<.64
-  if(k==='rockfall'||k==='icicle'){
-   const v=y-175+(a.fall||0)
-   if(!t||warn)paint(art.karst3,x,y-161,97)
-   paint(k==='icicle'?art.ice5:art.karst0,x+(warn?S(46*t)*3:0),v,41)
-   if(warn)label('!',x,y-112,21,'#ffd165')
+  if(falling(k)){
+   const v=y-158+(a.fall||0),shake=t>0&&!a.fall,rock=k==='rockfall'||k==='ledge'
+   if(k!=='chips')paint(rock?art.karst0:art.karst4,x,y-177,102)
+   if(shake){
+    c.strokeStyle='#e2ffff';c.lineWidth=1.3;c.beginPath();c.moveTo(x-25,y-202)
+    c.lineTo(x-6,y-190);c.lineTo(x-4,y-195);c.lineTo(x+21,y-186);c.stroke()
+    oval(x,y-1,15+2*S(t*24),3,'#ec9c5e95')
+   }
+   if(k==='chips')for(let j=-1;j<2;j++)paint(art.ice6,x+j*9,v+j*4,17,1,.28*j)
+   else paint(rock?art.karst0:art.ice5,x+(shake?S(46*t)*3:0),v,rock?36:57,1,shake?.096*S(24*t):0)
    return
   }
   if(k==='gate'){
-   if(!free)paint(art['ice'+(3-a.hp)],x,y+2,117)
+   const age=r.time-a.impact
+   if(!free){
+    c.save();c.translate(x+(age<.24?2*S(49*age):0),y)
+    paint(art.karst4,7,-103,133)
+    for(let i=0;i<5;i++)paint(art['ice'+(4+i%4)],i*14-28,-89+8*S(i),53+i*4)
+    c.globalAlpha=.72+.08*a.hp
+    paint(art['ice'+(3-a.hp)],0,3,121)
+    for(let i=0;i<a.hp;i++)paint(art.ice7,29-i*26,-37-14*i,38+14*i,1,3.04)
+    c.restore()
+   }
+   if(age<.51)for(let i=0;i<13;i++)paint(art.ice6,x+age*134*S(i*47),y-44-123*age+age*age*404,5+i,1,age*14+i)
    return
   }
   const obstacle={stone:'karst0',wood:'knot2',ridge:'knot3',vine:'karst5'}[k]
   if(obstacle){oval(x,y,31,5,'#162038');paint(art[obstacle],x,y+2,34);return}
-  const u=a.pos??x,v=y-(a.lift??(k==='drop'?135:0))
-  if(warn)label('!',u,y-86,18,'#ffb644')
+  const u=a.pos??x,v=y-(a.lift??(k==='drop'||k==='wall'?137:0))
+  if(warn&&k==='root')label('!',u,y-86,18,'#ffb644')
   if(k==='root'){
    if(!free){
     if(x%2)paint(art.karst5,x,y-118,110)
@@ -2221,11 +2432,52 @@ window.frostVII=(()=>{
    }
    return
   }
-  const size=k==='shell'?58:37
+  const big=k==='shell',size=big?63:36,d=a.dir||-1
+  const prep=t>.64&&t<1.22,attack=t>=1.22&&t<1.7
   if(k==='ambush'&&!t&&!free){paint(art.shore3,x,y+3,31);oval(x,y-12,3,2,'#ffd360');return}
-  if(k==='drop'&&!free)paint(art.karst3,x,y-150,102)
-  const f=free?age<.34?0:2:warn?4:t>.64&&t<1.4?5:3
-  paint(art['bug'+f],u+(free?age*99:0),v+(free?-age*age*117:2*S(27*t)),size,-(a.dir||-1),warn?.09*S(t*36):0)
+  if(k==='drop'||k==='wall')paint(art[k==='drop'?'karst3':'karst1'],x,y-93,148)
+  if(free){
+   paint(art['bug'+(age<.39?0:age<1.04?2:1)],u+d*age*88,v-181*age*age,size*.81,-d)
+   return
+  }
+  const pulse=r.time*13+x,lift=a.lift||0
+  c.save();c.translate(u,v);c.scale(-d,1)
+  if(lift>50)c.rotate((k==='wall'?1.24:Math.PI)*mix(50,137,lift))
+  if(big&&prep){
+   if(a.style==='slam')c.translate(0,-9*mix(.64,1.22,t))
+   else if(a.style==='rush')c.translate(10*mix(.64,1.22,t),0)
+  }
+  const tilt=prep?(a.style==='claw'?.28:.16)+.04*S(t*44):a.stun>r.time?.22*S(28*r.time):attack?-.09:.024*S(pulse)
+  c.rotate(tilt)
+  const frame=prep||a.stun>r.time?4:attack?5:3
+  const w=size*art['bug'+frame].width/art['bug'+frame].height
+  c.strokeStyle='#271926';c.lineWidth=big?3:1.5
+  for(let i=-1;i<=1;i++){
+   const h=S(pulse+i*2.7),p=i*w*.22
+   c.beginPath();c.moveTo(p,-size*.28);c.lineTo(p-6+h*4,-size*.19)
+   c.lineTo(p-10+h*6,-Math.max(0,4*h));c.stroke()
+  }
+  paint(art['bug'+frame],0,0,size)
+  if(big){
+   if(a.style==='claw'&&(prep||attack)){
+    c.strokeStyle='#402938';c.lineWidth=5;c.beginPath();c.moveTo(-21,-28)
+    c.lineTo(-38,prep?-47:-16);c.lineTo(-59,prep?-36:-3);c.stroke()
+   }
+   c.strokeStyle='#d3a271';c.lineWidth=1.8
+   for(let j=0;j<3;j++){
+    c.beginPath();c.moveTo(-7+j*11,-35);c.quadraticCurveTo(j*11,-51,14+j*11,-27);c.stroke()
+   }
+   for(const sign of [-1,1]){
+    c.strokeStyle='#45232b';c.lineWidth=4
+    c.beginPath();c.moveTo(-36,-21);c.quadraticCurveTo(-52,-16+sign*13,-54-(attack?13:0),-21+sign*(prep?15:4));c.stroke()
+   }
+  }
+  c.strokeStyle='#713d35';c.lineWidth=1
+  for(let i=0;i<2;i++){
+   c.beginPath();c.moveTo(-w*.31,-size*.47)
+   c.quadraticCurveTo(-w*.51,-size*.92,-w*.61,-size*(.52+i*.23+.12*S(pulse+i)));c.stroke()
+  }
+  c.restore()
  }
  const warningHeight=t=>t===0?28:t<.64?41:t<1.45?64:34
 
