@@ -13,7 +13,7 @@ function chooseVI(){
  const titles=['I   Под драм легко','II   Ремесло','III   Везде пляшу','IV   Глухая чаща','V   А теперь поёт Медведь','VI   На Медведе','VII   Холодно в лесу','VIII   Древнерусская душа','IX   Леший','X   Притоптать']
  titles.forEach((name,i)=>{
   const x=i<5?230:410,y=106+33*(i%5)
-  if(i<7)button(name,x,y,172,30,()=>visitVI(i+1),false,i===4?11:13)
+  if(i<8)button(name,x,y,172,30,()=>visitVI(i+1),false,i===7?10:i===4?11:13)
   else label(name,x,y,11,'#b19e88')
  })
  label('Без наград и сохранения',320,258,12,gold)
@@ -33,6 +33,7 @@ function visitVI(n){
  if(n===5)fifth93()
  if(n===6)startVI()
  if(n===7)startVII()
+ if(n===8)startVIII()
 }
 let winterVII,loadVII
 function winterResources(){
@@ -265,3 +266,29 @@ function flutter93(){
  for(let i of [0,1]){let d=i?-1:1
  c.save();c.translate(i*640,360);c.rotate(.022*S(t*1.6+i))
  plant(4,d*10,12,85,d);plant(10,d*49,9,47,d);plant(5,d*88,14,39,d);c.restore()}}
+
+// Chapter VIII is loaded only after the winter trail or an isolated rehearsal.
+let groveVIII,loadingVIII
+function startVIII(resume=false){
+ if(!rehearsal&&!db.complete7)return
+ if(!resume)delete db.grove
+ const r=groveVIII={ready:false}
+ db.stage=8;go('grove');save()
+ if(!loadingVIII)loadingVIII=new Promise((ok,fail)=>{
+  const tag=document.createElement('script')
+  tag.onload=ok;tag.onerror=fail
+  tag.src='grove.js?v='+window.pagesVersions['grove.js'][0]
+  document.head.appendChild(tag)
+ }).then(()=>window.grove23.prepare()).catch(err=>{loadingVIII=null;throw err})
+ loadingVIII.then(()=>{
+  if(scene!=='grove'||r!==groveVIII)return
+  window.grove23.begin(r,db.grove);r.ready=true;audio()
+ }).catch(err=>{r.error=true;console.warn('VIII',err)})
+}
+function drawVIII(){
+ if(groveVIII.ready)return window.grove23.draw(groveVIII)
+ rect(0,0,640,360,'#161a32')
+ label('VIII   •   Древнерусская душа',320,144,21,gold)
+ if(groveVIII.error)button('Повторить загрузку',320,218,230,42,()=>startVIII(true))
+ else label('Входим в чащу…',320,218)
+}

@@ -28,8 +28,8 @@ window.pagesVersions={
   26310
  ],
  "market.js": [
-  "ccfc4b419efde5230a6c",
-  10388
+  "81b6a88d0b0eaf06f5d2",
+  10476
  ],
  "work.js": [
   "2589db785bc96388ef5c",
@@ -72,12 +72,12 @@ window.pagesVersions={
   94309
  ],
  "update.js": [
-  "2e9c82942ca435d47985",
-  34787
+  "4666ee182d9f7163834b",
+  34909
  ],
  "story93.js": [
-  "bea7247b4e17dcefe380",
-  11738
+  "d2d6bca5e26281f7aa50",
+  12862
  ],
  "stage94.js": [
   "96ae3d67c3b98fd3c2c8",
@@ -92,8 +92,8 @@ window.pagesVersions={
   21688
  ],
  "chronicle-data.js": [
-  "959d211cdf05bb76e4d6",
-  42731
+  "30059844206d9d55e719",
+  43274
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -120,16 +120,32 @@ window.pagesVersions={
   28663
  ],
  "game.js": [
-  "5fcea7793df1f7877a7c",
-  47839
+  "3b6d2ea2a6d6702871fd",
+  48428
+ ],
+ "art/grove/woods.webp": [
+  "7904011050cde9dddb70",
+  898296
+ ],
+ "art/grove/cast.webp": [
+  "9e164b139f09b0e37592",
+  1317190
+ ],
+ "art/grove/wild.webp": [
+  "35811e003d588450e57a",
+  944682
  ],
  "drift.js": [
   "c99b938de97e9ca284e2",
   42968
  ],
  "frost.js": [
-  "6191780f2936da0eae5a",
-  110660
+  "85f240e11f6e22fa07b7",
+  110716
+ ],
+ "grove.js": [
+  "a939855d20edaeda29fb",
+  24711
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",
@@ -1659,7 +1675,7 @@ window.pagesVersions={
 {
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['drift.js','frost.js'].includes(k)).map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['drift.js','frost.js','grove.js'].includes(k)).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag

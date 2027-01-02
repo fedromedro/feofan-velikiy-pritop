@@ -9,6 +9,7 @@ function finish(){
  db.camp={hp:p.hp,time:Math.floor(p.elapsed),caps:levelCaps(p),secrets:caps.filter(([,,id])=>['sky','mist','owl'].includes(id)&&p.got.includes('01/'+id)).length}
  save()}
 function continueRun(){
+ if(db.stage===8||db.stage===7&&db.complete7&&db.winter?.arrived)return startVIII(true)
  if(db.stage===7||db.stage===6&&db.afterVI&&!db.snowVI)return startVII(true)
  if(db.stage===6&&db.complete5)return startVI(false,db.snowVI||db.afterVI)
  if(db.stage===3&&db.finished94){trip=db.finished94;go('roadEnd');return}

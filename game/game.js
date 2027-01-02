@@ -136,7 +136,7 @@ function marchCue194(){
 function audio(){
  forestAudio()
  if(scene==='drift')return soundVI()
- target=scene==='winter'?(winterVII.ready?(winterVII.song||'holodno_v_lesu_16_bit'):''):scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
+ target=scene==='grove'?(groveVIII?.song||''):scene==='winter'?(winterVII.ready?(winterVII.song||'holodno_v_lesu_16_bit'):''):scene==='dawn'||scene==='intro'&&wakeTime(age)<4.96?'':chapterVScenes.includes(scene)?(scene==='forbidden'&&age<4.64?'chapter_01':''):marchCue194()?'steel08':scene==='morning'?'':ivScenes.includes(scene)?(scene=='search'?ivTrack:scene=='rider'?riderTrack:''):scene=='hut'?(hut?.disc?.[0]||''):scene=='ride'?(trip.started&&!trip.finished?'Neon':''):(scene=='roadEnd'||cuts86[scene]&&scene!='dawn'||scene=='promise')?'':bonusScenes.includes(scene)?(['patch','roll'].includes(scene)?melon137b:''):scene=='menu'?menuTheme151:stops.includes(scene)?merchantTheme151:workScenes.includes(scene)?'Remeslo':'chapter_01'
  if(flare193A>0)target=''
  if(paused||sleeping||scene=='hut'&&hut?.disc&&!hut.playing){music.pause();return}
  if(gate&&scene=='menu'){if(track!==menuTheme151)cue(menuTheme151);return}
@@ -219,6 +219,7 @@ function advance(){
  if(scene==='morning'&&speech.lines.length)plates08(6-speech.lines.length)
  if(!speech.lines.length){let f=speech.done;speech=null;buttons=[];f()}}
 function go(k){hush();
+ if(scene==='grove'&&k!=='grove')groveVIII=null
  if(scene==='winter'&&k!=='winter')winterVII=null
  if(scene==='drift'){
   music.pause();setLevel(0);track=target=''
@@ -271,7 +272,7 @@ function start(resume=false){if(!resume)db.forestTime=0;
  restore135()
  seedTrail();go('play')}
  else go('dawn')}
-function pause(){arrows93="";if(scene=='hut')return;if(!['dawn','morning','march','promise','drift','winter','fifth','forbidden','interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
+function pause(){arrows93="";if(scene=='hut')return;if(!['dawn','morning','march','promise','drift','winter','grove','fifth','forbidden','interlude',...ivScenes.filter(k=>k!='ivEnd'),'ride','intro','play','meet','enterCabin','exit',...workScenes,...bonusScenes].includes(scene))return
  hush();if(scene=='work'){w.held=null;w.grace=['fox','ready','alarm','blast','cool'].includes(w.mode)?0:.75;w.to=null}quietStop();focusIndex=0;paused=!paused;buttons=[];clearInput86();panel='';save();audio()
  if(scene==='interlude')feastV.suspend(paused,db.volume/10,db.rhythmLag||0)}
 function label(s,x,y,size=14,color=white,align='center',family='sans-serif',line=3){
@@ -426,6 +427,7 @@ function restart(){if(panel=='confirm'){
  iv=actIV=puzzleIV=w=trip=b=basket=null
  save();start()}
  else if(scene==='drift')startVI()
+ else if(scene==='grove')startVIII()
  else if(scene==='winter')startVII()
  else if(['fifth','forbidden'].includes(scene))fifth93()
  else if(['morning','march','promise'].includes(scene))go('morning')
@@ -458,7 +460,7 @@ function menu(){
  label('ВЕЛИКИЙ ПРИТОП',320,88,49,'#ac3420','center','serif',10)
  label('ВЕЛИКИЙ ПРИТОП',320,83,49,gold,'center','serif',4)
  if(gate)return
- const saved=db.slot||db.camp||db.stage===7
+ const saved=db.slot||db.camp||db.stage===7||db.stage===8
  let row=saved?138:151
  const entry=(name,fn,size=15)=>{button(name,125,row,211,34,fn,buttons.length===focusIndex,size);row+=37}
  entry(saved?'Продолжить':'Начать игру',continueRun,17)
@@ -578,7 +580,7 @@ function draw(){
  buttons=[]
  if(scene=='hut')return drawHut()
  const speaking=speech&&!paused
- if(scene==='winter')drawVII();else if(scene==='drift')drawVI();else if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
+ if(scene==='grove')drawVIII();else if(scene==='winter')drawVII();else if(scene==='drift')drawVI();else if(chapterVScenes.includes(scene))drawV93();else if(ivScenes.includes(scene))ivDraw()
  else if(cuts86[scene]||scene=='promise')cutDraw()
  else if(scene=='ride'||scene=='roadEnd')drawRoad()
  else if(bonusScenes.includes(scene))drawBonus()
@@ -615,6 +617,7 @@ function tick(dt){
  }
  if(!gate)veil=Math.max(0,veil-dt*2.35);fade(dt);fieldTick10();noticeTick134(dt);t+=dt;ttl-=dt;if(scene==='rider')breeze94(dt);if(speech){if(speech.rest133>t)return;if(scene=='meet')idle(dt);typed+=dt*31;if(speech.finish&&t-speech.start>=2.74)advance();return}age+=dt
  if(scene=='hut')return tickHut(dt)
+ if(scene==='grove'){if(groveVIII.ready)window.grove23.tick(groveVIII,dt);return}
  if(scene==='winter'){if(winterVII.ready)window.frostVII.tick(winterVII,dt);return}
  if(scene==='drift'){if(driftVI.ready)window.courseVI.tick(driftVI,dt);return}
  if(chapterVScenes.includes(scene))return tickV93(dt)
@@ -692,6 +695,7 @@ function action(k){
  if(scene=='shop'&&!vinylShop&&focusIndex>0&&focusIndex<=6){selected=focusIndex-1;ttl=0}
  return}
  if(scene=='intro'&&['enter','space','use'].includes(k)){go('exit');return}
+ if(scene==='grove'){if(groveVIII.ready)window.grove23.key(groveVIII,k);else if(groveVIII.error)startVIII(true);return}
  if(scene==='winter'){if(winterVII.ready)window.frostVII.key(winterVII,k);return}
  if(scene==='drift'){
  if(driftVI?.ready&&!driftVI.finish&&(k==='jump'||k==='space'))courseVI.requestJump(driftVI)
@@ -725,6 +729,7 @@ function pauseDirection(e){
 // Keep physical aliases independent. Releasing W must not cancel ArrowUp.
 const held147=new Map()
 function input147(code){
+ if(scene==='grove'&&code==='KeyW')return 'jump'
  if(scene==='winter'&&code==='KeyE')return 'use'
  if(code==='KeyW'&&['drift','winter','sweet','search'].includes(scene))return 'jump'
  return map[code]
@@ -745,14 +750,14 @@ window.onkeydown=e=>{
  if(!k||e.code==='KeyQ'&&scene!=='ride')return
  e.preventDefault()
  if(e.repeat)return
- if((scene==='sweet'||scene==='winter'||scene==='drift')&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
+ if((scene==='sweet'||scene==='winter'||scene==='drift'||scene==='grove')&&!speech&&!paused&&!panel&&['left','right','jump','down'].includes(k))held147.set(e.code,k)
  action(scene==='ride'&&e.code==='KeyE'?'castR':k)
 }
 function release(k,cancel=false){if(k=='space'&&scene=='play')keys.jump=false;keys[k]=false;if(!paused&&scene=='work')workUp(k,cancel)}
 window.onkeyup=e=>{
  const k=input147(e.code)
  if(!k)return
- if(scene==='sweet'||scene==='winter'||scene==='drift'){
+ if(scene==='sweet'||scene==='winter'||scene==='drift'||scene==='grove'){
   held147.delete(e.code)
   for(const v of held147.values())if(v===k)return
  }
@@ -781,6 +786,7 @@ canvas.onpointerdown=e=>{
  if(a){if(typeof a.fn=='string'){endPointer86(e);down[e.pointerId]=a.fn;held86[e.pointerId]={a,type:e.pointerType,x:e.clientX,y:e.clientY};action(a.fn)}else activate(a)}
  else if(ivScenes.includes(scene)&&!paused&&!panel&&scene!='search'&&scene!='sweet'&&scene!='ivEnd')ivKey('enter')
  else if(scene=='work'&&!paused&&!panel)workTap(e)
+ else if(scene==='grove'&&groveVIII?.mode==='play'&&!paused&&!panel&&e.pointerType==='mouse'&&e.button===0)action('attack')
  else if(scene==='winter'&&winterVII?.ready&&!paused&&!panel&&e.pointerType==='mouse'&&e.button===0)action('attack')
  else if(scene=='play'&&e.pointerType=='mouse'&&e.button==0&&!paused&&!panel)action('attack')}
 let held86={}

@@ -1754,8 +1754,9 @@ window.frostVII=(()=>{
    box(129,94,382,156)
    fit('У горной тропы   •   Мухоморы '+levelCaps(r),320,123,18,358,gold)
    label('Дальше путь лежит в забытую чащу.',320,157,15)
-   button('В меню',244,208,135,43,()=>go('menu'))
-   button('К костру',396,208,135,43,()=>{spawn(r);r.end=false;clearInput86()})
+   button('В чащу',207,208,110,43,()=>startVIII())
+   button('В меню',320,208,104,43,()=>go('menu'))
+   button('К костру',433,208,110,43,()=>{spawn(r);r.end=false;clearInput86()})
   }else if(!paused){
    button('Ⅱ',610,24,46,41,pause)
    if(touch){

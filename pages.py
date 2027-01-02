@@ -14,7 +14,9 @@ feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith(('.
 drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw','paws','taiga','thicket','trunks','verge')]
 audio.extend(['my_valim_bokom_na_medvede_16_bit','holodno_v_lesu_16_bit','zamir','shards','drevnerusskiy_duh_16_bit'])
 frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock','crags','guest','ground','hands','sticks','pines','boulders','powder','skate','party','bind','rime','alcoves','little','rampart','spoor','right','hog','groves','falls','verge','vault','karst','scarab')]
-for path in scripts+['drift.js','frost.js']+frost+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
+grove=['art/grove/'+k+'.webp' for k in ('woods','cast','wild')]
+if 'art/drevnerusskaya_dusha_16_bit.mp3' in files: audio.append('drevnerusskaya_dusha_16_bit')
+for path in scripts+grove+['drift.js','frost.js','grove.js']+frost+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:
     if path not in files: raise SystemExit('Missing or wrong case: '+path)
     data = files[path].read_bytes()
     if not data or data.startswith(b'version https://git-lfs'): raise SystemExit(path)
@@ -42,7 +44,7 @@ source='window.pagesVersions='+json.dumps(versions,ensure_ascii=False,indent=1)+
 source+="""{
  const template=document.querySelector('template')
  if(template){
-  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['drift.js','frost.js'].includes(k)).map(path=>{
+  const tags=Object.keys(window.pagesVersions).filter(k=>k.endsWith('.js')&&!['drift.js','frost.js','grove.js'].includes(k)).map(path=>{
    const tag=document.createElement('script')
    tag.setAttribute('src',path)
    return tag
