@@ -44,8 +44,8 @@ window.pagesVersions={
   38564
  ],
  "room.js": [
-  "ee5ad75951cf7cd72794",
-  32960
+  "10f37bc4579b673b88d4",
+  33102
  ],
  "hearth.js": [
   "8db0d87fb629e8787c03",
@@ -88,12 +88,12 @@ window.pagesVersions={
   56458
  ],
  "keeps133.js": [
-  "faad03e04bad3525f722",
-  21688
+  "87f4b3211da36101aa49",
+  22487
  ],
  "chronicle-data.js": [
-  "decfbbc2f1379d2c95c8",
-  44423
+  "956f8fe1aac042603227",
+  45116
  ],
  "chronicle.js": [
   "0c87f462716674abb3a9",
@@ -155,6 +155,38 @@ window.pagesVersions={
   "4133180f756087a2fd73",
   619018
  ],
+ "art/grove/arena.webp": [
+  "3c2ebf0c6264581c4512",
+  610490
+ ],
+ "art/grove/zmey.webp": [
+  "f4d4d5530d9a9a8207de",
+  264044
+ ],
+ "art/grove/faces.webp": [
+  "961530f94e4d635ca7db",
+  526366
+ ],
+ "art/grove/moves.webp": [
+  "a6c917548df542c2b9f2",
+  1040460
+ ],
+ "art/grove/jet.webp": [
+  "7ee9b3e4fbbb9083938a",
+  32348
+ ],
+ "art/grove/shard.webp": [
+  "43a57166869dbc475936",
+  37558
+ ],
+ "art/grove/mounted.webp": [
+  "c1bc2180e27c77ce5b8b",
+  35724
+ ],
+ "art/grove/rib.webp": [
+  "8d242f411906613cc314",
+  24122
+ ],
  "drift.js": [
   "c99b938de97e9ca284e2",
   42968
@@ -164,8 +196,8 @@ window.pagesVersions={
   110716
  ],
  "grove.js": [
-  "bedf9a72573c157688a1",
-  57161
+  "076ae4daaa80b7682a98",
+  83415
  ],
  "art/frost/banks.png": [
   "2e221d5e39ad3158f428",

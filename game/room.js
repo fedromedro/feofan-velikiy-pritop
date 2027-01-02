@@ -226,6 +226,8 @@ function inherit8(){
  if(db.complete5)m.discs.push(bearDisc204[0])
  if(db.complete6)m.discs.push(driftDisc221[0])
  if((db.complete7||db.winter?.arrived)&&!m.discs.includes(winterDisc224[0]))m.discs.push(winterDisc224[0])
+ const soulRecordKey='drevnerusskaya_dusha_16_bit'
+ if(m.finishedVIII&&records8.some(row=>row[0]===soulRecordKey))m.discs.push(soulRecordKey)
  if(m.ensembleFound&&ensembleRecordKey&&records8.some(row=>row[0]===ensembleRecordKey))m.discs.push(ensembleRecordKey)
  m.discs=[...new Set(m.discs)]}
 function owned(){return records8.filter(r=>r===dramaDisc151||db.meta.discs?.includes(r[0]))}

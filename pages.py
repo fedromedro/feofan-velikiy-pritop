@@ -14,7 +14,8 @@ feast = sorted(k for k in files if k.startswith('art/feast/') and k.endswith(('.
 drift=['art/drift/'+name+'.png' for name in ('woods','riders','range','brake','seasons','stride','carve','port','call','impact','dig','thaw','paws','taiga','thicket','trunks','verge')]
 audio.extend(['my_valim_bokom_na_medvede_16_bit','holodno_v_lesu_16_bit','zamir','shards','drevnerusskiy_duh_16_bit'])
 frost=['art/frost/'+k+'.png' for k in ('banks','north','horizon','nik','glass','rock','crags','guest','ground','hands','sticks','pines','boulders','powder','skate','party','bind','rime','alcoves','little','rampart','spoor','right','hog','groves','falls','verge','vault','karst','scarab')]
-grove=['art/grove/'+k+'.webp' for k in ('woods','cast','wild','moon','night','roots','ensemble','glade')]
+grove=['art/grove/'+k+'.webp' for k in ('woods','cast','wild','moon','night','roots','ensemble','glade','arena','zmey','faces','moves','jet','shard','mounted','rib')]
+if 'art/gorynych_16_bit.mp3' in files: audio.append('gorynych_16_bit')
 if 'art/ensemble_16_bit.mp3' in files: audio.append('ensemble_16_bit')
 if 'art/drevnerusskaya_dusha_16_bit.mp3' in files: audio.append('drevnerusskaya_dusha_16_bit')
 for path in scripts+grove+['drift.js','frost.js','grove.js']+frost+drift+feast+['bear20.html','art/bear20.mp3']+vinyl+['art/'+k+'.png' for k in sheets]+['art/'+k+'.mp3' for k in audio]:

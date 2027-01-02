@@ -6,7 +6,14 @@ const relics133=[
  ['accordion','Разорванная гармонь','Знатное, видать, было празднество в честь рождения дитятки! Разошёлся гармонист не на шутку, меха разорвал — вовек не сшить! Вот она, силушка древнерусского рейва. Эх, жаль, не довелось мне на том гулянье поприсутствовать! Лишь мельком с телеги на младенца поглядел да и воскликнул «Ой, какой пупс классный!»'],
  ['pair','Жёлудь сердечный да колечко неприметное'],
  ['flowers','Цветы Феечки','Уж кто в цветах толк ведает, так это Феечка! К каждому цветочку подход знает, с любой травинкой общий язык сыщет. А уж коли за убранство празднества возьмётся — глаз не отвести! Даже самый неприметный пенёк так украсит, что вокруг него хороводы водить захочется. Вот и мне частичку красоты сей подарила'],
- ['basket','Корзинка Феечкиной радости','До чего ж Феечка до сладостей охоча! Сколько гостинцев ни принеси — всякому обрадуется. Да и цветочки в её саду, как выяснилось, сладкоежки отменные. Поговаривают, ещё и леопард у неё по саду разгуливает. Чудны дела! Цветы кусаются, леопард гуляет, а сама Феечка средь всего этого красоту наводит, будто так и надобно!']
+ ['basket','Корзинка Феечкиной радости','До чего ж Феечка до сладостей охоча! Сколько гостинцев ни принеси — всякому обрадуется. Да и цветочки в её саду, как выяснилось, сладкоежки отменные. Поговаривают, ещё и леопард у неё по саду разгуливает. Чудны дела! Цветы кусаются, леопард гуляет, а сама Феечка средь всего этого красоту наводит, будто так и надобно!'],
+ ['rib','Ребро Горыныча',`Знатный вышел притоп с Горынычем! Три головы синяки считали, да всё со счёту сбивались.
+
+А покуда считали, ещё и ребра одного недосчитались.
+
+Славный, однако, Горыныч. И красивый до чего!
+
+Ребро сие храню на память о славном замесе с земляком`]
 ]
 function inherit133(){
  const m=db.meta
@@ -35,7 +42,7 @@ function notice134(id,story=false){
 }
 function noticeTick134(dt){
  const a=notices134[0]
- if(!a||scene==="search"&&puzzleIV||speech||panel||paused||!['play','ride','search','work','gift','roll'].includes(scene))return
+ if(!a||scene==="search"&&puzzleIV||speech||panel||paused||!['play','ride','search','work','gift','roll','grove'].includes(scene))return
  if(!a.age)tune([659,988,1319],.084)
  if((a.age+=dt)>=4)notices134.shift()
 }
@@ -50,7 +57,7 @@ function rows134(text,width){
 }
 function drawNotice134(){
  const a=notices134[0]
- if(!a?.age||scene==="search"&&puzzleIV||!['play','ride','search','work','gift','roll'].includes(scene))return
+ if(!a?.age||scene==="search"&&puzzleIV||!['play','ride','search','work','gift','roll','grove'].includes(scene))return
  const id=a.id,name=relics133.find(r=>r[0]===id)?.[1]||({all:'Бочонок драма'})[id]
  c.save();c.globalAlpha*=ease85(a.age/.28)*ease85((4-a.age)/.42)
  c.translate(0,a.id==='basket'?30:a.id==='accordion'?22:0)
@@ -98,6 +105,11 @@ function basket144b(x,y,w,h,stage=2){
  c.restore()
 }
 function item133(id,x,y,w,h=w){
+ if(id==='rib'||id==='mounted'){
+  const img=image152('art/grove/'+id+'.webp')
+  if(img){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,x-img.width*k/2,y-img.height*k/2,img.width*k,img.height*k)}
+  return
+ }
  if(id==='basket')return basket144b(x,y,w,h)
  if(id==='flowers')return bouquet144(x,y,Math.min(w,h))
  if(id==='pair')return art134(2,x,y,w,h)
@@ -109,6 +121,7 @@ function keeps133(){
  const step=108/(relics133.length+1)
  relics133.forEach(([id],j)=>{
   const x=22+step*(j+.5)
+  if(id==='rib'){if(owns133(id))item133('mounted',x,83,step,18);return}
   item133('base',x,87,step-1,6)
   if(owns133(id))item133(id,x,83,step,18)
  })
@@ -141,12 +154,12 @@ function relicCard133(id){
  item133(id,133,211,142,125)
  c.save();c.font='bold 16px sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillStyle=white
  const rows=[]
- for(const word of story.split(' ')){
+ for(const word of story.split(/\s+/)){
   const i=rows.length-1
   if(i<0||c.measureText(rows[i]+' '+word).width>356)rows.push(word)
   else rows[i]+=' '+word
  }
- const spacing=id==='flowers'||id==='accordion'||id==='basket'?Math.min(20,174/Math.max(1,rows.length-1)):20
+ const spacing=id==='rib'||id==='flowers'||id==='accordion'||id==='basket'?Math.min(20,174/Math.max(1,rows.length-1)):20
  rows.forEach((s,j)=>c.fillText(s,224,175+(j-(rows.length-1)/2)*spacing))
  c.restore()
  plaque('К предметам',320,312,166,()=>openShelf('items'),34,16)
